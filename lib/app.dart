@@ -480,7 +480,7 @@ class _AppShell extends ConsumerWidget {
           Expanded(child: child),
         ],
       ),
-      bottomNavigationBar: _ShellNavBar(location: location, hasChat: hasChat),
+      bottomNavigationBar: ShellNavBar(location: location, hasChat: hasChat),
     );
   }
 }
@@ -488,8 +488,8 @@ class _AppShell extends ConsumerWidget {
 /// Redesigned bottom nav: 3 destinations (Library, Inbox, Chat) plus a
 /// raised circular accent-filled Scan button in the center — the single
 /// visually-elevated primary action of the shell.
-class _ShellNavBar extends StatelessWidget {
-  const _ShellNavBar({required this.location, required this.hasChat});
+class ShellNavBar extends StatelessWidget {
+  const ShellNavBar({super.key, required this.location, required this.hasChat});
 
   final String location;
   final bool hasChat;
@@ -506,6 +506,8 @@ class _ShellNavBar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
+        // Keep the system inset when the keyboard consumes padding.
+        maintainBottomViewPadding: true,
         child: SizedBox(
           height: 68,
           child: Row(
