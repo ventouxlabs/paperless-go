@@ -32,9 +32,11 @@ AiSuggestionsPrefill prefill({
     AiSuggestionsPrefill(
       correspondentId: correspondentId,
       documentTypeId: 7,
+      storagePathId: null,
       tagIds: const [1],
       suggestedCorrespondent: suggestedCorrespondent,
       suggestedDocumentType: false,
+      suggestedStoragePath: false,
       suggestedTagIds: suggestedTagIds,
       suggestedTitle: null,
       dates: dates,

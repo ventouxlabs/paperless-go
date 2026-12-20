@@ -22,9 +22,11 @@ const _result = MetadataSheetResult(correspondentId: 5, tagIds: []);
 const _prefill = AiSuggestionsPrefill(
   correspondentId: 5,
   documentTypeId: null,
+  storagePathId: null,
   tagIds: [],
   suggestedCorrespondent: true,
   suggestedDocumentType: false,
+  suggestedStoragePath: false,
   suggestedTagIds: {},
   suggestedTitle: null,
   dates: [],
