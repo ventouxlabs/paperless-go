@@ -11,6 +11,11 @@ void main() {
     expect(actionTypeLabel(fr, 1), 'Attribution');
     expect(sourceLabel(fr, 2), 'Envoi par API');
     expect(matchingAlgorithmLabel(fr, 99), 'Inconnu');
+    expect(fr.workflowTriggersCount(0), '0 déclencheur');
+    expect(fr.workflowActionsCount(0), '0 action');
+    expect(fr.workflowActionsCount(1), '1 action');
+    expect(fr.templateTags(0), '0 étiquette');
+    expect(fr.searchResults(0, 'test'), startsWith('0 résultat'));
     expect(fr.workflowActionsCount(2), '2 actions');
   });
   group('triggerTypeLabel', () {

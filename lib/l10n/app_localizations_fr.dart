@@ -363,7 +363,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count minutes',
-      one: '1 minute',
+      one: '$count minute',
     );
     return '$_temp0';
   }
@@ -509,7 +509,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count sélectionnés',
-      one: '1 sélectionné',
+      one: '$count sélectionné',
     );
     return '$_temp0';
   }
@@ -872,7 +872,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count résultats',
-      one: '1 résultat',
+      one: '$count résultat',
     );
     return '$_temp0 pour « $query »';
   }
@@ -938,7 +938,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count documents restaurés',
-      one: '1 document restauré',
+      one: '$count document restauré',
     );
     return '$_temp0';
   }
@@ -957,7 +957,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Supprimer définitivement $count documents ?',
-      one: 'Supprimer définitivement 1 document ?',
+      one: 'Supprimer définitivement $count document ?',
     );
     return '$_temp0 Cette action est irréversible.';
   }
@@ -968,7 +968,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count documents supprimés définitivement',
-      one: '1 document supprimé définitivement',
+      one: '$count document supprimé définitivement',
     );
     return '$_temp0';
   }
@@ -1032,7 +1032,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Modification de $count documents',
-      one: 'Modification de 1 document',
+      one: 'Modification de $count document',
     );
     return '$_temp0';
   }
@@ -1058,7 +1058,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count documents mis à jour',
-      one: '1 document mis à jour',
+      one: '$count document mis à jour',
     );
     return '$_temp0';
   }
@@ -1077,7 +1077,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Étiquettes retirées de $count documents',
-      one: 'Étiquettes retirées de 1 document',
+      one: 'Étiquettes retirées de $count document',
     );
     return '$_temp0';
   }
@@ -1096,7 +1096,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Chemin défini pour $count documents',
-      one: 'Chemin défini pour 1 document',
+      one: 'Chemin défini pour $count document',
     );
     return '$_temp0';
   }
@@ -1120,7 +1120,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count documents fusionnés',
-      one: '1 document fusionné',
+      one: '$count document fusionné',
     );
     return '$_temp0';
   }
@@ -1148,7 +1148,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count documents pivotés',
-      one: '1 document pivoté',
+      one: '$count document pivoté',
     );
     return '$_temp0';
   }
@@ -1167,7 +1167,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Relancer l’OCR sur $count documents ?',
-      one: 'Relancer l’OCR sur 1 document ?',
+      one: 'Relancer l’OCR sur $count document ?',
     );
     return '$_temp0 Cette opération peut prendre du temps.';
   }
@@ -1178,7 +1178,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'OCR relancé sur $count documents',
-      one: 'OCR relancé sur 1 document',
+      one: 'OCR relancé sur $count document',
     );
     return '$_temp0';
   }
@@ -1197,7 +1197,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Mettre $count documents à la corbeille ?',
-      one: 'Mettre 1 document à la corbeille ?',
+      one: 'Mettre $count document à la corbeille ?',
     );
     return '$_temp0';
   }
@@ -1211,7 +1211,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count documents mis à la corbeille',
-      one: '1 document mis à la corbeille',
+      one: '$count document mis à la corbeille',
     );
     return '$_temp0';
   }
@@ -1225,7 +1225,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count envois ne sont pas parvenus au serveur',
-      one: '1 envoi n’est pas parvenu au serveur',
+      one: '$count envoi n’est pas parvenu au serveur',
     );
     return '$_temp0';
   }
@@ -1245,7 +1245,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count envois en attente',
-      one: '1 envoi en attente',
+      one: '$count envoi en attente',
     );
     return '$_temp0';
   }
@@ -1292,7 +1292,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count fichiers enregistrés',
-      one: '1 fichier enregistré',
+      one: '$count fichier enregistré',
     );
     return '$_temp0 dans $folder';
   }
@@ -1303,7 +1303,7 @@ class AppLocalizationsFr extends AppLocalizations {
       failed,
       locale: localeName,
       other: '$failed échecs',
-      one: '1 échec',
+      one: '$failed échec',
     );
     return '$count dans $folder, $_temp0';
   }
@@ -1804,7 +1804,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get workflowNone => 'Aucun';
 
   @override
-  String get workflowAnyWord => 'Un mot au choix';
+  String get workflowAnyWord => 'Au moins un mot';
 
   @override
   String get workflowAllWords => 'Tous les mots';
@@ -1837,7 +1837,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count étiquettes',
-      one: '1 étiquette',
+      one: '$count étiquette',
     );
     return '$_temp0';
   }
@@ -1848,7 +1848,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count déclencheurs',
-      one: '1 déclencheur',
+      one: '$count déclencheur',
     );
     return '$_temp0';
   }
@@ -1859,7 +1859,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count actions',
-      one: '1 action',
+      one: '$count action',
     );
     return '$_temp0';
   }
