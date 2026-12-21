@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:dio/dio.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/api/upload_retry_policy.dart';
@@ -14,6 +15,7 @@ import '../../core/database/cache_provider.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/pending_upload_store.dart';
 import 'pdf/pdf_generator.dart';
+import 'scan_strings.dart';
 
 part 'upload_notifier.g.dart';
 
@@ -131,7 +133,7 @@ class UploadNotifier extends _$UploadNotifier {
       // the specific "page N could not be read" message.
       state = UploadState(
         status: UploadStatus.failure,
-        errorMessage: e.message,
+        errorMessage: scanDecodeFailure(deviceStrings(), e.pageNumbers),
       );
     } catch (e) {
       // Clean up temp PDF on failure too (unless queuing for later)
@@ -230,9 +232,9 @@ class UploadNotifier extends _$UploadNotifier {
     // assignment entirely and leave the screen spinning on `uploading` forever
     // — with the file neither uploaded, nor queued, nor reported.
     if (!await File(filePath).exists()) {
-      state = const UploadState(
+      state = UploadState(
         status: UploadStatus.failure,
-        errorMessage: 'The file is no longer available on this device.',
+        errorMessage: deviceStrings().uploadLocalMissing,
       );
       return;
     }
@@ -297,7 +299,7 @@ class UploadNotifier extends _$UploadNotifier {
         status: UploadStatus.failure,
         errorMessage: friendlyApiMessage(
           e,
-          fallback: 'Could not save the upload for later.',
+          fallback: deviceStrings().uploadCannotQueue,
         ),
       );
     }
@@ -320,8 +322,7 @@ class UploadNotifier extends _$UploadNotifier {
         state = UploadState(
           status: UploadStatus.failure,
           taskId: taskId,
-          errorMessage:
-              'Processing timed out after 5 minutes. The document may still be processing on the server.',
+          errorMessage: deviceStrings().uploadTimeout,
         );
         return;
       }
@@ -337,8 +338,8 @@ class UploadNotifier extends _$UploadNotifier {
           final docId = rawDocId is int
               ? rawDocId
               : rawDocId is String
-                  ? int.tryParse(rawDocId)
-                  : null;
+              ? int.tryParse(rawDocId)
+              : null;
           state = UploadState(
             status: UploadStatus.success,
             taskId: taskId,
@@ -349,7 +350,8 @@ class UploadNotifier extends _$UploadNotifier {
           timer.cancel();
           _cleanupPendingTempFile();
           final errorMsg =
-              result['result'] as String? ?? 'Upload processing failed';
+              result['result'] as String? ??
+              deviceStrings().uploadProcessFailed;
           state = UploadState(
             status: UploadStatus.failure,
             taskId: taskId,
@@ -367,8 +369,7 @@ class UploadNotifier extends _$UploadNotifier {
           state = UploadState(
             status: UploadStatus.failure,
             taskId: taskId,
-            errorMessage:
-                'Authentication error while checking status. Please re-login.',
+            errorMessage: deviceStrings().uploadPollAuth,
           );
         }
         // Other errors (network blip, 500) → keep polling

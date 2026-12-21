@@ -1,0 +1,26 @@
+Paperless Go vous donne accès à vos archives Paperless-ngx depuis Android. Vous devez disposer d’un serveur Paperless-ngx et pouvoir vous y connecter.
+
+Retrouvez une facture ou un justificatif
+• Recherchez du texte dans vos documents et enregistrez vos filtres habituels.
+• Consultez vos PDF et copiez un passage du texte reconnu par le serveur.
+• Actualisez la bibliothèque sans perdre vos filtres.
+
+Classez vos documents
+• Importez des images ou des PDF, ou partagez des fichiers depuis une autre application.
+• Réutilisez vos modèles d’envoi et triez les documents de la boîte de réception.
+• Modifiez les étiquettes, correspondants, types de documents, chemins de stockage, champs personnalisés et notes.
+• Faites pivoter, fractionnez ou compressez vos PDF. Restaurez les documents supprimés depuis la corbeille.
+
+La version F-Droid utilise l’importation d’images à la place du scanner des services Google Play. Elle fonctionne sans Google ML Kit et ne propose pas de reconnaissance de texte sur l’appareil. Vous pouvez consulter le texte reconnu par votre serveur et utiliser ses suggestions.
+
+Discussion avec l’IA, si vous l’activez
+• Interrogez Paperless-ngx sur un document ou toute votre bibliothèque si votre serveur prend en charge cette fonction.
+• Vous pouvez aussi connecter Paperless-AI. Si les deux services sont disponibles, choisissez celui que vous souhaitez utiliser. L’onglet de discussion reste masqué en l’absence de service.
+
+Confidentialité et accès
+• Verrouillez l’application ou certains documents par biométrie. La bibliothèque masque les aperçus et les métadonnées des documents verrouillés.
+• Paperless Go se connecte directement à votre serveur. Le traitement par l’IA dépend des services configurés par vous et l’administrateur du serveur.
+• Sans publicité ni suivi.
+
+Paperless Go est un logiciel libre sous licence AGPL-3.0.
+https://github.com/ventouxlabs/paperless-go

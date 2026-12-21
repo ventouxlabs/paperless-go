@@ -2951,4 +2951,81 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get apiCertificate =>
+      'Cet appareil ne reconnaît pas le certificat de sécurité du serveur. Si votre serveur utilise une autorité de certification privée, installez son certificat racine dans les paramètres Android → Sécurité → Installer un certificat (certificat CA), puis redémarrez Paperless Go.';
+
+  @override
+  String get apiUnexpected => 'Une erreur inattendue est survenue.';
+
+  @override
+  String get apiSecureConnection =>
+      'Impossible d’établir une connexion sécurisée au serveur.';
+
+  @override
+  String get apiTimeout =>
+      'Le serveur a mis trop de temps à répondre. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get apiUnreachable =>
+      'Serveur inaccessible. Vérifiez votre connexion.';
+
+  @override
+  String get apiCancelled => 'La requête a été annulée.';
+
+  @override
+  String get apiRejected => 'Le serveur a refusé la requête.';
+
+  @override
+  String get apiExpired => 'Votre session a expiré. Veuillez vous reconnecter.';
+
+  @override
+  String get apiMissing => 'Élément introuvable.';
+
+  @override
+  String get apiConflict =>
+      'Conflit avec l’état actuel. L’élément a peut-être été modifié.';
+
+  @override
+  String get apiTooLarge => 'Le fichier est trop volumineux pour le serveur.';
+
+  @override
+  String get apiRateLimit =>
+      'Trop de requêtes. Patientez un instant et réessayez.';
+
+  @override
+  String get apiServer =>
+      'Le serveur a rencontré un problème. Veuillez réessayer.';
+
+  @override
+  String get chatServiceMissing =>
+      'Adresse de Paperless-AI manquante. Indiquez-la dans les paramètres.';
+
+  @override
+  String get chatGenerationFailed =>
+      'Une erreur est survenue lors de la génération de la réponse.';
+
+  @override
+  String get chatNoContent =>
+      'Je n’ai trouvé aucun contenu permettant de répondre à votre question.';
+
+  @override
+  String get uploadLocalMissing =>
+      'Le fichier n’est plus disponible sur cet appareil.';
+
+  @override
+  String get uploadCannotQueue =>
+      'Impossible de conserver le fichier pour un envoi ultérieur.';
+
+  @override
+  String get uploadTimeout =>
+      'Le délai de 5 minutes a expiré. Le serveur traite peut-être encore le document.';
+
+  @override
+  String get uploadProcessFailed => 'Échec du traitement du fichier envoyé';
+
+  @override
+  String get uploadPollAuth =>
+      'Erreur d’authentification lors de la vérification de l’état. Veuillez vous reconnecter.';
 }

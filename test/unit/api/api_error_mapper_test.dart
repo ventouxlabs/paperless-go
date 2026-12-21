@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'dart:ui' show Locale;
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/core/api/api_error_mapper.dart';
+import 'package:paperless_go/l10n/l10n.dart';
 
 DioException _dio(
   DioExceptionType type, {
@@ -24,14 +26,47 @@ DioException _dio(
 }
 
 void main() {
+  test(
+    'French API errors keep server details private and preserve fallbacks',
+    () {
+      final fr = deviceStrings(const [Locale('fr', 'CA')]);
+      expect(
+        friendlyApiMessage(
+          _dio(DioExceptionType.badResponse, status: 404),
+          strings: fr,
+        ),
+        'Élément introuvable.',
+      );
+      expect(
+        friendlyApiMessage(_dio(DioExceptionType.badCertificate), strings: fr),
+        contains('certificat'),
+      );
+      expect(
+        friendlyApiMessage(_dio(DioExceptionType.unknown), strings: fr),
+        'Une erreur inattendue est survenue.',
+      );
+      expect(
+        friendlyApiMessage(
+          _dio(DioExceptionType.unknown),
+          strings: fr,
+          fallback: 'Indisponible',
+        ),
+        'Indisponible',
+      );
+    },
+  );
+
   group('friendlyApiMessage', () {
     test('never leaks server URL, body, or DioException internals', () {
       for (final type in DioExceptionType.values) {
         final msg = friendlyApiMessage(
           _dio(type, status: type == DioExceptionType.badResponse ? 500 : null),
         );
-        expect(msg.contains('example.com'), isFalse,
-            reason: 'URL leaked for $type');
+        expect(
+          msg.contains('example.com'),
+          isFalse,
+          reason: 'URL leaked for $type',
+        );
         expect(msg.contains('/api/'), isFalse, reason: 'path leaked for $type');
         expect(msg.contains('DioException'), isFalse);
         expect(msg.contains('stack trace leak'), isFalse);
@@ -40,24 +75,36 @@ void main() {
     });
 
     test('maps connection failures to a friendly reason', () {
-      expect(friendlyApiMessage(_dio(DioExceptionType.connectionError)),
-          contains('reach the server'));
-      expect(friendlyApiMessage(_dio(DioExceptionType.receiveTimeout)),
-          contains('too long'));
+      expect(
+        friendlyApiMessage(_dio(DioExceptionType.connectionError)),
+        contains('reach the server'),
+      );
+      expect(
+        friendlyApiMessage(_dio(DioExceptionType.receiveTimeout)),
+        contains('too long'),
+      );
     });
 
     test('maps auth status to a sign-in message', () {
-      expect(friendlyApiMessage(_dio(DioExceptionType.badResponse, status: 401)),
-          contains('session'));
-      expect(friendlyApiMessage(_dio(DioExceptionType.badResponse, status: 403)),
-          contains('session'));
+      expect(
+        friendlyApiMessage(_dio(DioExceptionType.badResponse, status: 401)),
+        contains('session'),
+      );
+      expect(
+        friendlyApiMessage(_dio(DioExceptionType.badResponse, status: 403)),
+        contains('session'),
+      );
     });
 
     test('maps 404 and 5xx', () {
-      expect(friendlyApiMessage(_dio(DioExceptionType.badResponse, status: 404)),
-          contains('found'));
-      expect(friendlyApiMessage(_dio(DioExceptionType.badResponse, status: 503)),
-          contains('server'));
+      expect(
+        friendlyApiMessage(_dio(DioExceptionType.badResponse, status: 404)),
+        contains('found'),
+      );
+      expect(
+        friendlyApiMessage(_dio(DioExceptionType.badResponse, status: 503)),
+        contains('server'),
+      );
     });
 
     test('falls back for non-Dio errors without leaking toString', () {
@@ -76,8 +123,7 @@ void main() {
       );
     });
 
-    test(
-        'a real handshake failure (wrapped by dio as type: unknown) maps to '
+    test('a real handshake failure (wrapped by dio as type: unknown) maps to '
         'the untrusted-certificate message', () {
       final opts = RequestOptions(path: 'https://secret-server.example.com/');
       final err = DioException(
@@ -95,8 +141,7 @@ void main() {
       expect(friendlyApiMessage(err), kUntrustedCertificateMessage);
     });
 
-    test(
-        'a non-certificate handshake failure gets its own message, not the '
+    test('a non-certificate handshake failure gets its own message, not the '
         'CA message or the generic fallback', () {
       final opts = RequestOptions(path: 'https://secret-server.example.com/');
       final err = DioException(
@@ -114,19 +159,21 @@ void main() {
   });
 
   group('isUntrustedCertificateError', () {
-    test('true for DioExceptionType.badCertificate regardless of the error',
-        () {
-      final opts = RequestOptions(path: 'https://x.example.com/');
-      expect(
-        isUntrustedCertificateError(
-          DioException(
-            requestOptions: opts,
-            type: DioExceptionType.badCertificate,
+    test(
+      'true for DioExceptionType.badCertificate regardless of the error',
+      () {
+        final opts = RequestOptions(path: 'https://x.example.com/');
+        expect(
+          isUntrustedCertificateError(
+            DioException(
+              requestOptions: opts,
+              type: DioExceptionType.badCertificate,
+            ),
           ),
-        ),
-        isTrue,
-      );
-    });
+          isTrue,
+        );
+      },
+    );
 
     test('false for a plain unknown DioException with no error', () {
       final opts = RequestOptions(path: 'https://x.example.com/');

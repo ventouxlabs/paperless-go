@@ -54,6 +54,7 @@ lag predates this failure. Check both stages independently.
 
 ## What in this directory IS live
 
+- `fr-FR/` contains the French title and listing descriptions.
 - `en-US/` — fastlane-style listing text and per-version changelogs, read by
   F-Droid from the app repo. Changelog files are named by the per-ABI version
   code: `versionCode * 10 + abi`, where armeabi-v7a=1, arm64-v8a=2, x86_64=3.

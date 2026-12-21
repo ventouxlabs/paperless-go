@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/auth/auth_provider.dart';
 import 'chat_service.dart';
 import 'native_chat_providers.dart';
@@ -107,9 +108,7 @@ class ChatNotifier extends _$ChatNotifier {
   ChatService _getService() {
     final service = ref.read(chatServiceProvider);
     if (service == null) {
-      throw Exception(
-        'Paperless-AI URL not configured. Go to Settings to set it up.',
-      );
+      throw Exception(deviceStrings().chatServiceMissing);
     }
     return service;
   }
@@ -290,9 +289,8 @@ class ChatNotifier extends _$ChatNotifier {
 
   String _nativeSoftErrorText(NativeChatSoftError error) => switch (error) {
     NativeChatSoftError.generationFailed =>
-      'Sorry, something went wrong while generating a response.',
-    NativeChatSoftError.noContent =>
-      "Sorry, I couldn't find any content to answer your question.",
+      deviceStrings().chatGenerationFailed,
+    NativeChatSoftError.noContent => deviceStrings().chatNoContent,
   };
 
   Future<void> _sendRagMessage(String text) async {

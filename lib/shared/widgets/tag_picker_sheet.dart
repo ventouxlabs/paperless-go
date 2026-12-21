@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/models/tag.dart';
+import '../../l10n/l10n.dart';
 import 'tag_chip.dart';
 
 /// Bottom-sheet tag picker with live search.
@@ -43,9 +44,9 @@ class _TagPickerSheetState extends State<TagPickerSheet> {
               padding: const EdgeInsets.all(16),
               child: TextField(
                 autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: 'Search tags...',
-                  prefixIcon: Icon(Icons.search),
+                decoration: InputDecoration(
+                  hintText: context.l10n.commonSearchTags,
+                  prefixIcon: const Icon(Icons.search),
                 ),
                 onChanged: (v) => setState(() => _filter = v),
               ),
@@ -58,7 +59,8 @@ class _TagPickerSheetState extends State<TagPickerSheet> {
                   return ListTile(
                     leading: CircleAvatar(
                       radius: 12,
-                      backgroundColor: TagChip.parseColor(tag.colour) ??
+                      backgroundColor:
+                          TagChip.parseColor(tag.colour) ??
                           Theme.of(context).colorScheme.secondaryContainer,
                     ),
                     title: Text(tag.name),

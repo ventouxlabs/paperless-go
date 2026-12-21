@@ -3,16 +3,14 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../l10n/l10n.dart';
+
 /// Shown for any TLS failure caused by an untrusted certificate — both the
 /// `badCertificate` type dio sets itself and a raw [HandshakeException] (see
 /// [isUntrustedCertificateError]). Mentions restarting the app because
 /// thumbnails use a process-lifetime `HttpClient` that a later refresh of
 /// the trust store can't reach — only a fresh app start rebuilds it.
-const kUntrustedCertificateMessage =
-    "The server's security certificate isn't trusted by this device. If "
-    'your server uses a private CA, install its root certificate under '
-    'Android Settings → Security → Install a certificate (CA certificate), '
-    'then restart Paperless Go.';
+String get kUntrustedCertificateMessage => deviceStrings().apiCertificate;
 
 /// Whether [error] is a TLS handshake failure caused by an untrusted
 /// certificate.
@@ -45,8 +43,11 @@ bool isUntrustedCertificateError(DioException error) {
 /// ```
 String friendlyApiMessage(
   Object? error, {
-  String fallback = 'An unexpected error occurred.',
+  String? fallback,
+  AppLocalizations? strings,
 }) {
+  final l10n = strings ?? deviceStrings();
+  fallback ??= l10n.apiUnexpected;
   // Debug-only breadcrumb: keep the real error visible to developers without
   // ever leaking it into the release UI. assert(...) is stripped in release.
   assert(() {
@@ -54,29 +55,28 @@ String friendlyApiMessage(
     return true;
   }());
   if (error is DioException) {
-    if (isUntrustedCertificateError(error)) return kUntrustedCertificateMessage;
+    if (isUntrustedCertificateError(error)) return l10n.apiCertificate;
     // A HandshakeException that isn't a trust failure (e.g. the port speaks
     // plain HTTP and returns WRONG_VERSION_NUMBER) still needs its own
     // message — it also arrives as type: unknown with no message.
     if (error.error is HandshakeException) {
-      return 'Could not establish a secure connection to the server.';
+      return l10n.apiSecureConnection;
     }
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        return 'The server took too long to respond. '
-            'Check your connection and try again.';
+        return l10n.apiTimeout;
       case DioExceptionType.connectionError:
-        return 'Could not reach the server. Check your connection.';
+        return l10n.apiUnreachable;
       case DioExceptionType.badCertificate:
-        return kUntrustedCertificateMessage;
+        return l10n.apiCertificate;
       case DioExceptionType.cancel:
         // Callers that cancel intentionally (navigation, a superseded request)
         // should not render this — it's only meaningful for an unexpected cancel.
-        return 'The request was cancelled.';
+        return l10n.apiCancelled;
       case DioExceptionType.badResponse:
-        return _messageForStatus(error.response?.statusCode, fallback);
+        return _messageForStatus(error.response?.statusCode, fallback, l10n);
       case DioExceptionType.unknown:
         return fallback;
     }
@@ -84,24 +84,24 @@ String friendlyApiMessage(
   return fallback;
 }
 
-String _messageForStatus(int? status, String fallback) {
+String _messageForStatus(int? status, String fallback, AppLocalizations l10n) {
   if (status == null) return fallback;
   if (status == 400 || status == 422) {
-    return 'The server rejected the request.';
+    return l10n.apiRejected;
   }
   if (status == 401 || status == 403) {
-    return 'Your session has expired. Please sign in again.';
+    return l10n.apiExpired;
   }
-  if (status == 404) return 'That item could not be found.';
+  if (status == 404) return l10n.apiMissing;
   if (status == 409) {
-    return 'This conflicts with the current state — it may have changed.';
+    return l10n.apiConflict;
   }
-  if (status == 413) return 'The file is too large for the server.';
+  if (status == 413) return l10n.apiTooLarge;
   if (status == 429) {
-    return 'Too many requests. Please wait a moment and try again.';
+    return l10n.apiRateLimit;
   }
   if (status >= 500 && status < 600) {
-    return 'The server had a problem. Please try again.';
+    return l10n.apiServer;
   }
   return fallback;
 }
