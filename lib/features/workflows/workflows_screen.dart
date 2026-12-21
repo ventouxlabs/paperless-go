@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,9 +16,7 @@ class WorkflowsScreen extends ConsumerWidget {
     final workflowsAsync = ref.watch(workflowsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Workflows'),
-      ),
+      appBar: AppBar(title: Text(context.l10n.settingsWorkflows)),
       body: workflowsAsync.when(
         loading: () => const WorkflowsSkeleton(),
         error: (err, _) => Center(
@@ -26,21 +25,26 @@ class WorkflowsScreen extends ConsumerWidget {
             children: [
               const Icon(Icons.error_outline, size: 48),
               const SizedBox(height: 16),
-              Text('Failed to load\n${friendlyApiMessage(err)}', textAlign: TextAlign.center),
+              Text(
+                context.l10n.workflowOrTemplateLoadError(
+                  friendlyApiMessage(err),
+                ),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 16),
               FilledButton.tonal(
                 onPressed: () => ref.invalidate(workflowsProvider),
-                child: const Text('Retry'),
+                child: Text(context.l10n.commonRetry),
               ),
             ],
           ),
         ),
         data: (workflows) {
           if (workflows.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.route_outlined,
-              title: 'No workflows configured',
-              description: 'Workflows are created in the Paperless-ngx web UI',
+              title: context.l10n.workflowNoWorkflowsConfigured,
+              description: context.l10n.workflowEmptyHint,
             );
           }
           return RefreshIndicator(
@@ -52,8 +56,7 @@ class WorkflowsScreen extends ConsumerWidget {
                 return ListTile(
                   title: Text(workflow.name),
                   subtitle: Text(
-                    '${workflow.triggers.length} trigger${workflow.triggers.length == 1 ? '' : 's'} · '
-                    '${workflow.actions.length} action${workflow.actions.length == 1 ? '' : 's'}',
+                    '${context.l10n.workflowTriggersCount(workflow.triggers.length)} · ${context.l10n.workflowActionsCount(workflow.actions.length)}',
                   ),
                   trailing: Switch(
                     value: workflow.enabled,
@@ -65,7 +68,13 @@ class WorkflowsScreen extends ConsumerWidget {
                       } catch (e) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Failed to update workflow: ${friendlyApiMessage(e)}')),
+                            SnackBar(
+                              content: Text(
+                                context.l10n.workflowUpdateError(
+                                  friendlyApiMessage(e),
+                                ),
+                              ),
+                            ),
                           );
                         }
                       }

@@ -1610,4 +1610,254 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customFieldsSelect => 'Select';
+
+  @override
+  String get templateNoTemplatesYet => 'No templates yet';
+
+  @override
+  String get templateEmptyHint =>
+      'Tap + to create one, or use \"Save as template\" on the upload screen';
+
+  @override
+  String get templateCorrespondentSet => 'Correspondent set';
+
+  @override
+  String get templateDocTypeSet => 'Doc type set';
+
+  @override
+  String get templateStoragePathSet => 'Storage path set';
+
+  @override
+  String get templateNoMetadata => 'No metadata';
+
+  @override
+  String get templateCreateTitle => 'Create Template';
+
+  @override
+  String get templateNameHint => 'e.g. Invoice, Bank Statement';
+
+  @override
+  String get templateCreated => 'Template created';
+
+  @override
+  String get templateRenameTitle => 'Rename Template';
+
+  @override
+  String get templateRenamed => 'Template renamed';
+
+  @override
+  String get templateDeleteTitle => 'Delete Template?';
+
+  @override
+  String get templateDeleted => 'Template deleted';
+
+  @override
+  String get workflowTitle => 'Workflow';
+
+  @override
+  String get workflowNotFound => 'Workflow not found';
+
+  @override
+  String get workflowStatus => 'Status: ';
+
+  @override
+  String get workflowEnabled => 'Enabled';
+
+  @override
+  String get workflowDisabled => 'Disabled';
+
+  @override
+  String get workflowTriggers => 'Triggers';
+
+  @override
+  String get workflowNoTriggers => 'No triggers';
+
+  @override
+  String get workflowActions => 'Actions';
+
+  @override
+  String get workflowNoActions => 'No actions';
+
+  @override
+  String get workflowDeleteTitle => 'Delete Workflow?';
+
+  @override
+  String get workflowDeleted => 'Workflow deleted';
+
+  @override
+  String get workflowType => 'Type';
+
+  @override
+  String get workflowSources => 'Sources';
+
+  @override
+  String get workflowMatch => 'Match';
+
+  @override
+  String get workflowAlgorithm => 'Algorithm';
+
+  @override
+  String get workflowCaseInsensitive => 'Case insensitive';
+
+  @override
+  String get workflowYes => 'Yes';
+
+  @override
+  String get workflowFilenameFilter => 'Filename filter';
+
+  @override
+  String get workflowPathFilter => 'Path filter';
+
+  @override
+  String get workflowFilterTags => 'Filter tags';
+
+  @override
+  String get workflowFilterCorrespondent => 'Filter correspondent';
+
+  @override
+  String get workflowFilterDocType => 'Filter doc type';
+
+  @override
+  String get workflowAssignTitle => 'Assign title';
+
+  @override
+  String get workflowAssignTags => 'Assign tags';
+
+  @override
+  String get workflowAssignCorrespondent => 'Assign correspondent';
+
+  @override
+  String get workflowAssignDocType => 'Assign doc type';
+
+  @override
+  String get workflowAssignStoragePath => 'Assign storage path';
+
+  @override
+  String get workflowNoWorkflowsConfigured => 'No workflows configured';
+
+  @override
+  String get workflowEmptyHint =>
+      'Workflows are created in the Paperless-ngx web UI';
+
+  @override
+  String get workflowConsumption => 'Consumption';
+
+  @override
+  String get workflowDocumentAdded => 'Document Added';
+
+  @override
+  String get workflowDocumentUpdated => 'Document Updated';
+
+  @override
+  String get workflowRemoval => 'Removal';
+
+  @override
+  String get workflowScheduled => 'Scheduled';
+
+  @override
+  String get workflowUnknown => 'Unknown';
+
+  @override
+  String get workflowAssignment => 'Assignment';
+
+  @override
+  String get workflowEmail => 'Email';
+
+  @override
+  String get workflowConsumeFolder => 'Consume Folder';
+
+  @override
+  String get workflowApiUpload => 'API Upload';
+
+  @override
+  String get workflowMailFetch => 'Mail Fetch';
+
+  @override
+  String get workflowNone => 'None';
+
+  @override
+  String get workflowAnyWord => 'Any word';
+
+  @override
+  String get workflowAllWords => 'All words';
+
+  @override
+  String get workflowExactMatch => 'Exact match';
+
+  @override
+  String get workflowRegex => 'RegEx';
+
+  @override
+  String get workflowFuzzy => 'Fuzzy';
+
+  @override
+  String get workflowAuto => 'Auto';
+
+  @override
+  String workflowOrTemplateLoadError(String error) {
+    return 'Failed to load\n$error';
+  }
+
+  @override
+  String workflowOrTemplateConfirmDelete(String name) {
+    return 'Delete \"$name\"? This cannot be undone.';
+  }
+
+  @override
+  String templateTags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tags',
+      one: '1 tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String workflowTriggersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count triggers',
+      one: '1 trigger',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String workflowActionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions',
+      one: '1 action',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String templateCreateError(String error) {
+    return 'Failed to create: $error';
+  }
+
+  @override
+  String templateRenameError(String error) {
+    return 'Failed to rename: $error';
+  }
+
+  @override
+  String templateDeleteError(String error) {
+    return 'Failed to delete: $error';
+  }
+
+  @override
+  String workflowDeleteError(String error) {
+    return 'Failed to delete workflow: $error';
+  }
+
+  @override
+  String workflowUpdateError(String error) {
+    return 'Failed to update workflow: $error';
+  }
 }

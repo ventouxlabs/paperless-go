@@ -1638,4 +1638,254 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get customFieldsSelect => 'Liste de choix';
+
+  @override
+  String get templateNoTemplatesYet => 'Aucun modèle';
+
+  @override
+  String get templateEmptyHint =>
+      'Appuyez sur + pour créer un modèle ou sur « Enregistrer comme modèle » lors d’un envoi.';
+
+  @override
+  String get templateCorrespondentSet => 'Correspondant défini';
+
+  @override
+  String get templateDocTypeSet => 'Type de document défini';
+
+  @override
+  String get templateStoragePathSet => 'Chemin de stockage défini';
+
+  @override
+  String get templateNoMetadata => 'Aucune métadonnée';
+
+  @override
+  String get templateCreateTitle => 'Créer un modèle';
+
+  @override
+  String get templateNameHint => 'Ex. Facture, relevé bancaire';
+
+  @override
+  String get templateCreated => 'Modèle créé';
+
+  @override
+  String get templateRenameTitle => 'Renommer le modèle';
+
+  @override
+  String get templateRenamed => 'Modèle renommé';
+
+  @override
+  String get templateDeleteTitle => 'Supprimer le modèle ?';
+
+  @override
+  String get templateDeleted => 'Modèle supprimé';
+
+  @override
+  String get workflowTitle => 'Workflow';
+
+  @override
+  String get workflowNotFound => 'Workflow introuvable';
+
+  @override
+  String get workflowStatus => 'État : ';
+
+  @override
+  String get workflowEnabled => 'Activé';
+
+  @override
+  String get workflowDisabled => 'Désactivé';
+
+  @override
+  String get workflowTriggers => 'Déclencheurs';
+
+  @override
+  String get workflowNoTriggers => 'Aucun déclencheur';
+
+  @override
+  String get workflowActions => 'Actions';
+
+  @override
+  String get workflowNoActions => 'Aucune action';
+
+  @override
+  String get workflowDeleteTitle => 'Supprimer le workflow ?';
+
+  @override
+  String get workflowDeleted => 'Workflow supprimé';
+
+  @override
+  String get workflowType => 'Type';
+
+  @override
+  String get workflowSources => 'Sources';
+
+  @override
+  String get workflowMatch => 'Correspondance';
+
+  @override
+  String get workflowAlgorithm => 'Algorithme';
+
+  @override
+  String get workflowCaseInsensitive => 'Ignorer la casse';
+
+  @override
+  String get workflowYes => 'Oui';
+
+  @override
+  String get workflowFilenameFilter => 'Filtre sur le nom de fichier';
+
+  @override
+  String get workflowPathFilter => 'Filtre sur le chemin';
+
+  @override
+  String get workflowFilterTags => 'Filtrer les étiquettes';
+
+  @override
+  String get workflowFilterCorrespondent => 'Filtrer le correspondant';
+
+  @override
+  String get workflowFilterDocType => 'Filtrer le type de document';
+
+  @override
+  String get workflowAssignTitle => 'Attribuer le titre';
+
+  @override
+  String get workflowAssignTags => 'Attribuer les étiquettes';
+
+  @override
+  String get workflowAssignCorrespondent => 'Attribuer le correspondant';
+
+  @override
+  String get workflowAssignDocType => 'Attribuer le type de document';
+
+  @override
+  String get workflowAssignStoragePath => 'Attribuer le chemin de stockage';
+
+  @override
+  String get workflowNoWorkflowsConfigured => 'Aucun workflow configuré';
+
+  @override
+  String get workflowEmptyHint =>
+      'Créez vos workflows dans l’interface web de Paperless-ngx.';
+
+  @override
+  String get workflowConsumption => 'Importation';
+
+  @override
+  String get workflowDocumentAdded => 'Document ajouté';
+
+  @override
+  String get workflowDocumentUpdated => 'Document modifié';
+
+  @override
+  String get workflowRemoval => 'Suppression';
+
+  @override
+  String get workflowScheduled => 'Planifié';
+
+  @override
+  String get workflowUnknown => 'Inconnu';
+
+  @override
+  String get workflowAssignment => 'Attribution';
+
+  @override
+  String get workflowEmail => 'E-mail';
+
+  @override
+  String get workflowConsumeFolder => 'Dossier d’importation';
+
+  @override
+  String get workflowApiUpload => 'Envoi par API';
+
+  @override
+  String get workflowMailFetch => 'Récupération des e-mails';
+
+  @override
+  String get workflowNone => 'Aucun';
+
+  @override
+  String get workflowAnyWord => 'Un mot au choix';
+
+  @override
+  String get workflowAllWords => 'Tous les mots';
+
+  @override
+  String get workflowExactMatch => 'Correspondance exacte';
+
+  @override
+  String get workflowRegex => 'Expression régulière';
+
+  @override
+  String get workflowFuzzy => 'Approximatif';
+
+  @override
+  String get workflowAuto => 'Automatique';
+
+  @override
+  String workflowOrTemplateLoadError(String error) {
+    return 'Échec du chargement\n$error';
+  }
+
+  @override
+  String workflowOrTemplateConfirmDelete(String name) {
+    return 'Supprimer « $name » ? Cette action est irréversible.';
+  }
+
+  @override
+  String templateTags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count étiquettes',
+      one: '1 étiquette',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String workflowTriggersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count déclencheurs',
+      one: '1 déclencheur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String workflowActionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions',
+      one: '1 action',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String templateCreateError(String error) {
+    return 'Échec de la création : $error';
+  }
+
+  @override
+  String templateRenameError(String error) {
+    return 'Échec de la modification du nom : $error';
+  }
+
+  @override
+  String templateDeleteError(String error) {
+    return 'Échec de la suppression : $error';
+  }
+
+  @override
+  String workflowDeleteError(String error) {
+    return 'Échec de la suppression du workflow : $error';
+  }
+
+  @override
+  String workflowUpdateError(String error) {
+    return 'Échec de la mise à jour du workflow : $error';
+  }
 }
