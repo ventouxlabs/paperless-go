@@ -7,6 +7,8 @@ import 'package:paperless_go/core/theme.dart';
 import 'package:paperless_go/features/upload_queue/queue_status_banner.dart';
 import 'package:paperless_go/features/upload_queue/upload_queue_notifier.dart';
 
+import '../helpers/localized_app.dart';
+
 class _FakeAuthenticated extends AuthState {
   @override
   Future<AuthStatus> build() async => const AuthStatus.authenticated(
@@ -41,7 +43,7 @@ void main() {
           pendingUploadsProvider.overrideWith((ref) => Stream.value(rows)),
           authStateProvider.overrideWith(_FakeAuthenticated.new),
         ],
-        child: MaterialApp(
+        child: localizedApp(
           theme: AppTheme.light(),
           home: const Scaffold(body: QueueStatusBanner()),
         ),

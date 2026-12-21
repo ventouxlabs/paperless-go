@@ -841,6 +841,1194 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications about document upload status'**
   String get uploadStatusChannelDescription;
+
+  /// Button after a list fails to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// Delete the selected item.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDelete;
+
+  /// Open Android sharing options.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get commonShare;
+
+  /// Save a file to Android storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to folder'**
+  String get commonSaveToFolder;
+
+  /// Clear active filters or search text.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get commonClear;
+
+  /// Open document search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get commonSearch;
+
+  /// Document metadata heading or button.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get commonDetails;
+
+  /// Document correspondent field.
+  ///
+  /// In en, this message translates to:
+  /// **'Correspondent'**
+  String get commonCorrespondent;
+
+  /// Document classification field.
+  ///
+  /// In en, this message translates to:
+  /// **'Document Type'**
+  String get commonDocumentType;
+
+  /// Document tags field.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get commonTags;
+
+  /// Safe title replacing private document metadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked document'**
+  String get commonLockedDocument;
+
+  /// Tag filter placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tags...'**
+  String get commonSearchTags;
+
+  /// Update error with server message.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update: {error}'**
+  String commonFailedUpdate(String error);
+
+  /// Deletion error with server message.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete: {error}'**
+  String commonFailedDelete(String error);
+
+  /// Saving error with server message.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save: {error}'**
+  String commonFailedSave(String error);
+
+  /// List of files that failed to download.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to download: {names}'**
+  String commonFailedDownload(String names);
+
+  /// Paginated list error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load more: {error}'**
+  String commonFailedLoadMore(String error);
+
+  /// Count of selected documents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 selected} other{{count} selected}}'**
+  String commonSelected(int count);
+
+  /// Unknown app route.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get navNotFound;
+
+  /// Return to the default screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Go home'**
+  String get navHome;
+
+  /// Invalid workflow link.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid workflow ID'**
+  String get navWorkflowId;
+
+  /// Missing annotation data.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get navNoData;
+
+  /// Invalid similar-document link.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid ID'**
+  String get navInvalidId;
+
+  /// Missing scan preview images.
+  ///
+  /// In en, this message translates to:
+  /// **'No images provided'**
+  String get navNoImages;
+
+  /// Missing upload data.
+  ///
+  /// In en, this message translates to:
+  /// **'No upload data provided'**
+  String get navNoUpload;
+
+  /// Invalid document link.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid document ID'**
+  String get navDocumentId;
+
+  /// Fallback title in document chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Document {id}'**
+  String navDocument(int id);
+
+  /// Offline banner.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get navOffline;
+
+  /// Document list tab and heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get navLibrary;
+
+  /// Inbox navigation tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get navInbox;
+
+  /// Accessibility label for the scan button.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get navScan;
+
+  /// AI chat navigation tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get navChat;
+
+  /// Biometric export prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to export locked document'**
+  String get libraryExportReason;
+
+  /// Biometric merge prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to merge locked document'**
+  String get libraryMergeReason;
+
+  /// Export denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication required to export a locked document'**
+  String get libraryExportRequired;
+
+  /// Merge denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication required to merge a locked document'**
+  String get libraryMergeRequired;
+
+  /// Sharing error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to share: {error}'**
+  String libraryShareFailed(String error);
+
+  /// Enter selection mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get librarySelect;
+
+  /// Library document count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No documents} one{1 document} other{{count} documents}}'**
+  String libraryCount(int count);
+
+  /// Exit selection mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel selection'**
+  String get libraryCancelSelection;
+
+  /// Document list error heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load documents'**
+  String get libraryLoadFailed;
+
+  /// Fallback server error detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load documents.'**
+  String get libraryLoadError;
+
+  /// Confirm bulk share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share documents?'**
+  String get libraryShareTitle;
+
+  /// Download before sharing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Sharing this document requires downloading it. Continue?} other{Sharing {count} documents requires downloading them all. Continue?}}'**
+  String libraryShareConfirm(int count);
+
+  /// Confirm bulk save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save documents?'**
+  String get librarySaveTitle;
+
+  /// Download before saving.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Saving this document requires downloading it. Continue?} other{Saving {count} documents requires downloading them all. Continue?}}'**
+  String librarySaveConfirm(int count);
+
+  /// Search entry in library.
+  ///
+  /// In en, this message translates to:
+  /// **'Search documents'**
+  String get librarySearch;
+
+  /// Open filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get libraryFilter;
+
+  /// Stamp on filtered empty list.
+  ///
+  /// In en, this message translates to:
+  /// **'NO MATCHES'**
+  String get libraryNoMatchesStamp;
+
+  /// Stamp on empty library.
+  ///
+  /// In en, this message translates to:
+  /// **'EMPTY'**
+  String get libraryEmptyStamp;
+
+  /// Filtered list heading.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents found'**
+  String get libraryNoMatches;
+
+  /// Empty library heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get libraryEmpty;
+
+  /// Empty filtered list guidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Try adjusting your filters'**
+  String get libraryAdjustFilters;
+
+  /// Empty library guidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a document to get started'**
+  String get libraryUploadFirst;
+
+  /// Reset document list.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get libraryClearFilters;
+
+  /// Fallback spoken document title.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled document'**
+  String get libraryUntitled;
+
+  /// Accessibility hint for a document card.
+  ///
+  /// In en, this message translates to:
+  /// **'Open document'**
+  String get libraryOpen;
+
+  /// Accessibility hint for long press.
+  ///
+  /// In en, this message translates to:
+  /// **'Show actions'**
+  String get libraryActions;
+
+  /// Document creation sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get filterNewest;
+
+  /// Document creation sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get filterOldest;
+
+  /// Sort by date added.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get filterAdded;
+
+  /// Sort by ascending title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title A-Z'**
+  String get filterTitleAsc;
+
+  /// Sort by descending title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title Z-A'**
+  String get filterTitleDesc;
+
+  /// Sort by archive serial number.
+  ///
+  /// In en, this message translates to:
+  /// **'ASN'**
+  String get filterAsn;
+
+  /// Document filter sheet heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filterTitle;
+
+  /// Remove all filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get filterClear;
+
+  /// Sort order selector.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get filterSort;
+
+  /// Could not load filter choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load'**
+  String get filterFailed;
+
+  /// Creation date range.
+  ///
+  /// In en, this message translates to:
+  /// **'Created Date'**
+  String get filterCreated;
+
+  /// Start of date range.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get filterFrom;
+
+  /// End of date range.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get filterTo;
+
+  /// Confirm filter changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Filters'**
+  String get filterApply;
+
+  /// Date chooser accessibility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date'**
+  String get filterDate;
+
+  /// Unrestricted date boundary.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get filterAny;
+
+  /// Create a saved filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as view'**
+  String get viewSave;
+
+  /// Saved view name field.
+  ///
+  /// In en, this message translates to:
+  /// **'View name'**
+  String get viewName;
+
+  /// Example saved view name.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Invoices 2024'**
+  String get viewHint;
+
+  /// Saved view visibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in sidebar'**
+  String get viewSidebar;
+
+  /// Saved view visibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on dashboard'**
+  String get viewDashboard;
+
+  /// Saved view confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" saved'**
+  String viewSaved(String name);
+
+  /// Saved view error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save view: {error}'**
+  String viewSaveFailed(String error);
+
+  /// Rename a saved view.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get viewRename;
+
+  /// Delete saved view title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete view?'**
+  String get viewDelete;
+
+  /// Delete saved view warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? This cannot be undone.'**
+  String viewDeleteConfirm(String name);
+
+  /// Deleted saved view confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" deleted'**
+  String viewDeleted(String name);
+
+  /// Saved view rename dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename view'**
+  String get viewRenameTitle;
+
+  /// Field for new view name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get viewNewName;
+
+  /// Renamed saved view confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed to \"{name}\"'**
+  String viewRenamed(String name);
+
+  /// Saved view rename error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to rename: {error}'**
+  String viewRenameFailed(String error);
+
+  /// Inbox screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get inboxTitle;
+
+  /// Unfiled document count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{All caught up} one{1 to sort} other{{count} to sort}}'**
+  String inboxCount(int count);
+
+  /// Fallback inbox error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load inbox.'**
+  String get inboxLoadError;
+
+  /// Biometric opening prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to open locked document'**
+  String get inboxUnlock;
+
+  /// Cannot open locked document.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication required for locked documents'**
+  String get inboxUnlockRequired;
+
+  /// Filed document confirmation with masked title when locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Filed \"{title}\"'**
+  String inboxFiled(String title);
+
+  /// Undo filing.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get inboxUndo;
+
+  /// Filing error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to file: {error}'**
+  String inboxFileFailed(String error);
+
+  /// Edit document metadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get inboxEdit;
+
+  /// Accept suggestions and file.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get inboxAccept;
+
+  /// Loading document suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading document…'**
+  String get inboxReading;
+
+  /// Accept files the document unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'No suggestions — accept just files it'**
+  String get inboxNoSuggestions;
+
+  /// File without applying edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from inbox without changes'**
+  String get inboxRemove;
+
+  /// Metadata updated.
+  ///
+  /// In en, this message translates to:
+  /// **'Document updated'**
+  String get inboxUpdated;
+
+  /// Could not remove from inbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to remove: {error}'**
+  String inboxRemoveFailed(String error);
+
+  /// Empty inbox stamp.
+  ///
+  /// In en, this message translates to:
+  /// **'ALL CAUGHT UP'**
+  String get inboxStamp;
+
+  /// Empty inbox heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to sort'**
+  String get inboxEmpty;
+
+  /// Empty inbox hint.
+  ///
+  /// In en, this message translates to:
+  /// **'New documents land here first.'**
+  String get inboxHint;
+
+  /// Start scanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan something'**
+  String get inboxScan;
+
+  /// Inbox error heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load inbox'**
+  String get inboxLoadFailed;
+
+  /// Full text search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search documents…'**
+  String get searchHint;
+
+  /// Empty search results.
+  ///
+  /// In en, this message translates to:
+  /// **'No results for \"{query}\"'**
+  String searchEmpty(String query);
+
+  /// Empty search guidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your spelling or try different keywords'**
+  String get searchTryAgain;
+
+  /// Search result count for the typed query.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 result} other{{count} results}} for \"{query}\"'**
+  String searchResults(int count, String query);
+
+  /// Search request error.
+  ///
+  /// In en, this message translates to:
+  /// **'Search failed: {error}'**
+  String searchFailed(String error);
+
+  /// Idle search heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your documents'**
+  String get searchTitle;
+
+  /// Idle search guidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-text search across all documents'**
+  String get searchDescription;
+
+  /// Similar results title.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar Documents'**
+  String get searchSimilar;
+
+  /// Similarity search error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to find similar documents'**
+  String get searchSimilarFailed;
+
+  /// No similar documents available.
+  ///
+  /// In en, this message translates to:
+  /// **'No similar documents found'**
+  String get searchSimilarEmpty;
+
+  /// Empty similarity results hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in your library resembles this document yet.'**
+  String get searchSimilarHint;
+
+  /// Deletion date unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get trashDeleted;
+
+  /// Deletion date in local time.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {date}'**
+  String trashDeletedOn(String date);
+
+  /// Restore toolbar action.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore selected'**
+  String get trashRestoreSelected;
+
+  /// Irreversible deletion action.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get trashPermanent;
+
+  /// Trash screen heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  String get trashTitle;
+
+  /// Trash error heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load trash'**
+  String get trashLoadFailed;
+
+  /// Empty trash heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash is empty'**
+  String get trashEmptyTitle;
+
+  /// Empty trash hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted documents will appear here'**
+  String get trashEmptyHint;
+
+  /// Restore a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get trashRestore;
+
+  /// Restored document count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 document restored} other{{count} documents restored}}'**
+  String trashRestored(int count);
+
+  /// Trash restore error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to restore documents: {error}'**
+  String trashRestoreFailed(String error);
+
+  /// Irreversible delete dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently?'**
+  String get trashConfirmTitle;
+
+  /// Permanent deletion warning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Permanently delete 1 document?} other{Permanently delete {count} documents?}} This cannot be undone.'**
+  String trashConfirm(int count);
+
+  /// Permanent deletion confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 document permanently deleted} other{{count} documents permanently deleted}}'**
+  String trashRemoved(int count);
+
+  /// Permanent deletion error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete documents: {error}'**
+  String trashFailed(String error);
+
+  /// Unset optional metadata field.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get metadataNone;
+
+  /// Document storage path field.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage Path'**
+  String get metadataStorage;
+
+  /// Document date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get metadataDate;
+
+  /// Date inferred by the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-detect'**
+  String get metadataAuto;
+
+  /// Error loading available tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load tags'**
+  String get metadataTagsError;
+
+  /// Filter available tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tags to add…'**
+  String get metadataSearchTags;
+
+  /// No assigned tags.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags selected'**
+  String get metadataNoTags;
+
+  /// Suggested metadata indicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get metadataSuggested;
+
+  /// Exit bulk action mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get bulkClear;
+
+  /// Edit selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit metadata'**
+  String get bulkEdit;
+
+  /// Bulk menu.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get bulkMore;
+
+  /// Remove tags from selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tags'**
+  String get bulkRemoveTags;
+
+  /// Set storage for selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Set storage path'**
+  String get bulkSetStorage;
+
+  /// Merge selected documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get bulkMerge;
+
+  /// Rotate selected documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get bulkRotate;
+
+  /// Repeat text recognition.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-run OCR'**
+  String get bulkOcr;
+
+  /// Selection metadata heading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Editing 1 document} other{Editing {count} documents}}'**
+  String bulkEditing(int count);
+
+  /// Failed field within a list of errors.
+  ///
+  /// In en, this message translates to:
+  /// **'correspondent ({error})'**
+  String bulkCorrespondentError(String error);
+
+  /// Failed field within a list of errors.
+  ///
+  /// In en, this message translates to:
+  /// **'document type ({error})'**
+  String bulkTypeError(String error);
+
+  /// Failed field within a list of errors.
+  ///
+  /// In en, this message translates to:
+  /// **'tags ({error})'**
+  String bulkTagError(String error);
+
+  /// Updated selection count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 document updated} other{{count} documents updated}}'**
+  String bulkUpdated(int count);
+
+  /// Bulk tag removal title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Tags'**
+  String get bulkTagsTitle;
+
+  /// Button with selected tag count.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ({count})'**
+  String bulkRemove(int count);
+
+  /// Tag removal result.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Tags removed from 1 document} other{Tags removed from {count} documents}}'**
+  String bulkTagsRemoved(int count);
+
+  /// Tag removal failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to remove tags: {error}'**
+  String bulkTagsFailed(String error);
+
+  /// Bulk storage picker heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Storage Path'**
+  String get bulkStorageTitle;
+
+  /// Storage update result.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Storage path set on 1 document} other{Storage path set on {count} documents}}'**
+  String bulkStorageSet(int count);
+
+  /// Storage update error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to set storage path: {error}'**
+  String bulkStorageFailed(String error);
+
+  /// Merge warning title.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge documents?'**
+  String get bulkMergeTitle;
+
+  /// Merge warning for at least two documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge {count} documents into one? The first selected document will be the primary.'**
+  String bulkMergeQuestion(int count);
+
+  /// Merge completion.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 document merged} other{{count} documents merged}}'**
+  String bulkMerged(int count);
+
+  /// Merge failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to merge: {error}'**
+  String bulkMergeFailed(String error);
+
+  /// Choose a rotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate documents'**
+  String get bulkRotateTitle;
+
+  /// Clockwise rotation option.
+  ///
+  /// In en, this message translates to:
+  /// **'90 degrees clockwise'**
+  String get bulkRotate90;
+
+  /// Half turn option.
+  ///
+  /// In en, this message translates to:
+  /// **'180 degrees'**
+  String get bulkRotate180;
+
+  /// Clockwise rotation option.
+  ///
+  /// In en, this message translates to:
+  /// **'270 degrees clockwise'**
+  String get bulkRotate270;
+
+  /// Rotation completion.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 document rotated} other{{count} documents rotated}}'**
+  String bulkRotated(int count);
+
+  /// Rotation failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to rotate: {error}'**
+  String bulkRotateFailed(String error);
+
+  /// Text recognition warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-run OCR?'**
+  String get bulkOcrTitle;
+
+  /// Confirm repeating OCR.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Re-run OCR on 1 document?} other{Re-run OCR on {count} documents?}} This may take a while.'**
+  String bulkOcrConfirm(int count);
+
+  /// Text recognition queued.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{OCR re-run started for 1 document} other{OCR re-run started for {count} documents}}'**
+  String bulkOcrStarted(int count);
+
+  /// Text recognition failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to re-run OCR: {error}'**
+  String bulkOcrFailed(String error);
+
+  /// Confirm soft deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to trash?'**
+  String get bulkTrashTitle;
+
+  /// Soft delete warning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Move 1 document to trash?} other{Move {count} documents to trash?}}'**
+  String bulkTrashConfirm(int count);
+
+  /// Soft delete action.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to trash'**
+  String get bulkTrash;
+
+  /// Soft delete completion.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 document moved to trash} other{{count} documents moved to trash}}'**
+  String bulkTrashed(int count);
+
+  /// Search storage paths.
+  ///
+  /// In en, this message translates to:
+  /// **'Search...'**
+  String get bulkSearch;
+
+  /// Failed upload banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 upload never reached your server} other{{count} uploads never reached your server}}'**
+  String queueNotDelivered(int count);
+
+  /// Open the list of pending uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get queueView;
+
+  /// Open failed uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get queueReview;
+
+  /// Dismiss upload warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get queueDismiss;
+
+  /// Pending upload banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 upload not sent yet} other{{count} uploads not sent yet}}'**
+  String queuePending(int count);
+
+  /// Accessibility hint after pending count.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}. View upload queue'**
+  String queueOpen(String label);
+
+  /// First export dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a download folder'**
+  String get exportChoose;
+
+  /// Folder access lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Download folder unavailable'**
+  String get exportUnavailable;
+
+  /// Explain remembered export destination.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a folder to save files into. It will be remembered for next time.'**
+  String get exportHint;
+
+  /// Folder access recovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Access to \"{folder}\" was revoked or the folder was removed. Pick a folder again.'**
+  String exportLost(String folder);
+
+  /// Fallback to sharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Share instead'**
+  String get exportShare;
+
+  /// Show system folder picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get exportFolder;
+
+  /// Export failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save to {folder}: {error}'**
+  String exportFailed(String folder, String error);
+
+  /// Single file saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name} to {folder}'**
+  String exportSavedOne(String name, String folder);
+
+  /// Files saved to folder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 file saved} other{Saved {count} files}} to {folder}'**
+  String exportSaved(int count, String folder);
+
+  /// Partial batch result.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {count} to {folder}, {failed} failed'**
+  String exportPartial(int count, String folder, int failed);
 }
 
 class _AppLocalizationsDelegate

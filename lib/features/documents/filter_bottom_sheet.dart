@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/design_tokens.dart';
 import '../../shared/widgets/tag_chip.dart';
@@ -29,13 +30,13 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
   late DateTime? _dateTo;
   late String _ordering;
 
-  static const _sortOptions = {
-    '-created': 'Newest first',
-    'created': 'Oldest first',
-    '-added': 'Recently added',
-    'title': 'Title A-Z',
-    '-title': 'Title Z-A',
-    'archive_serial_number': 'ASN',
+  Map<String, String> get _sortOptions => {
+    '-created': context.l10n.filterNewest,
+    'created': context.l10n.filterOldest,
+    '-added': context.l10n.filterAdded,
+    'title': context.l10n.filterTitleAsc,
+    '-title': context.l10n.filterTitleDesc,
+    'archive_serial_number': context.l10n.filterAsn,
   };
 
   @override
@@ -84,7 +85,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                Text('Filters', style: Theme.of(context).textTheme.titleLarge),
+                Text(context.l10n.filterTitle, style: Theme.of(context).textTheme.titleLarge),
                 const Spacer(),
                 if (_hasFilters)
                   TextButton(
@@ -95,7 +96,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                       _dateFrom = null;
                       _dateTo = null;
                     }),
-                    child: const Text('Clear all'),
+                    child: Text(context.l10n.filterClear),
                   ),
               ],
             ),
@@ -108,7 +109,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
               padding: const EdgeInsets.all(16),
               children: [
                 // Sort
-                Text('Sort by', style: Theme.of(context).textTheme.titleSmall),
+                Text(context.l10n.filterSort, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: Spacing.sm,
@@ -125,11 +126,11 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                 const SizedBox(height: 20),
 
                 // Correspondent
-                Text('Correspondent', style: Theme.of(context).textTheme.titleSmall),
+                Text(context.l10n.commonCorrespondent, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
                 correspondentsAsync.when(
                   loading: () => const LinearProgressIndicator(),
-                  error: (_, __) => const Text('Failed to load'),
+                  error: (_, __) => Text(context.l10n.filterFailed),
                   data: (correspondents) => Wrap(
                     spacing: 8,
                     runSpacing: 4,
@@ -149,11 +150,11 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                 const SizedBox(height: 20),
 
                 // Document Type
-                Text('Document Type', style: Theme.of(context).textTheme.titleSmall),
+                Text(context.l10n.commonDocumentType, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
                 docTypesAsync.when(
                   loading: () => const LinearProgressIndicator(),
-                  error: (_, __) => const Text('Failed to load'),
+                  error: (_, __) => Text(context.l10n.filterFailed),
                   data: (docTypes) => Wrap(
                     spacing: 8,
                     runSpacing: 4,
@@ -173,11 +174,11 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                 const SizedBox(height: 20),
 
                 // Tags
-                Text('Tags', style: Theme.of(context).textTheme.titleSmall),
+                Text(context.l10n.commonTags, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
                 tagsAsync.when(
                   loading: () => const LinearProgressIndicator(),
-                  error: (_, __) => const Text('Failed to load'),
+                  error: (_, __) => Text(context.l10n.filterFailed),
                   data: (tags) => Wrap(
                     spacing: 8,
                     runSpacing: 4,
@@ -212,13 +213,13 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                 const SizedBox(height: 20),
 
                 // Date range
-                Text('Created Date', style: Theme.of(context).textTheme.titleSmall),
+                Text(context.l10n.filterCreated, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
                       child: _DatePickerField(
-                        label: 'From',
+                        label: context.l10n.filterFrom,
                         value: _dateFrom,
                         onPicked: (d) => setState(() => _dateFrom = d),
                         onClear: () => setState(() => _dateFrom = null),
@@ -227,7 +228,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _DatePickerField(
-                        label: 'To',
+                        label: context.l10n.filterTo,
                         value: _dateTo,
                         onPicked: (d) => setState(() => _dateTo = d),
                         onClear: () => setState(() => _dateTo = null),
@@ -260,7 +261,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                   ));
                   Navigator.pop(context);
                 },
-                child: const Text('Apply Filters'),
+                child: Text(context.l10n.filterApply),
               ),
             ),
           ),
@@ -298,7 +299,7 @@ class _DatePickerField extends StatelessWidget {
             : null,
       ),
       child: Semantics(
-        label: 'Pick date',
+        label: context.l10n.filterDate,
         button: true,
         child: GestureDetector(
           onTap: () async {
@@ -311,7 +312,7 @@ class _DatePickerField extends StatelessWidget {
             if (picked != null) onPicked(picked);
           },
           child: Text(
-            value != null ? DateFormat.yMd().format(value!) : 'Any',
+            value != null ? DateFormat.yMd(context.l10n.localeName).format(value!) : context.l10n.filterAny,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),

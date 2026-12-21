@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/design_tokens.dart';
 import '../../core/api/thumbnail_cache_bust.dart';
 import '../../core/thumbnail_cache.dart';
@@ -10,9 +11,6 @@ import '../../core/models/document.dart';
 import '../../core/models/document_type.dart';
 import '../../core/models/tag.dart';
 import 'tag_chip.dart';
-
-/// Placeholder shown in lists and search in place of a locked document's title.
-const String lockedDocumentTitle = 'Locked document';
 
 class DocumentCard extends StatelessWidget {
   final Document document;
@@ -62,7 +60,7 @@ class DocumentCard extends StatelessWidget {
         .whereType<Tag>()
         .toList();
 
-    final shownTitle = locked ? lockedDocumentTitle : document.title;
+    final shownTitle = locked ? context.l10n.commonLockedDocument : document.title;
     final shownTags = locked ? const <Tag>[] : docTags;
 
     final subtitle = locked
@@ -71,16 +69,16 @@ class DocumentCard extends StatelessWidget {
             if (correspondent != null) correspondent.name,
             if (docType != null) docType.name,
             if (document.created != null)
-              DateFormat.yMMMd().format(document.created!),
+              DateFormat.yMMMd(context.l10n.localeName).format(document.created!),
           ].join(' · ');
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.xs),
       child: Semantics(
-        label: shownTitle.isNotEmpty ? shownTitle : 'Untitled document',
+        label: shownTitle.isNotEmpty ? shownTitle : context.l10n.libraryUntitled,
         button: true,
-        onTapHint: 'Open document',
-        onLongPressHint: 'Show actions',
+        onTapHint: context.l10n.libraryOpen,
+        onLongPressHint: context.l10n.libraryActions,
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/design_tokens.dart';
@@ -11,7 +12,6 @@ import '../../core/models/document.dart';
 import '../../core/models/document_type.dart';
 import '../../core/services/biometric_service.dart';
 import '../../core/services/document_lock_service.dart';
-import '../../shared/widgets/document_card.dart' show lockedDocumentTitle;
 import '../../shared/widgets/metadata_dropdown.dart';
 import '../../shared/widgets/stamp_chip.dart';
 import '../scanner/processing/metadata_matcher.dart';
@@ -37,7 +37,7 @@ class InboxScreen extends ConsumerWidget {
       if (error != null && error != prev?.valueOrNull?.loadMoreError) {
         if (context.mounted) {
           ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(error)));
+              .showSnackBar(SnackBar(content: Text(context.l10n.commonFailedLoadMore(error))));
         }
       }
     });
@@ -58,14 +58,12 @@ class InboxScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Inbox',
+                        Text(context.l10n.inboxTitle,
                             style: Theme.of(context).textTheme.headlineMedium),
                         Text(
                           switch (inboxState.valueOrNull?.totalCount) {
                             null => ' ',
-                            0 => 'All caught up',
-                            1 => '1 to sort',
-                            final n => '$n to sort',
+                            final n => context.l10n.inboxCount(n),
                           },
                           style: Theme.of(context)
                               .textTheme
@@ -77,13 +75,13 @@ class InboxScreen extends ConsumerWidget {
                   ),
                   IconButton(
                     icon: const Icon(Icons.search),
-                    tooltip: 'Search',
+                    tooltip: context.l10n.commonSearch,
                     iconSize: 26,
                     onPressed: () => context.push('/search'),
                   ),
                   IconButton(
                     icon: const Icon(Icons.settings_outlined),
-                    tooltip: 'Settings',
+                    tooltip: context.l10n.settingsTitle,
                     iconSize: 26,
                     onPressed: () => context.push('/settings'),
                   ),
@@ -95,7 +93,7 @@ class InboxScreen extends ConsumerWidget {
                 loading: () => const _StackSkeleton(),
                 error: (err, _) => _ErrorPanel(
                   message:
-                      friendlyApiMessage(err, fallback: 'Failed to load inbox.'),
+                      friendlyApiMessage(err, fallback: context.l10n.inboxLoadError),
                   onRetry: () => ref.invalidate(inboxNotifierProvider),
                 ),
                 data: (inbox) => inbox.documents.isEmpty
@@ -217,10 +215,10 @@ class _CardStackState extends ConsumerState<_CardStack>
     final messenger = ScaffoldMessenger.of(context);
     final ok = await ref
         .read(biometricServiceProvider)
-        .authenticate(reason: 'Authenticate to open locked document');
+        .authenticate(reason: context.l10n.inboxUnlock);
     if (!ok && mounted) {
-      messenger.showSnackBar(const SnackBar(
-        content: Text('Authentication required for locked documents'),
+      messenger.showSnackBar(SnackBar(
+        content: Text(context.l10n.inboxUnlockRequired),
       ));
     }
     return ok && mounted && widget.documents.any((d) => d.id == doc.id);
@@ -265,7 +263,7 @@ class _CardStackState extends ConsumerState<_CardStack>
 
     final notifier = ref.read(inboxNotifierProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
-    final shownTitle = locked ? lockedDocumentTitle : doc.title;
+    final shownTitle = locked ? context.l10n.commonLockedDocument : doc.title;
     try {
       final suggestions = locked
           ? await _loadSuggestions(doc)
@@ -279,14 +277,14 @@ class _CardStackState extends ConsumerState<_CardStack>
       });
       if (previous != null) {
         messenger.showSnackBar(SnackBar(
-          content: Text('Filed "$shownTitle"'),
+          content: Text(context.l10n.inboxFiled(shownTitle)),
           // Flutter defaults an action-bearing SnackBar to persist: true
           // (snack_bar.dart: `persist = persist ?? action != null`) — without
           // this, the auto-dismiss timer fires but early-returns before
           // hiding it, and never re-arms, so it stays pinned indefinitely.
           persist: false,
           action: SnackBarAction(
-            label: 'Undo',
+            label: context.l10n.inboxUndo,
             onPressed: () => notifier.undoAccept(doc.id, previous),
           ),
         ));
@@ -298,7 +296,7 @@ class _CardStackState extends ConsumerState<_CardStack>
         _busy = false;
       });
       messenger.showSnackBar(SnackBar(
-        content: Text('Failed to file: ${friendlyApiMessage(e)}'),
+        content: Text(context.l10n.inboxFileFailed(friendlyApiMessage(e))),
       ));
     }
   }
@@ -406,7 +404,7 @@ class _InboxCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      locked ? lockedDocumentTitle : document.title,
+                      locked ? context.l10n.commonLockedDocument : document.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium,
@@ -434,18 +432,18 @@ class _InboxCard extends ConsumerWidget {
                         onPressed: onEdit,
                         icon: Icon(Icons.edit_outlined,
                             size: 18, color: tokens.stamp),
-                        label: const Text('Edit'),
+                        label: Text(context.l10n.inboxEdit),
                       ),
                       TextButton.icon(
                         onPressed: onTap,
                         icon: const Icon(Icons.description_outlined, size: 18),
-                        label: const Text('Details'),
+                        label: Text(context.l10n.commonDetails),
                       ),
                       Expanded(
                         child: FilledButton.icon(
                           onPressed: onAccept,
                           icon: const Icon(Icons.check, size: 18),
-                          label: const Text('Accept'),
+                          label: Text(context.l10n.inboxAccept),
                         ),
                       ),
                     ],
@@ -478,7 +476,7 @@ class _SuggestionChips extends ConsumerWidget {
       child: suggestionsAsync.when(
         loading: () => Align(
           alignment: Alignment.centerLeft,
-          child: Text('Reading document…',
+          child: Text(context.l10n.inboxReading,
               style: Theme.of(context)
                   .textTheme
                   .bodySmall
@@ -508,7 +506,7 @@ class _SuggestionChips extends ConsumerWidget {
           if (chips.isEmpty) {
             return Align(
               alignment: Alignment.centerLeft,
-              child: Text('No suggestions — accept just files it',
+              child: Text(context.l10n.inboxNoSuggestions,
                   style: Theme.of(context)
                       .textTheme
                       .bodySmall
@@ -566,14 +564,14 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
         children: [
           Text(
               ref.watch(lockedDocumentIdsProvider).isLocked(widget.document.id)
-                  ? lockedDocumentTitle
+                  ? context.l10n.commonLockedDocument
                   : widget.document.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: Spacing.lg),
           MetadataDropdown<Correspondent>(
-            label: 'Correspondent',
+            label: context.l10n.commonCorrespondent,
             value: correspondents[_correspondentId],
             items: correspondents.values.toList(),
             displayName: (c) => c.name,
@@ -581,7 +579,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
           ),
           const SizedBox(height: Spacing.md),
           MetadataDropdown<DocumentType>(
-            label: 'Document Type',
+            label: context.l10n.commonDocumentType,
             value: docTypes[_documentTypeId],
             items: docTypes.values.toList(),
             displayName: (dt) => dt.name,
@@ -596,12 +594,12 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
                     width: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Save'),
+                : Text(context.l10n.commonSave),
           ),
           TextButton.icon(
             onPressed: _saving ? null : _removeFromInbox,
             icon: const Icon(Icons.done_all, size: 18),
-            label: const Text('Remove from inbox without changes'),
+            label: Text(context.l10n.inboxRemove),
           ),
         ],
       ),
@@ -620,13 +618,13 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
       if (mounted) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Document updated')),
+          SnackBar(content: Text(context.l10n.inboxUpdated)),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update: ${friendlyApiMessage(e)}')),
+          SnackBar(content: Text(context.l10n.commonFailedUpdate(friendlyApiMessage(e)))),
         );
         setState(() => _saving = false);
       }
@@ -643,7 +641,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to remove: ${friendlyApiMessage(e)}')),
+          SnackBar(content: Text(context.l10n.inboxRemoveFailed(friendlyApiMessage(e)))),
         );
         setState(() => _saving = false);
       }
@@ -661,12 +659,12 @@ class _EmptyInbox extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const StampChip(label: 'ALL CAUGHT UP', rotated: true),
+          StampChip(label: context.l10n.inboxStamp, rotated: true),
           const SizedBox(height: Spacing.lg),
-          Text('Nothing to sort',
+          Text(context.l10n.inboxEmpty,
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: Spacing.xs),
-          Text('New documents land here first.',
+          Text(context.l10n.inboxHint,
               style: Theme.of(context)
                   .textTheme
                   .bodyMedium
@@ -675,7 +673,7 @@ class _EmptyInbox extends StatelessWidget {
           TextButton.icon(
             onPressed: () => GoRouter.of(context).go('/scan'),
             icon: const Icon(Icons.document_scanner_outlined, size: 18),
-            label: const Text('Scan something'),
+            label: Text(context.l10n.inboxScan),
           ),
         ],
       ),
@@ -747,14 +745,14 @@ class _ErrorPanel extends StatelessWidget {
             Icon(Icons.cloud_off,
                 size: 48, color: Theme.of(context).colorScheme.error),
             const SizedBox(height: Spacing.lg),
-            Text('Failed to load inbox',
+            Text(context.l10n.inboxLoadFailed,
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: Spacing.sm),
             Text(message,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: Spacing.lg),
-            FilledButton.tonal(onPressed: onRetry, child: const Text('Retry')),
+            FilledButton.tonal(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
           ],
         ),
       ),

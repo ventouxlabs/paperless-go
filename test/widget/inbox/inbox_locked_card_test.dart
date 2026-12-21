@@ -12,8 +12,8 @@ import 'package:paperless_go/features/inbox/inbox_notifier.dart';
 import 'package:paperless_go/features/inbox/inbox_screen.dart';
 import 'package:paperless_go/features/scanner/processing/metadata_matcher.dart';
 import 'package:paperless_go/features/upload_queue/upload_queue_notifier.dart';
-import 'package:paperless_go/shared/widgets/document_card.dart'
-    show lockedDocumentTitle;
+
+import '../../helpers/localized_app.dart';
 
 class _FakeBiometrics extends BiometricService {
   _FakeBiometrics({required this.result});
@@ -79,6 +79,7 @@ class _PagedInbox extends InboxNotifier {
 Future<void> _pump(
   WidgetTester tester, {
   required Set<int> locked,
+  Locale locale = const Locale('en'),
   InboxNotifier Function()? inbox,
   BiometricService? biometrics,
 }) {
@@ -96,7 +97,7 @@ Future<void> _pump(
         uploadsNeedingAttentionProvider.overrideWithValue(0),
         uploadsWaitingProvider.overrideWithValue(0),
       ],
-      child: MaterialApp(theme: AppTheme.light(), home: const InboxScreen()),
+      child: localizedApp(locale: locale, theme: AppTheme.light(), home: const InboxScreen()),
     ),
   );
 }
@@ -108,6 +109,16 @@ Finder _button(String label) => find.ancestor(
 void main() {
   setUp(() => _FakeInbox.accepted = []);
 
+  testWidgets('French inbox counts and masks locked documents', (tester) async {
+    await _pump(tester, locked: {1, 2}, locale: const Locale('fr'));
+    await tester.pumpAndSettle();
+    expect(find.text('Boîte de réception'), findsOneWidget);
+    expect(find.text('2 à classer'), findsOneWidget);
+    expect(find.text('Document verrouillé'), findsWidgets);
+    expect(find.text('Secret'), findsNothing);
+    expect(find.text('Accepter'), findsOneWidget);
+  });
+
   group('Inbox card for a locked document', () {
     testWidgets('masks the title and keeps Edit and Accept enabled',
         (tester) async {
@@ -115,7 +126,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Secret'), findsNothing);
-      expect(find.text(lockedDocumentTitle), findsOneWidget);
+      expect(find.text('Locked document'), findsOneWidget);
       expect(tester.widget<ButtonStyleButton>(_button('Edit')).onPressed,
           isNotNull);
       expect(tester.widget<ButtonStyleButton>(_button('Accept')).onPressed,
@@ -132,7 +143,7 @@ void main() {
 
       expect(bio.calls, 1);
       expect(_FakeInbox.accepted, isEmpty);
-      expect(find.text(lockedDocumentTitle), findsOneWidget);
+      expect(find.text('Locked document'), findsOneWidget);
       expect(find.text('Secret'), findsNothing);
     });
 
@@ -147,7 +158,7 @@ void main() {
 
       expect(bio.calls, 1);
       expect(_FakeInbox.accepted, [1]);
-      expect(find.text('Filed "$lockedDocumentTitle"'), findsOneWidget);
+      expect(find.text('Filed "Locked document"'), findsOneWidget);
       expect(find.textContaining('Secret'), findsNothing);
       // The queue moves on to the next document.
       expect(find.text('Second'), findsWidgets);
@@ -160,7 +171,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.fling(
-          find.text(lockedDocumentTitle), const Offset(400, 0), 1000);
+          find.text('Locked document'), const Offset(400, 0), 1000);
       await tester.pumpAndSettle();
 
       expect(_FakeInbox.accepted, [1]);
@@ -172,7 +183,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.fling(
-          find.text(lockedDocumentTitle), const Offset(-400, 0), 1000);
+          find.text('Locked document'), const Offset(-400, 0), 1000);
       await tester.pumpAndSettle();
 
       expect(find.text('Save'), findsNothing);
@@ -186,7 +197,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.fling(
-          find.text(lockedDocumentTitle), const Offset(-400, 0), 1000);
+          find.text('Locked document'), const Offset(-400, 0), 1000);
       await tester.pumpAndSettle();
 
       expect(find.text('Save'), findsOneWidget);

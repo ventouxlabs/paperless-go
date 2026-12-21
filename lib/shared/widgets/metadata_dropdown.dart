@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 /// Labeled dropdown for selecting an optional metadata value (correspondent,
 /// document type, storage path, ...).
 ///
@@ -52,9 +54,9 @@ class MetadataDropdown<T> extends StatelessWidget {
                 value: effectiveValue,
                 isExpanded: true,
                 isDense: true,
-                hint: const Text('None'),
+                hint: Text(context.l10n.metadataNone),
                 items: [
-                  DropdownMenuItem<T>(value: null, child: const Text('None')),
+                  DropdownMenuItem<T>(value: null, child: Text(context.l10n.metadataNone)),
                   ...items.map((item) => DropdownMenuItem<T>(
                         value: item,
                         child: Text(displayName(item),

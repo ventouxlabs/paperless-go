@@ -539,5 +539,1105 @@
   "uploadStatusChannelDescription": "Notifications about document upload status",
   "@uploadStatusChannelDescription": {
     "description": "Description of the upload status channel in Android settings."
+  },
+  "commonRetry": "Retry",
+  "@commonRetry": {
+    "description": "Button after a list fails to load."
+  },
+  "commonDelete": "Delete",
+  "@commonDelete": {
+    "description": "Delete the selected item."
+  },
+  "commonShare": "Share",
+  "@commonShare": {
+    "description": "Open Android sharing options."
+  },
+  "commonSaveToFolder": "Save to folder",
+  "@commonSaveToFolder": {
+    "description": "Save a file to Android storage."
+  },
+  "commonClear": "Clear",
+  "@commonClear": {
+    "description": "Clear active filters or search text."
+  },
+  "commonSearch": "Search",
+  "@commonSearch": {
+    "description": "Open document search."
+  },
+  "commonDetails": "Details",
+  "@commonDetails": {
+    "description": "Document metadata heading or button."
+  },
+  "commonCorrespondent": "Correspondent",
+  "@commonCorrespondent": {
+    "description": "Document correspondent field."
+  },
+  "commonDocumentType": "Document Type",
+  "@commonDocumentType": {
+    "description": "Document classification field."
+  },
+  "commonTags": "Tags",
+  "@commonTags": {
+    "description": "Document tags field."
+  },
+  "commonLockedDocument": "Locked document",
+  "@commonLockedDocument": {
+    "description": "Safe title replacing private document metadata."
+  },
+  "commonSearchTags": "Search tags...",
+  "@commonSearchTags": {
+    "description": "Tag filter placeholder."
+  },
+  "commonFailedUpdate": "Failed to update: {error}",
+  "@commonFailedUpdate": {
+    "description": "Update error with server message.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "commonFailedDelete": "Failed to delete: {error}",
+  "@commonFailedDelete": {
+    "description": "Deletion error with server message.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "commonFailedSave": "Failed to save: {error}",
+  "@commonFailedSave": {
+    "description": "Saving error with server message.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "commonFailedDownload": "Failed to download: {names}",
+  "@commonFailedDownload": {
+    "description": "List of files that failed to download.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "commonFailedLoadMore": "Failed to load more: {error}",
+  "@commonFailedLoadMore": {
+    "description": "Paginated list error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "commonSelected": "{count, plural, one{1 selected} other{{count} selected}}",
+  "@commonSelected": {
+    "description": "Count of selected documents.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navNotFound": "Page not found",
+  "@navNotFound": {
+    "description": "Unknown app route."
+  },
+  "navHome": "Go home",
+  "@navHome": {
+    "description": "Return to the default screen."
+  },
+  "navWorkflowId": "Invalid workflow ID",
+  "@navWorkflowId": {
+    "description": "Invalid workflow link."
+  },
+  "navNoData": "No data",
+  "@navNoData": {
+    "description": "Missing annotation data."
+  },
+  "navInvalidId": "Invalid ID",
+  "@navInvalidId": {
+    "description": "Invalid similar-document link."
+  },
+  "navNoImages": "No images provided",
+  "@navNoImages": {
+    "description": "Missing scan preview images."
+  },
+  "navNoUpload": "No upload data provided",
+  "@navNoUpload": {
+    "description": "Missing upload data."
+  },
+  "navDocumentId": "Invalid document ID",
+  "@navDocumentId": {
+    "description": "Invalid document link."
+  },
+  "navDocument": "Document {id}",
+  "@navDocument": {
+    "description": "Fallback title in document chat.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "navOffline": "No internet connection",
+  "@navOffline": {
+    "description": "Offline banner."
+  },
+  "navLibrary": "Library",
+  "@navLibrary": {
+    "description": "Document list tab and heading."
+  },
+  "navInbox": "Inbox",
+  "@navInbox": {
+    "description": "Inbox navigation tab."
+  },
+  "navScan": "Scan",
+  "@navScan": {
+    "description": "Accessibility label for the scan button."
+  },
+  "navChat": "Chat",
+  "@navChat": {
+    "description": "AI chat navigation tab."
+  },
+  "libraryExportReason": "Authenticate to export locked document",
+  "@libraryExportReason": {
+    "description": "Biometric export prompt."
+  },
+  "libraryMergeReason": "Authenticate to merge locked document",
+  "@libraryMergeReason": {
+    "description": "Biometric merge prompt."
+  },
+  "libraryExportRequired": "Authentication required to export a locked document",
+  "@libraryExportRequired": {
+    "description": "Export denied."
+  },
+  "libraryMergeRequired": "Authentication required to merge a locked document",
+  "@libraryMergeRequired": {
+    "description": "Merge denied."
+  },
+  "libraryShareFailed": "Failed to share: {error}",
+  "@libraryShareFailed": {
+    "description": "Sharing error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySelect": "Select",
+  "@librarySelect": {
+    "description": "Enter selection mode."
+  },
+  "libraryCount": "{count, plural, =0{No documents} one{1 document} other{{count} documents}}",
+  "@libraryCount": {
+    "description": "Library document count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryCancelSelection": "Cancel selection",
+  "@libraryCancelSelection": {
+    "description": "Exit selection mode."
+  },
+  "libraryLoadFailed": "Failed to load documents",
+  "@libraryLoadFailed": {
+    "description": "Document list error heading."
+  },
+  "libraryLoadError": "Failed to load documents.",
+  "@libraryLoadError": {
+    "description": "Fallback server error detail."
+  },
+  "libraryShareTitle": "Share documents?",
+  "@libraryShareTitle": {
+    "description": "Confirm bulk share."
+  },
+  "libraryShareConfirm": "{count, plural, one{Sharing this document requires downloading it. Continue?} other{Sharing {count} documents requires downloading them all. Continue?}}",
+  "@libraryShareConfirm": {
+    "description": "Download before sharing.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySaveTitle": "Save documents?",
+  "@librarySaveTitle": {
+    "description": "Confirm bulk save."
+  },
+  "librarySaveConfirm": "{count, plural, one{Saving this document requires downloading it. Continue?} other{Saving {count} documents requires downloading them all. Continue?}}",
+  "@librarySaveConfirm": {
+    "description": "Download before saving.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySearch": "Search documents",
+  "@librarySearch": {
+    "description": "Search entry in library."
+  },
+  "libraryFilter": "Filter",
+  "@libraryFilter": {
+    "description": "Open filters."
+  },
+  "libraryNoMatchesStamp": "NO MATCHES",
+  "@libraryNoMatchesStamp": {
+    "description": "Stamp on filtered empty list."
+  },
+  "libraryEmptyStamp": "EMPTY",
+  "@libraryEmptyStamp": {
+    "description": "Stamp on empty library."
+  },
+  "libraryNoMatches": "No documents found",
+  "@libraryNoMatches": {
+    "description": "Filtered list heading."
+  },
+  "libraryEmpty": "Nothing here yet",
+  "@libraryEmpty": {
+    "description": "Empty library heading."
+  },
+  "libraryAdjustFilters": "Try adjusting your filters",
+  "@libraryAdjustFilters": {
+    "description": "Empty filtered list guidance."
+  },
+  "libraryUploadFirst": "Upload a document to get started",
+  "@libraryUploadFirst": {
+    "description": "Empty library guidance."
+  },
+  "libraryClearFilters": "Clear filters",
+  "@libraryClearFilters": {
+    "description": "Reset document list."
+  },
+  "libraryUntitled": "Untitled document",
+  "@libraryUntitled": {
+    "description": "Fallback spoken document title."
+  },
+  "libraryOpen": "Open document",
+  "@libraryOpen": {
+    "description": "Accessibility hint for a document card."
+  },
+  "libraryActions": "Show actions",
+  "@libraryActions": {
+    "description": "Accessibility hint for long press."
+  },
+  "filterNewest": "Newest first",
+  "@filterNewest": {
+    "description": "Document creation sort."
+  },
+  "filterOldest": "Oldest first",
+  "@filterOldest": {
+    "description": "Document creation sort."
+  },
+  "filterAdded": "Recently added",
+  "@filterAdded": {
+    "description": "Sort by date added."
+  },
+  "filterTitleAsc": "Title A-Z",
+  "@filterTitleAsc": {
+    "description": "Sort by ascending title."
+  },
+  "filterTitleDesc": "Title Z-A",
+  "@filterTitleDesc": {
+    "description": "Sort by descending title."
+  },
+  "filterAsn": "ASN",
+  "@filterAsn": {
+    "description": "Sort by archive serial number."
+  },
+  "filterTitle": "Filters",
+  "@filterTitle": {
+    "description": "Document filter sheet heading."
+  },
+  "filterClear": "Clear all",
+  "@filterClear": {
+    "description": "Remove all filters."
+  },
+  "filterSort": "Sort by",
+  "@filterSort": {
+    "description": "Sort order selector."
+  },
+  "filterFailed": "Failed to load",
+  "@filterFailed": {
+    "description": "Could not load filter choices."
+  },
+  "filterCreated": "Created Date",
+  "@filterCreated": {
+    "description": "Creation date range."
+  },
+  "filterFrom": "From",
+  "@filterFrom": {
+    "description": "Start of date range."
+  },
+  "filterTo": "To",
+  "@filterTo": {
+    "description": "End of date range."
+  },
+  "filterApply": "Apply Filters",
+  "@filterApply": {
+    "description": "Confirm filter changes."
+  },
+  "filterDate": "Pick date",
+  "@filterDate": {
+    "description": "Date chooser accessibility label."
+  },
+  "filterAny": "Any",
+  "@filterAny": {
+    "description": "Unrestricted date boundary."
+  },
+  "viewSave": "Save as view",
+  "@viewSave": {
+    "description": "Create a saved filter."
+  },
+  "viewName": "View name",
+  "@viewName": {
+    "description": "Saved view name field."
+  },
+  "viewHint": "e.g. Invoices 2024",
+  "@viewHint": {
+    "description": "Example saved view name."
+  },
+  "viewSidebar": "Show in sidebar",
+  "@viewSidebar": {
+    "description": "Saved view visibility."
+  },
+  "viewDashboard": "Show on dashboard",
+  "@viewDashboard": {
+    "description": "Saved view visibility."
+  },
+  "viewSaved": "\"{name}\" saved",
+  "@viewSaved": {
+    "description": "Saved view confirmation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "viewSaveFailed": "Failed to save view: {error}",
+  "@viewSaveFailed": {
+    "description": "Saved view error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "viewRename": "Rename",
+  "@viewRename": {
+    "description": "Rename a saved view."
+  },
+  "viewDelete": "Delete view?",
+  "@viewDelete": {
+    "description": "Delete saved view title."
+  },
+  "viewDeleteConfirm": "Delete \"{name}\"? This cannot be undone.",
+  "@viewDeleteConfirm": {
+    "description": "Delete saved view warning.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "viewDeleted": "\"{name}\" deleted",
+  "@viewDeleted": {
+    "description": "Deleted saved view confirmation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "viewRenameTitle": "Rename view",
+  "@viewRenameTitle": {
+    "description": "Saved view rename dialog."
+  },
+  "viewNewName": "Name",
+  "@viewNewName": {
+    "description": "Field for new view name."
+  },
+  "viewRenamed": "Renamed to \"{name}\"",
+  "@viewRenamed": {
+    "description": "Renamed saved view confirmation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "viewRenameFailed": "Failed to rename: {error}",
+  "@viewRenameFailed": {
+    "description": "Saved view rename error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxTitle": "Inbox",
+  "@inboxTitle": {
+    "description": "Inbox screen title."
+  },
+  "inboxCount": "{count, plural, =0{All caught up} one{1 to sort} other{{count} to sort}}",
+  "@inboxCount": {
+    "description": "Unfiled document count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxLoadError": "Failed to load inbox.",
+  "@inboxLoadError": {
+    "description": "Fallback inbox error."
+  },
+  "inboxUnlock": "Authenticate to open locked document",
+  "@inboxUnlock": {
+    "description": "Biometric opening prompt."
+  },
+  "inboxUnlockRequired": "Authentication required for locked documents",
+  "@inboxUnlockRequired": {
+    "description": "Cannot open locked document."
+  },
+  "inboxFiled": "Filed \"{title}\"",
+  "@inboxFiled": {
+    "description": "Filed document confirmation with masked title when locked.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxUndo": "Undo",
+  "@inboxUndo": {
+    "description": "Undo filing."
+  },
+  "inboxFileFailed": "Failed to file: {error}",
+  "@inboxFileFailed": {
+    "description": "Filing error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxEdit": "Edit",
+  "@inboxEdit": {
+    "description": "Edit document metadata."
+  },
+  "inboxAccept": "Accept",
+  "@inboxAccept": {
+    "description": "Accept suggestions and file."
+  },
+  "inboxReading": "Reading document…",
+  "@inboxReading": {
+    "description": "Loading document suggestions."
+  },
+  "inboxNoSuggestions": "No suggestions — accept just files it",
+  "@inboxNoSuggestions": {
+    "description": "Accept files the document unchanged."
+  },
+  "inboxRemove": "Remove from inbox without changes",
+  "@inboxRemove": {
+    "description": "File without applying edits."
+  },
+  "inboxUpdated": "Document updated",
+  "@inboxUpdated": {
+    "description": "Metadata updated."
+  },
+  "inboxRemoveFailed": "Failed to remove: {error}",
+  "@inboxRemoveFailed": {
+    "description": "Could not remove from inbox.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxStamp": "ALL CAUGHT UP",
+  "@inboxStamp": {
+    "description": "Empty inbox stamp."
+  },
+  "inboxEmpty": "Nothing to sort",
+  "@inboxEmpty": {
+    "description": "Empty inbox heading."
+  },
+  "inboxHint": "New documents land here first.",
+  "@inboxHint": {
+    "description": "Empty inbox hint."
+  },
+  "inboxScan": "Scan something",
+  "@inboxScan": {
+    "description": "Start scanning."
+  },
+  "inboxLoadFailed": "Failed to load inbox",
+  "@inboxLoadFailed": {
+    "description": "Inbox error heading."
+  },
+  "searchHint": "Search documents…",
+  "@searchHint": {
+    "description": "Full text search field."
+  },
+  "searchEmpty": "No results for \"{query}\"",
+  "@searchEmpty": {
+    "description": "Empty search results.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTryAgain": "Check your spelling or try different keywords",
+  "@searchTryAgain": {
+    "description": "Empty search guidance."
+  },
+  "searchResults": "{count, plural, one{1 result} other{{count} results}} for \"{query}\"",
+  "@searchResults": {
+    "description": "Search result count for the typed query.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchFailed": "Search failed: {error}",
+  "@searchFailed": {
+    "description": "Search request error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTitle": "Search your documents",
+  "@searchTitle": {
+    "description": "Idle search heading."
+  },
+  "searchDescription": "Full-text search across all documents",
+  "@searchDescription": {
+    "description": "Idle search guidance."
+  },
+  "searchSimilar": "Similar Documents",
+  "@searchSimilar": {
+    "description": "Similar results title."
+  },
+  "searchSimilarFailed": "Failed to find similar documents",
+  "@searchSimilarFailed": {
+    "description": "Similarity search error."
+  },
+  "searchSimilarEmpty": "No similar documents found",
+  "@searchSimilarEmpty": {
+    "description": "No similar documents available."
+  },
+  "searchSimilarHint": "Nothing in your library resembles this document yet.",
+  "@searchSimilarHint": {
+    "description": "Empty similarity results hint."
+  },
+  "trashDeleted": "Deleted",
+  "@trashDeleted": {
+    "description": "Deletion date unavailable."
+  },
+  "trashDeletedOn": "Deleted {date}",
+  "@trashDeletedOn": {
+    "description": "Deletion date in local time.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trashRestoreSelected": "Restore selected",
+  "@trashRestoreSelected": {
+    "description": "Restore toolbar action."
+  },
+  "trashPermanent": "Delete permanently",
+  "@trashPermanent": {
+    "description": "Irreversible deletion action."
+  },
+  "trashTitle": "Trash",
+  "@trashTitle": {
+    "description": "Trash screen heading."
+  },
+  "trashLoadFailed": "Failed to load trash",
+  "@trashLoadFailed": {
+    "description": "Trash error heading."
+  },
+  "trashEmptyTitle": "Trash is empty",
+  "@trashEmptyTitle": {
+    "description": "Empty trash heading."
+  },
+  "trashEmptyHint": "Deleted documents will appear here",
+  "@trashEmptyHint": {
+    "description": "Empty trash hint."
+  },
+  "trashRestore": "Restore",
+  "@trashRestore": {
+    "description": "Restore a document."
+  },
+  "trashRestored": "{count, plural, one{1 document restored} other{{count} documents restored}}",
+  "@trashRestored": {
+    "description": "Restored document count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashRestoreFailed": "Failed to restore documents: {error}",
+  "@trashRestoreFailed": {
+    "description": "Trash restore error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "trashConfirmTitle": "Delete permanently?",
+  "@trashConfirmTitle": {
+    "description": "Irreversible delete dialog."
+  },
+  "trashConfirm": "{count, plural, one{Permanently delete 1 document?} other{Permanently delete {count} documents?}} This cannot be undone.",
+  "@trashConfirm": {
+    "description": "Permanent deletion warning.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashRemoved": "{count, plural, one{1 document permanently deleted} other{{count} documents permanently deleted}}",
+  "@trashRemoved": {
+    "description": "Permanent deletion confirmation.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashFailed": "Failed to delete documents: {error}",
+  "@trashFailed": {
+    "description": "Permanent deletion error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "metadataNone": "None",
+  "@metadataNone": {
+    "description": "Unset optional metadata field."
+  },
+  "metadataStorage": "Storage Path",
+  "@metadataStorage": {
+    "description": "Document storage path field."
+  },
+  "metadataDate": "Date",
+  "@metadataDate": {
+    "description": "Document date."
+  },
+  "metadataAuto": "Auto-detect",
+  "@metadataAuto": {
+    "description": "Date inferred by the server."
+  },
+  "metadataTagsError": "Failed to load tags",
+  "@metadataTagsError": {
+    "description": "Error loading available tags."
+  },
+  "metadataSearchTags": "Search tags to add…",
+  "@metadataSearchTags": {
+    "description": "Filter available tags."
+  },
+  "metadataNoTags": "No tags selected",
+  "@metadataNoTags": {
+    "description": "No assigned tags."
+  },
+  "metadataSuggested": "Suggested",
+  "@metadataSuggested": {
+    "description": "Suggested metadata indicator."
+  },
+  "bulkClear": "Clear selection",
+  "@bulkClear": {
+    "description": "Exit bulk action mode."
+  },
+  "bulkEdit": "Edit metadata",
+  "@bulkEdit": {
+    "description": "Edit selection."
+  },
+  "bulkMore": "More actions",
+  "@bulkMore": {
+    "description": "Bulk menu."
+  },
+  "bulkRemoveTags": "Remove tags",
+  "@bulkRemoveTags": {
+    "description": "Remove tags from selection."
+  },
+  "bulkSetStorage": "Set storage path",
+  "@bulkSetStorage": {
+    "description": "Set storage for selection."
+  },
+  "bulkMerge": "Merge",
+  "@bulkMerge": {
+    "description": "Merge selected documents."
+  },
+  "bulkRotate": "Rotate",
+  "@bulkRotate": {
+    "description": "Rotate selected documents."
+  },
+  "bulkOcr": "Re-run OCR",
+  "@bulkOcr": {
+    "description": "Repeat text recognition."
+  },
+  "bulkEditing": "{count, plural, one{Editing 1 document} other{Editing {count} documents}}",
+  "@bulkEditing": {
+    "description": "Selection metadata heading.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkCorrespondentError": "correspondent ({error})",
+  "@bulkCorrespondentError": {
+    "description": "Failed field within a list of errors.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkTypeError": "document type ({error})",
+  "@bulkTypeError": {
+    "description": "Failed field within a list of errors.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkTagError": "tags ({error})",
+  "@bulkTagError": {
+    "description": "Failed field within a list of errors.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkUpdated": "{count, plural, one{1 document updated} other{{count} documents updated}}",
+  "@bulkUpdated": {
+    "description": "Updated selection count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkTagsTitle": "Remove Tags",
+  "@bulkTagsTitle": {
+    "description": "Bulk tag removal title."
+  },
+  "bulkRemove": "Remove ({count})",
+  "@bulkRemove": {
+    "description": "Button with selected tag count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkTagsRemoved": "{count, plural, one{Tags removed from 1 document} other{Tags removed from {count} documents}}",
+  "@bulkTagsRemoved": {
+    "description": "Tag removal result.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkTagsFailed": "Failed to remove tags: {error}",
+  "@bulkTagsFailed": {
+    "description": "Tag removal failure.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkStorageTitle": "Set Storage Path",
+  "@bulkStorageTitle": {
+    "description": "Bulk storage picker heading."
+  },
+  "bulkStorageSet": "{count, plural, one{Storage path set on 1 document} other{Storage path set on {count} documents}}",
+  "@bulkStorageSet": {
+    "description": "Storage update result.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkStorageFailed": "Failed to set storage path: {error}",
+  "@bulkStorageFailed": {
+    "description": "Storage update error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkMergeTitle": "Merge documents?",
+  "@bulkMergeTitle": {
+    "description": "Merge warning title."
+  },
+  "bulkMergeQuestion": "Merge {count} documents into one? The first selected document will be the primary.",
+  "@bulkMergeQuestion": {
+    "description": "Merge warning for at least two documents.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkMerged": "{count, plural, one{1 document merged} other{{count} documents merged}}",
+  "@bulkMerged": {
+    "description": "Merge completion.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkMergeFailed": "Failed to merge: {error}",
+  "@bulkMergeFailed": {
+    "description": "Merge failure.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkRotateTitle": "Rotate documents",
+  "@bulkRotateTitle": {
+    "description": "Choose a rotation."
+  },
+  "bulkRotate90": "90 degrees clockwise",
+  "@bulkRotate90": {
+    "description": "Clockwise rotation option."
+  },
+  "bulkRotate180": "180 degrees",
+  "@bulkRotate180": {
+    "description": "Half turn option."
+  },
+  "bulkRotate270": "270 degrees clockwise",
+  "@bulkRotate270": {
+    "description": "Clockwise rotation option."
+  },
+  "bulkRotated": "{count, plural, one{1 document rotated} other{{count} documents rotated}}",
+  "@bulkRotated": {
+    "description": "Rotation completion.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkRotateFailed": "Failed to rotate: {error}",
+  "@bulkRotateFailed": {
+    "description": "Rotation failure.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkOcrTitle": "Re-run OCR?",
+  "@bulkOcrTitle": {
+    "description": "Text recognition warning."
+  },
+  "bulkOcrConfirm": "{count, plural, one{Re-run OCR on 1 document?} other{Re-run OCR on {count} documents?}} This may take a while.",
+  "@bulkOcrConfirm": {
+    "description": "Confirm repeating OCR.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkOcrStarted": "{count, plural, one{OCR re-run started for 1 document} other{OCR re-run started for {count} documents}}",
+  "@bulkOcrStarted": {
+    "description": "Text recognition queued.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkOcrFailed": "Failed to re-run OCR: {error}",
+  "@bulkOcrFailed": {
+    "description": "Text recognition failure.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkTrashTitle": "Move to trash?",
+  "@bulkTrashTitle": {
+    "description": "Confirm soft deletion."
+  },
+  "bulkTrashConfirm": "{count, plural, one{Move 1 document to trash?} other{Move {count} documents to trash?}}",
+  "@bulkTrashConfirm": {
+    "description": "Soft delete warning.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkTrash": "Move to trash",
+  "@bulkTrash": {
+    "description": "Soft delete action."
+  },
+  "bulkTrashed": "{count, plural, one{1 document moved to trash} other{{count} documents moved to trash}}",
+  "@bulkTrashed": {
+    "description": "Soft delete completion.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkSearch": "Search...",
+  "@bulkSearch": {
+    "description": "Search storage paths."
+  },
+  "queueNotDelivered": "{count, plural, one{1 upload never reached your server} other{{count} uploads never reached your server}}",
+  "@queueNotDelivered": {
+    "description": "Failed upload banner.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueView": "View",
+  "@queueView": {
+    "description": "Open the list of pending uploads."
+  },
+  "queueReview": "Review",
+  "@queueReview": {
+    "description": "Open failed uploads."
+  },
+  "queueDismiss": "Dismiss",
+  "@queueDismiss": {
+    "description": "Dismiss upload warning."
+  },
+  "queuePending": "{count, plural, one{1 upload not sent yet} other{{count} uploads not sent yet}}",
+  "@queuePending": {
+    "description": "Pending upload banner.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueOpen": "{label}. View upload queue",
+  "@queueOpen": {
+    "description": "Accessibility hint after pending count.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "exportChoose": "Choose a download folder",
+  "@exportChoose": {
+    "description": "First export dialog."
+  },
+  "exportUnavailable": "Download folder unavailable",
+  "@exportUnavailable": {
+    "description": "Folder access lost."
+  },
+  "exportHint": "Pick a folder to save files into. It will be remembered for next time.",
+  "@exportHint": {
+    "description": "Explain remembered export destination."
+  },
+  "exportLost": "Access to \"{folder}\" was revoked or the folder was removed. Pick a folder again.",
+  "@exportLost": {
+    "description": "Folder access recovery.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "exportShare": "Share instead",
+  "@exportShare": {
+    "description": "Fallback to sharing."
+  },
+  "exportFolder": "Choose folder",
+  "@exportFolder": {
+    "description": "Show system folder picker."
+  },
+  "exportFailed": "Could not save to {folder}: {error}",
+  "@exportFailed": {
+    "description": "Export failure.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportSavedOne": "Saved {name} to {folder}",
+  "@exportSavedOne": {
+    "description": "Single file saved.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "exportSaved": "{count, plural, one{1 file saved} other{Saved {count} files}} to {folder}",
+  "@exportSaved": {
+    "description": "Files saved to folder.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "exportPartial": "Saved {count} to {folder}, {failed} failed",
+  "@exportPartial": {
+    "description": "Partial batch result.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
   }
 }

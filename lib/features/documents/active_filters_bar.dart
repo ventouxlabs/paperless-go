@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/design_tokens.dart';
 import '../../core/models/correspondent.dart';
 import '../../core/models/document_type.dart';
@@ -72,10 +73,10 @@ class ActiveFiltersBar extends StatelessWidget {
     }
     if (filter.createdDateFrom != null || filter.createdDateTo != null) {
       final from = filter.createdDateFrom != null
-          ? DateFormat.yMd().format(filter.createdDateFrom!)
+          ? DateFormat.yMd(context.l10n.localeName).format(filter.createdDateFrom!)
           : '…';
       final to = filter.createdDateTo != null
-          ? DateFormat.yMd().format(filter.createdDateTo!)
+          ? DateFormat.yMd(context.l10n.localeName).format(filter.createdDateTo!)
           : '…';
       pills.add(StampChip(
         label: '$from – $to',
@@ -106,13 +107,13 @@ class ActiveFiltersBar extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.bookmark_add_outlined),
-            tooltip: 'Save as view',
+            tooltip: context.l10n.viewSave,
             color: tokens.accentEmphasis,
             onPressed: onSave,
           ),
           TextButton(
             onPressed: onClear,
-            child: const Text('Clear'),
+            child: Text(context.l10n.commonClear),
           ),
         ],
       ),

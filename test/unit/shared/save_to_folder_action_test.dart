@@ -8,8 +8,10 @@ import 'package:paperless_go/core/auth/secure_storage.dart';
 import 'package:paperless_go/core/services/export_destination_providers.dart';
 import 'package:paperless_go/core/services/export_destination_service.dart';
 import 'package:paperless_go/shared/save_to_folder_action.dart';
+import 'package:paperless_go/l10n/app_localizations_en.dart';
 import 'package:saf/saf.dart';
 
+import '../../helpers/localized_app.dart';
 import '../../helpers/fake_saf.dart';
 
 /// Hosts the helper behind a button so it runs with a real Scaffold,
@@ -102,7 +104,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [exportDestinationServiceProvider.overrideWithValue(service)],
-        child: MaterialApp(
+        child: localizedApp(
           home: _Host(
             onPressed: (context, ref) async {
               result = await saveToFolderWithFallback(
@@ -165,7 +167,7 @@ void main() {
           overrides: [
             exportDestinationServiceProvider.overrideWithValue(service),
           ],
-          child: MaterialApp(
+          child: localizedApp(
             home: _Host(
               onPressed: (context, ref) async {
                 result = await saveToFolderWithFallback(
@@ -203,7 +205,7 @@ void main() {
           overrides: [
             exportDestinationServiceProvider.overrideWithValue(service),
           ],
-          child: MaterialApp(
+          child: localizedApp(
             home: _Host(
               onPressed: (context, ref) async {
                 result = await saveToFolderWithFallback(
@@ -237,7 +239,7 @@ void main() {
           overrides: [
             exportDestinationServiceProvider.overrideWithValue(service),
           ],
-          child: MaterialApp(
+          child: localizedApp(
             home: _Host(
               onPressed: (context, ref) async {
                 result = await saveToFolderWithFallback(
@@ -285,7 +287,7 @@ void main() {
           overrides: [
             exportDestinationServiceProvider.overrideWithValue(service),
           ],
-          child: MaterialApp(
+          child: localizedApp(
             home: _Host(
               onPressed: (context, ref) async {
                 result = await saveToFolderWithFallback(
@@ -335,7 +337,7 @@ void main() {
           overrides: [
             exportDestinationServiceProvider.overrideWithValue(service),
           ],
-          child: MaterialApp(
+          child: localizedApp(
             home: _Host(
               onPressed: (context, ref) async {
                 result = await saveToFolderWithFallback(
@@ -381,7 +383,7 @@ void main() {
           overrides: [
             exportDestinationServiceProvider.overrideWithValue(service),
           ],
-          child: MaterialApp(
+          child: localizedApp(
             home: _Host(
               onPressed: (context, ref) async {
                 try {
@@ -430,6 +432,7 @@ void main() {
   group('saveSummaryMessage', () {
     test('covers every arm', () {
       String? msg(List<String> saved, int failed) => saveSummaryMessage(
+            l10n: AppLocalizationsEn(),
             saved: saved,
             failedCount: failed,
             lastError: 'boom',

@@ -172,7 +172,7 @@ class DocumentsNotifier extends _$DocumentsNotifier {
       if (!identical(state.valueOrNull, loadingState)) return;
       state = AsyncData(loadingState.copyWith(
         isLoadingMore: false,
-        loadMoreError: 'Failed to load more: ${friendlyApiMessage(e)}',
+        loadMoreError: friendlyApiMessage(e),
       ));
     }
   }

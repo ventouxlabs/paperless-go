@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/shared/widgets/metadata_dropdown.dart';
 
+import '../../helpers/localized_app.dart';
+
 void main() {
   group('MetadataDropdown', () {
     testWidgets('renders None when the value is not in items (no crash)',
         (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        localizedApp(
           home: Scaffold(
             body: MetadataDropdown<String>(
               label: 'Fruit',
@@ -27,7 +29,7 @@ void main() {
     testWidgets('selecting an item invokes onChanged', (tester) async {
       String? selected;
       await tester.pumpWidget(
-        MaterialApp(
+        localizedApp(
           home: Scaffold(
             body: MetadataDropdown<String>(
               label: 'Fruit',
@@ -50,8 +52,8 @@ void main() {
 
     testWidgets('is disabled when onChanged is null', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        localizedApp(
+          home: const Scaffold(
             body: MetadataDropdown<String>(
               label: 'Fruit',
               value: 'Apple',

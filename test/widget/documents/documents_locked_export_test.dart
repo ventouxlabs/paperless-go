@@ -18,6 +18,8 @@ import 'package:paperless_go/features/documents/documents_screen.dart';
 import 'package:paperless_go/features/upload_queue/upload_queue_notifier.dart';
 import 'package:paperless_go/shared/widgets/document_card.dart';
 
+import '../../helpers/localized_app.dart';
+
 const _lockedA = Document(id: 1, title: 'Medical report');
 const _lockedB = Document(id: 2, title: 'Payslip');
 
@@ -109,7 +111,7 @@ Future<void> _pump(
         pendingUploadsProvider.overrideWith((ref) => Stream.value(const [])),
         ..._downloadOverrides(downloads),
       ],
-      child: MaterialApp(home: DocumentsScreen(biometrics: biometrics)),
+      child: localizedApp(home: DocumentsScreen(biometrics: biometrics)),
     ),
   );
   await tester.pumpAndSettle();

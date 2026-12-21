@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/design_tokens.dart';
 import '../../core/models/correspondent.dart';
@@ -117,7 +118,7 @@ class _MetadataSheetState extends ConsumerState<MetadataSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(
                   Spacing.lg, Spacing.lg, Spacing.lg, Spacing.sm),
-              child: Text('Details',
+              child: Text(context.l10n.commonDetails,
                   style: Theme.of(context).textTheme.titleLarge),
             ),
             Flexible(
@@ -135,7 +136,7 @@ class _MetadataSheetState extends ConsumerState<MetadataSheet> {
                     loading: () => const LinearProgressIndicator(),
                     error: (_, __) => const SizedBox.shrink(),
                     data: (correspondents) => MetadataDropdown<Correspondent>(
-                      label: 'Correspondent',
+                      label: context.l10n.commonCorrespondent,
                       value: correspondents[_correspondentId],
                       items: correspondents.values.toList(),
                       displayName: (c) => c.name,
@@ -154,7 +155,7 @@ class _MetadataSheetState extends ConsumerState<MetadataSheet> {
                     loading: () => const LinearProgressIndicator(),
                     error: (_, __) => const SizedBox.shrink(),
                     data: (docTypes) => MetadataDropdown<DocumentType>(
-                      label: 'Document Type',
+                      label: context.l10n.commonDocumentType,
                       value: docTypes[_documentTypeId],
                       items: docTypes.values.toList(),
                       displayName: (dt) => dt.name,
@@ -172,7 +173,7 @@ class _MetadataSheetState extends ConsumerState<MetadataSheet> {
                       loading: () => const LinearProgressIndicator(),
                       error: (_, __) => const SizedBox.shrink(),
                       data: (paths) => MetadataDropdown<StoragePath>(
-                        label: 'Storage Path',
+                        label: context.l10n.metadataStorage,
                         value: paths[_storagePathId],
                         items: paths.values.toList(),
                         displayName: (s) => s.name,
@@ -194,7 +195,7 @@ class _MetadataSheetState extends ConsumerState<MetadataSheet> {
                         color: tokens.inkSoft),
                     title: Row(
                       children: [
-                        const Text('Date'),
+                        Text(context.l10n.metadataDate),
                         if (widget.suggestedDate &&
                             _created == widget.created) ...[
                           const SizedBox(width: Spacing.sm),
@@ -203,8 +204,8 @@ class _MetadataSheetState extends ConsumerState<MetadataSheet> {
                       ],
                     ),
                     subtitle: Text(_created != null
-                        ? DateFormat.yMMMd().format(_created!)
-                        : 'Auto-detect'),
+                        ? DateFormat.yMMMd(context.l10n.localeName).format(_created!)
+                        : context.l10n.metadataAuto),
                     onTap: _pickDate,
                     trailing: _created != null
                         ? IconButton(
@@ -217,11 +218,11 @@ class _MetadataSheetState extends ConsumerState<MetadataSheet> {
                   const Divider(height: Spacing.xl),
 
                   // Tags
-                  Text('Tags', style: Theme.of(context).textTheme.titleSmall),
+                  Text(context.l10n.commonTags, style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: Spacing.sm),
                   tagsAsync.when(
                     loading: () => const LinearProgressIndicator(),
-                    error: (_, __) => const Text('Failed to load tags'),
+                    error: (_, __) => Text(context.l10n.metadataTagsError),
                     data: (allTags) => _buildTags(allTags, tokens),
                   ),
                   const SizedBox(height: Spacing.lg),
@@ -243,7 +244,7 @@ class _MetadataSheetState extends ConsumerState<MetadataSheet> {
                   ));
                   Navigator.pop(context);
                 },
-                child: const Text('Save'),
+                child: Text(context.l10n.commonSave),
               ),
             ),
           ],
@@ -268,9 +269,9 @@ class _MetadataSheetState extends ConsumerState<MetadataSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextField(
-          decoration: const InputDecoration(
-            hintText: 'Search tags to add…',
-            prefixIcon: Icon(Icons.search),
+          decoration: InputDecoration(
+            hintText: context.l10n.metadataSearchTags,
+            prefixIcon: const Icon(Icons.search),
             isDense: true,
           ),
           onChanged: (v) => setState(() => _tagFilter = v),
@@ -295,7 +296,7 @@ class _MetadataSheetState extends ConsumerState<MetadataSheet> {
         ],
         const SizedBox(height: Spacing.md),
         if (selected.isEmpty)
-          Text('No tags selected',
+          Text(context.l10n.metadataNoTags,
               style: Theme.of(context)
                   .textTheme
                   .bodySmall
@@ -347,7 +348,7 @@ class _SuggestedDot extends StatelessWidget {
       children: [
         Icon(Icons.auto_awesome, size: 14, color: tokens.accentEmphasis),
         const SizedBox(width: 2),
-        Text('Suggested',
+        Text(context.l10n.metadataSuggested,
             style: Theme.of(context)
                 .textTheme
                 .labelSmall

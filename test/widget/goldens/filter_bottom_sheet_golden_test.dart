@@ -9,6 +9,7 @@ import 'package:paperless_go/core/theme.dart';
 import 'package:paperless_go/features/documents/documents_notifier.dart';
 import 'package:paperless_go/features/documents/filter_bottom_sheet.dart';
 
+import '../../helpers/localized_app.dart';
 import '../../test_utils/golden_surface.dart';
 import '../../test_utils/load_app_fonts.dart';
 
@@ -39,7 +40,7 @@ Widget _harness(
         },
       ),
     ],
-    child: MaterialApp(
+    child: localizedApp(
       debugShowCheckedModeBanner: false,
       theme: brightness == Brightness.light
           ? AppTheme.light()
