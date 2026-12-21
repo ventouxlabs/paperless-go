@@ -2082,5 +2082,335 @@
   "customFieldsSelect": "Select",
   "@customFieldsSelect": {
     "description": "Field with predefined options."
+  },
+  "templateNoTemplatesYet": "No templates yet",
+  "@templateNoTemplatesYet": {
+    "description": "Upload template management. No templates yet"
+  },
+  "templateEmptyHint": "Tap + to create one, or use \"Save as template\" on the upload screen",
+  "@templateEmptyHint": {
+    "description": "Upload template management. Tap + to create one, or use \"Save as template\" on the upload screen"
+  },
+  "templateCorrespondentSet": "Correspondent set",
+  "@templateCorrespondentSet": {
+    "description": "Upload template management. Correspondent set"
+  },
+  "templateDocTypeSet": "Doc type set",
+  "@templateDocTypeSet": {
+    "description": "Upload template management. Doc type set"
+  },
+  "templateStoragePathSet": "Storage path set",
+  "@templateStoragePathSet": {
+    "description": "Upload template management. Storage path set"
+  },
+  "templateNoMetadata": "No metadata",
+  "@templateNoMetadata": {
+    "description": "Upload template management. No metadata"
+  },
+  "templateCreateTitle": "Create Template",
+  "@templateCreateTitle": {
+    "description": "Upload template management. Create Template"
+  },
+  "templateNameHint": "e.g. Invoice, Bank Statement",
+  "@templateNameHint": {
+    "description": "Upload template management. e.g. Invoice, Bank Statement"
+  },
+  "templateCreated": "Template created",
+  "@templateCreated": {
+    "description": "Upload template management. Template created"
+  },
+  "templateRenameTitle": "Rename Template",
+  "@templateRenameTitle": {
+    "description": "Upload template management. Rename Template"
+  },
+  "templateRenamed": "Template renamed",
+  "@templateRenamed": {
+    "description": "Upload template management. Template renamed"
+  },
+  "templateDeleteTitle": "Delete Template?",
+  "@templateDeleteTitle": {
+    "description": "Upload template management. Delete Template?"
+  },
+  "templateDeleted": "Template deleted",
+  "@templateDeleted": {
+    "description": "Upload template management. Template deleted"
+  },
+  "workflowTitle": "Workflow",
+  "@workflowTitle": {
+    "description": "Workflow management. Workflow"
+  },
+  "workflowNotFound": "Workflow not found",
+  "@workflowNotFound": {
+    "description": "Workflow management. Workflow not found"
+  },
+  "workflowStatus": "Status: ",
+  "@workflowStatus": {
+    "description": "Workflow management. Status: "
+  },
+  "workflowEnabled": "Enabled",
+  "@workflowEnabled": {
+    "description": "Workflow management. Enabled"
+  },
+  "workflowDisabled": "Disabled",
+  "@workflowDisabled": {
+    "description": "Workflow management. Disabled"
+  },
+  "workflowTriggers": "Triggers",
+  "@workflowTriggers": {
+    "description": "Workflow management. Triggers"
+  },
+  "workflowNoTriggers": "No triggers",
+  "@workflowNoTriggers": {
+    "description": "Workflow management. No triggers"
+  },
+  "workflowActions": "Actions",
+  "@workflowActions": {
+    "description": "Workflow management. Actions"
+  },
+  "workflowNoActions": "No actions",
+  "@workflowNoActions": {
+    "description": "Workflow management. No actions"
+  },
+  "workflowDeleteTitle": "Delete Workflow?",
+  "@workflowDeleteTitle": {
+    "description": "Workflow management. Delete Workflow?"
+  },
+  "workflowDeleted": "Workflow deleted",
+  "@workflowDeleted": {
+    "description": "Workflow management. Workflow deleted"
+  },
+  "workflowType": "Type",
+  "@workflowType": {
+    "description": "Workflow management. Type"
+  },
+  "workflowSources": "Sources",
+  "@workflowSources": {
+    "description": "Workflow management. Sources"
+  },
+  "workflowMatch": "Match",
+  "@workflowMatch": {
+    "description": "Workflow management. Match"
+  },
+  "workflowAlgorithm": "Algorithm",
+  "@workflowAlgorithm": {
+    "description": "Workflow management. Algorithm"
+  },
+  "workflowCaseInsensitive": "Case insensitive",
+  "@workflowCaseInsensitive": {
+    "description": "Workflow management. Case insensitive"
+  },
+  "workflowYes": "Yes",
+  "@workflowYes": {
+    "description": "Workflow management. Yes"
+  },
+  "workflowFilenameFilter": "Filename filter",
+  "@workflowFilenameFilter": {
+    "description": "Workflow management. Filename filter"
+  },
+  "workflowPathFilter": "Path filter",
+  "@workflowPathFilter": {
+    "description": "Workflow management. Path filter"
+  },
+  "workflowFilterTags": "Filter tags",
+  "@workflowFilterTags": {
+    "description": "Workflow management. Filter tags"
+  },
+  "workflowFilterCorrespondent": "Filter correspondent",
+  "@workflowFilterCorrespondent": {
+    "description": "Workflow management. Filter correspondent"
+  },
+  "workflowFilterDocType": "Filter doc type",
+  "@workflowFilterDocType": {
+    "description": "Workflow management. Filter doc type"
+  },
+  "workflowAssignTitle": "Assign title",
+  "@workflowAssignTitle": {
+    "description": "Workflow management. Assign title"
+  },
+  "workflowAssignTags": "Assign tags",
+  "@workflowAssignTags": {
+    "description": "Workflow management. Assign tags"
+  },
+  "workflowAssignCorrespondent": "Assign correspondent",
+  "@workflowAssignCorrespondent": {
+    "description": "Workflow management. Assign correspondent"
+  },
+  "workflowAssignDocType": "Assign doc type",
+  "@workflowAssignDocType": {
+    "description": "Workflow management. Assign doc type"
+  },
+  "workflowAssignStoragePath": "Assign storage path",
+  "@workflowAssignStoragePath": {
+    "description": "Workflow management. Assign storage path"
+  },
+  "workflowNoWorkflowsConfigured": "No workflows configured",
+  "@workflowNoWorkflowsConfigured": {
+    "description": "Workflow management. No workflows configured"
+  },
+  "workflowEmptyHint": "Workflows are created in the Paperless-ngx web UI",
+  "@workflowEmptyHint": {
+    "description": "Workflow management. Workflows are created in the Paperless-ngx web UI"
+  },
+  "workflowConsumption": "Consumption",
+  "@workflowConsumption": {
+    "description": "Workflow management. Consumption"
+  },
+  "workflowDocumentAdded": "Document Added",
+  "@workflowDocumentAdded": {
+    "description": "Workflow management. Document Added"
+  },
+  "workflowDocumentUpdated": "Document Updated",
+  "@workflowDocumentUpdated": {
+    "description": "Workflow management. Document Updated"
+  },
+  "workflowRemoval": "Removal",
+  "@workflowRemoval": {
+    "description": "Workflow management. Removal"
+  },
+  "workflowScheduled": "Scheduled",
+  "@workflowScheduled": {
+    "description": "Workflow management. Scheduled"
+  },
+  "workflowUnknown": "Unknown",
+  "@workflowUnknown": {
+    "description": "Workflow management. Unknown"
+  },
+  "workflowAssignment": "Assignment",
+  "@workflowAssignment": {
+    "description": "Workflow management. Assignment"
+  },
+  "workflowEmail": "Email",
+  "@workflowEmail": {
+    "description": "Workflow management. Email"
+  },
+  "workflowConsumeFolder": "Consume Folder",
+  "@workflowConsumeFolder": {
+    "description": "Workflow management. Consume Folder"
+  },
+  "workflowApiUpload": "API Upload",
+  "@workflowApiUpload": {
+    "description": "Workflow management. API Upload"
+  },
+  "workflowMailFetch": "Mail Fetch",
+  "@workflowMailFetch": {
+    "description": "Workflow management. Mail Fetch"
+  },
+  "workflowNone": "None",
+  "@workflowNone": {
+    "description": "Workflow management. None"
+  },
+  "workflowAnyWord": "Any word",
+  "@workflowAnyWord": {
+    "description": "Workflow management. Any word"
+  },
+  "workflowAllWords": "All words",
+  "@workflowAllWords": {
+    "description": "Workflow management. All words"
+  },
+  "workflowExactMatch": "Exact match",
+  "@workflowExactMatch": {
+    "description": "Workflow management. Exact match"
+  },
+  "workflowRegex": "RegEx",
+  "@workflowRegex": {
+    "description": "Workflow management. RegEx"
+  },
+  "workflowFuzzy": "Fuzzy",
+  "@workflowFuzzy": {
+    "description": "Workflow management. Fuzzy"
+  },
+  "workflowAuto": "Auto",
+  "@workflowAuto": {
+    "description": "Workflow management. Auto"
+  },
+  "workflowOrTemplateLoadError": "Failed to load\n{error}",
+  "@workflowOrTemplateLoadError": {
+    "description": "Workflow management. Failed to load\n{error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowOrTemplateConfirmDelete": "Delete \"{name}\"? This cannot be undone.",
+  "@workflowOrTemplateConfirmDelete": {
+    "description": "Workflow management. Delete \"{name}\"? This cannot be undone.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "templateTags": "{count, plural, =1{1 tag} other{{count} tags}}",
+  "@templateTags": {
+    "description": "Upload template management. {count, plural, =1{1 tag} other{{count} tags}}",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workflowTriggersCount": "{count, plural, =1{1 trigger} other{{count} triggers}}",
+  "@workflowTriggersCount": {
+    "description": "Workflow management. {count, plural, =1{1 trigger} other{{count} triggers}}",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workflowActionsCount": "{count, plural, =1{1 action} other{{count} actions}}",
+  "@workflowActionsCount": {
+    "description": "Workflow management. {count, plural, =1{1 action} other{{count} actions}}",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "templateCreateError": "Failed to create: {error}",
+  "@templateCreateError": {
+    "description": "Upload template management. Failed to create: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "templateRenameError": "Failed to rename: {error}",
+  "@templateRenameError": {
+    "description": "Upload template management. Failed to rename: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "templateDeleteError": "Failed to delete: {error}",
+  "@templateDeleteError": {
+    "description": "Upload template management. Failed to delete: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowDeleteError": "Failed to delete workflow: {error}",
+  "@workflowDeleteError": {
+    "description": "Workflow management. Failed to delete workflow: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowUpdateError": "Failed to update workflow: {error}",
+  "@workflowUpdateError": {
+    "description": "Workflow management. Failed to update workflow: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

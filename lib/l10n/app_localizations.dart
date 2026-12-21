@@ -2599,6 +2599,427 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select'**
   String get customFieldsSelect;
+
+  /// Upload template management. No templates yet
+  ///
+  /// In en, this message translates to:
+  /// **'No templates yet'**
+  String get templateNoTemplatesYet;
+
+  /// Upload template management. Tap + to create one, or use "Save as template" on the upload screen
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to create one, or use \"Save as template\" on the upload screen'**
+  String get templateEmptyHint;
+
+  /// Upload template management. Correspondent set
+  ///
+  /// In en, this message translates to:
+  /// **'Correspondent set'**
+  String get templateCorrespondentSet;
+
+  /// Upload template management. Doc type set
+  ///
+  /// In en, this message translates to:
+  /// **'Doc type set'**
+  String get templateDocTypeSet;
+
+  /// Upload template management. Storage path set
+  ///
+  /// In en, this message translates to:
+  /// **'Storage path set'**
+  String get templateStoragePathSet;
+
+  /// Upload template management. No metadata
+  ///
+  /// In en, this message translates to:
+  /// **'No metadata'**
+  String get templateNoMetadata;
+
+  /// Upload template management. Create Template
+  ///
+  /// In en, this message translates to:
+  /// **'Create Template'**
+  String get templateCreateTitle;
+
+  /// Upload template management. e.g. Invoice, Bank Statement
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Invoice, Bank Statement'**
+  String get templateNameHint;
+
+  /// Upload template management. Template created
+  ///
+  /// In en, this message translates to:
+  /// **'Template created'**
+  String get templateCreated;
+
+  /// Upload template management. Rename Template
+  ///
+  /// In en, this message translates to:
+  /// **'Rename Template'**
+  String get templateRenameTitle;
+
+  /// Upload template management. Template renamed
+  ///
+  /// In en, this message translates to:
+  /// **'Template renamed'**
+  String get templateRenamed;
+
+  /// Upload template management. Delete Template?
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Template?'**
+  String get templateDeleteTitle;
+
+  /// Upload template management. Template deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Template deleted'**
+  String get templateDeleted;
+
+  /// Workflow management. Workflow
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow'**
+  String get workflowTitle;
+
+  /// Workflow management. Workflow not found
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow not found'**
+  String get workflowNotFound;
+
+  /// Workflow management. Status:
+  ///
+  /// In en, this message translates to:
+  /// **'Status: '**
+  String get workflowStatus;
+
+  /// Workflow management. Enabled
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get workflowEnabled;
+
+  /// Workflow management. Disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get workflowDisabled;
+
+  /// Workflow management. Triggers
+  ///
+  /// In en, this message translates to:
+  /// **'Triggers'**
+  String get workflowTriggers;
+
+  /// Workflow management. No triggers
+  ///
+  /// In en, this message translates to:
+  /// **'No triggers'**
+  String get workflowNoTriggers;
+
+  /// Workflow management. Actions
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get workflowActions;
+
+  /// Workflow management. No actions
+  ///
+  /// In en, this message translates to:
+  /// **'No actions'**
+  String get workflowNoActions;
+
+  /// Workflow management. Delete Workflow?
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Workflow?'**
+  String get workflowDeleteTitle;
+
+  /// Workflow management. Workflow deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow deleted'**
+  String get workflowDeleted;
+
+  /// Workflow management. Type
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get workflowType;
+
+  /// Workflow management. Sources
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get workflowSources;
+
+  /// Workflow management. Match
+  ///
+  /// In en, this message translates to:
+  /// **'Match'**
+  String get workflowMatch;
+
+  /// Workflow management. Algorithm
+  ///
+  /// In en, this message translates to:
+  /// **'Algorithm'**
+  String get workflowAlgorithm;
+
+  /// Workflow management. Case insensitive
+  ///
+  /// In en, this message translates to:
+  /// **'Case insensitive'**
+  String get workflowCaseInsensitive;
+
+  /// Workflow management. Yes
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get workflowYes;
+
+  /// Workflow management. Filename filter
+  ///
+  /// In en, this message translates to:
+  /// **'Filename filter'**
+  String get workflowFilenameFilter;
+
+  /// Workflow management. Path filter
+  ///
+  /// In en, this message translates to:
+  /// **'Path filter'**
+  String get workflowPathFilter;
+
+  /// Workflow management. Filter tags
+  ///
+  /// In en, this message translates to:
+  /// **'Filter tags'**
+  String get workflowFilterTags;
+
+  /// Workflow management. Filter correspondent
+  ///
+  /// In en, this message translates to:
+  /// **'Filter correspondent'**
+  String get workflowFilterCorrespondent;
+
+  /// Workflow management. Filter doc type
+  ///
+  /// In en, this message translates to:
+  /// **'Filter doc type'**
+  String get workflowFilterDocType;
+
+  /// Workflow management. Assign title
+  ///
+  /// In en, this message translates to:
+  /// **'Assign title'**
+  String get workflowAssignTitle;
+
+  /// Workflow management. Assign tags
+  ///
+  /// In en, this message translates to:
+  /// **'Assign tags'**
+  String get workflowAssignTags;
+
+  /// Workflow management. Assign correspondent
+  ///
+  /// In en, this message translates to:
+  /// **'Assign correspondent'**
+  String get workflowAssignCorrespondent;
+
+  /// Workflow management. Assign doc type
+  ///
+  /// In en, this message translates to:
+  /// **'Assign doc type'**
+  String get workflowAssignDocType;
+
+  /// Workflow management. Assign storage path
+  ///
+  /// In en, this message translates to:
+  /// **'Assign storage path'**
+  String get workflowAssignStoragePath;
+
+  /// Workflow management. No workflows configured
+  ///
+  /// In en, this message translates to:
+  /// **'No workflows configured'**
+  String get workflowNoWorkflowsConfigured;
+
+  /// Workflow management. Workflows are created in the Paperless-ngx web UI
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows are created in the Paperless-ngx web UI'**
+  String get workflowEmptyHint;
+
+  /// Workflow management. Consumption
+  ///
+  /// In en, this message translates to:
+  /// **'Consumption'**
+  String get workflowConsumption;
+
+  /// Workflow management. Document Added
+  ///
+  /// In en, this message translates to:
+  /// **'Document Added'**
+  String get workflowDocumentAdded;
+
+  /// Workflow management. Document Updated
+  ///
+  /// In en, this message translates to:
+  /// **'Document Updated'**
+  String get workflowDocumentUpdated;
+
+  /// Workflow management. Removal
+  ///
+  /// In en, this message translates to:
+  /// **'Removal'**
+  String get workflowRemoval;
+
+  /// Workflow management. Scheduled
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get workflowScheduled;
+
+  /// Workflow management. Unknown
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get workflowUnknown;
+
+  /// Workflow management. Assignment
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment'**
+  String get workflowAssignment;
+
+  /// Workflow management. Email
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get workflowEmail;
+
+  /// Workflow management. Consume Folder
+  ///
+  /// In en, this message translates to:
+  /// **'Consume Folder'**
+  String get workflowConsumeFolder;
+
+  /// Workflow management. API Upload
+  ///
+  /// In en, this message translates to:
+  /// **'API Upload'**
+  String get workflowApiUpload;
+
+  /// Workflow management. Mail Fetch
+  ///
+  /// In en, this message translates to:
+  /// **'Mail Fetch'**
+  String get workflowMailFetch;
+
+  /// Workflow management. None
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get workflowNone;
+
+  /// Workflow management. Any word
+  ///
+  /// In en, this message translates to:
+  /// **'Any word'**
+  String get workflowAnyWord;
+
+  /// Workflow management. All words
+  ///
+  /// In en, this message translates to:
+  /// **'All words'**
+  String get workflowAllWords;
+
+  /// Workflow management. Exact match
+  ///
+  /// In en, this message translates to:
+  /// **'Exact match'**
+  String get workflowExactMatch;
+
+  /// Workflow management. RegEx
+  ///
+  /// In en, this message translates to:
+  /// **'RegEx'**
+  String get workflowRegex;
+
+  /// Workflow management. Fuzzy
+  ///
+  /// In en, this message translates to:
+  /// **'Fuzzy'**
+  String get workflowFuzzy;
+
+  /// Workflow management. Auto
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get workflowAuto;
+
+  /// Workflow management. Failed to load
+  /// {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load\n{error}'**
+  String workflowOrTemplateLoadError(String error);
+
+  /// Workflow management. Delete "{name}"? This cannot be undone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? This cannot be undone.'**
+  String workflowOrTemplateConfirmDelete(String name);
+
+  /// Upload template management. {count, plural, =1{1 tag} other{{count} tags}}
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tag} other{{count} tags}}'**
+  String templateTags(int count);
+
+  /// Workflow management. {count, plural, =1{1 trigger} other{{count} triggers}}
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trigger} other{{count} triggers}}'**
+  String workflowTriggersCount(int count);
+
+  /// Workflow management. {count, plural, =1{1 action} other{{count} actions}}
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 action} other{{count} actions}}'**
+  String workflowActionsCount(int count);
+
+  /// Upload template management. Failed to create: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create: {error}'**
+  String templateCreateError(String error);
+
+  /// Upload template management. Failed to rename: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to rename: {error}'**
+  String templateRenameError(String error);
+
+  /// Upload template management. Failed to delete: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete: {error}'**
+  String templateDeleteError(String error);
+
+  /// Workflow management. Failed to delete workflow: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete workflow: {error}'**
+  String workflowDeleteError(String error);
+
+  /// Workflow management. Failed to update workflow: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update workflow: {error}'**
+  String workflowUpdateError(String error);
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -27,22 +28,27 @@ class WorkflowDetailScreen extends ConsumerWidget {
 
     return workflowsAsync.when(
       loading: () => Scaffold(
-        appBar: AppBar(title: const Text('Workflow')),
+        appBar: AppBar(title: Text(context.l10n.workflowTitle)),
         body: const Center(child: CircularProgressIndicator()),
       ),
       error: (err, _) => Scaffold(
-        appBar: AppBar(title: const Text('Workflow')),
+        appBar: AppBar(title: Text(context.l10n.workflowTitle)),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(Icons.error_outline, size: 48),
               const SizedBox(height: 16),
-              Text('Failed to load\n${friendlyApiMessage(err)}', textAlign: TextAlign.center),
+              Text(
+                context.l10n.workflowOrTemplateLoadError(
+                  friendlyApiMessage(err),
+                ),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 16),
               FilledButton.tonal(
                 onPressed: () => ref.invalidate(workflowsProvider),
-                child: const Text('Retry'),
+                child: Text(context.l10n.commonRetry),
               ),
             ],
           ),
@@ -52,15 +58,18 @@ class WorkflowDetailScreen extends ConsumerWidget {
         final workflow = workflows.where((w) => w.id == workflowId).firstOrNull;
         if (workflow == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Workflow')),
-            body: const Center(child: Text('Workflow not found')),
+            appBar: AppBar(title: Text(context.l10n.workflowTitle)),
+            body: Center(child: Text(context.l10n.workflowNotFound)),
           );
         }
 
         final tags = tagsAsync.valueOrNull ?? <int, Tag>{};
-        final correspondents = correspondentsAsync.valueOrNull ?? <int, Correspondent>{};
-        final documentTypes = documentTypesAsync.valueOrNull ?? <int, DocumentType>{};
-        final storagePaths = storagePathsAsync.valueOrNull ?? <int, StoragePath>{};
+        final correspondents =
+            correspondentsAsync.valueOrNull ?? <int, Correspondent>{};
+        final documentTypes =
+            documentTypesAsync.valueOrNull ?? <int, DocumentType>{};
+        final storagePaths =
+            storagePathsAsync.valueOrNull ?? <int, StoragePath>{};
 
         return Scaffold(
           appBar: AppBar(
@@ -84,9 +93,16 @@ class WorkflowDetailScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      const Text('Status: ', style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text(
+                        context.l10n.workflowStatus,
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       Chip(
-                        label: Text(workflow.enabled ? 'Enabled' : 'Disabled'),
+                        label: Text(
+                          workflow.enabled
+                              ? context.l10n.workflowEnabled
+                              : context.l10n.workflowDisabled,
+                        ),
                         backgroundColor: workflow.enabled
                             ? Colors.green.withAlpha(40)
                             : Colors.grey.withAlpha(40),
@@ -99,17 +115,17 @@ class WorkflowDetailScreen extends ConsumerWidget {
 
               // Triggers section
               Text(
-                'Triggers',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                context.l10n.workflowTriggers,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               if (workflow.triggers.isEmpty)
-                const Card(
+                Card(
                   child: Padding(
                     padding: EdgeInsets.all(16),
-                    child: Text('No triggers'),
+                    child: Text(context.l10n.workflowNoTriggers),
                   ),
                 )
               else
@@ -125,17 +141,17 @@ class WorkflowDetailScreen extends ConsumerWidget {
 
               // Actions section
               Text(
-                'Actions',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                context.l10n.workflowActions,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               if (workflow.actions.isEmpty)
-                const Card(
+                Card(
                   child: Padding(
                     padding: EdgeInsets.all(16),
-                    child: Text('No actions'),
+                    child: Text(context.l10n.workflowNoActions),
                   ),
                 )
               else
@@ -156,21 +172,24 @@ class WorkflowDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmDelete(
-      BuildContext context, WidgetRef ref, Workflow workflow) async {
+    BuildContext context,
+    WidgetRef ref,
+    Workflow workflow,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Workflow?'),
-        content: Text('Delete "${workflow.name}"? This cannot be undone.'),
+        title: Text(ctx.l10n.workflowDeleteTitle),
+        content: Text(ctx.l10n.workflowOrTemplateConfirmDelete(workflow.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(ctx.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: destructiveButtonStyle(context),
-            child: const Text('Delete'),
+            child: Text(ctx.l10n.commonDelete),
           ),
         ],
       ),
@@ -185,14 +204,18 @@ class WorkflowDetailScreen extends ConsumerWidget {
       ref.invalidate(workflowsProvider);
       if (context.mounted) {
         context.pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Workflow deleted')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.workflowDeleted)));
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to delete workflow: ${friendlyApiMessage(e)}')),
+          SnackBar(
+            content: Text(
+              context.l10n.workflowDeleteError(friendlyApiMessage(e)),
+            ),
+          ),
         );
       }
     }
@@ -215,38 +238,47 @@ class _TriggerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = <Widget>[
-      _InfoRow('Type', triggerTypeLabel(trigger.type)),
+      _InfoRow(
+        context.l10n.workflowType,
+        triggerTypeLabel(context.l10n, trigger.type),
+      ),
       if (trigger.sources.isNotEmpty)
         _InfoRow(
-          'Sources',
-          trigger.sources.map((s) => sourceLabel(s)).join(', '),
+          context.l10n.workflowSources,
+          trigger.sources.map((s) => sourceLabel(context.l10n, s)).join(', '),
         ),
       if (trigger.match.isNotEmpty) ...[
-        _InfoRow('Match', trigger.match),
-        _InfoRow('Algorithm', matchingAlgorithmLabel(trigger.matchingAlgorithm)),
+        _InfoRow(context.l10n.workflowMatch, trigger.match),
+        _InfoRow(
+          context.l10n.workflowAlgorithm,
+          matchingAlgorithmLabel(context.l10n, trigger.matchingAlgorithm),
+        ),
         if (trigger.isInsensitive)
-          _InfoRow('Case insensitive', 'Yes'),
+          _InfoRow(
+            context.l10n.workflowCaseInsensitive,
+            context.l10n.workflowYes,
+          ),
       ],
       if (trigger.filterFilename != null)
-        _InfoRow('Filename filter', trigger.filterFilename!),
+        _InfoRow(context.l10n.workflowFilenameFilter, trigger.filterFilename!),
       if (trigger.filterPath != null)
-        _InfoRow('Path filter', trigger.filterPath!),
+        _InfoRow(context.l10n.workflowPathFilter, trigger.filterPath!),
       if (trigger.filterHasTags.isNotEmpty)
         _InfoRow(
-          'Filter tags',
+          context.l10n.workflowFilterTags,
           trigger.filterHasTags
               .map((id) => tags[id]?.name ?? '#$id')
               .join(', '),
         ),
       if (trigger.filterHasCorrespondent != null)
         _InfoRow(
-          'Filter correspondent',
+          context.l10n.workflowFilterCorrespondent,
           correspondents[trigger.filterHasCorrespondent]?.name ??
               '#${trigger.filterHasCorrespondent}',
         ),
       if (trigger.filterHasDocumentType != null)
         _InfoRow(
-          'Filter doc type',
+          context.l10n.workflowFilterDocType,
           documentTypes[trigger.filterHasDocumentType]?.name ??
               '#${trigger.filterHasDocumentType}',
         ),
@@ -283,31 +315,32 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = <Widget>[
-      _InfoRow('Type', actionTypeLabel(action.type)),
+      _InfoRow(
+        context.l10n.workflowType,
+        actionTypeLabel(context.l10n, action.type),
+      ),
       if (action.assignTitle != null && action.assignTitle!.isNotEmpty)
-        _InfoRow('Assign title', action.assignTitle!),
+        _InfoRow(context.l10n.workflowAssignTitle, action.assignTitle!),
       if (action.assignTags.isNotEmpty)
         _InfoRow(
-          'Assign tags',
-          action.assignTags
-              .map((id) => tags[id]?.name ?? '#$id')
-              .join(', '),
+          context.l10n.workflowAssignTags,
+          action.assignTags.map((id) => tags[id]?.name ?? '#$id').join(', '),
         ),
       if (action.assignCorrespondent != null)
         _InfoRow(
-          'Assign correspondent',
+          context.l10n.workflowAssignCorrespondent,
           correspondents[action.assignCorrespondent]?.name ??
               '#${action.assignCorrespondent}',
         ),
       if (action.assignDocumentType != null)
         _InfoRow(
-          'Assign doc type',
+          context.l10n.workflowAssignDocType,
           documentTypes[action.assignDocumentType]?.name ??
               '#${action.assignDocumentType}',
         ),
       if (action.assignStoragePath != null)
         _InfoRow(
-          'Assign storage path',
+          context.l10n.workflowAssignStoragePath,
           storagePaths[action.assignStoragePath]?.name ??
               '#${action.assignStoragePath}',
         ),
