@@ -1280,4 +1280,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String exportPartial(int count, String folder, int failed) {
     return 'Saved $count to $folder, $failed failed';
   }
+
+  @override
+  String get chatDefaultDocument => 'Document';
+
+  @override
+  String get chatDocumentTitle => 'Document Chat';
+
+  @override
+  String get chatAiTitle => 'AI Chat';
+
+  @override
+  String get chatMore => 'More';
+
+  @override
+  String get chatClear => 'Clear chat';
+
+  @override
+  String get chatNotConfigured => 'AI Chat not configured';
+
+  @override
+  String get chatConfigure =>
+      'Enable AI on your Paperless server, or set up a Paperless-AI URL in settings to start chatting about your documents.';
+
+  @override
+  String get chatOpenSettings => 'Open Settings';
+
+  @override
+  String get chatDocumentHeading => 'Ask questions about this document';
+
+  @override
+  String get chatLibraryHeading => 'Ask about your documents';
+
+  @override
+  String get chatDocumentIntro =>
+      'Chat with AI to understand, summarize, and explore this document.';
+
+  @override
+  String get chatLibraryIntro =>
+      'Chat with AI to search, summarize, and understand your documents.';
+
+  @override
+  String get chatIndependent =>
+      'Each question is answered independently, so include any context you need.';
+
+  @override
+  String get chatSummarizeDocument => 'Summarize this document';
+
+  @override
+  String get chatKeyPoints => 'What are the key points?';
+
+  @override
+  String get chatDates => 'Extract important dates';
+
+  @override
+  String get chatInvoices => 'Summarize recent invoices';
+
+  @override
+  String get chatTaxes => 'What tax documents do I have?';
+
+  @override
+  String get chatContracts => 'Find contracts expiring soon';
+
+  @override
+  String get chatThinking => 'Thinking...';
+
+  @override
+  String get chatDocumentHint => 'Ask about this document...';
+
+  @override
+  String get chatLibraryHint => 'Ask about your documents...';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatStop => 'Stop';
+
+  @override
+  String get chatReferences => 'Referenced documents:';
+
+  @override
+  String chatLimit(int limit) {
+    return 'Native chat questions can be at most $limit characters.';
+  }
+
+  @override
+  String get dashboardHeading => 'Dashboard';
+
+  @override
+  String get dashboardSearch => 'Search';
+
+  @override
+  String get dashboardFailed => 'Failed to load statistics';
+
+  @override
+  String get dashboardDocuments => 'Documents';
+
+  @override
+  String get dashboardTags => 'Tags';
+
+  @override
+  String get dashboardCorrespondents => 'Correspondents';
+
+  @override
+  String get dashboardTypes => 'Document Types';
+
+  @override
+  String get dashboardPaths => 'Storage Paths';
 }

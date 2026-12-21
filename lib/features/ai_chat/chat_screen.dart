@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/design_tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets/stamp_chip.dart';
 import 'chat_notifier.dart';
 import 'chat_service.dart';
@@ -48,12 +49,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (!_initialized) {
       _initialized = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         if (_isDocumentMode) {
           ref
               .read(chatNotifierProvider.notifier)
               .initDocumentMode(
                 widget.documentId!,
-                widget.documentTitle ?? 'Document',
+                widget.documentTitle ?? context.l10n.chatDefaultDocument,
               );
         } else {
           // Reset to RAG mode in case notifier was left in document mode
@@ -91,8 +93,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
 
     final appBarTitle = _isDocumentMode
-        ? widget.documentTitle ?? 'Document Chat'
-        : 'AI Chat';
+        ? widget.documentTitle ?? context.l10n.chatDocumentTitle
+        : context.l10n.chatAiTitle;
 
     // Clear-chat and settings collapse into a single overflow menu so the
     // input's send button remains the one obvious primary action.
@@ -107,7 +109,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           if (showClear || showSettings)
             PopupMenuButton<_ChatMenuAction>(
               icon: const Icon(Icons.more_vert),
-              tooltip: 'More',
+              tooltip: context.l10n.chatMore,
               onSelected: (action) {
                 switch (action) {
                   case _ChatMenuAction.clear:
@@ -118,21 +120,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               },
               itemBuilder: (context) => [
                 if (showClear)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _ChatMenuAction.clear,
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.delete_sweep_outlined),
-                      title: Text('Clear chat'),
+                      leading: const Icon(Icons.delete_sweep_outlined),
+                      title: Text(context.l10n.chatClear),
                     ),
                   ),
                 if (showSettings)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _ChatMenuAction.settings,
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.settings_outlined),
-                      title: Text('Settings'),
+                      leading: const Icon(Icons.settings_outlined),
+                      title: Text(context.l10n.settingsTitle),
                     ),
                   ),
               ],
@@ -202,12 +204,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 Icon(Icons.smart_toy_outlined, size: 64, color: tokens.inkSoft),
                 const SizedBox(height: Spacing.lg),
                 Text(
-                  'AI Chat not configured',
+                  context.l10n.chatNotConfigured,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: Spacing.sm),
                 Text(
-                  'Enable AI on your Paperless server, or set up a Paperless-AI URL in settings to start chatting about your documents.',
+                  context.l10n.chatConfigure,
                   textAlign: TextAlign.center,
                   style: Theme.of(
                     context,
@@ -217,7 +219,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 FilledButton.icon(
                   onPressed: () => context.push('/settings'),
                   icon: const Icon(Icons.settings),
-                  label: const Text('Open Settings'),
+                  label: Text(context.l10n.chatOpenSettings),
                 ),
               ],
             ),
@@ -233,25 +235,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ? Icons.chat_bubble_outline
         : Icons.auto_awesome;
     final title = _isDocumentMode
-        ? 'Ask questions about this document'
-        : 'Ask about your documents';
+        ? context.l10n.chatDocumentHeading
+        : context.l10n.chatLibraryHeading;
     final subtitle = _isDocumentMode
-        ? 'Chat with AI to understand, summarize, and explore this document.'
-        : 'Chat with AI to search, summarize, and understand your documents.';
-    final guidance = usesNativeChat
-        ? 'Each question is answered independently, so include any context you need.'
-        : null;
+        ? context.l10n.chatDocumentIntro
+        : context.l10n.chatLibraryIntro;
+    final guidance = usesNativeChat ? context.l10n.chatIndependent : null;
 
     final suggestions = _isDocumentMode
         ? [
-            'Summarize this document',
-            'What are the key points?',
-            'Extract important dates',
+            context.l10n.chatSummarizeDocument,
+            context.l10n.chatKeyPoints,
+            context.l10n.chatDates,
           ]
         : [
-            'Summarize recent invoices',
-            'What tax documents do I have?',
-            'Find contracts expiring soon',
+            context.l10n.chatInvoices,
+            context.l10n.chatTaxes,
+            context.l10n.chatContracts,
           ];
 
     return LayoutBuilder(
@@ -337,7 +337,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             const SizedBox(width: Spacing.sm),
             Text(
-              'Thinking...',
+              context.l10n.chatThinking,
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: tokens.inkSoft),
@@ -355,8 +355,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   ) {
     final tokens = AppTokens.of(context);
     final hintText = _isDocumentMode
-        ? 'Ask about this document...'
-        : 'Ask about your documents...';
+        ? context.l10n.chatDocumentHint
+        : context.l10n.chatLibraryHint;
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -427,8 +427,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Native chat questions can be at most '
-            '$nativeChatMaxQuestionCodePoints characters.',
+            context.l10n.chatLimit(nativeChatMaxQuestionCodePoints),
           ),
         ),
       );
@@ -459,7 +458,7 @@ class _SendButton extends StatelessWidget {
     final onAccent = tokens.onAccent;
     return Semantics(
       button: true,
-      label: 'Send',
+      label: context.l10n.chatSend,
       child: Material(
         color: tokens.accentFill,
         shape: const CircleBorder(),
@@ -486,7 +485,7 @@ class _StopButton extends StatelessWidget {
     final tokens = AppTokens.of(context);
     return Semantics(
       button: true,
-      label: 'Stop',
+      label: context.l10n.chatStop,
       child: Material(
         color: tokens.accentFill,
         shape: const CircleBorder(),
@@ -579,7 +578,7 @@ class _MessageBubble extends StatelessWidget {
               Divider(height: 1, color: tokens.line),
               const SizedBox(height: 6),
               Text(
-                'Referenced documents:',
+                context.l10n.chatReferences,
                 style: Theme.of(
                   context,
                 ).textTheme.labelSmall?.copyWith(color: tokens.inkSoft),
