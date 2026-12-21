@@ -9,6 +9,7 @@ import '../database/cache_provider.dart';
 // top-level finals, so there is no init-order hazard; constructing the
 // service inline here instead would make logout untestable with a fake SAF.
 import '../services/export_destination_providers.dart';
+import '../settings/biometric_grace.dart';
 import 'auth_service.dart';
 import 'secure_storage.dart';
 
@@ -78,6 +79,10 @@ class AuthState extends _$AuthState {
       debugPrint('Could not release the downloads folder on logout: $e');
     }
     await authService.logout();
+    // clearAll removed these settings. Keep the next session in sync even
+    // when it starts in this same process.
+    ref.read(biometricLockProvider.notifier).resetAfterLogout();
+    ref.invalidate(biometricGraceProvider);
     state = const AsyncData(AuthStatus.unauthenticated());
   }
 }
@@ -254,27 +259,38 @@ class ThemeModeNotifier extends _$ThemeModeNotifier {
 
 @Riverpod(keepAlive: true)
 class BiometricLock extends _$BiometricLock {
-  bool _userChanged = false;
+  bool _loading = false;
 
   @override
   bool build() {
-    _userChanged = false;
+    _loading = true;
     _loadSetting();
     return false;
   }
 
+  // The first frame already has a keystore verdict. Use it until the
+  // notifier catches up, including fail-closed startup on a read error.
+  bool enabledForPause({required bool startsLocked}) =>
+      _loading ? startsLocked : state;
+
   Future<void> _loadSetting() async {
     final storage = ref.read(secureStorageProvider);
-    final enabled = await storage.getBiometricLock();
-    if (!_userChanged) {
+    final enabled = await storage.getBiometricLock().catchError((_) => true);
+    if (_loading) {
+      _loading = false;
       state = enabled;
     }
   }
 
+  void resetAfterLogout() {
+    _loading = false;
+    state = false;
+  }
+
   Future<void> setEnabled(bool enabled) async {
-    _userChanged = true;
     final storage = ref.read(secureStorageProvider);
     await storage.saveBiometricLock(enabled);
+    _loading = false;
     state = enabled;
   }
 }

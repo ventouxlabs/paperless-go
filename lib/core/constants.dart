@@ -17,7 +17,9 @@ class StorageKeys {
   static const String aiChatBackend = 'ai_chat_backend';
   static const String themeMode = 'theme_mode';
   static const String startScreen = 'start_screen';
+  static const String biometricGrace = 'biometric_grace_minutes';
   static const String biometricLock = 'biometric_lock';
+  static const String standaloneShareUrl = 'standalone_share_url';
   static const String serverProfiles = 'server_profiles';
   static const String activeProfileIndex = 'active_profile_index';
   static const String downloadsUri = 'downloads_uri';
