@@ -35,3 +35,38 @@ Register the exact redirect URI for each installed build you support.
 
 If the provider cannot issue a suitable ID token to a public client, use
 a Paperless API token instead.
+
+## Verify the Android browser flow
+
+Use a disposable Android test device with a browser and an isolated HTTPS
+Paperless deployment. Configure two synthetic accounts with distinct
+Paperless user IDs and permission to read `api/ui_settings/`. The provider
+must offer a choice of accounts on each visit. Signing out of the app
+does not sign the browser out of the identity provider.
+
+Register the debug redirect URI above. Replace the example values with the
+test server, the provider ID from the headless app configuration and the
+public Dex app client ID. Omit the last flag for a shared public client.
+Do not pass a secret, password or token.
+
+```sh
+flutter run -d DEVICE_ID -t integration_test/sso_browser_device_test.dart \
+  --dart-define=SSO_TEST_SERVER=https://paperless.test \
+  --dart-define=SSO_TEST_PROVIDER=dex \
+  --dart-define=SSO_TEST_APP_CLIENT=paperless-mobile
+```
+
+1. Press Android Back in the first browser window. The app should return
+   without saving a session.
+2. Choose the first synthetic account in the next window. The test checks
+   the stored session against Paperless, then signs out locally.
+3. Choose the second synthetic account. The test checks that Paperless
+   identifies a different user. If the browser selects the first account
+   automatically, record that behavior and check the provider's account
+   selection settings.
+
+Check the Flutter console for the result. The test uses in-memory app
+storage and skips when the server or provider ID is missing. A skipped
+test does not verify browser behavior. The companion test
+`flutter test test/widget/login/sso_handoff_test.dart` exercises the login
+screen with simulated platform and server responses.
