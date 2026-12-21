@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      build_fdroid:
+        description: Build and verify all three F-Droid APKs
+        type: boolean
+        default: false
 
 jobs:
   analyze-and-test:
@@ -13,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || inputs.build_fdroid
         with:
           distribution: temurin
           java-version: '17'
@@ -33,14 +38,15 @@ jobs:
       - name: Test
         run: flutter test
 
-      - name: Check F-Droid lockfile
+      - name: Check F-Droid build inputs
         run: |
-          set -eu
-          check_dir=$(mktemp -d)
-          sed -e '/google_mlkit/d' -e '/cunning_document_scanner/d' pubspec.yaml > "$check_dir/pubspec.yaml"
-          cp pubspec.lock.fdroid "$check_dir/pubspec.lock"
-          cd "$check_dir"
-          flutter pub get --enforce-lockfile
+          if [[ "$BUILD_FDROID" == true ]]; then
+            scripts/check-fdroid.sh --build
+          else
+            scripts/check-fdroid.sh
+          fi
+        env:
+          BUILD_FDROID: ${{ inputs.build_fdroid }}
 
       - name: Build Android debug APK
         if: github.event_name == 'pull_request'
