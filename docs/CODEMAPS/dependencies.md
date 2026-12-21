@@ -21,6 +21,8 @@
 | drift | ^2.22.1 | SQLite ORM (offline cache) |
 | sqlite3_flutter_libs | ^0.5.28 | SQLite native bindings |
 | flutter_secure_storage | ^9.2.4 | Keychain/EncryptedSharedPrefs |
+| flutter_appauth | 12.1.0 | Browser sign-in via OpenID Connect |
+| flutter_localizations | Flutter SDK | English and French resources |
 
 ### UI
 
@@ -48,7 +50,7 @@
 | connectivity_plus | ^6.1.1 | Network status detection |
 | flutter_local_notifications | ^18.0.1 | Upload/task notifications |
 | google_mlkit_text_recognition | ^0.15.1 | OCR (stripped for F-Droid) |
-| intl | ^0.19.0 | Date/number formatting |
+| intl | ^0.20.2 | Date/number formatting |
 
 Inter and Space Grotesk ship in `assets/fonts/`. Incoming Android shares use `SharePlugin.kt` and Flutter platform channels.
 

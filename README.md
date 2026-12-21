@@ -77,7 +77,7 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 ## Requirements
 
 - [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx) v2.x+ (self-hosted)
-- Android 6.0+ (API 23)
+- Android 7.0+ (API 24)
 
 ## Getting Started
 
@@ -97,6 +97,13 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 ### Read and copy OCR text
 
 Open a document and scroll to **Content**. Long-press to select and copy text anywhere in the full transcript, including beyond the first 20 lines. This section appears when the server returns text and works in both build variants from v1.6.0.
+
+### Changes on main after v1.6.0
+
+- [Browser sign-in](docs/sso.md) works with compatible OpenID Connect providers. Password and token sign-in remain available.
+- The login, lock and settings screens follow the device language in English and French. Other screens still use English.
+- In **Settings**, set **Public URL for share links** to the public base address, including any path prefix. Leave it blank to use your login address. Check the first copied link before sharing it.
+- With biometric lock enabled, **Require unlock after** lets you return within 1, 5 or 15 minutes. The default is immediate. Cold starts and individual document locks still require authentication.
 
 ## Build from Source
 

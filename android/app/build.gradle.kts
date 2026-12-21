@@ -107,6 +107,11 @@ android {
 
 }
 
+// Match PackageInfo.packageName, including debug and F-Droid suffixes.
+androidComponents.onVariants { variant ->
+    variant.manifestPlaceholders.put("appAuthRedirectScheme", variant.applicationId)
+}
+
 val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)
 android.applicationVariants.configureEach {
     val variant = this
