@@ -2692,5 +2692,646 @@
         "type": "int"
       }
     }
+  },
+  "detailAuthReason": "Authenticate to view locked document",
+  "@detailAuthReason": {
+    "description": "Document details. Authenticate to view locked document"
+  },
+  "detailLockedMessage": "This document is locked",
+  "@detailLockedMessage": {
+    "description": "Document details. This document is locked"
+  },
+  "detailAuthenticate": "Authenticate",
+  "@detailAuthenticate": {
+    "description": "Document details. Authenticate"
+  },
+  "detailLoadError": "Failed to load document",
+  "@detailLoadError": {
+    "description": "Document details. Failed to load document"
+  },
+  "detailPreview": "Preview document",
+  "@detailPreview": {
+    "description": "Document details. Preview document"
+  },
+  "detailTitle": "Title",
+  "@detailTitle": {
+    "description": "Document details. Title"
+  },
+  "detailUseCreated": "Use as created",
+  "@detailUseCreated": {
+    "description": "Document details. Use as created"
+  },
+  "detailAsn": "Archive Serial Number",
+  "@detailAsn": {
+    "description": "Document details. Archive Serial Number"
+  },
+  "detailNotSet": "Not set",
+  "@detailNotSet": {
+    "description": "Document details. Not set"
+  },
+  "detailEditAsn": "Edit ASN",
+  "@detailEditAsn": {
+    "description": "Document details. Edit ASN"
+  },
+  "detailAsnHint": "Archive serial number",
+  "@detailAsnHint": {
+    "description": "Document details. Archive serial number"
+  },
+  "detailAsnClear": "Leave empty to clear",
+  "@detailAsnClear": {
+    "description": "Document details. Leave empty to clear"
+  },
+  "detailInvalidNumber": "Invalid number",
+  "@detailInvalidNumber": {
+    "description": "Document details. Invalid number"
+  },
+  "detailView": "View",
+  "@detailView": {
+    "description": "Document details. View"
+  },
+  "detailPreviewPdf": "Preview PDF",
+  "@detailPreviewPdf": {
+    "description": "Document details. Preview PDF"
+  },
+  "detailChat": "Chat about document",
+  "@detailChat": {
+    "description": "Document details. Chat about document"
+  },
+  "detailSimilar": "More like this",
+  "@detailSimilar": {
+    "description": "Document details. More like this"
+  },
+  "detailSplitDocument": "Split document",
+  "@detailSplitDocument": {
+    "description": "Document details. Split document"
+  },
+  "detailAnnotate": "Annotate",
+  "@detailAnnotate": {
+    "description": "Document details. Annotate"
+  },
+  "detailExport": "Export",
+  "@detailExport": {
+    "description": "Document details. Export"
+  },
+  "detailCompressShare": "Compress & Share",
+  "@detailCompressShare": {
+    "description": "Document details. Compress & Share"
+  },
+  "detailCompressSave": "Compress & Save",
+  "@detailCompressSave": {
+    "description": "Document details. Compress & Save"
+  },
+  "detailManage": "Manage",
+  "@detailManage": {
+    "description": "Document details. Manage"
+  },
+  "detailRemoveLock": "Remove Lock",
+  "@detailRemoveLock": {
+    "description": "Document details. Remove Lock"
+  },
+  "detailLock": "Lock Document",
+  "@detailLock": {
+    "description": "Document details. Lock Document"
+  },
+  "detailRotateRight": "Rotate 90° CW",
+  "@detailRotateRight": {
+    "description": "Document details. Rotate 90° CW"
+  },
+  "detailRotateHalf": "Rotate 180°",
+  "@detailRotateHalf": {
+    "description": "Document details. Rotate 180°"
+  },
+  "detailRotateLeft": "Rotate 90° CCW",
+  "@detailRotateLeft": {
+    "description": "Document details. Rotate 90° CCW"
+  },
+  "detailLocked": "Document locked",
+  "@detailLocked": {
+    "description": "Document details. Document locked"
+  },
+  "detailUnlockReason": "Unlock document",
+  "@detailUnlockReason": {
+    "description": "Document details. Unlock document"
+  },
+  "detailUnlocked": "Document unlocked",
+  "@detailUnlocked": {
+    "description": "Document details. Document unlocked"
+  },
+  "detailDownloading": "Downloading...",
+  "@detailDownloading": {
+    "description": "Document details. Downloading..."
+  },
+  "detailPageRanges": "Page ranges",
+  "@detailPageRanges": {
+    "description": "Document details. Page ranges"
+  },
+  "detailPageRangesHint": "e.g. 1-3, 4-6",
+  "@detailPageRangesHint": {
+    "description": "Document details. e.g. 1-3, 4-6"
+  },
+  "detailSplit": "Split",
+  "@detailSplit": {
+    "description": "Document details. Split"
+  },
+  "detailSplitDone": "Document split successfully",
+  "@detailSplitDone": {
+    "description": "Document details. Document split successfully"
+  },
+  "detailQuality": "Select compression quality",
+  "@detailQuality": {
+    "description": "Document details. Select compression quality"
+  },
+  "detailCompressing": "Compressing...",
+  "@detailCompressing": {
+    "description": "Document details. Compressing..."
+  },
+  "detailTrashMessage": "The document will be moved to the trash. You can restore it later.",
+  "@detailTrashMessage": {
+    "description": "Document details. The document will be moved to the trash. You can restore it later."
+  },
+  "detailCreated": "Created",
+  "@detailCreated": {
+    "description": "Document details. Created"
+  },
+  "detailEditDetails": "Edit details",
+  "@detailEditDetails": {
+    "description": "Document details. Edit details"
+  },
+  "detailNoFields": "No custom fields configured on this server",
+  "@detailNoFields": {
+    "description": "Document details. No custom fields configured on this server"
+  },
+  "detailNoValues": "No values set — tap + to add",
+  "@detailNoValues": {
+    "description": "Document details. No values set — tap + to add"
+  },
+  "detailAllFields": "All custom fields already assigned",
+  "@detailAllFields": {
+    "description": "Document details. All custom fields already assigned"
+  },
+  "detailAddField": "Add Custom Field",
+  "@detailAddField": {
+    "description": "Document details. Add Custom Field"
+  },
+  "detailNo": "No",
+  "@detailNo": {
+    "description": "Document details. No"
+  },
+  "detailNotes": "Notes",
+  "@detailNotes": {
+    "description": "Document details. Notes"
+  },
+  "detailNoNotes": "No notes yet",
+  "@detailNoNotes": {
+    "description": "Document details. No notes yet"
+  },
+  "detailAddNote": "Add Note",
+  "@detailAddNote": {
+    "description": "Document details. Add Note"
+  },
+  "detailNoteHint": "Enter note...",
+  "@detailNoteHint": {
+    "description": "Document details. Enter note..."
+  },
+  "detailAdd": "Add",
+  "@detailAdd": {
+    "description": "Document details. Add"
+  },
+  "detailLinkCreated": "Share link created",
+  "@detailLinkCreated": {
+    "description": "Document details. Share link created"
+  },
+  "detailLinkDeleted": "Share link deleted",
+  "@detailLinkDeleted": {
+    "description": "Document details. Share link deleted"
+  },
+  "detailShareSettingsError": "Could not read share link settings.",
+  "@detailShareSettingsError": {
+    "description": "Document details. Could not read share link settings."
+  },
+  "detailLinks": "Share Links",
+  "@detailLinks": {
+    "description": "Document details. Share Links"
+  },
+  "detailAddLink": "Add share link",
+  "@detailAddLink": {
+    "description": "Document details. Add share link"
+  },
+  "detailNoLinks": "No share links",
+  "@detailNoLinks": {
+    "description": "Document details. No share links"
+  },
+  "detailCheckUrl": "Check the public URL in Settings.",
+  "@detailCheckUrl": {
+    "description": "Document details. Check the public URL in Settings."
+  },
+  "detailNoExpiration": "No expiration",
+  "@detailNoExpiration": {
+    "description": "Document details. No expiration"
+  },
+  "detailDeleteLink": "Delete link",
+  "@detailDeleteLink": {
+    "description": "Document details. Delete link"
+  },
+  "detailCopied": "Link copied to clipboard",
+  "@detailCopied": {
+    "description": "Document details. Link copied to clipboard"
+  },
+  "detailAiSuggested": "AI Suggested",
+  "@detailAiSuggested": {
+    "description": "Document details. AI Suggested"
+  },
+  "detailAiUpload": "AI Applied at Upload",
+  "@detailAiUpload": {
+    "description": "Document details. AI Applied at Upload"
+  },
+  "detailAiEdits": "AI Edits",
+  "@detailAiEdits": {
+    "description": "Document details. AI Edits"
+  },
+  "detailCleared": "Cleared",
+  "@detailCleared": {
+    "description": "Document details. Cleared"
+  },
+  "detailRemoveHistory": "Remove from history",
+  "@detailRemoveHistory": {
+    "description": "Document details. Remove from history"
+  },
+  "detailContent": "Content",
+  "@detailContent": {
+    "description": "Document details. Content"
+  },
+  "previewLoading": "Loading...",
+  "@previewLoading": {
+    "description": "Document preview. Loading..."
+  },
+  "previewTitle": "Preview",
+  "@previewTitle": {
+    "description": "Document preview. Preview"
+  },
+  "previewUnavailable": "No preview for this file type",
+  "@previewUnavailable": {
+    "description": "Document preview. No preview for this file type"
+  },
+  "previewOtherApp": "This document isn't a PDF. Share it to open it in another app.",
+  "@previewOtherApp": {
+    "description": "Document preview. This document isn't a PDF. Share it to open it in another app."
+  },
+  "detailScanned": "Scanned {date}",
+  "@detailScanned": {
+    "description": "Document details. Scanned {date}",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "detailRotated": "Rotated {degrees}°",
+  "@detailRotated": {
+    "description": "Document details. Rotated {degrees}°",
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "detailField": "Field {id}",
+  "@detailField": {
+    "description": "Document details. Field {id}",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "detailExpires": "Expires: {date}",
+  "@detailExpires": {
+    "description": "Document details. Expires: {date}",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "detailEditField": "Edit {name}",
+  "@detailEditField": {
+    "description": "Document details. Edit {name}",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "previewPages": "Page {page} of {total}",
+  "@previewPages": {
+    "description": "Document preview. Page {page} of {total}",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "previewFileType": "No preview for .{extension} files",
+  "@previewFileType": {
+    "description": "Document preview. No preview for .{extension} files",
+    "placeholders": {
+      "extension": {
+        "type": "String"
+      }
+    }
+  },
+  "detailTitleError": "Failed to update title: {error}",
+  "@detailTitleError": {
+    "description": "Document details. Failed to update title: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailDateError": "Failed to update date: {error}",
+  "@detailDateError": {
+    "description": "Document details. Failed to update date: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailAsnError": "Failed to update ASN: {error}",
+  "@detailAsnError": {
+    "description": "Document details. Failed to update ASN: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailMetadataError": "Failed to update details: {error}",
+  "@detailMetadataError": {
+    "description": "Document details. Failed to update details: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailDownloadError": "Download failed: {error}",
+  "@detailDownloadError": {
+    "description": "Document details. Download failed: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailSplitError": "Failed to split: {error}",
+  "@detailSplitError": {
+    "description": "Document details. Failed to split: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailOpenError": "Failed to load document: {error}",
+  "@detailOpenError": {
+    "description": "Document details. Failed to load document: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailCompressError": "Compress failed: {error}",
+  "@detailCompressError": {
+    "description": "Document details. Compress failed: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailUpdateFieldError": "Failed to update field: {error}",
+  "@detailUpdateFieldError": {
+    "description": "Document details. Failed to update field: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailAddFieldError": "Failed to add field: {error}",
+  "@detailAddFieldError": {
+    "description": "Document details. Failed to add field: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailNotesError": "Failed to load notes: {error}",
+  "@detailNotesError": {
+    "description": "Document details. Failed to load notes: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailDeleteNoteError": "Failed to delete note: {error}",
+  "@detailDeleteNoteError": {
+    "description": "Document details. Failed to delete note: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailAddNoteError": "Failed to add note: {error}",
+  "@detailAddNoteError": {
+    "description": "Document details. Failed to add note: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailCreateLinkError": "Failed to create link: {error}",
+  "@detailCreateLinkError": {
+    "description": "Document details. Failed to create link: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailDeleteLinkError": "Failed to delete link: {error}",
+  "@detailDeleteLinkError": {
+    "description": "Document details. Failed to delete link: {error}",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "detailQualityLow": "Low (smallest file)",
+  "@detailQualityLow": {
+    "description": "Document details. Low (smallest file)"
+  },
+  "detailQualityMedium": "Medium",
+  "@detailQualityMedium": {
+    "description": "Document details. Medium"
+  },
+  "detailQualityHigh": "High (best quality)",
+  "@detailQualityHigh": {
+    "description": "Document details. High (best quality)"
+  },
+  "aiSuggest": "Suggest with AI",
+  "@aiSuggest": {
+    "description": "Document AI suggestions. Suggest with AI"
+  },
+  "aiSuggestDisclosure": "Sends this document's text to your server's AI provider",
+  "@aiSuggestDisclosure": {
+    "description": "Document AI suggestions. Sends this document's text to your server's AI provider"
+  },
+  "aiErrorAiDisabled": "AI is turned off on your Paperless server.",
+  "@aiErrorAiDisabled": {
+    "description": "Document AI suggestions. AI is turned off on your Paperless server."
+  },
+  "aiErrorAiMisconfigured": "Your Paperless server's AI settings are invalid. Ask your server admin to check them.",
+  "@aiErrorAiMisconfigured": {
+    "description": "Document AI suggestions. Your Paperless server's AI settings are invalid. Ask your server admin to check them."
+  },
+  "aiErrorCannotEdit": "You can't edit this document, so AI can't suggest changes to it.",
+  "@aiErrorCannotEdit": {
+    "description": "Document AI suggestions. You can't edit this document, so AI can't suggest changes to it."
+  },
+  "aiErrorDocumentGone": "This document no longer exists on the server.",
+  "@aiErrorDocumentGone": {
+    "description": "Document AI suggestions. This document no longer exists on the server."
+  },
+  "aiErrorServerError": "The server hit an error. Its AI service may be unreachable.",
+  "@aiErrorServerError": {
+    "description": "Document AI suggestions. The server hit an error. Its AI service may be unreachable."
+  },
+  "aiErrorAiRejected": "The AI service rejected the request. Your server admin can find details in the Paperless logs.",
+  "@aiErrorAiRejected": {
+    "description": "Document AI suggestions. The AI service rejected the request. Your server admin can find details in the Paperless logs."
+  },
+  "aiErrorAiTimedOut": "The AI service timed out. Try again later.",
+  "@aiErrorAiTimedOut": {
+    "description": "Document AI suggestions. The AI service timed out. Try again later."
+  },
+  "aiErrorProxyTimeout": "Your server's proxy stopped waiting for the AI. Try again in a minute: the server may still finish and keep the answer.",
+  "@aiErrorProxyTimeout": {
+    "description": "Document AI suggestions. Your server's proxy stopped waiting for the AI. Try again in a minute: the server may still finish and keep the answer."
+  },
+  "aiErrorTooSlow": "The AI took too long to answer. Try again later.",
+  "@aiErrorTooSlow": {
+    "description": "Document AI suggestions. The AI took too long to answer. Try again later."
+  },
+  "aiErrorLibraryUnavailable": "Couldn't load your tags, correspondents or document types. Check your connection and try again.",
+  "@aiErrorLibraryUnavailable": {
+    "description": "Document AI suggestions. Couldn't load your tags, correspondents or document types. Check your connection and try again."
+  },
+  "aiErrorLibraryForbidden": "Couldn't load your tags, correspondents or document types: your account isn't allowed to view them.",
+  "@aiErrorLibraryForbidden": {
+    "description": "Document AI suggestions. Couldn't load your tags, correspondents or document types: your account isn't allowed to view them."
+  },
+  "aiErrorFailed": "Could not get AI suggestions.",
+  "@aiErrorFailed": {
+    "description": "Document AI suggestions. Could not get AI suggestions."
+  },
+  "aiNoChanges": "No changes suggested",
+  "@aiNoChanges": {
+    "description": "Document AI suggestions. No changes suggested"
+  },
+  "aiProgress": "Asking AI for suggestions… This can take a minute or two.\n\nCancel stops waiting; the server may still finish the request.",
+  "@aiProgress": {
+    "description": "Document AI suggestions. Asking AI for suggestions… This can take a minute or two.\n\nCancel stops waiting; the server may still finish the request."
+  },
+  "aiUseTitle": "Use this title",
+  "@aiUseTitle": {
+    "description": "Document AI suggestions. Use this title"
+  },
+  "aiSuggestions": "AI suggestions",
+  "@aiSuggestions": {
+    "description": "Document AI suggestions. AI suggestions"
+  },
+  "aiNewNames": "Not in your library",
+  "@aiNewNames": {
+    "description": "Document AI suggestions. Not in your library"
+  },
+  "aiCreateFirst": "Create them in Paperless first to use them.",
+  "@aiCreateFirst": {
+    "description": "Document AI suggestions. Create them in Paperless first to use them."
+  },
+  "aiNotLoaded": "Not loaded in the app yet — try again later",
+  "@aiNotLoaded": {
+    "description": "Document AI suggestions. Not loaded in the app yet — try again later"
+  },
+  "aiDocumentTypes": "Document types",
+  "@aiDocumentTypes": {
+    "description": "Document AI suggestions. Document types"
+  },
+  "aiStoragePaths": "Storage paths",
+  "@aiStoragePaths": {
+    "description": "Document AI suggestions. Storage paths"
+  },
+  "aiDateInfo": "Info only: the document date isn't changed.",
+  "@aiDateInfo": {
+    "description": "Document AI suggestions. Info only: the document date isn't changed."
+  },
+  "aiDates": "Dates in the document: {value}",
+  "@aiDates": {
+    "description": "Document AI suggestions. Dates in the document: {value}",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiCorrespondent": "AI suggests correspondent: {value}",
+  "@aiCorrespondent": {
+    "description": "Document AI suggestions. AI suggests correspondent: {value}",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiDocumentType": "AI suggests document type: {value}",
+  "@aiDocumentType": {
+    "description": "Document AI suggestions. AI suggests document type: {value}",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiStoragePath": "AI suggests storage path: {value}",
+  "@aiStoragePath": {
+    "description": "Document AI suggestions. AI suggests storage path: {value}",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiItems": "{kind}: {names}",
+  "@aiItems": {
+    "description": "Document AI suggestions. {kind}: {names}",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
   }
 }

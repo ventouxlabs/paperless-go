@@ -4,6 +4,7 @@ import 'package:pdfx/pdfx.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/api/api_providers.dart';
+import '../../l10n/l10n.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../core/api/download_file_type.dart';
 
@@ -29,7 +30,8 @@ class DocumentPreviewScreen extends ConsumerStatefulWidget {
   const DocumentPreviewScreen({super.key, required this.documentId});
 
   @override
-  ConsumerState<DocumentPreviewScreen> createState() => _DocumentPreviewScreenState();
+  ConsumerState<DocumentPreviewScreen> createState() =>
+      _DocumentPreviewScreenState();
 }
 
 class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
@@ -76,30 +78,37 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
           appBar: AppBar(
             title: switch (preview) {
               _PdfPreview(:final controller) => PdfPageNumber(
-                  controller: controller,
-                  builder: (context, loadingState, page, pagesCount) => Text(
-                      pagesCount != null ? 'Page $page of $pagesCount' : 'Loading...'),
+                controller: controller,
+                builder: (context, loadingState, page, pagesCount) => Text(
+                  pagesCount != null
+                      ? context.l10n.previewPages(page, pagesCount)
+                      : context.l10n.previewLoading,
                 ),
-              _OtherFile() => const Text('Preview'),
-              null => const Text('Loading...'),
+              ),
+              _OtherFile() => Text(context.l10n.previewTitle),
+              null => Text(context.l10n.previewLoading),
             },
-            backgroundColor: Colors.black, // Intentional: dark background for media viewing
+            backgroundColor:
+                Colors.black, // Intentional: dark background for media viewing
             foregroundColor: Colors.white, // On forced-dark background
             // The theme's title style carries the ink colour and beats foregroundColor.
-            titleTextStyle: Theme.of(context)
-                .appBarTheme
-                .titleTextStyle
-                ?.copyWith(color: Colors.white),
+            titleTextStyle: Theme.of(
+              context,
+            ).appBarTheme.titleTextStyle?.copyWith(color: Colors.white),
           ),
-          backgroundColor: Colors.black, // Intentional: dark background for media viewing
+          backgroundColor:
+              Colors.black, // Intentional: dark background for media viewing
           body: switch (preview) {
             _PdfPreview(:final controller) => _pdfView(controller),
             _OtherFile(:final path) => _NoPreview(path: path),
-            null => snapshot.hasError
-                ? _loadError(snapshot.error)
-                : const Center(
-                    child: CircularProgressIndicator(color: Colors.white), // On forced-dark background
-                  ),
+            null =>
+              snapshot.hasError
+                  ? _loadError(snapshot.error)
+                  : const Center(
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                      ), // On forced-dark background
+                    ),
           },
         );
       },
@@ -107,35 +116,50 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
   }
 
   Widget _pdfView(PdfControllerPinch controller) => PdfViewPinch(
-        controller: controller,
-        padding: 8,
-        scrollDirection: Axis.vertical,
-        builders: PdfViewPinchBuilders<DefaultBuilderOptions>(
-          options: const DefaultBuilderOptions(),
-          documentLoaderBuilder: (_) => const Center(
-            child: CircularProgressIndicator(color: Colors.white), // On forced-dark background
-          ),
-          pageLoaderBuilder: (_) => const Center(
-            child: CircularProgressIndicator(color: Colors.white), // On forced-dark background
-          ),
-          errorBuilder: (_, error) => _loadError(error),
-        ),
-      );
+    controller: controller,
+    padding: 8,
+    scrollDirection: Axis.vertical,
+    builders: PdfViewPinchBuilders<DefaultBuilderOptions>(
+      options: const DefaultBuilderOptions(),
+      documentLoaderBuilder: (_) => const Center(
+        child: CircularProgressIndicator(
+          color: Colors.white,
+        ), // On forced-dark background
+      ),
+      pageLoaderBuilder: (_) => const Center(
+        child: CircularProgressIndicator(
+          color: Colors.white,
+        ), // On forced-dark background
+      ),
+      errorBuilder: (_, error) => _loadError(error),
+    ),
+  );
 
   Widget _loadError(Object? error) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline, size: 48, color: Colors.white.withValues(alpha: 0.54)), // On forced-dark background
-            const SizedBox(height: 16),
-            Text('Failed to load document',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.70))), // On forced-dark background
-            const SizedBox(height: 8),
-            Text(friendlyApiMessage(error, fallback: 'Failed to load document.'),
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)), // On forced-dark background
-          ],
-        ),
-      );
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.error_outline,
+          size: 48,
+          color: Colors.white.withValues(alpha: 0.54),
+        ), // On forced-dark background
+        const SizedBox(height: 16),
+        Text(
+          context.l10n.detailLoadError,
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.70)),
+        ), // On forced-dark background
+        const SizedBox(height: 8),
+        Text(
+          friendlyApiMessage(error),
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.38),
+            fontSize: 12,
+          ),
+        ), // On forced-dark background
+      ],
+    ),
+  );
 }
 
 class _NoPreview extends StatelessWidget {
@@ -152,28 +176,36 @@ class _NoPreview extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.insert_drive_file_outlined,
-                size: 48, color: Colors.white.withValues(alpha: 0.54)), // On forced-dark background
+            Icon(
+              Icons.insert_drive_file_outlined,
+              size: 48,
+              color: Colors.white.withValues(alpha: 0.54),
+            ), // On forced-dark background
             const SizedBox(height: 16),
             Text(
               extension.isEmpty
-                  ? 'No preview for this file type'
-                  : 'No preview for .$extension files',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.70)), // On forced-dark background
+                  ? context.l10n.previewUnavailable
+                  : context.l10n.previewFileType(extension),
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.70),
+              ), // On forced-dark background
             ),
             const SizedBox(height: 8),
             Text(
-              "This document isn't a PDF. Share it to open it in another app.",
+              context.l10n.previewOtherApp,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 12), // On forced-dark background
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 12,
+              ), // On forced-dark background
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
-              onPressed: () => Share.shareXFiles(
-                [XFile(path, mimeType: mimeTypeForFileName(path))],
-              ),
+              onPressed: () => Share.shareXFiles([
+                XFile(path, mimeType: mimeTypeForFileName(path)),
+              ]),
               icon: const Icon(Icons.share_outlined),
-              label: const Text('Share'),
+              label: Text(context.l10n.commonShare),
             ),
           ],
         ),

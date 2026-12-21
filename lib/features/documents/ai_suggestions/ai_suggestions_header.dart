@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/design_tokens.dart';
+import '../../../l10n/l10n.dart';
 import 'ai_suggestions_prefill.dart';
 
 /// The `topSlot` of the metadata sheet after "Suggest with AI": what the AI
@@ -33,7 +34,7 @@ class _AiSuggestionsHeaderState extends State<AiSuggestionsHeader> {
     final textTheme = Theme.of(context).textTheme;
     final hint = textTheme.bodySmall?.copyWith(color: tokens.inkSoft);
     final title = prefill.suggestedTitle;
-    final dateFormat = DateFormat.yMMMd();
+    final dateFormat = DateFormat.yMMMd(context.l10n.localeName);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,18 +43,23 @@ class _AiSuggestionsHeaderState extends State<AiSuggestionsHeader> {
           children: [
             Icon(Icons.auto_awesome, size: 18, color: tokens.accentEmphasis),
             const SizedBox(width: Spacing.sm),
-            Text('AI suggestions', style: textTheme.titleSmall),
+            Flexible(
+              child: Text(
+                context.l10n.aiSuggestions,
+                style: textTheme.titleSmall,
+              ),
+            ),
           ],
         ),
         if (title != null) ...[
           const SizedBox(height: Spacing.sm),
-          Text('Title', style: hint),
+          Text(context.l10n.detailTitle, style: hint),
           Text(title, style: textTheme.bodyLarge),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             dense: true,
             controlAffinity: ListTileControlAffinity.leading,
-            title: const Text('Use this title'),
+            title: Text(context.l10n.aiUseTitle),
             value: _useTitle,
             onChanged: (value) {
               setState(() => _useTitle = value ?? false);
@@ -64,39 +70,38 @@ class _AiSuggestionsHeaderState extends State<AiSuggestionsHeader> {
         if (prefill.dates.isNotEmpty) ...[
           const SizedBox(height: Spacing.sm),
           Text(
-            'Dates in the document: '
-            '${prefill.dates.map(dateFormat.format).join(' · ')}',
+            context.l10n.aiDates(
+              prefill.dates.map(dateFormat.format).join(' · '),
+            ),
             style: textTheme.bodyMedium,
           ),
-          Text("Info only: the document date isn't changed.", style: hint),
+          Text(context.l10n.aiDateInfo, style: hint),
         ],
         if (prefill.correspondentDisagreement case final name?)
-          _line(context, 'AI suggests correspondent: $name'),
+          _line(context, context.l10n.aiCorrespondent(name)),
         if (prefill.documentTypeDisagreement case final name?)
-          _line(context, 'AI suggests document type: $name'),
+          _line(context, context.l10n.aiDocumentType(name)),
         if (prefill.storagePathNames.isNotEmpty) ...[
           _line(
             context,
-            'AI suggests storage path: '
-            '${prefill.storagePathNames.join(', ')}',
+            context.l10n.aiStoragePath(prefill.storagePathNames.join(', ')),
           ),
         ],
         if (prefill.hasNewNames)
           ..._byKind(
             context,
-            heading: 'Not in your library',
+            heading: context.l10n.aiNewNames,
             correspondents: prefill.newCorrespondentNames,
             documentTypes: prefill.newDocumentTypeNames,
             tags: prefill.newTagNames,
             storagePaths: prefill.newStoragePathNames,
-            footer: Text('Create them in Paperless first to use them.',
-                style: hint),
+            footer: Text(context.l10n.aiCreateFirst, style: hint),
           ),
         if (prefill.hasUnknownIds)
           ..._byKind(
             context,
             // They exist on the server; this app's lists don't have them yet.
-            heading: 'Not loaded in the app yet — try again later',
+            heading: context.l10n.aiNotLoaded,
             correspondents: _ids(prefill.unknownCorrespondentIds),
             documentTypes: _ids(prefill.unknownDocumentTypeIds),
             tags: _ids(prefill.unknownTagIds),
@@ -122,19 +127,22 @@ class _AiSuggestionsHeaderState extends State<AiSuggestionsHeader> {
       const SizedBox(height: Spacing.md),
       Text(heading, style: textTheme.labelLarge),
       for (final (kind, names) in [
-        ('Correspondents', correspondents),
-        ('Document types', documentTypes),
-        ('Tags', tags),
-        ('Storage paths', storagePaths),
+        (context.l10n.labelsCorrespondents, correspondents),
+        (context.l10n.aiDocumentTypes, documentTypes),
+        (context.l10n.commonTags, tags),
+        (context.l10n.aiStoragePaths, storagePaths),
       ])
         if (names.isNotEmpty)
-          Text('$kind: ${names.join(', ')}', style: textTheme.bodyMedium),
+          Text(
+            context.l10n.aiItems(kind, names.join(', ')),
+            style: textTheme.bodyMedium,
+          ),
       if (footer != null) footer,
     ];
   }
 
   Widget _line(BuildContext context, String text) => Padding(
-        padding: const EdgeInsets.only(top: Spacing.sm),
-        child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
-      );
+    padding: const EdgeInsets.only(top: Spacing.sm),
+    child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+  );
 }

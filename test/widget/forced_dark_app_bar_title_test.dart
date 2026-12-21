@@ -14,6 +14,8 @@ import 'package:paperless_go/core/theme.dart';
 import 'package:paperless_go/features/documents/document_preview_screen.dart';
 import 'package:paperless_go/features/scanner/crop_screen.dart';
 
+import '../helpers/localized_app.dart';
+
 Color? _titleColor(WidgetTester tester, String title) => tester
     .renderObject<RenderParagraph>(
       find.descendant(of: find.byType(AppBar), matching: find.text(title)),
@@ -27,14 +29,15 @@ void main() {
     ('light', AppTheme.light()),
     ('dark', AppTheme.dark()),
   ]) {
-    testWidgets('document preview title is white in the $name theme',
-        (tester) async {
+    testWidgets('document preview title is white in the $name theme', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             paperlessApiProvider.overrideWith((ref) => PaperlessApi(Dio())),
           ],
-          child: MaterialApp(
+          child: localizedApp(
             theme: theme,
             home: const DocumentPreviewScreen(documentId: 1),
           ),
