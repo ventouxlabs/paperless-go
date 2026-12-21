@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/core/auth/auth_provider.dart';
 import 'package:paperless_go/core/auth/auth_service.dart';
 import 'package:paperless_go/core/auth/secure_storage.dart';
+import 'package:paperless_go/core/auth/server_profiles.dart';
 import 'package:paperless_go/core/database/cache_provider.dart';
 import 'package:paperless_go/core/services/export_destination_providers.dart';
 import 'package:paperless_go/core/services/export_destination_service.dart';
+import 'package:paperless_go/core/settings/biometric_grace.dart';
 
 import '../../helpers/fake_saf.dart';
 
@@ -40,6 +42,41 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
+    });
+
+    test('a new login starts without the old lock, grace or share URL', () async {
+      final auth = container.listen(authStateProvider, (_, _) {});
+      addTearDown(auth.close);
+      await container.read(authStateProvider.future);
+      await container.read(biometricLockProvider.notifier).setEnabled(true);
+      await container.read(biometricGraceProvider.future);
+      await container
+          .read(biometricGraceProvider.notifier)
+          .set(BiometricGrace.fifteenMinutes);
+      const publicUrl = 'https://public.example';
+      await storage.saveStandaloneShareUrl(publicUrl);
+      final profiles = serverProfilesNotifierProvider;
+      container.read(profiles);
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(profiles).publicShareUrl, publicUrl);
+      expect(container.read(biometricLockProvider), isTrue);
+
+      await container.read(authStateProvider.notifier).logout();
+      expect(container.read(profiles).publicShareUrl, isNull);
+      expect(await storage.getStandaloneShareUrl(), isNull);
+      await storage.saveServerUrl('https://second.example');
+      await storage.saveApiToken('second-token');
+      container.invalidate(authStateProvider);
+      await container.read(authStateProvider.future);
+      container.read(profiles);
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(profiles).loaded, isTrue);
+      expect(container.read(profiles).publicShareUrl, isNull);
+      expect(container.read(biometricLockProvider), isFalse);
+      expect(
+        await container.read(biometricGraceProvider.future),
+        BiometricGrace.immediately,
+      );
     });
 
     test('releases the downloads folder grant, not just the stored hint',

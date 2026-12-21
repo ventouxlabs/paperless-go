@@ -26,3 +26,12 @@ jobs:
 
       - name: Test
         run: flutter test
+
+      - name: Check F-Droid lockfile
+        run: |
+          set -eu
+          check_dir=$(mktemp -d)
+          sed -e '/google_mlkit/d' -e '/cunning_document_scanner/d' pubspec.yaml > "$check_dir/pubspec.yaml"
+          cp pubspec.lock.fdroid "$check_dir/pubspec.lock"
+          cd "$check_dir"
+          flutter pub get --enforce-lockfile

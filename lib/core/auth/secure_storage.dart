@@ -70,6 +70,12 @@ class SecureStorageService {
   Future<String?> getScannerPreset() =>
       _storage.read(key: StorageKeys.scannerPreset);
 
+  Future<void> saveBiometricGrace(int minutes) =>
+      _storage.write(key: StorageKeys.biometricGrace, value: minutes.toString());
+
+  Future<String?> getBiometricGrace() =>
+      _storage.read(key: StorageKeys.biometricGrace);
+
   Future<void> saveBiometricLock(bool enabled) =>
       _storage.write(key: StorageKeys.biometricLock, value: enabled.toString());
 
@@ -77,6 +83,13 @@ class SecureStorageService {
     final value = await _storage.read(key: StorageKeys.biometricLock);
     return value == 'true';
   }
+
+  // Until the current login is saved as a named server profile.
+  Future<String?> getStandaloneShareUrl() =>
+      _storage.read(key: StorageKeys.standaloneShareUrl);
+
+  Future<void> saveStandaloneShareUrl(String? url) =>
+      _storage.write(key: StorageKeys.standaloneShareUrl, value: url);
 
   // Server profiles (JSON-encoded list)
   Future<void> saveServerProfiles(String json) =>

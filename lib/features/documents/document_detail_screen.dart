@@ -5,6 +5,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/thumbnail_cache.dart';
+import '../../core/auth/server_profiles.dart';
+import '../../core/settings/public_share_url.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:intl/intl.dart';
@@ -425,7 +427,10 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               const Divider(height: 32),
 
               // Share links
-              _ShareLinksSection(documentId: documentId),
+              _ShareLinksSection(
+                key: ObjectKey(ref.watch(paperlessApiProvider)),
+                documentId: documentId,
+              ),
 
               if (doc.content != null && doc.content!.isNotEmpty) ...[
                 const Divider(height: 32),
@@ -1603,7 +1608,7 @@ class _NotesSection extends ConsumerWidget {
 
 class _ShareLinksSection extends ConsumerStatefulWidget {
   final int documentId;
-  const _ShareLinksSection({required this.documentId});
+  const _ShareLinksSection({super.key, required this.documentId});
 
   @override
   ConsumerState<_ShareLinksSection> createState() => _ShareLinksSectionState();
@@ -1669,6 +1674,12 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
 
   @override
   Widget build(BuildContext context) {
+    final profiles = ref.watch(serverProfilesNotifierProvider);
+    if (profiles.loadFailed) {
+      return const Text('Could not read share link settings.');
+    }
+    if (!profiles.loaded) return const SizedBox.shrink();
+    final api = ref.watch(paperlessApiProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1696,8 +1707,16 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
         else
           ...(_links!.map((link) {
             final slug = link['slug'] as String? ?? '';
-            final api = ref.watch(paperlessApiProvider);
-            final linkUrl = '${api.baseUrl}share/$slug';
+            final String linkUrl;
+            try {
+              linkUrl = buildShareLink(
+                loginUrl: api.baseUrl,
+                publicUrl: profiles.publicShareUrl,
+                slug: slug,
+              );
+            } on FormatException {
+              return const Text('Check the public URL in Settings.');
+            }
             final expiration = link['expiration'] as String?;
             final linkId = link['id'] as int;
 

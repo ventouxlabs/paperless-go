@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'core/auth/auth_provider.dart';
 import 'core/auth/start_lock.dart';
+import 'core/settings/biometric_grace.dart';
 import 'core/settings/start_screen.dart';
 import 'core/router/scan_route_args.dart';
 import 'core/services/connectivity_service.dart';
@@ -327,6 +328,7 @@ class PaperlessGoApp extends ConsumerStatefulWidget {
 
 class _PaperlessGoAppState extends ConsumerState<PaperlessGoApp>
     with WidgetsBindingObserver {
+  DateTime? _pausedAt;
   late bool _isLocked = widget.startLock.startsLocked;
   late final _shareIntentHandler = ShareIntentHandler(
     rootNavigatorKey,
@@ -339,6 +341,9 @@ class _PaperlessGoAppState extends ConsumerState<PaperlessGoApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Start loading before the first background transition.
+    ref.read(biometricLockProvider);
+    ref.read(biometricGraceProvider);
     if (widget.startLock == StartLock.unknown) _resolveUnknownLock();
   }
 
@@ -377,19 +382,35 @@ class _PaperlessGoAppState extends ConsumerState<PaperlessGoApp>
     super.dispose();
   }
 
+  bool get _lockEnabled => ref
+      .read(biometricLockProvider.notifier)
+      .enabledForPause(startsLocked: widget.startLock.startsLocked);
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Re-lock when app goes to background
-    if (state == AppLifecycleState.paused) {
-      final biometricEnabled = ref.read(biometricLockProvider);
-      if (biometricEnabled) {
-        setState(() => _isLocked = true);
-      }
+    if (state == AppLifecycleState.paused &&
+        !_isLocked &&
+        _pausedAt == null &&
+        _lockEnabled) {
+      // Only an unlocked session can enter grace. Never persist this time.
+      setState(() => _pausedAt = DateTime.now());
     }
     // A share/open-with that arrived via onNewIntent before the app was
     // fully resumed gets queued by ShareIntentHandler._pushRoute rather than
     // pushed immediately (see its doc comment) — flush it now that we are.
     if (state == AppLifecycleState.resumed) {
+      final pausedAt = _pausedAt;
+      if (pausedAt != null) {
+        final grace = ref.read(biometricGraceProvider).valueOrNull ??
+            BiometricGrace.immediately;
+        setState(() {
+          _pausedAt = null;
+          if (_lockEnabled &&
+              grace.requiresUnlock(DateTime.now().difference(pausedAt))) {
+            _isLocked = true;
+          }
+        });
+      }
       _shareIntentHandler.flushPendingShare();
     }
   }
@@ -432,6 +453,11 @@ class _PaperlessGoAppState extends ConsumerState<PaperlessGoApp>
         return Stack(
           children: [
             content,
+            // Cover inactive frames until the resume check has completed.
+            if (_pausedAt != null)
+              const Positioned.fill(
+                child: BlockSemantics(child: ColoredBox(color: Colors.black)),
+              ),
             if (_isLocked)
               Positioned.fill(
                 child: BlockSemantics(

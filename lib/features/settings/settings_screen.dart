@@ -8,11 +8,13 @@ import '../../core/auth/server_profiles.dart';
 import '../../core/design_tokens.dart';
 import '../upload_queue/upload_queue_notifier.dart';
 import '../../core/services/biometric_service.dart';
+import '../../core/settings/biometric_grace.dart';
 import '../../core/settings/start_screen.dart';
 import '../../core/services/export_destination_providers.dart';
 import '../../core/services/export_destination_service.dart';
 import '../ai_chat/chat_notifier.dart';
 import '../ai_chat/native_chat_providers.dart';
+import 'public_share_url_tile.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -26,6 +28,7 @@ class SettingsScreen extends ConsumerWidget {
     final startScreen =
         ref.watch(startScreenProvider).valueOrNull ?? StartScreen.fallback;
     final biometricEnabled = ref.watch(biometricLockProvider);
+    final grace = ref.watch(biometricGraceProvider);
     final profilesState = ref.watch(serverProfilesNotifierProvider);
     final aiUsername = ref.watch(aiChatUsernameProvider);
     final downloadsDestination = ref.watch(downloadsDestinationProvider);
@@ -53,6 +56,7 @@ class SettingsScreen extends ConsumerWidget {
                 title: const Text('Server'),
                 subtitle: Text(authState?.serverUrl ?? 'Not connected'),
               ),
+              const PublicShareUrlTile(),
               if (profilesState.profiles.length > 1)
                 ...profilesState.profiles.asMap().entries.map((entry) {
                   final idx = entry.key;
@@ -202,6 +206,33 @@ class SettingsScreen extends ConsumerWidget {
                 value: biometricEnabled,
                 onChanged: (enabled) => _toggleBiometric(context, ref, enabled),
               ),
+              if (biometricEnabled)
+                ListTile(
+                  title: const Text('Require unlock after'),
+                  subtitle: const Text('Time away from the app. A fresh start always requires unlock.'),
+                  trailing: DropdownButton<BiometricGrace>(
+                    value: grace.valueOrNull,
+                    items: [
+                      for (final interval in BiometricGrace.values)
+                        DropdownMenuItem(
+                          value: interval,
+                          child: Text(interval.label),
+                        ),
+                    ],
+                    onChanged: grace.isLoading ? null : (value) async {
+                      if (value == null) return;
+                      try {
+                        await ref.read(biometricGraceProvider.notifier).set(value);
+                      } catch (_) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Could not save unlock interval')),
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ),
             ],
           ),
           _SettingsSection(
