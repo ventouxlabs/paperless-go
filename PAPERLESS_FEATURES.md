@@ -1,5 +1,23 @@
 # Paperless-ngx Feature Inventory
 
+## Paperless Go v1.6.0
+
+[Latest Android release](https://github.com/ventouxlabs/paperless-go/releases/latest) · [Setup and usage](README.md#try-native-ai-in-v160) · [Changelog](CHANGELOG.md#160---2026-12-20)
+
+The table covers the Android client. The web UI and API sections below describe Paperless-ngx itself.
+
+| Mobile feature | Availability and behavior |
+|---|---|
+| Native AI chat | Paperless Go checks `settings.ai_enabled` in `GET /api/ui_settings/`. On supported Paperless-ngx 3.x servers it uses the existing login. **Chat** asks about the archive. **More actions → Chat about document** limits the request to one document. |
+| Chat backend | **Settings → Account → Chat backend** defaults to **Auto**, which prefers native AI and otherwise uses a configured Paperless-AI URL. Enter separate Paperless-AI credentials under **Settings → AI Chat**. An explicit selection disables fallback. Both chat entry points disappear when the selected backend is unavailable. |
+| Native metadata suggestions | **More actions → Suggest with AI** requires native AI, the `change_document` permission and `user_can_change: true` on that document. Review tags, correspondent, document type and storage path before saving. A new title is opt-in and dates are informational. The AI edit trail records accepted suggestions for supported fields. |
+| OCR text | Document details show the entire nonempty `content` returned by the server. Scroll to **Content** and long-press to select and copy text. Reading server OCR works without ML Kit or AI. |
+
+### Native AI requests
+
+- `POST /api/documents/chat/` streams an answer to a single question (`q`, up to 4,000 characters). Document chat also sends `document_id`.
+- `GET /api/documents/{id}/ai_suggestions/` requests suggestions from the server’s AI provider. Saving metadata is a separate action.
+
 ## Web UI Features
 
 ### Core Document Management
@@ -699,7 +717,7 @@
 
 ### API Versioning
 - Specify API version in Accept header: `application/json; version=X`
-- Current version: 9 (as of latest docs)
+- Check the connected server’s [API documentation](https://docs.paperless-ngx.com/api/) for supported versions.
 - Handle version-specific field differences
 - Document breaking changes in CHANGELOG
 

@@ -32,8 +32,10 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="60">](https://f-droid.org/packages/com.ventouxlabs.paperlessgo.nogoogle)
 [<img src="https://raw.githubusercontent.com/nickmitchko/FileHost/master/artifacts/icons/get-it-on-github.png" alt="Get it on GitHub" height="60">](https://github.com/ventouxlabs/paperless-go/releases/latest)
 
-> **F-Droid** — Free, built without Google ML Kit (pure-Dart deskew fallback)
-> **GitHub Releases** — Includes ML Kit for better document deskew and OCR suggestions
+- **F-Droid** — Check the version on the [package page](https://f-droid.org/packages/com.ventouxlabs.paperlessgo.nogoogle/). F-Droid builds can lag behind GitHub and omit ML Kit.
+- **GitHub Releases** — Includes ML Kit for better document deskew and OCR suggestions
+
+[Latest APK release](https://github.com/ventouxlabs/paperless-go/releases/latest) · [v1.6.0 release notes](CHANGELOG.md#160---2026-12-20)
 
 ## Features
 
@@ -45,7 +47,7 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 - **PDF viewer** with inline thumbnails and previews
 
 ### Capture
-- **Camera scanner** with six image presets (Auto, Receipt, B&W, Color Doc, Photo)
+- **Camera scanner** with six image presets (None, Auto, Receipt, B&W Text, Color Doc, Photo)
 - **File upload** from device storage
 - **Share intent** — send files from any app directly to Paperless
 - **Document templates** — save reusable upload presets
@@ -59,11 +61,12 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 - **Document notes** and **share links** with expiration
 
 ### Intelligence
-- **AI chat** — ask questions about your documents via [Paperless-AI](https://github.com/clusterpj/paperless-ai) integration
+- **AI chat** — ask about your archive or one document using native Paperless-ngx AI or [Paperless-AI](https://github.com/clusterzx/paperless-ai)
+- **Suggest with AI** — review and edit native metadata suggestions, including storage paths, before saving
 - **OCR metadata suggestions** — auto-suggest title, correspondent, tags from scanned text (ML Kit builds)
 
 ### Mobile-First
-- **Offline caching** — SQLite-backed, browse without connection
+- **Cached metadata** — reuse saved tags and correspondents offline
 - **Offline edit queue** — queue changes, auto-sync on reconnect
 - **Biometric auth** — app-level and per-document fingerprint/face lock
 - **Dark mode** — system-aware with manual override
@@ -83,6 +86,18 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 3. Log in with username/password or paste an API token
 4. Start managing your documents
 
+### Try native AI in v1.6.0
+
+1. Connect to a Paperless-ngx 3.x server with native AI enabled. Paperless Go detects it automatically and uses your existing login. Leave the **Paperless-AI URL** blank for native chat.
+2. Tap **Chat** to search across your archive, or open a document and choose **More actions → Chat about document**. Include all context in each question because native chat treats each one independently.
+3. On a document you can edit, choose **More actions → Suggest with AI**. This sends the document text to your server’s AI provider. Review the fields, check **Use this title** if you want the proposed title, then tap **Save**.
+
+**Using Paperless-AI separately?** Enter its URL and credentials under **Settings → AI Chat**, then tap **Verify Connection**. Under **Settings → Account → Chat backend**, **Auto** prefers native AI. You can also select either backend exclusively. If no backend matches your selection, the Chat tab stays hidden.
+
+### Read and copy OCR text
+
+Open a document and scroll to **Content**. Long-press to select and copy text anywhere in the full transcript, including beyond the first 20 lines. This section appears when the server returns text and works in both build variants from v1.6.0.
+
 ## Build from Source
 
 ```bash
@@ -93,7 +108,7 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
-**Prerequisites:** [Flutter](https://docs.flutter.dev/get-started/install) stable (3.41+), Android SDK (API 23+)
+**Prerequisites:** [Flutter](https://docs.flutter.dev/get-started/install) 3.41.3 (CI), Android SDK and JDK 17
 
 Release build with obfuscation:
 ```bash
@@ -116,6 +131,8 @@ flutter build apk --release --obfuscate --split-debug-info=./debug-info/
 | Widget | [home_widget](https://pub.dev/packages/home_widget) |
 | OCR | [google_mlkit_text_recognition](https://pub.dev/packages/google_mlkit_text_recognition) |
 
+[Feature guide](PAPERLESS_FEATURES.md) · [Code maps](docs/CODEMAPS/INDEX.md) · [Release workflow and priorities](docs/prp/release-workflow.md)
+
 ## Contributing
 
 Contributions welcome! Please open an issue first to discuss what you'd like to change.
@@ -127,7 +144,7 @@ Contributions welcome! Please open an issue first to discuss what you'd like to 
 
 ## Privacy
 
-Paperless Go does not collect, store, or transmit any user data to the developer or any third party. All data stays between your device and your Paperless-ngx server. [Full privacy policy](PRIVACY_POLICY.md).
+Paperless Go connects to your Paperless-ngx server and, if configured, your Paperless-AI instance. AI requests may send questions and document text to the model provider configured by your server administrator. [Full privacy policy](PRIVACY_POLICY.md).
 
 ## License
 
@@ -136,4 +153,4 @@ Paperless Go does not collect, store, or transmit any user data to the developer
 ## Acknowledgments
 
 - [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx) — the document management system
-- [Paperless-AI](https://github.com/clusterpj/paperless-ai) — AI chat integration
+- [Paperless-AI](https://github.com/clusterzx/paperless-ai) — AI chat integration

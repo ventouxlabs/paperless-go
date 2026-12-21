@@ -1,25 +1,28 @@
-Paperless Go is a mobile client for Paperless-ngx, the popular self-hosted document management system.
+Paperless Go connects to your self-hosted Paperless-ngx archive. You need a running Paperless-ngx server and network access to it.
 
-Manage your documents on the go with a clean, modern interface:
+Find a receipt, check an invoice or copy a reference number
+• Search the full text of your documents and save frequently used filters.
+• Refresh your library without losing your filters.
+• Preview PDFs and select or copy text from the entire OCR transcript, even on long documents.
 
-• Browse, search, and filter your document library
-• View document details, thumbnails, and PDF previews
-• Upload new documents via camera scan or file picker
-• Receive shared files from other apps for quick upload
-• Manage tags, correspondents, document types, and storage paths
-• Edit document metadata and custom fields
-• Create and manage custom field definitions
-• Dashboard with library statistics overview
-• Saved views: create, apply, rename, and delete filter sets
-• Workflows: view, toggle, and delete automation rules
-• PDF tools: rotate, split, compress, annotate, and redact
-• Bulk operations: tag, re-tag, delete, merge, and more
-• Biometric authentication for secure access
-• Offline-capable with full SQLite caching
-• Full-text search with autocomplete
+File documents from your phone
+• Import existing images with the file picker or upload a PDF.
+• Share files from other apps to upload them to Paperless-ngx.
+• Reuse upload templates and sort incoming documents in the inbox.
+• Edit tags, correspondents, document types, storage paths, custom fields and notes.
+• Rotate, split or compress PDFs and restore deleted documents from the trash.
 
-Paperless Go connects to your self-hosted Paperless-ngx server using token-based authentication. You need a running Paperless-ngx instance to use this app.
+The F-Droid build uses image import in place of the Google Play Services camera scanner. It omits Google ML Kit and on-device OCR suggestions. You can still read text recognized by your server and use server-provided suggestions.
 
-Note: The F-Droid build does not include Google ML Kit or the Google Play Services-based camera document scanner (both proprietary). Camera scan is replaced by importing existing images via the file/gallery picker, document deskew uses a pure-Dart algorithm, and OCR-based metadata suggestions are disabled.
+Optional AI features
+• Ask Paperless-ngx questions about one document or your whole archive when your server supports native chat.
+• Connect Paperless-AI for chat or choose between the two services if both are available. The Chat tab stays hidden until a service is available.
+• Review metadata suggestions from Paperless-ngx, including storage paths. Edit them before saving and see accepted suggestions for supported fields in the edit trail.
 
-This app is free and open source software, licensed under AGPL-3.0.
+Privacy and access
+• Use biometric locks for the app or individual documents. Locked documents hide their previews and metadata in the library.
+• Paperless Go connects directly to your server. AI processing depends on the services you and your server administrator configure.
+• No ads or tracking.
+
+Paperless Go is free and open source under the AGPL-3.0 license.
+https://github.com/ventouxlabs/paperless-go

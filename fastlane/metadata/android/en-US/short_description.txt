@@ -1,1 +1,1 @@
-A modern mobile client for your Paperless-ngx document management server.
+Search, organize and upload documents on your own Paperless-ngx server.

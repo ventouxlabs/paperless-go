@@ -1,9 +1,6 @@
-<!-- Generated: 2026-06-19 | Files scanned: 30+ | Token estimate: ~800 -->
-
 # Paperless Go Codemaps — Index
 
-**Last Updated:** 2026-06-19
-**Testing Structure section corrected against the actual tree:** 2026-07-26
+For [Paperless Go 1.6.0+23](../../pubspec.yaml).
 
 Paperless Go is a modern Flutter client for Paperless-ngx with:
 - **State Management:** Riverpod + Notifiers
@@ -25,7 +22,7 @@ Paperless Go is a modern Flutter client for Paperless-ngx with:
 
 **User Flow (Login → Browse → Upload):**
 1. Start: `LoginScreen` → `auth_provider.dart`
-2. Navigate: `DashboardScreen` → `DocumentsScreen`
+2. Navigate: `DocumentsScreen` (Library by default) or `InboxScreen`
 3. Upload: `ScannerScreen` → `UploadScreen`
 
 **State Management Pattern:**
@@ -52,44 +49,20 @@ Paperless Go is a modern Flutter client for Paperless-ngx with:
 - `lib/features/documents/` — Document list, detail, bulk edit
 - `lib/features/scanner/` — Image capture, PDF generation, upload flow
 - `lib/features/search/` — Full-text search, similar documents
-- `lib/features/upload/` — Upload queue, share intent handler
+- `lib/features/upload/` — Android share intent handler
+- `lib/features/upload_queue/` — Pending uploads, retry and removal
 
 ### Shared
 - `lib/shared/widgets/` — Reusable UI components
-- `lib/shared/extensions/` — Dart extensions
+- `lib/core/design_tokens.dart` — Theme colors, spacing and radii
 
-## Architecture Diagram
+## Changes in 1.6.0
 
-```
-┌─────────────────────────────────────────────────┐
-│            Flutter UI Layer (widgets)            │
-│  DocumentsScreen, ScannerScreen, ChatScreen...  │
-└────────────────────┬────────────────────────────┘
-                     │ ref.watch(provider)
-┌────────────────────▼────────────────────────────┐
-│     Riverpod State Management Layer              │
-│ authStateProvider, documentsProvider, etc.       │
-└────────────────────┬────────────────────────────┘
-                     │
-        ┌────────────┴────────────┐
-        │                         │
-    ┌───▼──────┐         ┌──────▼──────┐
-    │ Remote   │         │ Local       │
-    │ (API)    │         │ (Drift/DB)  │
-    │          │         │             │
-    │Dio Client│         │CacheRepo    │
-    │PaperlessAPI        │EditQueue    │
-    └──────────┘         │UploadQueue  │
-                         └─────────────┘
-                         │
-        ┌────────────────┴────────────────┐
-        │                                 │
-   ┌────▼─────┐                    ┌────▼──────┐
-   │ Paperless-│                   │ Native    │
-   │ ngx Server│                   │Platforms  │
-   │           │                   │(iOS/And)  │
-   └───────────┘                   └───────────┘
-```
+| Behavior | Implementation | Regression test |
+|---|---|---|
+| Full OCR text in document details | [DocumentContentSection](../../lib/features/documents/document_detail_screen.dart) | [Document text](../../test/widget/documents/document_content_section_test.dart) |
+| Bottom navigation keeps the system inset | [ShellNavBar](../../lib/app.dart) | [Navigation padding](../../test/widget/shell_nav_bar_test.dart) |
+| Native AI storage paths and edit history | [Suggestion flow](../../lib/features/documents/ai_suggestions/) | [Document tests](../../test/unit/documents/) |
 
 ## Testing Structure
 
@@ -105,9 +78,8 @@ test/
 └── test_utils/                   # Shared test helpers (font loading, golden surface sizing)
 ```
 
-There is no `test/unit/providers/` (Riverpod logic is tested alongside its
-feature under `test/unit/<feature>/`) or `test/integration/`/`integration_test/`
-directory yet.
+Device coverage lives in `integration_test/export_destination_device_test.dart`.
+The optional native chat test lives in `test/live/native_chat_live_test.dart`.
 
 ## Development Commands
 
@@ -116,7 +88,7 @@ directory yet.
 dart run build_runner build --delete-conflicting-outputs
 
 # Testing
-flutter test                    # All tests
+flutter test                    # Tests under test/
 flutter test --coverage         # With coverage report
 
 # Analysis

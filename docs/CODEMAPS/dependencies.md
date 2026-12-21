@@ -1,13 +1,12 @@
-<!-- Generated: 2026-06-19 | Files scanned: 160+ | Token estimate: ~700 -->
-
 # Dependencies
 
 ## External Services
 
 | Service | Purpose | Integration Point |
 |---------|---------|-------------------|
-| Paperless-ngx | Document management backend | core/api/paperless_api.dart (528L) |
-| Paperless-AI | AI chat (LiteLLM → Claude) | features/ai_chat/chat_service.dart (349L) |
+| Paperless-ngx | Document management backend | core/api/paperless_api.dart |
+| Native Paperless-ngx chat | Built-in server AI | features/ai_chat/native_chat_service.dart |
+| Paperless-AI | Optional external chat | features/ai_chat/chat_service.dart |
 
 ## Runtime Dependencies (pubspec.yaml)
 
@@ -27,7 +26,6 @@
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| google_fonts | ^6.2.1 | Typography |
 | cached_network_image | ^3.4.1 | Image caching with auth headers |
 | flutter_cache_manager | ^3.4.1 | Disk cache for images |
 | flutter_markdown | ^0.7.4 | Markdown rendering (AI chat) |
@@ -45,17 +43,20 @@
 | local_auth | ^2.3.0 | Biometric authentication |
 | home_widget | ^0.7.0 | Android home screen widget |
 | share_plus | ^10.1.4 | Share documents |
-| receive_sharing_intent | ^1.8.1 | Receive files from other apps |
+| saf | ^2.1.2 | Android Storage Access Framework |
 | url_launcher | ^6.3.1 | Open URLs |
 | connectivity_plus | ^6.1.1 | Network status detection |
 | flutter_local_notifications | ^18.0.1 | Upload/task notifications |
 | google_mlkit_text_recognition | ^0.15.1 | OCR (stripped for F-Droid) |
 | intl | ^0.19.0 | Date/number formatting |
 
-### Build-time
+Inter and Space Grotesk ship in `assets/fonts/`. Incoming Android shares use `SharePlugin.kt` and Flutter platform channels.
+
+### Build and test
 
 | Package | Version | Purpose |
 |---------|---------|---------|
+| http_mock_adapter | ^0.6.1 | Mock Dio requests |
 | build_runner | ^2.4.14 | Code generation runner |
 | drift_dev | ^2.22.1 | Drift codegen |
 | json_serializable | ^6.9.4 | JSON codegen |

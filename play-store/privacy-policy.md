@@ -1,74 +1,33 @@
-# Privacy Policy — Paperless Go
+# Paperless Go privacy policy
 
-_Last updated: 2026-06-21_
+Updated 21 December 2026 for v1.6.0
 
-Paperless Go ("the app") is a mobile client for **Paperless-ngx**, a self-hosted
-document management system. The app is published by Ventoux. This policy explains
-what the app does and does not do with your data.
+Paperless Go is an Android client for Paperless-ngx published by Ventoux. You choose the server that stores your documents. Ventoux does not operate a document relay or collect your archive for its own use. The app contains no advertising.
 
-> **Hosted at:** https://bearyjd.github.io/paperless-go/privacy-policy.html
-> (source of truth is this file; the HTML on the `gh-pages` branch mirrors it).
+## What stays on your device
 
-## The short version
+The app uses Android secure storage for saved connection credentials. Local data may also include settings, cached previews, downloaded documents, pending changes and a record of accepted AI suggestions for supported fields. Optional biometric locks use the device authentication prompt.
 
-Paperless Go talks **only** to the Paperless-ngx server **you** configure. It
-sends **no** data to the developer or to any third party. There is no analytics,
-no advertising, and no tracking.
+## Where your data goes
 
-## What the app stores
+Signing in sends authentication information to the server you select. Searches, uploads, edits and document requests go to that server. Use an HTTPS address. Sharing or exporting a file sends it to the destination you choose. People with a share link may be able to read the linked document.
 
-- **Server connection details** — the server URL and your authentication
-  credentials (API token or username/password) are stored **on your device** in
-  the operating system's secure storage (Android Keystore-backed). They are used
-  only to connect to your server and are never transmitted to the developer.
-- **Cached content** — document thumbnails and data fetched from your server may
-  be cached locally on your device to improve performance.
-- **Local app data** — preferences, saved views, upload templates, and any
-  pending offline edits are stored locally on your device.
+Native chat sends your question and, for a document chat, its document ID to Paperless-ngx. Requesting metadata suggestions asks that server to process the document. If you configure a separate Paperless-AI service, it receives its own login details and chat requests. Either service may send questions and document content to a model provider chosen by the administrator. Check that configuration before using AI with sensitive documents.
 
-## What the app sends, and where
+## Scanning and diagnostics
 
-- The app communicates **only** with the Paperless-ngx server address you enter,
-  over an encrypted (HTTPS) connection. Your documents, searches, and edits go to
-  **your** server — not to the developer.
-- Document scanning and on-device text recognition (OCR) are performed **on your
-  device**. Builds distributed via Google Play use Google ML Kit for on-device
-  text recognition; ML Kit runs **entirely on your device** and sends no images
-  or text to Google or any third party. Captured images are not uploaded to the
-  developer or to any third-party service by the app.
+The standard Android build uses Google ML Kit for on-device text recognition. Google describes SDK diagnostics and usage data, including device and app information and identifiers, in its [ML Kit disclosure](https://developers.google.com/ml-kit/android-data-disclosure). The F-Droid build omits ML Kit. Server-side text recognition is separate and runs after you upload a document.
 
-## What the app does NOT do
+## Permissions and deletion
 
-- It does **not** collect personal data for the developer.
-- It does **not** include analytics, crash-reporting, or advertising SDKs.
-- It does **not** share your data with third parties.
+The app uses network access to communicate with your services, camera or file access to capture and save documents, notifications for upload status and optional biometric authentication for locks.
 
-## Permissions
+Clear app storage or uninstall to remove local app data. Files exported elsewhere, server documents and data retained by configured AI services are managed separately. Contact your server administrator about their retention policies.
 
-The app requests only the permissions needed for its features: network access
-(to reach your server), camera (to scan documents), storage/photos (to pick or
-save files), notifications (upload progress and completion), and
-biometric/fingerprint (optional app-level and per-document lock). These are used
-solely on your device and to communicate with the server you configure; no data
-from them is sent to the developer or any third party.
+## Children and changes
 
-## Data retention and deletion
-
-- Locally stored credentials and cached data are removed when you log out or
-  uninstall the app.
-- Your documents are stored on your own Paperless-ngx server; manage or delete
-  them there.
-
-## Children
-
-The app is a productivity tool and is not directed at children.
-
-## Changes to this policy
-
-We may update this policy; material changes will be reflected by the "Last
-updated" date above.
+This productivity app is intended for general document management and is not directed at children. Updates to this policy appear here with a revised date.
 
 ## Contact
 
-- Email: jd@beary.us
-- Project: https://github.com/bearyjd/paperless-go
+Contact [jd@beary.us](mailto:jd@beary.us) or visit the [project repository](https://github.com/ventouxlabs/paperless-go).
