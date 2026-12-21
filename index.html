@@ -1,54 +1,71 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Paperless Go</title>
-  <meta name="description" content="Paperless Go — a modern, native mobile client for your self-hosted Paperless-ngx document server.">
-  <style>
-    :root {
-      --bg: #faf9fd; --surface: #ffffff; --text: #1b1b1f;
-      --muted: #45464f; --accent: #4d57c0; --line: #e3e1ec;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #121318; --surface: #1d1f25; --text: #e4e1e9;
-        --muted: #c6c5d0; --accent: #bdc2ff; --line: #2c2e36;
-      }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; background: var(--bg); color: var(--text);
-      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
-      display: grid; min-height: 100vh; place-items: center; padding: 1.5rem;
-    }
-    .card {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 20px; padding: clamp(1.75rem, 4vw, 3rem);
-      max-width: 560px; text-align: center;
-    }
-    h1 { font-size: clamp(2rem, 6vw, 2.75rem); margin: .25rem 0 .5rem; }
-    p { color: var(--muted); margin: .5rem 0 1.5rem; }
-    .links { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
-    a.btn {
-      display: inline-block; text-decoration: none; font-weight: 600;
-      padding: .7rem 1.25rem; border-radius: 999px; border: 1px solid var(--line);
-      color: var(--text);
-    }
-    a.btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-    .tag { color: var(--muted); font-size: .85rem; margin-top: 1.5rem; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperless Go · Paperless-ngx for Android</title>
+<meta name="description" content="Scan receipts, find documents and ask your self-hosted Paperless-ngx archive questions from Android. Free and open source.">
+<meta name="theme-color" content="#f4faf6">
+<link rel="canonical" href="https://ventouxlabs.github.io/paperless-go/">
+<link rel="icon" href="assets/icon-512.png">
+<meta property="og:title" content="Paperless Go · Paperless-ngx for Android">
+<meta property="og:description" content="Scan a receipt, search the full text and file it on your own server.">
+<meta property="og:image" content="https://ventouxlabs.github.io/paperless-go/assets/feature-graphic.png">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <main class="card">
-    <h1>Paperless Go</h1>
-    <p>Scan, search and organize your own Paperless-ngx archive on Android. In v1.6.0, read full document text, ask questions and review metadata suggestions when your server supports AI.</p>
-    <div class="links">
-      <a class="btn primary" href="https://github.com/ventouxlabs/paperless-go/releases/tag/v1.6.0">Get v1.6.0</a>
-      <a class="btn" href="https://github.com/ventouxlabs/paperless-go#getting-started">Setup guide</a>
-      <a class="btn" href="./privacy-policy.html">Privacy policy</a>
-    </div>
-    <p class="tag"><a href="https://github.com/ventouxlabs/paperless-go">Source code</a> · AGPL-3.0</p>
-  </main>
-</body>
-</html>
+<header class="wrap"><a class="brand" href="./"><img src="assets/icon-512.png" width="38" height="38" alt="">Paperless Go</a>
+<nav aria-label="Main"><a href="#tour">App tour</a><a href="#setup">Setup</a><a href="#faq">FAQ</a></nav>
+<a class="source" href="https://github.com/ventouxlabs/paperless-go"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg>GitHub</a></header>
+<main>
+<section class="hero wrap" id="tour">
+<div class="intro">
+<a class="eyebrow" href="https://github.com/ventouxlabs/paperless-go/releases/tag/v1.6.0"><span>v1.6.0</span> Native Paperless-ngx chat</a>
+<h1>Paperless-ngx<br><em>in your pocket.</em></h1>
+<p>Scan a receipt at the counter. Find a warranty in the aisle. Keep it all on your own Paperless-ngx server with a free, open-source Android app.</p>
+<div class="actions"><a class="primary" href="https://github.com/ventouxlabs/paperless-go/releases/download/v1.6.0/app-release.apk"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download APK</a><a class="secondary" href="#setup">Get started</a></div>
+<small>Android 7.0+ · 99 MB · Requires a Paperless-ngx server</small>
+</div>
+<div class="showcase">
+<div class="orbit" aria-hidden="true"></div>
+<div class="paper" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div>
+<div class="phone"><img id="preview" src="assets/1_document_list.png" alt="Paperless Go document list with hotel invoices, dates and colorful tags" width="704" height="1488"></div>
+<div class="check" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m11 24 9 9 18-19"/></svg></div>
+<div class="switch" role="group" aria-label="Choose an app screenshot">
+<button type="button" aria-pressed="true" data-file="1_document_list" data-alt="Paperless Go document list with hotel invoices, dates and colorful tags">Library</button>
+<button type="button" aria-pressed="false" data-file="2_scan_upload" data-alt="Scan and upload screen with camera and file options">Scan</button>
+<button type="button" aria-pressed="false" data-file="3_ai_chat" data-alt="Chat screen with sample questions about an archive">Chat</button>
+</div>
+</div>
+</section>
+<section class="features"><div class="wrap">
+<div><p class="kicker">Capture</p><h2>From camera to inbox</h2><p>Scan a stack of pages, crop the edges and choose a preset for receipts or photos. Share a PDF from another app to file it too.</p></div>
+<div><p class="kicker">Search</p><h2>Find the fine print</h2><p>Search inside documents, narrow results by tag or date, then copy a reference number from the full text your server recognized.</p></div>
+<div><p class="kicker">Optional AI</p><h2>Ask your archive</h2><p>Ask about a single invoice or your whole library. With native AI enabled, review suggested tags and storage paths before saving.</p></div>
+</div></section>
+<section class="wrap split" id="setup"><div><p class="kicker">Get started</p><h2>Connect to your <br>own server.</h2><p>Already use Paperless-ngx in a browser? Bring the same archive to Android.</p></div>
+<ol>
+<li><h3>Install Paperless Go</h3><p>Get the signed APK from <a href="https://github.com/ventouxlabs/paperless-go/releases/tag/v1.6.0">GitHub Releases</a>. Choose the APK for your phone. The AAB is for distribution.</p></li>
+<li><h3>Enter your server address</h3><p>Use the HTTPS address of your Paperless-ngx instance. Sign in with your username and password or paste an API token.</p></li>
+<li><h3>Try one document</h3><p>Open an invoice and scroll to Content to copy its text. To add a receipt, tap Scan. You can enable biometric lock in Settings.</p></li>
+</ol></section>
+<section class="wrap split" id="faq"><div><p class="kicker">FAQ</p><h2>Before you install</h2></div>
+<div>
+<details><summary>Do I need my own server?</summary><p>Yes. Paperless Go is an independent Android client for <a href="https://docs.paperless-ngx.com/">Paperless-ngx</a>. You need access to a running server. The app works with 2.x and 3.x. Native AI requires a compatible 3.x setup.</p></details>
+<details><summary>Can I use it without AI?</summary><p>Yes. Search, scanning and filing work without AI. Chat stays hidden when neither native AI nor a separate Paperless-AI service is configured.</p></details>
+<details><summary>Where does my data go?</summary><p>The app connects to the server you choose. If you use AI, the services you configure may send questions and document content to a model provider. Read the <a href="./privacy-policy.html">privacy policy</a> for details about storage, sharing and scanner diagnostics.</p></details>
+<details><summary>Is there an F-Droid version?</summary><p>Yes. The <a href="https://f-droid.org/packages/com.ventouxlabs.paperlessgo.nogoogle/">F-Droid edition</a> omits ML Kit and uses image import. It currently trails GitHub. Check the listed version before installing. The editions have different Android package IDs.</p></details>
+<details><summary>How can I help?</summary><p><a href="https://github.com/ventouxlabs/paperless-go/issues">Report a problem</a> with your app version, Android version and steps to reproduce. Use fictional documents and remove personal details. Translation help and code contributions are welcome.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap"><strong>Paperless Go</strong><span>Free and open source · AGPL-3.0</span><a href="./privacy-policy.html">Privacy</a><a href="https://github.com/ventouxlabs/paperless-go">Source</a><a href="https://github.com/ventouxlabs/paperless-go/releases">Releases</a></div></footer>
+<script>
+const preview=document.getElementById('preview');
+const controls=document.querySelectorAll('.switch button');
+for(const button of controls) button.addEventListener('click',()=>{
+  for(const other of controls) other.setAttribute('aria-pressed',String(button===other));
+  preview.src='assets/'+button.dataset.file+'.png';
+  preview.alt=button.dataset.alt;
+});
+</script>
+</body></html>
