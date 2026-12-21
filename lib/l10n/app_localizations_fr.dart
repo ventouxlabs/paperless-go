@@ -414,4 +414,31 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get loginClientIdHint =>
       'Uniquement pour une connexion entre clients Dex. Sinon, laissez ce champ vide.';
+
+  @override
+  String get uploadCompleteTitle => 'Document traité';
+
+  @override
+  String get uploadCompleteBody => 'Votre document a été ajouté à Paperless.';
+
+  @override
+  String get uploadFailedTitle => 'Échec du traitement du document';
+
+  @override
+  String get uploadFailedBody =>
+      'Vérifiez votre bibliothèque avant de réessayer l’envoi.';
+
+  @override
+  String get uploadCompleteChannel => 'Envois terminés';
+
+  @override
+  String get uploadCompleteChannelDescription =>
+      'Notifications de fin d’envoi des documents';
+
+  @override
+  String get uploadStatusChannel => 'État des envois';
+
+  @override
+  String get uploadStatusChannelDescription =>
+      'Notifications sur l’état des envois de documents';
 }

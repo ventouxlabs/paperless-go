@@ -115,5 +115,13 @@
   "loginWithProvider": "Se connecter avec {provider}",
   "loginAdvanced": "Options avancées",
   "loginClientId": "Identifiant client de l’application",
-  "loginClientIdHint": "Uniquement pour une connexion entre clients Dex. Sinon, laissez ce champ vide."
+  "loginClientIdHint": "Uniquement pour une connexion entre clients Dex. Sinon, laissez ce champ vide.",
+  "uploadCompleteTitle": "Document traité",
+  "uploadCompleteBody": "Votre document a été ajouté à Paperless.",
+  "uploadFailedTitle": "Échec du traitement du document",
+  "uploadFailedBody": "Vérifiez votre bibliothèque avant de réessayer l’envoi.",
+  "uploadCompleteChannel": "Envois terminés",
+  "uploadCompleteChannelDescription": "Notifications de fin d’envoi des documents",
+  "uploadStatusChannel": "État des envois",
+  "uploadStatusChannelDescription": "Notifications sur l’état des envois de documents"
 }

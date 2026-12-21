@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_scan">Scan</string>
+    <string name="widget_upload">Upload</string>
+    <string name="widget_count_unknown">-- documents</string>
+    <plurals name="widget_count">
+        <item quantity="one">%1$d document</item>
+        <item quantity="other">%1$d documents</item>
+    </plurals>
+</resources>

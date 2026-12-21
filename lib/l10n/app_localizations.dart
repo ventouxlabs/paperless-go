@@ -632,79 +632,79 @@ abstract class AppLocalizations {
   /// **'View and restore deleted documents'**
   String get settingsTrashSubtitle;
 
-  /// No description provided for @lockCannotAuthenticate.
+  /// Recovery text when device authentication is unavailable.
   ///
   /// In en, this message translates to:
   /// **'This device cannot verify you. Signing out clears the saved session so you can log in again.'**
   String get lockCannotAuthenticate;
 
-  /// No description provided for @settingsChatBackend.
+  /// Label for the chat service selector.
   ///
   /// In en, this message translates to:
   /// **'Chat backend'**
   String get settingsChatBackend;
 
-  /// No description provided for @settingsChatLoading.
+  /// Placeholder while the chat preference loads.
   ///
   /// In en, this message translates to:
   /// **'Loading saved preference…'**
   String get settingsChatLoading;
 
-  /// No description provided for @settingsChatAuto.
+  /// Chat choice that favors the built-in backend.
   ///
   /// In en, this message translates to:
   /// **'Auto (prefer Paperless native AI)'**
   String get settingsChatAuto;
 
-  /// No description provided for @settingsChatNative.
+  /// Chat choice restricted to the native backend.
   ///
   /// In en, this message translates to:
   /// **'Paperless native AI only'**
   String get settingsChatNative;
 
-  /// No description provided for @settingsChatPaperlessAi.
+  /// Chat choice restricted to the separate Paperless-AI service.
   ///
   /// In en, this message translates to:
   /// **'Paperless-AI only'**
   String get settingsChatPaperlessAi;
 
-  /// No description provided for @settingsChatSaveFailed.
+  /// Error saving the chat choice.
   ///
   /// In en, this message translates to:
   /// **'Could not save chat backend preference.'**
   String get settingsChatSaveFailed;
 
-  /// No description provided for @settingsNativeChatAvailable.
+  /// Status shown when the server offers native AI.
   ///
   /// In en, this message translates to:
   /// **'Paperless AI chat is available'**
   String get settingsNativeChatAvailable;
 
-  /// No description provided for @settingsNativeChatDescription.
+  /// Explanation for users who do not need a second server.
   ///
   /// In en, this message translates to:
   /// **'Your connected Paperless server provides AI chat. No Paperless-AI URL is required.'**
   String get settingsNativeChatDescription;
 
-  /// No description provided for @settingsAiUrlFallback.
+  /// Optional URL field for an alternative chat service.
   ///
   /// In en, this message translates to:
   /// **'Paperless-AI URL (optional fallback)'**
   String get settingsAiUrlFallback;
 
-  /// No description provided for @settingsUnlockAfter.
+  /// Biometric grace period selector.
   ///
   /// In en, this message translates to:
   /// **'Require unlock after'**
   String get settingsUnlockAfter;
 
-  /// No description provided for @settingsUnlockAfterHint.
+  /// Clarify that the delay does not apply to a new process.
   ///
   /// In en, this message translates to:
   /// **'Time away from the app. A fresh start always requires unlock.'**
   String get settingsUnlockAfterHint;
 
-  /// No description provided for @settingsUnlockImmediately.
+  /// Grace period option with no delay.
   ///
   /// In en, this message translates to:
   /// **'Immediately'**
@@ -716,83 +716,131 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 minute} other{{count} minutes}}'**
   String settingsUnlockMinutes(int count);
 
-  /// No description provided for @settingsUnlockSaveFailed.
+  /// Error saving the biometric grace period.
   ///
   /// In en, this message translates to:
   /// **'Could not save unlock interval'**
   String get settingsUnlockSaveFailed;
 
-  /// No description provided for @settingsShareUrlTitle.
+  /// Profile-specific share address setting and dialog title.
   ///
   /// In en, this message translates to:
   /// **'Public URL for share links'**
   String get settingsShareUrlTitle;
 
-  /// No description provided for @settingsShareUrlLoadFailed.
+  /// Error reading the share address.
   ///
   /// In en, this message translates to:
   /// **'Could not read share settings'**
   String get settingsShareUrlLoadFailed;
 
-  /// No description provided for @settingsShareUrlLoading.
+  /// Placeholder while loading the share address.
   ///
   /// In en, this message translates to:
   /// **'Loading…'**
   String get settingsShareUrlLoading;
 
-  /// No description provided for @settingsShareUrlDefault.
+  /// Default when the share address is blank.
   ///
   /// In en, this message translates to:
   /// **'Use server URL'**
   String get settingsShareUrlDefault;
 
-  /// No description provided for @settingsShareUrlHint.
+  /// Explain where the custom share base is used.
   ///
   /// In en, this message translates to:
   /// **'Use a trusted public address for this server. Only shared links use it. Leave blank to use the login URL.'**
   String get settingsShareUrlHint;
 
-  /// No description provided for @settingsShareUrlLabel.
+  /// Text field for the public base address.
   ///
   /// In en, this message translates to:
   /// **'Public URL'**
   String get settingsShareUrlLabel;
 
-  /// No description provided for @settingsShareUrlInvalid.
+  /// Validation message for a malformed share address.
   ///
   /// In en, this message translates to:
   /// **'Enter an HTTP or HTTPS URL without credentials, query or fragment.'**
   String get settingsShareUrlInvalid;
 
-  /// No description provided for @settingsShareUrlSaveFailed.
+  /// Error saving the share address.
   ///
   /// In en, this message translates to:
   /// **'Could not save public URL'**
   String get settingsShareUrlSaveFailed;
 
-  /// No description provided for @loginWithProvider.
+  /// Browser login button. Keep the provider name unchanged.
   ///
   /// In en, this message translates to:
   /// **'Sign in with {provider}'**
   String loginWithProvider(String provider);
 
-  /// No description provided for @loginAdvanced.
+  /// Disclosure for advanced browser sign-in options.
   ///
   /// In en, this message translates to:
   /// **'Advanced'**
   String get loginAdvanced;
 
-  /// No description provided for @loginClientId.
+  /// OIDC public application identifier.
   ///
   /// In en, this message translates to:
   /// **'App client ID'**
   String get loginClientId;
 
-  /// No description provided for @loginClientIdHint.
+  /// When to fill in the Dex application identifier.
   ///
   /// In en, this message translates to:
   /// **'Only for Dex cross-client setups. Leave empty otherwise.'**
   String get loginClientIdHint;
+
+  /// Title of the successful upload notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Document processed'**
+  String get uploadCompleteTitle;
+
+  /// Successful upload notification body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your document has been added to Paperless.'**
+  String get uploadCompleteBody;
+
+  /// Title of the failed upload notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Document processing failed'**
+  String get uploadFailedTitle;
+
+  /// Generic notification that keeps server details inside the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your library before trying the upload again.'**
+  String get uploadFailedBody;
+
+  /// Android channel for successful uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Complete'**
+  String get uploadCompleteChannel;
+
+  /// Description in Android notification settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications when document uploads complete'**
+  String get uploadCompleteChannelDescription;
+
+  /// Android channel for upload status.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Status'**
+  String get uploadStatusChannel;
+
+  /// Description of the upload status channel in Android settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications about document upload status'**
+  String get uploadStatusChannelDescription;
 }
 
 class _AppLocalizationsDelegate

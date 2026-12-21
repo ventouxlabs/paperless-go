@@ -344,10 +344,7 @@ class UploadNotifier extends _$UploadNotifier {
             taskId: taskId,
             documentId: docId,
           );
-          NotificationService.showUploadComplete(
-            title: 'Document processed',
-            body: 'Your document has been added to Paperless.',
-          );
+          NotificationService.showUploadComplete();
         } else if (status == 'FAILURE') {
           timer.cancel();
           _cleanupPendingTempFile();
@@ -358,10 +355,7 @@ class UploadNotifier extends _$UploadNotifier {
             taskId: taskId,
             errorMessage: errorMsg,
           );
-          NotificationService.showUploadFailed(
-            title: 'Document processing failed',
-            error: errorMsg,
-          );
+          NotificationService.showUploadFailed();
         }
         // PENDING / STARTED → keep polling
       } on DioException catch (e) {
