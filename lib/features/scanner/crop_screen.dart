@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'processing/crop_rotate.dart';
 import 'widgets/crop_overlay.dart';
 import '../../core/api/api_error_mapper.dart';
+import '../../l10n/l10n.dart';
 
 /// Fullscreen screen for cropping a single scanned page.
 /// Returns the new cropped image path on apply, or null on cancel.
@@ -60,7 +61,16 @@ class _CropScreenState extends State<CropScreen> {
       if (mounted) {
         setState(() => _isProcessing = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Crop failed: ${friendlyApiMessage(e)}')),
+          SnackBar(
+            content: Text(
+              context.l10n.scanCropError(
+                friendlyApiMessage(
+                  e,
+                  fallback: context.l10n.commonUnexpectedError,
+                ),
+              ),
+            ),
+          ),
         );
       }
     }
@@ -69,22 +79,26 @@ class _CropScreenState extends State<CropScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black, // Intentional: dark background for image editing
+      backgroundColor:
+          Colors.black, // Intentional: dark background for image editing
       appBar: AppBar(
-        backgroundColor: Colors.black, // Intentional: dark background for image editing
+        backgroundColor:
+            Colors.black, // Intentional: dark background for image editing
         foregroundColor: Colors.white, // On forced-dark background
         // The theme's title style carries the ink colour and beats foregroundColor.
-        titleTextStyle: Theme.of(context)
-            .appBarTheme
-            .titleTextStyle
-            ?.copyWith(color: Colors.white),
-        title: const Text('Crop'),
+        titleTextStyle: Theme.of(
+          context,
+        ).appBarTheme.titleTextStyle?.copyWith(color: Colors.white),
+        title: Text(context.l10n.scanCrop),
         actions: [
           TextButton(
             onPressed: _isProcessing
                 ? null
                 : () => _overlayKey.currentState?.reset(),
-            child: const Text('Reset', style: TextStyle(color: Colors.white70)), // On forced-dark background
+            child: Text(
+              context.l10n.scanReset,
+              style: const TextStyle(color: Colors.white70),
+            ), // On forced-dark background
           ),
           IconButton(
             onPressed: _isProcessing ? null : _apply,
@@ -93,10 +107,15 @@ class _CropScreenState extends State<CropScreen> {
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white), // On forced-dark background
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ), // On forced-dark background
                   )
-                : const Icon(Icons.check, color: Colors.white), // On forced-dark background
-            tooltip: 'Apply crop',
+                : const Icon(
+                    Icons.check,
+                    color: Colors.white,
+                  ), // On forced-dark background
+            tooltip: context.l10n.scanApplyCrop,
           ),
         ],
       ),
@@ -127,10 +146,7 @@ class _CropScreenState extends State<CropScreen> {
                       top: offsetY,
                       width: displayWidth,
                       height: displayHeight,
-                      child: Image.memory(
-                        _imageBytes!,
-                        fit: BoxFit.contain,
-                      ),
+                      child: Image.memory(_imageBytes!, fit: BoxFit.contain),
                     ),
                     Positioned(
                       left: offsetX,

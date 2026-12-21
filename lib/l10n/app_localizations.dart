@@ -4096,6 +4096,576 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{kind}: {names}'**
   String aiItems(String kind, String names);
+
+  /// Title of the scanner home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a document'**
+  String get scanAddDocument;
+
+  /// Summary of the three steps to upload a scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture, confirm, upload'**
+  String get scanSteps;
+
+  /// Heading above the image enhancement choices.
+  ///
+  /// In en, this message translates to:
+  /// **'ENHANCEMENT'**
+  String get scanEnhancement;
+
+  /// Failure to save the default scan enhancement.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save that enhancement preset. Please try again.'**
+  String get scanPresetSaveError;
+
+  /// Button for scanning several pages together.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch scan'**
+  String get scanBatch;
+
+  /// Button to pick an existing file for upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload file'**
+  String get scanUploadFile;
+
+  /// Camera scanner failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanner error: {error}'**
+  String scanCameraError(String error);
+
+  /// File picker failure.
+  ///
+  /// In en, this message translates to:
+  /// **'File picker error: {error}'**
+  String scanPickerError(String error);
+
+  /// Warning when multiple PDFs or mixed file types are selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select one PDF or only image files at a time.'**
+  String get scanMixedFiles;
+
+  /// Main camera scan button and accessibility label.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan document'**
+  String get scanDocument;
+
+  /// Subtitle under the primary scanning action.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera scan'**
+  String get scanCamera;
+
+  /// Confirmation after a batch scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned {count, plural, =0{0 pages} one{1 page} other{{count} pages}}'**
+  String scanCaptured(int count);
+
+  /// Crop screen heading and page action.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get scanCrop;
+
+  /// Reset the crop rectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get scanReset;
+
+  /// Confirm a new crop boundary.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply crop'**
+  String get scanApplyCrop;
+
+  /// Unable to crop the current page.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop failed: {error}'**
+  String scanCropError(String error);
+
+  /// Number of pages in the scan.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 pages} one{1 page} other{{count} pages}}'**
+  String scanPages(int count);
+
+  /// Scan review heading with localized page count.
+  ///
+  /// In en, this message translates to:
+  /// **'Review · {pages}'**
+  String scanReview(String pages);
+
+  /// Empty review when there are no pages.
+  ///
+  /// In en, this message translates to:
+  /// **'No pages'**
+  String get scanNoPages;
+
+  /// Accessible label for a page thumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String scanPage(int page);
+
+  /// Continue from scan review or enhancement.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get scanContinue;
+
+  /// Optional scan enhancement and PDF quality controls.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust enhancement & quality'**
+  String get scanAdjust;
+
+  /// Cannot prepare the reviewed document for upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare document: {error}'**
+  String scanPrepareError(String error);
+
+  /// Unable to rotate a scanned page.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate failed: {error}'**
+  String scanRotateError(String error);
+
+  /// Shown when only one page remains in a scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot remove the last page'**
+  String get scanLastPage;
+
+  /// Page toolbar action. Remove page.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove page'**
+  String get scanRemovePage;
+
+  /// Page toolbar action. Rotate left.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate left'**
+  String get scanRotateLeft;
+
+  /// Page toolbar action. Rotate right.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate right'**
+  String get scanRotateRight;
+
+  /// Page toolbar action. Move left.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get scanMoveLeft;
+
+  /// Page toolbar action. Move right.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get scanMoveRight;
+
+  /// One unreadable scan. Preserve the page number.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} could not be read, so it would be missing from the PDF. Re-scan that page and try again.'**
+  String scanUnreadablePage(int page);
+
+  /// Several unreadable scans. Preserve the page numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages {pages} could not be read, so they would be missing from the PDF. Re-scan those pages and try again.'**
+  String scanUnreadablePages(String pages);
+
+  /// Enhancement screen title with current and total pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Enhance ({page}/{total})'**
+  String scanEnhance(int page, int total);
+
+  /// Original image shown before enhancement.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get scanOriginal;
+
+  /// Touch gesture to compare the original and enhanced image.
+  ///
+  /// In en, this message translates to:
+  /// **'Long press to see original'**
+  String get scanShowOriginal;
+
+  /// Current processing step and percentage for a scanned page.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}: {stage}  {percent}%'**
+  String scanStage(int page, String stage, int percent);
+
+  /// Number of pages processed so far and total.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing {current}/{total} pages...'**
+  String scanProgress(int current, int total);
+
+  /// Failed to generate the PDF for preview.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF generation failed: {error}'**
+  String scanPdfError(String error);
+
+  /// Submit a file to Paperless.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get scanUpload;
+
+  /// PDF preview progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating PDF...'**
+  String get scanGenerating;
+
+  /// Generated PDF with localized file size.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF ready — {size}'**
+  String scanPdfReady(String size);
+
+  /// PDF image quality slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get scanQuality;
+
+  /// Formatted PDF size in bytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} B'**
+  String scanBytes(String size);
+
+  /// Formatted PDF size in kilobytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String scanKilobytes(String size);
+
+  /// Formatted PDF size in megabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String scanMegabytes(String size);
+
+  /// Successful upload confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Document uploaded successfully!'**
+  String get scanUploadSuccess;
+
+  /// Upload queued while offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection — upload queued for later'**
+  String get scanUploadQueued;
+
+  /// Screen title for uploading scanned pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Scan'**
+  String get scanUploadScanTitle;
+
+  /// Screen title for uploading a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload File'**
+  String get scanUploadFileTitle;
+
+  /// Tooltip for choosing an upload template.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply template'**
+  String get scanUploadApplyTemplate;
+
+  /// Document title field.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get scanUploadTitle;
+
+  /// Optional document title field.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for auto-detection'**
+  String get scanUploadTitleHint;
+
+  /// Open the metadata sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get scanUploadEdit;
+
+  /// Document transfer in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading...'**
+  String get scanUploadSending;
+
+  /// Waiting for processing after upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing document...'**
+  String get scanUploadProcessing;
+
+  /// Button to save the upload defaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as template'**
+  String get scanUploadSaveTemplate;
+
+  /// Hint on an upload with no metadata.
+  ///
+  /// In en, this message translates to:
+  /// **'No metadata yet — add details below'**
+  String get scanUploadNoMetadata;
+
+  /// No upload templates available.
+  ///
+  /// In en, this message translates to:
+  /// **'No templates saved yet'**
+  String get scanUploadNoTemplates;
+
+  /// Template picker title.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Template'**
+  String get scanUploadApplyHeading;
+
+  /// Save template dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Template'**
+  String get scanUploadSaveHeading;
+
+  /// Name for a new upload template.
+  ///
+  /// In en, this message translates to:
+  /// **'Template name'**
+  String get scanUploadTemplateName;
+
+  /// Example template names.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Invoice, Bank Statement'**
+  String get scanUploadTemplateExample;
+
+  /// Upload failure with the original server message.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed: {error}'**
+  String scanUploadFailure(String error);
+
+  /// Fallback if an upload fails without a message.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown error'**
+  String get scanUnknownError;
+
+  /// Number of scanned pages in the upload preview.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 scanned pages} one{1 scanned page} other{{count} scanned pages}}'**
+  String scanPreviewCount(int count);
+
+  /// Restore a suggested correspondent, document type or formatted date.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {value}'**
+  String scanAddValue(String value);
+
+  /// The named template has been applied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied template \"{name}\"'**
+  String scanTemplateApplied(String name);
+
+  /// Confirmation of the new template name.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved template \"{name}\"'**
+  String scanTemplateSaved(String name);
+
+  /// Unable to save the current upload as a template.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save template: {error}'**
+  String scanTemplateError(String error);
+
+  /// Scan enhancement label for the None preset.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get scanPresetNoneLabel;
+
+  /// Scan enhancement label for the Auto preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get scanPresetAutoLabel;
+
+  /// Scan enhancement label for the Receipt preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get scanPresetReceiptLabel;
+
+  /// Scan enhancement label for the B&W Text preset.
+  ///
+  /// In en, this message translates to:
+  /// **'B&W Text'**
+  String get scanPresetBwTextLabel;
+
+  /// Scan enhancement label for the Color Doc preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Color Doc'**
+  String get scanPresetColorDocumentLabel;
+
+  /// Scan enhancement label for the Photo preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get scanPresetPhotoLabel;
+
+  /// Scan enhancement description for the None preset.
+  ///
+  /// In en, this message translates to:
+  /// **'No processing applied'**
+  String get scanPresetNoneDescription;
+
+  /// Scan enhancement description for the Auto preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Deskew + contrast + sharpen'**
+  String get scanPresetAutoDescription;
+
+  /// Scan enhancement description for the Receipt preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Deskew + high contrast + binarize for thermal paper'**
+  String get scanPresetReceiptDescription;
+
+  /// Scan enhancement description for the B&W Text preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Deskew + contrast + sharpen + binarize'**
+  String get scanPresetBwTextDescription;
+
+  /// Scan enhancement description for the Color Doc preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Deskew + contrast + sharpen, preserves color'**
+  String get scanPresetColorDocumentDescription;
+
+  /// Scan enhancement description for the Photo preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Light sharpen, preserves everything'**
+  String get scanPresetPhotoDescription;
+
+  /// Image processing progress. Reading file.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading file'**
+  String get scanStageReadingFile;
+
+  /// Image processing progress. Detecting skew.
+  ///
+  /// In en, this message translates to:
+  /// **'Detecting skew'**
+  String get scanStageDetectingSkew;
+
+  /// Image processing progress. Decoding.
+  ///
+  /// In en, this message translates to:
+  /// **'Decoding'**
+  String get scanStageDecoding;
+
+  /// Image processing progress. Resizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Resizing'**
+  String get scanStageResizing;
+
+  /// Image processing progress. Deskewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Deskewing'**
+  String get scanStageDeskewing;
+
+  /// Image processing progress. Applying filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Applying filters'**
+  String get scanStageApplyingFilters;
+
+  /// Image processing progress. Adjusting contrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusting contrast'**
+  String get scanStageAdjustingContrast;
+
+  /// Image processing progress. Sharpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharpening'**
+  String get scanStageSharpening;
+
+  /// Image processing progress. Removing shadows.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing shadows'**
+  String get scanStageRemovingShadows;
+
+  /// Image processing progress. Binarizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Binarizing'**
+  String get scanStageBinarizing;
+
+  /// Image processing progress. Encoding.
+  ///
+  /// In en, this message translates to:
+  /// **'Encoding'**
+  String get scanStageEncoding;
+
+  /// Image processing progress. Done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get scanStageDone;
+
+  /// Some shared files were unreadable. Count only the skipped files.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 shared file could not be read and was skipped.} other{{count} shared files could not be read and were skipped.}}'**
+  String scanPartialShare(int count);
+
+  /// No files from the source app could be read. Count all files shared.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Could not read the shared file. Try sharing it again from the app it came from.} other{Could not read the {count} shared files. Try sharing them again from the app they came from.}}'**
+  String scanUnreadableShare(int count);
 }
 
 class _AppLocalizationsDelegate

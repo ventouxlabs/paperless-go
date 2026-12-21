@@ -2569,4 +2569,386 @@ class AppLocalizationsFr extends AppLocalizations {
   String aiItems(String kind, String names) {
     return '$kind : $names';
   }
+
+  @override
+  String get scanAddDocument => 'Ajouter un document';
+
+  @override
+  String get scanSteps => 'Numérisez, vérifiez et envoyez';
+
+  @override
+  String get scanEnhancement => 'AMÉLIORATION';
+
+  @override
+  String get scanPresetSaveError =>
+      'Impossible d’enregistrer ce réglage. Réessayez.';
+
+  @override
+  String get scanBatch => 'Par lot';
+
+  @override
+  String get scanUploadFile => 'Importer';
+
+  @override
+  String scanCameraError(String error) {
+    return 'Erreur de numérisation : $error';
+  }
+
+  @override
+  String scanPickerError(String error) {
+    return 'Erreur de sélection du fichier : $error';
+  }
+
+  @override
+  String get scanMixedFiles =>
+      'Sélectionnez un seul PDF ou uniquement des images.';
+
+  @override
+  String get scanDocument => 'Numériser';
+
+  @override
+  String get scanCamera => 'Avec l’appareil photo';
+
+  @override
+  String scanCaptured(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages numérisées',
+      one: '1 page numérisée',
+      zero: '0 page numérisée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanCrop => 'Recadrer';
+
+  @override
+  String get scanReset => 'Réinitialiser';
+
+  @override
+  String get scanApplyCrop => 'Appliquer le recadrage';
+
+  @override
+  String scanCropError(String error) {
+    return 'Échec du recadrage : $error';
+  }
+
+  @override
+  String scanPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+      zero: '0 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanReview(String pages) {
+    return 'Vérifier · $pages';
+  }
+
+  @override
+  String get scanNoPages => 'Aucune page';
+
+  @override
+  String scanPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get scanContinue => 'Continuer';
+
+  @override
+  String get scanAdjust => 'Régler l’image et la qualité';
+
+  @override
+  String scanPrepareError(String error) {
+    return 'Impossible de préparer le document : $error';
+  }
+
+  @override
+  String scanRotateError(String error) {
+    return 'Échec de la rotation : $error';
+  }
+
+  @override
+  String get scanLastPage => 'Impossible de supprimer la dernière page';
+
+  @override
+  String get scanRemovePage => 'Supprimer la page';
+
+  @override
+  String get scanRotateLeft => 'Tourner à gauche';
+
+  @override
+  String get scanRotateRight => 'Tourner à droite';
+
+  @override
+  String get scanMoveLeft => 'Déplacer vers la gauche';
+
+  @override
+  String get scanMoveRight => 'Déplacer vers la droite';
+
+  @override
+  String scanUnreadablePage(int page) {
+    return 'La page $page est illisible et ne figurerait pas dans le PDF. Numérisez-la de nouveau, puis réessayez.';
+  }
+
+  @override
+  String scanUnreadablePages(String pages) {
+    return 'Les pages $pages sont illisibles et ne figureraient pas dans le PDF. Numérisez-les de nouveau, puis réessayez.';
+  }
+
+  @override
+  String scanEnhance(int page, int total) {
+    return 'Améliorer ($page/$total)';
+  }
+
+  @override
+  String get scanOriginal => 'Original';
+
+  @override
+  String get scanShowOriginal => 'Appuyez longuement pour voir l’original';
+
+  @override
+  String scanStage(int page, String stage, int percent) {
+    return 'Page $page : $stage  $percent %';
+  }
+
+  @override
+  String scanProgress(int current, int total) {
+    return 'Traitement en cours ($current/$total)…';
+  }
+
+  @override
+  String scanPdfError(String error) {
+    return 'Échec de la création du PDF : $error';
+  }
+
+  @override
+  String get scanUpload => 'Envoyer';
+
+  @override
+  String get scanGenerating => 'Création du PDF…';
+
+  @override
+  String scanPdfReady(String size) {
+    return 'PDF prêt — $size';
+  }
+
+  @override
+  String get scanQuality => 'Qualité';
+
+  @override
+  String scanBytes(String size) {
+    return '$size o';
+  }
+
+  @override
+  String scanKilobytes(String size) {
+    return '$size Ko';
+  }
+
+  @override
+  String scanMegabytes(String size) {
+    return '$size Mo';
+  }
+
+  @override
+  String get scanUploadSuccess => 'Document envoyé !';
+
+  @override
+  String get scanUploadQueued => 'Hors connexion. Envoi mis en attente.';
+
+  @override
+  String get scanUploadScanTitle => 'Envoyer le scan';
+
+  @override
+  String get scanUploadFileTitle => 'Envoyer un fichier';
+
+  @override
+  String get scanUploadApplyTemplate => 'Appliquer un modèle';
+
+  @override
+  String get scanUploadTitle => 'Titre';
+
+  @override
+  String get scanUploadTitleHint =>
+      'Laissez vide pour une détection automatique';
+
+  @override
+  String get scanUploadEdit => 'Modifier les détails';
+
+  @override
+  String get scanUploadSending => 'Envoi en cours…';
+
+  @override
+  String get scanUploadProcessing => 'Traitement du document…';
+
+  @override
+  String get scanUploadSaveTemplate => 'Enregistrer comme modèle';
+
+  @override
+  String get scanUploadNoMetadata =>
+      'Aucune métadonnée. Ajoutez des détails ci-dessous.';
+
+  @override
+  String get scanUploadNoTemplates => 'Aucun modèle enregistré';
+
+  @override
+  String get scanUploadApplyHeading => 'Appliquer un modèle';
+
+  @override
+  String get scanUploadSaveHeading => 'Enregistrer comme modèle';
+
+  @override
+  String get scanUploadTemplateName => 'Nom du modèle';
+
+  @override
+  String get scanUploadTemplateExample => 'Ex. : facture, relevé bancaire';
+
+  @override
+  String scanUploadFailure(String error) {
+    return 'Échec de l’envoi : $error';
+  }
+
+  @override
+  String get scanUnknownError => 'Erreur inconnue';
+
+  @override
+  String scanPreviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages numérisées',
+      one: '1 page numérisée',
+      zero: '0 page numérisée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanAddValue(String value) {
+    return 'Ajouter $value';
+  }
+
+  @override
+  String scanTemplateApplied(String name) {
+    return 'Modèle « $name » appliqué';
+  }
+
+  @override
+  String scanTemplateSaved(String name) {
+    return 'Modèle « $name » enregistré';
+  }
+
+  @override
+  String scanTemplateError(String error) {
+    return 'Impossible d’enregistrer le modèle : $error';
+  }
+
+  @override
+  String get scanPresetNoneLabel => 'Aucun';
+
+  @override
+  String get scanPresetAutoLabel => 'Auto';
+
+  @override
+  String get scanPresetReceiptLabel => 'Ticket';
+
+  @override
+  String get scanPresetBwTextLabel => 'Texte N&B';
+
+  @override
+  String get scanPresetColorDocumentLabel => 'Doc. couleur';
+
+  @override
+  String get scanPresetPhotoLabel => 'Photo';
+
+  @override
+  String get scanPresetNoneDescription => 'Aucun traitement';
+
+  @override
+  String get scanPresetAutoDescription => 'Redressement, contraste et netteté';
+
+  @override
+  String get scanPresetReceiptDescription =>
+      'Redressement, contraste élevé et noir et blanc pour le papier thermique';
+
+  @override
+  String get scanPresetBwTextDescription =>
+      'Redressement, contraste, netteté et passage en noir et blanc';
+
+  @override
+  String get scanPresetColorDocumentDescription =>
+      'Redressement, contraste et netteté en conservant les couleurs';
+
+  @override
+  String get scanPresetPhotoDescription =>
+      'Léger gain de netteté sans autre modification';
+
+  @override
+  String get scanStageReadingFile => 'Lecture du fichier';
+
+  @override
+  String get scanStageDetectingSkew => 'Détection de l’inclinaison';
+
+  @override
+  String get scanStageDecoding => 'Décodage';
+
+  @override
+  String get scanStageResizing => 'Redimensionnement';
+
+  @override
+  String get scanStageDeskewing => 'Redressement';
+
+  @override
+  String get scanStageApplyingFilters => 'Application des filtres';
+
+  @override
+  String get scanStageAdjustingContrast => 'Réglage du contraste';
+
+  @override
+  String get scanStageSharpening => 'Amélioration de la netteté';
+
+  @override
+  String get scanStageRemovingShadows => 'Suppression des ombres';
+
+  @override
+  String get scanStageBinarizing => 'Conversion en noir et blanc';
+
+  @override
+  String get scanStageEncoding => 'Encodage';
+
+  @override
+  String get scanStageDone => 'Terminé';
+
+  @override
+  String scanPartialShare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fichiers partagés illisibles ont été ignorés.',
+      one: '1 fichier partagé illisible a été ignoré.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanUnreadableShare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Impossible de lire les $count fichiers partagés. Partagez-les à nouveau depuis l’application d’origine.',
+      one:
+          'Impossible de lire le fichier partagé. Partagez-le à nouveau depuis l’application d’origine.',
+    );
+    return '$_temp0';
+  }
 }

@@ -12,6 +12,8 @@ import 'processing/crop_rotate.dart';
 import 'processing/image_enhancer.dart';
 import 'processing/presets.dart';
 import 'providers/selected_preset_provider.dart';
+import '../../l10n/l10n.dart';
+import 'scan_strings.dart';
 
 /// The single "confirm" step: review scanned pages, then Continue straight to
 /// upload (applying the chosen preset at default quality), or Adjust for the
@@ -63,11 +65,11 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Review · ${_pages.length} ${_pages.length == 1 ? 'page' : 'pages'}',
+          context.l10n.scanReview(context.l10n.scanPages(_pages.length)),
         ),
       ),
       body: _pages.isEmpty
-          ? const Center(child: Text('No pages'))
+          ? Center(child: Text(context.l10n.scanNoPages))
           : Stack(
               children: [
                 Column(
@@ -110,10 +112,11 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: Spacing.md),
+                          horizontal: Spacing.md,
+                        ),
                         itemCount: _pages.length,
                         itemBuilder: (_, i) => Semantics(
-                          label: 'Page ${i + 1}',
+                          label: context.l10n.scanPage(i + 1),
                           button: true,
                           child: GestureDetector(
                             onTap: () => _pageController.animateToPage(
@@ -124,7 +127,9 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                             child: Container(
                               width: 56,
                               margin: const EdgeInsets.symmetric(
-                                  horizontal: Spacing.xs, vertical: Spacing.sm),
+                                horizontal: Spacing.xs,
+                                vertical: Spacing.sm,
+                              ),
                               decoration: BoxDecoration(
                                 border: Border.all(
                                   color: i == _currentPage
@@ -135,9 +140,13 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                                 borderRadius: BorderRadius.circular(Radii.sm),
                               ),
                               child: ClipRRect(
-                                borderRadius: BorderRadius.circular(Radii.sm - 1),
-                                child: Image.file(File(_pages[i]),
-                                    fit: BoxFit.cover),
+                                borderRadius: BorderRadius.circular(
+                                  Radii.sm - 1,
+                                ),
+                                child: Image.file(
+                                  File(_pages[i]),
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                             ),
                           ),
@@ -148,17 +157,21 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                     // Primary + secondary actions.
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
-                          Spacing.lg, Spacing.sm, Spacing.lg, Spacing.lg),
+                        Spacing.lg,
+                        Spacing.sm,
+                        Spacing.lg,
+                        Spacing.lg,
+                      ),
                       child: Column(
                         children: [
                           FilledButton.icon(
                             onPressed: _isProcessing ? null : _onContinue,
                             icon: const Icon(Icons.arrow_forward, size: 18),
-                            label: const Text('Continue'),
+                            label: Text(context.l10n.scanContinue),
                           ),
                           TextButton(
                             onPressed: _isProcessing ? null : _onAdjust,
-                            child: const Text('Adjust enhancement & quality'),
+                            child: Text(context.l10n.scanAdjust),
                           ),
                         ],
                       ),
@@ -196,25 +209,39 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
       if (!mounted) return;
       _generatedPdfPath = pdfPath;
       setState(() => _isProcessing = false);
-      context.push('/scan/upload', extra: {
-        'filePath': pdfPath,
-        'filename': 'scan_${DateTime.now().millisecondsSinceEpoch}.pdf',
-        // We own this temp PDF; upload_notifier won't delete the source.
-        '_isTempPdf': true,
-        'ocrImagePath': processed.first,
-      });
+      context.push(
+        '/scan/upload',
+        extra: {
+          'filePath': pdfPath,
+          'filename': 'scan_${DateTime.now().millisecondsSinceEpoch}.pdf',
+          // We own this temp PDF; upload_notifier won't delete the source.
+          '_isTempPdf': true,
+          'ocrImagePath': processed.first,
+        },
+      );
     } on PdfPageDecodeException catch (e) {
       // friendlyApiMessage() only maps DioException and would otherwise fall
       // through to its generic fallback, swallowing the specific
       // "page N could not be read" message.
       if (!mounted) return;
       setState(() => _isProcessing = false);
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      messenger.showSnackBar(
+        SnackBar(content: Text(scanDecodeFailure(context.l10n, e.pageNumbers))),
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() => _isProcessing = false);
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not prepare document: ${friendlyApiMessage(e)}')),
+        SnackBar(
+          content: Text(
+            context.l10n.scanPrepareError(
+              friendlyApiMessage(
+                e,
+                fallback: context.l10n.commonUnexpectedError,
+              ),
+            ),
+          ),
+        ),
       );
     }
   }
@@ -278,9 +305,18 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isProcessing = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Rotate failed: ${friendlyApiMessage(e)}')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.l10n.scanRotateError(
+              friendlyApiMessage(
+                e,
+                fallback: context.l10n.commonUnexpectedError,
+              ),
+            ),
+          ),
+        ),
+      );
     }
   }
 
@@ -305,9 +341,9 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
 
   void _removePage(int index) {
     if (_pages.length <= 1) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cannot remove the last page')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.scanLastPage)));
       return;
     }
     setState(() {
@@ -366,7 +402,8 @@ class _PageControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppTokens.of(context);
-    Widget iconBtn(IconData icon, String tip, VoidCallback? onTap) => IconButton(
+    Widget iconBtn(IconData icon, String tip, VoidCallback? onTap) =>
+        IconButton(
           onPressed: enabled ? onTap : null,
           icon: Icon(icon, size: 20),
           color: tokens.inkSoft,
@@ -377,23 +414,32 @@ class _PageControls extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
       child: Row(
         children: [
-          iconBtn(Icons.delete_outline, 'Remove page', onDelete),
-          iconBtn(Icons.rotate_left, 'Rotate left', onRotateLeft),
-          iconBtn(Icons.rotate_right, 'Rotate right', onRotateRight),
-          iconBtn(Icons.crop, 'Crop', onCrop),
+          iconBtn(Icons.delete_outline, context.l10n.scanRemovePage, onDelete),
+          iconBtn(Icons.rotate_left, context.l10n.scanRotateLeft, onRotateLeft),
+          iconBtn(
+            Icons.rotate_right,
+            context.l10n.scanRotateRight,
+            onRotateRight,
+          ),
+          iconBtn(Icons.crop, context.l10n.scanCrop, onCrop),
           const Spacer(),
           Text(
             '${currentPage + 1} / $pageCount',
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: tokens.inkSoft),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: tokens.inkSoft),
           ),
           const Spacer(),
-          iconBtn(Icons.arrow_back, 'Move left',
-              currentPage > 0 ? onMoveLeft : null),
-          iconBtn(Icons.arrow_forward, 'Move right',
-              currentPage < pageCount - 1 ? onMoveRight : null),
+          iconBtn(
+            Icons.arrow_back,
+            context.l10n.scanMoveLeft,
+            currentPage > 0 ? onMoveLeft : null,
+          ),
+          iconBtn(
+            Icons.arrow_forward,
+            context.l10n.scanMoveRight,
+            currentPage < pageCount - 1 ? onMoveRight : null,
+          ),
         ],
       ),
     );

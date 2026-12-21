@@ -7,6 +7,8 @@ import '../../core/api/api_error_mapper.dart';
 import '../../core/design_tokens.dart';
 import 'processing/presets.dart';
 import 'providers/selected_preset_provider.dart';
+import '../../l10n/l10n.dart';
+import 'scan_strings.dart';
 
 const _reviewableImageExtensions = {'png', 'jpg', 'jpeg', 'tiff', 'webp'};
 
@@ -48,11 +50,11 @@ class ScannerScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Add a document',
+                          context.l10n.scanAddDocument,
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
                         Text(
-                          'Capture, confirm, upload',
+                          context.l10n.scanSteps,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: tokens.inkSoft),
                         ),
@@ -61,7 +63,7 @@ class ScannerScreen extends ConsumerWidget {
                   ),
                   IconButton(
                     icon: const Icon(Icons.settings_outlined),
-                    tooltip: 'Settings',
+                    tooltip: context.l10n.settingsTitle,
                     iconSize: 26,
                     onPressed: () => context.push('/settings'),
                   ),
@@ -72,7 +74,7 @@ class ScannerScreen extends ConsumerWidget {
 
               // Preset strip — seeds the enhance default for the whole pipeline.
               Text(
-                'ENHANCEMENT',
+                context.l10n.scanEnhancement,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: tokens.inkSoft,
                   letterSpacing: 1.2,
@@ -89,20 +91,17 @@ class ScannerScreen extends ConsumerWidget {
                   itemBuilder: (_, i) {
                     final preset = ProcessingPreset.values[i];
                     return ChoiceChip(
-                      label: Text(preset.label),
+                      label: Text(scanPresetLabel(context.l10n, preset)),
                       selected: preset == selectedPreset,
-                      tooltip: preset.description,
+                      tooltip: scanPresetDescription(context.l10n, preset),
                       onSelected: (_) => ref
                           .read(selectedPresetProvider.notifier)
                           .select(preset)
                           .catchError((Object _) {
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  "Couldn't save that enhancement "
-                                  'preset. Please try again.',
-                                ),
+                              SnackBar(
+                                content: Text(context.l10n.scanPresetSaveError),
                               ),
                             );
                           }),
@@ -125,7 +124,7 @@ class ScannerScreen extends ConsumerWidget {
                     child: OutlinedButton.icon(
                       onPressed: () => _startBatchScan(context),
                       icon: const Icon(Icons.burst_mode_outlined, size: 18),
-                      label: const Text('Batch scan'),
+                      label: Text(context.l10n.scanBatch),
                     ),
                   ),
                   const SizedBox(width: Spacing.md),
@@ -133,7 +132,7 @@ class ScannerScreen extends ConsumerWidget {
                     child: OutlinedButton.icon(
                       onPressed: () => _pickFile(context),
                       icon: const Icon(Icons.upload_file_outlined, size: 18),
-                      label: const Text('Upload file'),
+                      label: Text(context.l10n.scanUploadFile),
                     ),
                   ),
                 ],
@@ -159,7 +158,16 @@ class ScannerScreen extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Scanner error: ${friendlyApiMessage(e)}')),
+          SnackBar(
+            content: Text(
+              context.l10n.scanCameraError(
+                friendlyApiMessage(
+                  e,
+                  fallback: context.l10n.commonUnexpectedError,
+                ),
+              ),
+            ),
+          ),
         );
       }
     }
@@ -173,9 +181,7 @@ class ScannerScreen extends ConsumerWidget {
       if (images != null && images.isNotEmpty && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              'Scanned ${images.length} ${images.length == 1 ? 'page' : 'pages'}',
-            ),
+            content: Text(context.l10n.scanCaptured(images.length)),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -184,7 +190,16 @@ class ScannerScreen extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Scanner error: ${friendlyApiMessage(e)}')),
+          SnackBar(
+            content: Text(
+              context.l10n.scanCameraError(
+                friendlyApiMessage(
+                  e,
+                  fallback: context.l10n.commonUnexpectedError,
+                ),
+              ),
+            ),
+          ),
         );
       }
     }
@@ -217,16 +232,21 @@ class ScannerScreen extends ConsumerWidget {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Select one PDF or only image files at a time.'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.scanMixedFiles)));
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('File picker error: ${friendlyApiMessage(e)}'),
+            content: Text(
+              context.l10n.scanPickerError(
+                friendlyApiMessage(
+                  e,
+                  fallback: context.l10n.commonUnexpectedError,
+                ),
+              ),
+            ),
           ),
         );
       }
@@ -249,7 +269,7 @@ class _ScanHero extends StatelessWidget {
       color: tokens.accentFill,
       borderRadius: BorderRadius.circular(Radii.lg),
       child: Semantics(
-        label: 'Scan document',
+        label: context.l10n.scanDocument,
         button: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(Radii.lg),
@@ -268,14 +288,14 @@ class _ScanHero extends StatelessWidget {
                 ),
                 const SizedBox(height: Spacing.md),
                 Text(
-                  'Scan document',
+                  context.l10n.scanDocument,
                   style: Theme.of(
                     context,
                   ).textTheme.headlineSmall?.copyWith(color: onFill),
                 ),
                 const SizedBox(height: Spacing.xs),
                 Text(
-                  'Camera scan',
+                  context.l10n.scanCamera,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: onFill.withValues(alpha: 0.8),
                   ),

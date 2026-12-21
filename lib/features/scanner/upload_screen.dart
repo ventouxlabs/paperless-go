@@ -17,6 +17,7 @@ import 'processing/metadata_matcher.dart';
 import 'upload_notifier.dart';
 import '../documents/ai_edit_trail_notifier.dart';
 import '../../core/api/api_error_mapper.dart';
+import '../../l10n/l10n.dart';
 
 /// Metadata entry and upload screen.
 ///
@@ -46,7 +47,8 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   bool _suggestionsApplied = false;
   MetadataSuggestions? _suggestions;
   // Maps field name → applied value for AI edit trail recording
-  final Map<String, ({String? oldValue, String? newValue})> _appliedAiEdits = {};
+  final Map<String, ({String? oldValue, String? newValue})> _appliedAiEdits =
+      {};
 
   bool get _isScannedImages => widget.params.containsKey('imagePaths');
   List<String> get _imagePaths =>
@@ -57,9 +59,8 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
 
   /// A local image path suitable for a preview thumbnail, if we have one.
   String? get _previewImagePath =>
-      _ocrImagePath ?? (_isScannedImages && _imagePaths.isNotEmpty
-          ? _imagePaths.first
-          : null);
+      _ocrImagePath ??
+      (_isScannedImages && _imagePaths.isNotEmpty ? _imagePaths.first : null);
 
   @override
   void dispose() {
@@ -102,8 +103,10 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
         _suggestedDate = true;
         _appliedAiEdits['created'] = (
           oldValue: null,
-          newValue:
-              suggestions.detectedDate!.toIso8601String().split('T').first,
+          newValue: suggestions.detectedDate!
+              .toIso8601String()
+              .split('T')
+              .first,
         );
       }
     });
@@ -116,14 +119,11 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
 
     // Listen for OCR metadata suggestions
     if (_ocrImagePath != null) {
-      ref.listen(
-        metadataSuggestionsProvider(_ocrImagePath!),
-        (prev, next) {
-          if (next.hasValue) {
-            _applySuggestions(next.value!);
-          }
-        },
-      );
+      ref.listen(metadataSuggestionsProvider(_ocrImagePath!), (prev, next) {
+        if (next.hasValue) {
+          _applySuggestions(next.value!);
+        }
+      });
     }
 
     // Listen for upload completion
@@ -139,32 +139,43 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                 debugPrint('Failed to record AI edit trail: $e');
               });
         }
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Document uploaded successfully!')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.scanUploadSuccess)));
         context.go('/scan');
       } else if (next.status == UploadStatus.failure) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Upload failed: ${next.errorMessage ?? "Unknown error"}')),
+          SnackBar(
+            content: Text(
+              context.l10n.scanUploadFailure(
+                next.errorMessage ?? context.l10n.scanUnknownError,
+              ),
+            ),
+          ),
         );
       } else if (next.status == UploadStatus.queued) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No connection — upload queued for later')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.scanUploadQueued)));
         context.go('/scan');
       }
     });
 
-    final isUploading = uploadState.status == UploadStatus.uploading ||
+    final isUploading =
+        uploadState.status == UploadStatus.uploading ||
         uploadState.status == UploadStatus.processing;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isScannedImages ? 'Upload Scan' : 'Upload File'),
+        title: Text(
+          _isScannedImages
+              ? context.l10n.scanUploadScanTitle
+              : context.l10n.scanUploadFileTitle,
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.bookmark_outline),
-            tooltip: 'Apply template',
+            tooltip: context.l10n.scanUploadApplyTemplate,
             onPressed: isUploading ? null : () => _showTemplatePicker(context),
           ),
         ],
@@ -178,9 +189,9 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
           // Title
           TextField(
             controller: _titleController,
-            decoration: const InputDecoration(
-              labelText: 'Title',
-              hintText: 'Leave empty for auto-detection',
+            decoration: InputDecoration(
+              labelText: context.l10n.scanUploadTitle,
+              hintText: context.l10n.scanUploadTitleHint,
             ),
           ),
           const SizedBox(height: Spacing.lg),
@@ -195,7 +206,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
             child: TextButton.icon(
               onPressed: isUploading ? null : _openDetailsSheet,
               icon: const Icon(Icons.tune, size: 18),
-              label: const Text('Edit details'),
+              label: Text(context.l10n.scanUploadEdit),
             ),
           ),
 
@@ -207,25 +218,24 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
             const SizedBox(height: Spacing.md),
             Text(
               uploadState.status == UploadStatus.uploading
-                  ? 'Uploading...'
-                  : 'Processing document...',
+                  ? context.l10n.scanUploadSending
+                  : context.l10n.scanUploadProcessing,
               textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: tokens.inkSoft),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: tokens.inkSoft),
             ),
           ] else ...[
             FilledButton.icon(
               onPressed: _submit,
               icon: const Icon(Icons.cloud_upload_outlined, size: 18),
-              label: const Text('Upload'),
+              label: Text(context.l10n.scanUpload),
             ),
             const SizedBox(height: Spacing.sm),
             TextButton.icon(
               onPressed: () => _saveAsTemplate(context),
               icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-              label: const Text('Save as template'),
+              label: Text(context.l10n.scanUploadSaveTemplate),
             ),
           ],
         ],
@@ -246,8 +256,11 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                 ? Image.file(File(preview), fit: BoxFit.cover)
                 : ColoredBox(
                     color: tokens.paper,
-                    child: Icon(Icons.picture_as_pdf_outlined,
-                        color: tokens.inkSoft, size: 32),
+                    child: Icon(
+                      Icons.picture_as_pdf_outlined,
+                      color: tokens.inkSoft,
+                      size: 32,
+                    ),
                   ),
           ),
           Expanded(
@@ -255,7 +268,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
               padding: const EdgeInsets.all(Spacing.md),
               child: Text(
                 _isScannedImages
-                    ? '${_imagePaths.length} scanned ${_imagePaths.length == 1 ? 'page' : 'pages'}'
+                    ? context.l10n.scanPreviewCount(_imagePaths.length)
                     : _filename,
                 style: Theme.of(context).textTheme.bodyMedium,
                 maxLines: 2,
@@ -280,102 +293,123 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
 
     // Correspondent
     if (_correspondent != null && correspondents[_correspondent] != null) {
-      chips.add(_appliedChip(
-        label: correspondents[_correspondent]!.name,
-        icon: Icons.person_outline,
-        suggested: _suggestedCorrespondent,
-        onRemove: () => setState(() {
-          _correspondent = null;
-          _suggestedCorrespondent = false;
-          _appliedAiEdits.remove('correspondent');
-        }),
-      ));
+      chips.add(
+        _appliedChip(
+          label: correspondents[_correspondent]!.name,
+          icon: Icons.person_outline,
+          suggested: _suggestedCorrespondent,
+          onRemove: () => setState(() {
+            _correspondent = null;
+            _suggestedCorrespondent = false;
+            _appliedAiEdits.remove('correspondent');
+          }),
+        ),
+      );
     } else if (s?.correspondentId != null &&
         correspondents[s!.correspondentId] != null) {
-      chips.add(_reAcceptChip(
-        'Add ${correspondents[s.correspondentId]!.name}',
-        () => setState(() {
-          _correspondent = s.correspondentId;
-          _suggestedCorrespondent = true;
-          _appliedAiEdits['correspondent'] =
-              (oldValue: null, newValue: s.correspondentId.toString());
-        }),
-      ));
+      chips.add(
+        _reAcceptChip(
+          context.l10n.scanAddValue(correspondents[s.correspondentId]!.name),
+          () => setState(() {
+            _correspondent = s.correspondentId;
+            _suggestedCorrespondent = true;
+            _appliedAiEdits['correspondent'] = (
+              oldValue: null,
+              newValue: s.correspondentId.toString(),
+            );
+          }),
+        ),
+      );
     }
 
     // Document type
     if (_documentType != null && docTypes[_documentType] != null) {
-      chips.add(_appliedChip(
-        label: docTypes[_documentType]!.name,
-        icon: Icons.category_outlined,
-        suggested: _suggestedDocType,
-        onRemove: () => setState(() {
-          _documentType = null;
-          _suggestedDocType = false;
-          _appliedAiEdits.remove('document_type');
-        }),
-      ));
+      chips.add(
+        _appliedChip(
+          label: docTypes[_documentType]!.name,
+          icon: Icons.category_outlined,
+          suggested: _suggestedDocType,
+          onRemove: () => setState(() {
+            _documentType = null;
+            _suggestedDocType = false;
+            _appliedAiEdits.remove('document_type');
+          }),
+        ),
+      );
     } else if (s?.documentTypeId != null &&
         docTypes[s!.documentTypeId] != null) {
-      chips.add(_reAcceptChip(
-        'Add ${docTypes[s.documentTypeId]!.name}',
-        () => setState(() {
-          _documentType = s.documentTypeId;
-          _suggestedDocType = true;
-          _appliedAiEdits['document_type'] =
-              (oldValue: null, newValue: s.documentTypeId.toString());
-        }),
-      ));
+      chips.add(
+        _reAcceptChip(
+          context.l10n.scanAddValue(docTypes[s.documentTypeId]!.name),
+          () => setState(() {
+            _documentType = s.documentTypeId;
+            _suggestedDocType = true;
+            _appliedAiEdits['document_type'] = (
+              oldValue: null,
+              newValue: s.documentTypeId.toString(),
+            );
+          }),
+        ),
+      );
     }
 
     // Date
     if (_created != null) {
-      chips.add(_appliedChip(
-        label: DateFormat.yMMMd().format(_created!),
-        icon: Icons.calendar_today_outlined,
-        suggested: _suggestedDate,
-        onRemove: () => setState(() {
-          _created = null;
-          _suggestedDate = false;
-          _appliedAiEdits.remove('created');
-        }),
-      ));
+      chips.add(
+        _appliedChip(
+          label: DateFormat.yMMMd(context.l10n.localeName).format(_created!),
+          icon: Icons.calendar_today_outlined,
+          suggested: _suggestedDate,
+          onRemove: () => setState(() {
+            _created = null;
+            _suggestedDate = false;
+            _appliedAiEdits.remove('created');
+          }),
+        ),
+      );
     } else if (s?.detectedDate != null) {
-      chips.add(_reAcceptChip(
-        'Add ${DateFormat.yMMMd().format(s!.detectedDate!)}',
-        () => setState(() {
-          _created = s.detectedDate;
-          _suggestedDate = true;
-          _appliedAiEdits['created'] = (
-            oldValue: null,
-            newValue: s.detectedDate!.toIso8601String().split('T').first,
-          );
-        }),
-      ));
+      chips.add(
+        _reAcceptChip(
+          context.l10n.scanAddValue(
+            DateFormat.yMMMd(context.l10n.localeName).format(s!.detectedDate!),
+          ),
+          () => setState(() {
+            _created = s.detectedDate;
+            _suggestedDate = true;
+            _appliedAiEdits['created'] = (
+              oldValue: null,
+              newValue: s.detectedDate!.toIso8601String().split('T').first,
+            );
+          }),
+        ),
+      );
     }
 
     // Tags
     for (final id in _selectedTags) {
       final tag = tags[id];
       if (tag == null) continue;
-      chips.add(_appliedChip(
-        label: tag.name,
-        icon: Icons.sell_outlined,
-        suggested: _suggestedTags,
-        tint: TagChip.parseColor(tag.colour),
-        onRemove: () => setState(() {
-          _selectedTags.remove(id);
-          if (_selectedTags.isEmpty) _suggestedTags = false;
-          _appliedAiEdits.remove('tags');
-        }),
-      ));
+      chips.add(
+        _appliedChip(
+          label: tag.name,
+          icon: Icons.sell_outlined,
+          suggested: _suggestedTags,
+          tint: TagChip.parseColor(tag.colour),
+          onRemove: () => setState(() {
+            _selectedTags.remove(id);
+            if (_selectedTags.isEmpty) _suggestedTags = false;
+            _appliedAiEdits.remove('tags');
+          }),
+        ),
+      );
     }
 
     if (chips.isEmpty) {
       return Text(
-        'No metadata yet — add details below',
-        style:
-            Theme.of(context).textTheme.bodySmall?.copyWith(color: tokens.inkSoft),
+        context.l10n.scanUploadNoMetadata,
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: tokens.inkSoft),
       );
     }
 
@@ -496,7 +530,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
 
     if (templates.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No templates saved yet')),
+        SnackBar(content: Text(context.l10n.scanUploadNoTemplates)),
       );
       return;
     }
@@ -512,9 +546,13 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                  Spacing.lg, Spacing.lg, Spacing.lg, Spacing.sm),
+                Spacing.lg,
+                Spacing.lg,
+                Spacing.lg,
+                Spacing.sm,
+              ),
               child: Text(
-                'Apply Template',
+                context.l10n.scanUploadApplyHeading,
                 style: Theme.of(ctx).textTheme.titleMedium,
               ),
             ),
@@ -526,7 +564,9 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                   Navigator.pop(ctx);
                   _applyTemplate(t);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Applied template "${t.name}"')),
+                    SnackBar(
+                      content: Text(context.l10n.scanTemplateApplied(t.name)),
+                    ),
                   );
                 },
               ),
@@ -544,19 +584,19 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Save as Template'),
+        title: Text(context.l10n.scanUploadSaveHeading),
         content: TextField(
           controller: nameController,
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Template name',
-            hintText: 'e.g. Invoice, Bank Statement',
+          decoration: InputDecoration(
+            labelText: context.l10n.scanUploadTemplateName,
+            hintText: context.l10n.scanUploadTemplateExample,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -564,7 +604,9 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
               if (name.isEmpty) return;
               if (ctx.mounted) Navigator.pop(ctx);
               try {
-                await ref.read(templateServiceProvider).create(
+                await ref
+                    .read(templateServiceProvider)
+                    .create(
                       name: name,
                       correspondentId: _correspondent,
                       documentTypeId: _documentType,
@@ -573,18 +615,29 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                 ref.invalidate(templatesProvider);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Saved template "$name"')),
+                    SnackBar(
+                      content: Text(context.l10n.scanTemplateSaved(name)),
+                    ),
                   );
                 }
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Failed to save template: ${friendlyApiMessage(e)}')),
+                    SnackBar(
+                      content: Text(
+                        context.l10n.scanTemplateError(
+                          friendlyApiMessage(
+                            e,
+                            fallback: context.l10n.commonUnexpectedError,
+                          ),
+                        ),
+                      ),
+                    ),
                   );
                 }
               }
             },
-            child: const Text('Save'),
+            child: Text(context.l10n.commonSave),
           ),
         ],
       ),

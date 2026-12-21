@@ -9,6 +9,8 @@ import '../../core/design_tokens.dart';
 import 'processing/image_enhancer.dart';
 import 'processing/presets.dart';
 import 'providers/selected_preset_provider.dart';
+import '../../l10n/l10n.dart';
+import 'scan_strings.dart';
 
 /// Screen for enhancing scanned images with filter presets.
 /// Shows before/after comparison and allows preset selection.
@@ -129,7 +131,9 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
                 throw Exception(message.error);
             }
           }
-          if (mounted && generation == _processingGeneration && enhancedPath != null) {
+          if (mounted &&
+              generation == _processingGeneration &&
+              enhancedPath != null) {
             setState(() => _enhancedPaths[i] = enhancedPath);
           }
         } else {
@@ -144,9 +148,14 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
         }
       }
       // Update the preview from the processed file when it's the current page
-      if (mounted && generation == _processingGeneration && i == _currentPage && _enhancedPaths[i] != null) {
+      if (mounted &&
+          generation == _processingGeneration &&
+          i == _currentPage &&
+          _enhancedPaths[i] != null) {
         final bytes = await File(_enhancedPaths[i]!).readAsBytes();
-        if (mounted && generation == _processingGeneration) setState(() => _previewEnhanced = bytes);
+        if (mounted && generation == _processingGeneration) {
+          setState(() => _previewEnhanced = bytes);
+        }
       }
     } catch (e) {
       // If enhancement fails, use original
@@ -180,12 +189,15 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
     final paths = List.generate(_originalPaths.length, (i) {
       return _enhancedPaths[i] ?? _originalPaths[i];
     });
-    context.push('/scan/pdf-preview', extra: {
-      'imagePaths': paths,
-      'preProcessed': _selectedPreset != ProcessingPreset.none,
-      // Pass first enhanced image for OCR metadata suggestions
-      'ocrImagePath': paths.first,
-    });
+    context.push(
+      '/scan/pdf-preview',
+      extra: {
+        'imagePaths': paths,
+        'preProcessed': _selectedPreset != ProcessingPreset.none,
+        // Pass first enhanced image for OCR metadata suggestions
+        'ocrImagePath': paths.first,
+      },
+    );
   }
 
   @override
@@ -195,18 +207,18 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Enhance (${_currentPage + 1}/${_originalPaths.length})'),
+        title: Text(
+          context.l10n.scanEnhance(_currentPage + 1, _originalPaths.length),
+        ),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilledButton(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 36),
-              ),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 36)),
               onPressed: allDone || _selectedPreset == ProcessingPreset.none
                   ? _onContinue
                   : null,
-              child: const Text('Continue'),
+              child: Text(context.l10n.scanContinue),
             ),
           ),
         ],
@@ -234,8 +246,15 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
                   const SizedBox(height: 4),
                   Text(
                     _processingStage.isNotEmpty
-                        ? 'Page ${_currentPage + 1}: $_processingStage  ${(_processingPercent * 100).round()}%'
-                        : 'Processing ${_enhancedPaths.where((p) => p != null).length}/${_originalPaths.length} pages...',
+                        ? context.l10n.scanStage(
+                            _currentPage + 1,
+                            scanStageLabel(context.l10n, _processingStage),
+                            (_processingPercent * 100).round(),
+                          )
+                        : context.l10n.scanProgress(
+                            _enhancedPaths.where((p) => p != null).length,
+                            _originalPaths.length,
+                          ),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -246,10 +265,10 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
 
           // Hint
           Text(
-            'Long press to see original',
+            context.l10n.scanShowOriginal,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
 
           const SizedBox(height: 8),
@@ -263,47 +282,50 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 itemCount: _originalPaths.length,
                 itemBuilder: (_, i) => Semantics(
-                  label: 'Page ${i + 1}',
+                  label: context.l10n.scanPage(i + 1),
                   button: true,
                   child: GestureDetector(
                     onTap: () => _onPageChanged(i),
-                  child: Container(
-                    width: 48,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: i == _currentPage
-                            ? AppTokens.of(context).accentEmphasis
-                            : AppTokens.of(context).line,
-                        width: i == _currentPage ? 2 : 1,
-                      ),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: Image.file(
-                            File(_enhancedPaths[i] ?? _originalPaths[i]),
-                            fit: BoxFit.cover,
-                            width: 48,
-                            height: 60,
-                          ),
+                    child: Container(
+                      width: 48,
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: i == _currentPage
+                              ? AppTokens.of(context).accentEmphasis
+                              : AppTokens.of(context).line,
+                          width: i == _currentPage ? 2 : 1,
                         ),
-                        if (_enhancedPaths[i] == null && _selectedPreset != ProcessingPreset.none)
-                          const Positioned.fill(
-                            child: Center(
-                              child: SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: Image.file(
+                              File(_enhancedPaths[i] ?? _originalPaths[i]),
+                              fit: BoxFit.cover,
+                              width: 48,
+                              height: 60,
                             ),
                           ),
-                      ],
+                          if (_enhancedPaths[i] == null &&
+                              _selectedPreset != ProcessingPreset.none)
+                            const Positioned.fill(
+                              child: Center(
+                                child: SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 ),
               ),
             ),
@@ -325,7 +347,9 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final displayBytes = _showOriginal ? _previewOriginal! : (_previewEnhanced ?? _previewOriginal!);
+    final displayBytes = _showOriginal
+        ? _previewOriginal!
+        : (_previewEnhanced ?? _previewOriginal!);
 
     return Stack(
       children: [
@@ -351,17 +375,21 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
               duration: const Duration(milliseconds: 150),
               child: Container(
                 key: ValueKey(_showOriginal),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: tokens.ink.withValues(alpha: 0.7),
                   borderRadius: BorderRadius.circular(Radii.lg),
                 ),
                 child: Text(
-                  _showOriginal ? 'Original' : _selectedPreset.label,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelSmall
-                      ?.copyWith(color: tokens.paper),
+                  _showOriginal
+                      ? context.l10n.scanOriginal
+                      : scanPresetLabel(context.l10n, _selectedPreset),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(color: tokens.paper),
                 ),
               ),
             ),
@@ -382,10 +410,12 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: ChoiceChip(
-              label: Text(preset.label),
+              label: Text(scanPresetLabel(context.l10n, preset)),
               selected: isSelected,
-              onSelected: _isProcessing ? null : (_) => _onPresetChanged(preset),
-              tooltip: preset.description,
+              onSelected: _isProcessing
+                  ? null
+                  : (_) => _onPresetChanged(preset),
+              tooltip: scanPresetDescription(context.l10n, preset),
             ),
           );
         }).toList(),

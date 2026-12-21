@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/l10n.dart';
+
 const _methodChannel = MethodChannel('com.ventoux.paperlessgo/share');
 const _eventChannel = EventChannel('com.ventoux.paperlessgo/share_stream');
 
@@ -22,10 +24,10 @@ class SharedFile {
   bool get isImage => mimeType?.startsWith('image/') ?? false;
 
   factory SharedFile.fromJson(Map<String, dynamic> json) => SharedFile(
-        path: json['path'] as String? ?? '',
-        filename: json['filename'] as String? ?? '',
-        mimeType: json['mimeType'] as String?,
-      );
+    path: json['path'] as String? ?? '',
+    filename: json['filename'] as String? ?? '',
+    mimeType: json['mimeType'] as String?,
+  );
 }
 
 /// One delivery from the native side: the files it could read, and how
@@ -70,6 +72,7 @@ class ShareIntentHandler {
   bool _initialized = false;
   final GlobalKey<NavigatorState> _navigatorKey;
   final bool Function() _isAuthenticated;
+
   /// Outcomes waiting for a Navigator, a resumed lifecycle, or a login.
   /// A list, in arrival order: a notice for a file that failed to copy must
   /// never displace a route for one that copied fine.
@@ -156,13 +159,13 @@ class ShareIntentHandler {
         context.push(location, extra: extra);
         if (unreadable > 0) {
           ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-            SnackBar(content: Text(partialShareMessage(unreadable))),
+            SnackBar(content: Text(context.l10n.scanPartialShare(unreadable))),
           );
         }
       case ShareUnreadable(:final count):
         // Nothing to navigate to. Say so where the user is looking.
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text(unreadableShareMessage(count))),
+          SnackBar(content: Text(context.l10n.scanUnreadableShare(count))),
         );
     }
   }
@@ -210,16 +213,6 @@ class ShareUnreadable extends ShareOutcome {
   final int count;
 }
 
-String partialShareMessage(int count) => count == 1
-    ? '1 shared file could not be read and was skipped.'
-    : '$count shared files could not be read and were skipped.';
-
-String unreadableShareMessage(int count) => count == 1
-    ? 'Could not read the shared file. Try sharing it again from the app '
-        'it came from.'
-    : 'Could not read the $count shared files. Try sharing them again from '
-        'the app they came from.';
-
 /// Resolves a whole delivery: a route when anything was readable, a notice
 /// when the intent carried files but none could be read, null for nothing.
 ShareOutcome? resolveShare(ShareBatch batch) {
@@ -249,8 +242,10 @@ ShareRoute? resolveShareRoute(List<SharedFile> files) {
   final validFiles = files.where((f) => f.path.isNotEmpty).toList();
   if (validFiles.isEmpty) return null;
 
-  final imagePaths =
-      validFiles.where((f) => f.isImage).map((f) => f.path).toList();
+  final imagePaths = validFiles
+      .where((f) => f.isImage)
+      .map((f) => f.path)
+      .toList();
 
   if (imagePaths.isNotEmpty) {
     // One or more images → multi-page scan/enhance/PDF pipeline.
