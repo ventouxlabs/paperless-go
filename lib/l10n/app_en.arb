@@ -430,6 +430,114 @@
       "provider": {
         "type": "String"
       }
-    }
+    },
+    "description": "Browser login button. Keep the provider name unchanged."
+  },
+  "@lockCannotAuthenticate": {
+    "description": "Recovery text when device authentication is unavailable."
+  },
+  "@settingsChatBackend": {
+    "description": "Label for the chat service selector."
+  },
+  "@settingsChatLoading": {
+    "description": "Placeholder while the chat preference loads."
+  },
+  "@settingsChatAuto": {
+    "description": "Chat choice that favors the built-in backend."
+  },
+  "@settingsChatNative": {
+    "description": "Chat choice restricted to the native backend."
+  },
+  "@settingsChatPaperlessAi": {
+    "description": "Chat choice restricted to the separate Paperless-AI service."
+  },
+  "@settingsChatSaveFailed": {
+    "description": "Error saving the chat choice."
+  },
+  "@settingsNativeChatAvailable": {
+    "description": "Status shown when the server offers native AI."
+  },
+  "@settingsNativeChatDescription": {
+    "description": "Explanation for users who do not need a second server."
+  },
+  "@settingsAiUrlFallback": {
+    "description": "Optional URL field for an alternative chat service."
+  },
+  "@settingsUnlockAfter": {
+    "description": "Biometric grace period selector."
+  },
+  "@settingsUnlockAfterHint": {
+    "description": "Clarify that the delay does not apply to a new process."
+  },
+  "@settingsUnlockImmediately": {
+    "description": "Grace period option with no delay."
+  },
+  "@settingsUnlockSaveFailed": {
+    "description": "Error saving the biometric grace period."
+  },
+  "@settingsShareUrlTitle": {
+    "description": "Profile-specific share address setting and dialog title."
+  },
+  "@settingsShareUrlLoadFailed": {
+    "description": "Error reading the share address."
+  },
+  "@settingsShareUrlLoading": {
+    "description": "Placeholder while loading the share address."
+  },
+  "@settingsShareUrlDefault": {
+    "description": "Default when the share address is blank."
+  },
+  "@settingsShareUrlHint": {
+    "description": "Explain where the custom share base is used."
+  },
+  "@settingsShareUrlLabel": {
+    "description": "Text field for the public base address."
+  },
+  "@settingsShareUrlInvalid": {
+    "description": "Validation message for a malformed share address."
+  },
+  "@settingsShareUrlSaveFailed": {
+    "description": "Error saving the share address."
+  },
+  "@loginAdvanced": {
+    "description": "Disclosure for advanced browser sign-in options."
+  },
+  "@loginClientId": {
+    "description": "OIDC public application identifier."
+  },
+  "@loginClientIdHint": {
+    "description": "When to fill in the Dex application identifier."
+  },
+  "uploadCompleteTitle": "Document processed",
+  "@uploadCompleteTitle": {
+    "description": "Title of the successful upload notification."
+  },
+  "uploadCompleteBody": "Your document has been added to Paperless.",
+  "@uploadCompleteBody": {
+    "description": "Successful upload notification body."
+  },
+  "uploadFailedTitle": "Document processing failed",
+  "@uploadFailedTitle": {
+    "description": "Title of the failed upload notification."
+  },
+  "uploadFailedBody": "Check your library before trying the upload again.",
+  "@uploadFailedBody": {
+    "description": "Generic notification that keeps server details inside the app."
+  },
+  "uploadCompleteChannel": "Upload Complete",
+  "@uploadCompleteChannel": {
+    "description": "Android channel for successful uploads."
+  },
+  "uploadCompleteChannelDescription": "Notifications when document uploads complete",
+  "@uploadCompleteChannelDescription": {
+    "description": "Description in Android notification settings."
+  },
+  "uploadStatusChannel": "Upload Status",
+  "@uploadStatusChannel": {
+    "description": "Android channel for upload status."
+  },
+  "uploadStatusChannelDescription": "Notifications about document upload status",
+  "@uploadStatusChannelDescription": {
+    "description": "Description of the upload status channel in Android settings."
   }
 }

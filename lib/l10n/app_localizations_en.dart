@@ -403,4 +403,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get loginClientIdHint =>
       'Only for Dex cross-client setups. Leave empty otherwise.';
+
+  @override
+  String get uploadCompleteTitle => 'Document processed';
+
+  @override
+  String get uploadCompleteBody => 'Your document has been added to Paperless.';
+
+  @override
+  String get uploadFailedTitle => 'Document processing failed';
+
+  @override
+  String get uploadFailedBody =>
+      'Check your library before trying the upload again.';
+
+  @override
+  String get uploadCompleteChannel => 'Upload Complete';
+
+  @override
+  String get uploadCompleteChannelDescription =>
+      'Notifications when document uploads complete';
+
+  @override
+  String get uploadStatusChannel => 'Upload Status';
+
+  @override
+  String get uploadStatusChannelDescription =>
+      'Notifications about document upload status';
 }

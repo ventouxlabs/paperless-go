@@ -17,8 +17,13 @@ class PaperlessWidget : HomeWidgetProvider() {
     ) {
         appWidgetIds.forEach { widgetId ->
             val views = RemoteViews(context.packageName, R.layout.paperless_widget)
-            val docCount = widgetData.getString("doc_count", "--") ?: "--"
-            views.setTextViewText(R.id.tv_doc_count, "$docCount documents")
+            val count = widgetData.getString("doc_count", null)?.toIntOrNull()
+            val label = if (count == null) {
+                context.getString(R.string.widget_count_unknown)
+            } else {
+                context.resources.getQuantityString(R.plurals.widget_count, count, count)
+            }
+            views.setTextViewText(R.id.tv_doc_count, label)
 
             views.setOnClickPendingIntent(
                 R.id.btn_scan,

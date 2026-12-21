@@ -1,4 +1,13 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
+import '../../l10n/app_localizations.dart';
+
+// The upload task can finish after the screen that started it is gone.
+AppLocalizations notificationStrings(List<Locale> locales) =>
+    lookupAppLocalizations(
+      basicLocaleListResolution(locales, AppLocalizations.supportedLocales),
+    );
 
 class NotificationService {
   static final _plugin = FlutterLocalNotificationsPlugin();
@@ -15,43 +24,29 @@ class NotificationService {
     _initialized = true;
   }
 
-  static Future<void> showUploadComplete({
-    required String title,
-    String? body,
-  }) async {
-    const androidDetails = AndroidNotificationDetails(
-      'upload_complete',
-      'Upload Complete',
-      channelDescription: 'Notifications when document uploads complete',
+  static Future<void> showUploadComplete() => _showUpload(success: true);
+
+  static Future<void> showUploadFailed() => _showUpload(success: false);
+
+  static Future<void> _showUpload({required bool success}) async {
+    final strings = notificationStrings(
+      WidgetsBinding.instance.platformDispatcher.locales,
+    );
+    final android = AndroidNotificationDetails(
+      success ? 'upload_complete' : 'upload_status',
+      success ? strings.uploadCompleteChannel : strings.uploadStatusChannel,
+      channelDescription: success
+          ? strings.uploadCompleteChannelDescription
+          : strings.uploadStatusChannelDescription,
       importance: Importance.defaultImportance,
       priority: Priority.defaultPriority,
     );
 
     await _plugin.show(
       _nextId++,
-      title,
-      body ?? 'Your document has been processed successfully.',
-      const NotificationDetails(android: androidDetails),
-    );
-  }
-
-  static Future<void> showUploadFailed({
-    required String title,
-    String? error,
-  }) async {
-    const androidDetails = AndroidNotificationDetails(
-      'upload_status',
-      'Upload Status',
-      channelDescription: 'Notifications about document upload status',
-      importance: Importance.defaultImportance,
-      priority: Priority.defaultPriority,
-    );
-
-    await _plugin.show(
-      _nextId++,
-      title,
-      error ?? 'Document processing failed.',
-      const NotificationDetails(android: androidDetails),
+      success ? strings.uploadCompleteTitle : strings.uploadFailedTitle,
+      success ? strings.uploadCompleteBody : strings.uploadFailedBody,
+      NotificationDetails(android: android),
     );
   }
 }
