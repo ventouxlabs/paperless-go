@@ -4,7 +4,7 @@
 
 ```
 • Ask Paperless-ngx about a document or your archive. Choose a chat service when both are available.
-• Review AI suggestions for metadata and storage paths, then see which ones you changed.
+• Review AI suggestions for metadata and storage paths, before saving them.
 • Select and copy the full OCR text of long documents.
 • Refresh without losing filters. Scan opens the camera again.
 • Locked documents hide previews and metadata in lists. Bottom navigation keeps its spacing when the keyboard opens.

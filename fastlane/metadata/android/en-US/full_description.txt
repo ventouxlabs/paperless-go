@@ -17,7 +17,7 @@ The F-Droid build uses image import in place of the Google Play Services camera 
 Optional AI features
 • Ask Paperless-ngx questions about one document or your whole archive when your server supports native chat.
 • Connect Paperless-AI for chat or choose between the two services if both are available. The Chat tab stays hidden until a service is available.
-• Review metadata suggestions from Paperless-ngx, including storage paths. Edit them before saving and see which suggestions you changed.
+• Review metadata suggestions from Paperless-ngx, including storage paths. Edit them before saving and see accepted suggestions for supported fields in the edit trail.
 
 Privacy and access
 • Use biometric locks for the app or individual documents. Locked documents hide their previews and metadata in the library.

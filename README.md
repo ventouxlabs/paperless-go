@@ -61,12 +61,12 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 - **Document notes** and **share links** with expiration
 
 ### Intelligence
-- **AI chat** — ask about your archive or one document using native Paperless-ngx AI or [Paperless-AI](https://github.com/clusterpj/paperless-ai)
+- **AI chat** — ask about your archive or one document using native Paperless-ngx AI or [Paperless-AI](https://github.com/clusterzx/paperless-ai)
 - **Suggest with AI** — review and edit native metadata suggestions, including storage paths, before saving
 - **OCR metadata suggestions** — auto-suggest title, correspondent, tags from scanned text (ML Kit builds)
 
 ### Mobile-First
-- **Offline caching** — SQLite-backed, browse without connection
+- **Cached metadata** — reuse saved tags and correspondents offline
 - **Offline edit queue** — queue changes, auto-sync on reconnect
 - **Biometric auth** — app-level and per-document fingerprint/face lock
 - **Dark mode** — system-aware with manual override
@@ -153,4 +153,4 @@ Paperless Go connects to your Paperless-ngx server and, if configured, your Pape
 ## Acknowledgments
 
 - [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx) — the document management system
-- [Paperless-AI](https://github.com/clusterpj/paperless-ai) — AI chat integration
+- [Paperless-AI](https://github.com/clusterzx/paperless-ai) — AI chat integration

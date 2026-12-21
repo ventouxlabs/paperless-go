@@ -6,7 +6,7 @@ Paperless Go is an Android client for Paperless-ngx published by Ventoux. You ch
 
 ## What stays on your device
 
-The app uses Android secure storage for saved connection credentials. Local data may also include settings, cached previews, downloaded documents, pending changes and a record of edits to AI suggestions. Optional biometric locks use the device authentication prompt.
+The app uses Android secure storage for saved connection credentials. Local data may also include settings, cached previews, downloaded documents, pending changes and a record of accepted AI suggestions for supported fields. Optional biometric locks use the device authentication prompt.
 
 ## Where your data goes
 

@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Ask questions about a document or your archive with Paperless-ngx native chat. Choose a chat backend when both are available. The Chat tab stays hidden when neither is configured (#50, #70, #73).
-- Review native AI metadata suggestions, including storage paths, and see which suggestions you changed when saving (#44, #68, #69).
+- Review native AI metadata suggestions, including storage paths, and see accepted suggestions for supported fields in the edit trail (#44, #68, #69).
 
 ### Fixed
 - Scroll through and select the full OCR text in document details, including content beyond the first 20 lines (#75).

@@ -10,7 +10,7 @@ The table covers the Android client. The web UI and API sections below describe 
 |---|---|
 | Native AI chat | Paperless Go checks `settings.ai_enabled` in `GET /api/ui_settings/`. On supported Paperless-ngx 3.x servers it uses the existing login. **Chat** asks about the archive. **More actions → Chat about document** limits the request to one document. |
 | Chat backend | **Settings → Account → Chat backend** defaults to **Auto**, which prefers native AI and otherwise uses a configured Paperless-AI URL. Enter separate Paperless-AI credentials under **Settings → AI Chat**. An explicit selection disables fallback. Both chat entry points disappear when the selected backend is unavailable. |
-| Native metadata suggestions | **More actions → Suggest with AI** requires native AI, the `change_document` permission and `user_can_change: true` on that document. Review tags, correspondent, document type and storage path before saving. A new title is opt-in and dates are informational. The AI edit trail records changes to suggestions. |
+| Native metadata suggestions | **More actions → Suggest with AI** requires native AI, the `change_document` permission and `user_can_change: true` on that document. Review tags, correspondent, document type and storage path before saving. A new title is opt-in and dates are informational. The AI edit trail records accepted suggestions for supported fields. |
 | OCR text | Document details show the entire nonempty `content` returned by the server. Scroll to **Content** and long-press to select and copy text. Reading server OCR works without ML Kit or AI. |
 
 ### Native AI requests

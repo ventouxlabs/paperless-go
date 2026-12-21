@@ -1,4 +1,4 @@
 * Chat with Paperless-ngx about a document or your archive. Chat stays hidden when no backend is configured.
-* Review AI suggestions, including storage paths, and track edits.
+* Review AI suggestions, including storage paths before saving.
 * Scroll and select full OCR text. Refresh without losing filters.
 * Improve biometric lock, locked document privacy, shared file handling and bottom navigation spacing.

@@ -80,7 +80,7 @@ Share from another app (SharePlugin.kt → Flutter platform channels)
 Pipeline:
 ```
 /scan/review  ScanReviewScreen (reorder/rotate/crop/delete pages)
-    → /scan/enhance  EnhanceScreen (presets: Auto, Receipt, B&W, Color, Photo, Original)
+    → /scan/enhance  EnhanceScreen (presets: None, Auto, Receipt, B&W Text, Color Doc, Photo)
         → image_enhancer.dart — contrast, binarize, sharpen, shadow removal, deskew
         → mlkit_deskew.dart — ML Kit deskew (stub on F-Droid)
     → /scan/pdf-preview  PdfPreviewScreen — PdfGenerator.generatePdf (quality slider)
