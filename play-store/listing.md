@@ -56,9 +56,9 @@ https://github.com/ventouxlabs/paperless-go
 - [x] App icon (hi-res) — 512×512 PNG → `assets/icon/icon-512.png`
 - [x] Feature graphic — 1024×500 PNG → `metadata/en-US/images/featureGraphic.png`
       (also `assets/feature-graphic.png`)
-- [x] Phone screenshots — 4 framed @ 1080×2400 →
-      `metadata/en-US/images/phoneScreenshots/framed/` (document list, scan/upload,
-      AI chat, login). Unframed originals alongside in `phoneScreenshots/`.
+- [ ] Compare the five 1300×2400 phone screenshots in [upload/](upload/)
+      with the release build before submission. They show the document
+      list, scan and upload, AI chat, login and document detail.
 - [ ] (optional) 7" / 10" tablet screenshots — not required
 - Reminder: confirm no real personal document content is visible in screenshots
   before upload (current set appears to use sample/redacted data — eyeball once).

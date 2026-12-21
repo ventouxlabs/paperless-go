@@ -1,5 +1,8 @@
 # Play Console — App access for v1.6.0
 
+> The demo server is intentionally offline as of [21 December](SUBMISSION_CHECKLIST.md).
+> Confirm access before copying these instructions into Console.
+
 Paperless Go has no backend of its own — it's a client for the user's self-hosted
 **Paperless-ngx** server, so reviewers cannot sign in without one. This is the
 single most common rejection cause for self-hosted clients. In Play Console →
@@ -24,10 +27,16 @@ To review:
      search the library and try uploading a fictional document.
   5. Chat appears only when an AI backend is available.
 
-If the demo server is unavailable, the app requires the user's own Paperless-ngx
-instance (https://docs.paperless-ngx.com) and cannot be exercised without one.
 ```
 
 ## Before submission
 
 Verify sign-in, sample data and the daily reset on the demo instance. Confirm which optional AI features are available and explain any limitations in Console. Keep credentials out of the repository. Use fictional documents throughout review.
+
+## Between releases
+
+[Google requires reusable reviewer access at all times](https://support.google.com/googleplay/android-developer/answer/15748846?hl=en).
+Keep the same isolated server and account available between releases.
+Check that resets preserve the credentials and restore the sample data.
+If either the URL or account changes, update App access in Console and
+test the revised instructions from a clean install.
