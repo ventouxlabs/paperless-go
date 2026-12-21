@@ -1,32 +1,30 @@
-<!-- Generated: 2026-06-19 | Files scanned: 160+ | Token estimate: ~800 -->
-
 # Data Layer
 
 ## Models (core/models/)
 
-All models use `@freezed` + `@JsonSerializable` with `explicit_to_json: true` in build.yaml.
+Most models use Freezed and json_serializable. `AiSuggestions` has a handwritten parser for matched IDs and proposed names.
 
 | Model | File | Key Fields |
 |-------|------|------------|
-| Document | document.dart (31L) | id, title, content, tags[], correspondent?, document_type?, storage_path?, created, custom_fields[], notes[], permissions |
-| Tag | tag.dart (21L) | id, name, color, text_color, is_inbox_tag, document_count |
-| Correspondent | correspondent.dart (21L) | id, name, match, matching_algorithm, document_count |
-| DocumentType | document_type.dart (20L) | id, name, match, matching_algorithm |
-| StoragePath | storage_path.dart (21L) | id, name, path, match, matching_algorithm |
-| CustomField | custom_field.dart (30L) | id, name, data_type (string/url/date/int/float/monetary/document_link/select) |
-| SavedView | saved_view.dart (31L) | id, name, sort_field, sort_reverse, filter_rules[] |
-| Note | note.dart (27L) | id, note, created, user{id, username} |
-| Workflow | workflow.dart (62L) | id, name, order, enabled, triggers[], actions[] |
-| DocumentTemplate | document_template.dart (19L) | id, name, correspondent?, document_type?, tags[] |
-| PaginatedResponse | api_response.dart (21L) | count, next?, previous?, results[] |
+| Document | document.dart | id, title, content, tags[], correspondent?, document_type?, storage_path?, created, custom_fields[], notes[], user_can_change? |
+| Tag | tag.dart | id, name, color, text_color, is_inbox_tag, document_count |
+| Correspondent | correspondent.dart | id, name, match, matching_algorithm, document_count |
+| DocumentType | document_type.dart | id, name, match, matching_algorithm |
+| StoragePath | storage_path.dart | id, name, path, match, matching_algorithm |
+| CustomField | custom_field.dart | id, name, data_type (string/url/date/int/float/monetary/document_link/select) |
+| SavedView | saved_view.dart | id, name, sort_field, sort_reverse, filter_rules[] |
+| Note | note.dart | id, note, created, user{id, username} |
+| Workflow | workflow.dart | id, name, order, enabled, triggers[], actions[] |
+| DocumentTemplate | document_template.dart | id, name, correspondentId?, documentTypeId?, storagePathId?, tagIds[] |
+| PaginatedResponse | api_response.dart | count, next?, previous?, results[] |
 
 ## SQLite Cache (Drift)
 
-Defined in `core/database/app_database.dart` (165L).
+Schema version 9 lives in `lib/core/database/app_database.dart`.
 
 | Table | Columns | Purpose |
 |-------|---------|---------|
-| CachedDocuments | id, jsonData, cachedAt | Offline document browsing |
+| CachedDocuments | id, jsonData, cachedAt | Document cache schema |
 | CachedTags | id, jsonData, cachedAt | Tag list cache |
 | CachedCorrespondents | id, jsonData, cachedAt | Correspondent cache |
 | CachedDocumentTypes | id, jsonData, cachedAt | Doc type cache |
@@ -34,25 +32,22 @@ Defined in `core/database/app_database.dart` (165L).
 | CachedSavedViews | id, jsonData, cachedAt | Saved view cache |
 | CachedCustomFields | id, jsonData, cachedAt | Custom field cache |
 | CachedWorkflows | id, jsonData, cachedAt | Workflow cache |
-| PendingUploads | id, filePath, filename, title, correspondent, documentType, tags, customFields, createdDate, asn, status, taskId, errorMessage, createdAt | Upload queue |
-| PendingEdits | id, documentId, fieldName, oldValue, newValue, createdAt, synced | Offline edit queue |
-| DocumentTemplates | id, name, correspondentId, documentTypeId, tagIds, customFieldValues | Upload presets |
+| PendingUploads | id, filePath, filename, title, correspondent, documentType, tagsJson, created, queuedAt, retryCount, lastError, isFailed, serverUrl, expiredAt | Upload queue scoped to the destination server |
+| PendingEdits | id, documentId, field, value, queuedAt | Offline edit queue |
+| DocumentTemplates | id, jsonData | Upload presets |
+| LockedDocuments | documentId | Local lock records |
+| AiEdits | id, documentId, fieldName, oldValue, newValue, source, appliedAt | Metadata history for OCR, chat and native AI edits |
 
 ## Cache Strategy
 
-```
-Request → CacheRepository.get()
-            ├── cache hit + fresh → return cached
-            └── cache miss/stale → API fetch → cache upsert → return
-```
-
-- `cache_repository.dart` (250L) — all cache read/write logic
-- JSON stored as text blobs, deserialized on read
-- No TTL enforcement — stale data served if offline
+The metadata providers in `core/api/api_providers.dart` request data from the server first.
+On success, `CacheRepository` replaces the matching list in Drift. On failure,
+providers return a nonempty cached list or rethrow the error. Clearing server
+cache preserves pending uploads.
 
 ## Auth Storage
 
 - `flutter_secure_storage` for tokens and server profiles
-- `secure_storage.dart` (79L) — read/write/delete helpers
-- `server_profiles.dart` (181L) — multi-server profile management
-- `auth_provider.dart` (266L) — auth state, login, logout, token refresh
+- `secure_storage.dart` — read/write/delete helpers
+- `server_profiles.dart` — multi-server profile management
+- `auth_provider.dart` — auth state, login, logout, profile switching

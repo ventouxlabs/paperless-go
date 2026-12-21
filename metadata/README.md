@@ -9,6 +9,12 @@ A stale copy of that recipe used to sit here as `com.ventoux.paperlessgo.yml`,
 pinned at 1.1.2 and filed under an id that was never published. It was mistaken
 for the real thing and edited; deleted so there is one source of truth.
 
+## v1.6.0 verification
+
+The Android version is `1.6.0+23`. Compare the [GitHub tag](https://github.com/ventouxlabs/paperless-go/releases/tag/v1.6.0) with the [GitLab mirror](https://gitlab.com/selector4560/paperless-go/-/tags/v1.6.0). The release workflow pushes the tag after the APK signature check. Verify the mirror job before investigating the upstream recipe.
+
+Check [F-Droid](https://f-droid.org/packages/com.ventouxlabs.paperlessgo.nogoogle/) for codes 231, 232 and 233. If still behind, follow [#77](https://github.com/ventouxlabs/paperless-go/issues/77) and compare the upstream recipe’s current version with the tag before diagnosing build failures.
+
 ## Three application ids, none interchangeable
 
 | id | what it is |
@@ -26,7 +32,7 @@ Checking F-Droid for either of the last two returns `NOT_FOUND`, which reads as
 
 `UpdateCheckMode: Tags` scans **that** remote. A release tagged only on GitHub is
 invisible to F-Droid — this has now stranded users twice (handoff 16, and again
-at v1.1.8-v1.2.1). **After every release, push the tag to the mirror.**
+at v1.1.8-v1.2.1). **Confirm the automatic mirror job succeeded after every release.**
 
 ## What in this directory IS live
 

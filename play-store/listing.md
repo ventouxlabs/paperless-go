@@ -2,7 +2,7 @@
 
 Canonical store-listing copy for the Play Console. App: **Paperless Go** ·
 package `com.ventouxlabs.paperlessgo` · publisher: Ventoux.
-Feature list below was verified against the codebase (every feature ships).
+Prepared for v1.6.0+23. See [release notes](release-notes.md) for the Play and F-Droid variants.
 
 ## Title (max 30 chars)
 ```
@@ -11,57 +11,37 @@ Paperless Go
 
 ## Short description (max 80 chars)
 ```
-A modern mobile client for your self-hosted Paperless-ngx document server.
+Search, organize and upload documents on your own Paperless-ngx server.
 ```
 
 ## Full description (max 4000 chars)
 ```
-Paperless Go is a modern, native mobile client for Paperless-ngx, the popular
-self-hosted document management system. Connect it to your own Paperless-ngx
-server and manage your documents from anywhere.
+Paperless Go connects to your self-hosted Paperless-ngx archive. You need a running Paperless-ngx server and network access to it.
 
-IMPORTANT: Paperless Go is a client app. It requires your own running
-Paperless-ngx server — it does not provide document storage on its own.
+Find a receipt, check an invoice or copy a reference number
+• Search the full text of your documents and save frequently used filters.
+• Refresh your library without losing your filters.
+• Preview PDFs and select or copy text from the entire OCR transcript, even on long documents.
 
-Manage your documents on the go with a clean, modern interface:
+File documents from your phone
+• Scan pages with your camera, crop and enhance them, or choose existing files.
+• Share files from other apps to upload them to Paperless-ngx.
+• Reuse upload templates and sort incoming documents in the inbox.
+• Edit tags, correspondents, document types, storage paths, custom fields and notes.
+• Rotate, split or compress PDFs and restore deleted documents from the trash.
 
-• Browse, search, and filter your library with full-text search and autocomplete
-• View document details, thumbnails, and PDF previews
-• Annotate documents — draw, highlight, and mark up pages; export composited
-  annotations back to your server
-• Scan with the camera and enhance with smart image processing — deskew,
-  contrast, shadow removal, and denoising across multiple presets
-• Upload via camera scan, file picker, or share intent from other apps
-• Document templates — save reusable upload presets for fast, consistent filing
-• Manage tags, correspondents, document types, and storage paths
-• Edit document metadata, custom fields, dates, and notes
-• Generate share links with optional expiration
-• Bulk operations: tag, re-tag, delete, batch OCR re-run, and more
-• Save and reuse custom filter and sort combinations with saved views
-• Find related documents with content-similarity search
-• Swipe-to-assign inbox for fast document triage
-• Trash management — view and restore deleted documents
-• AI chat — ask questions about your documents via Paperless-AI (optional)
-• Switch between multiple Paperless-ngx servers
-• Offline edit queue — make changes without a connection; auto-syncs when back
-  online, plus local caching
-• Home screen widget with document count and quick-launch buttons
-• Biometric authentication — app-level and per-document lock
-• Clean Material 3 interface with light and dark themes
-• Accessibility: screen-reader labels and non-gesture alternatives
+Optional AI features
+• Ask Paperless-ngx questions about one document or your whole archive when your server supports native chat.
+• Connect Paperless-AI for chat or choose between the two services if both are available. The Chat tab stays hidden until a service is available.
+• Review metadata suggestions from Paperless-ngx, including storage paths. Edit them before saving and see which suggestions you changed.
 
-PRIVACY
-Paperless Go connects directly to the self-hosted Paperless-ngx server you
-configure, using token-based authentication. Your documents and credentials are
-not sent to the developer or any third party. No cloud services, no tracking,
-no ads.
+Privacy and access
+• Use biometric locks for the app or individual documents. Locked documents hide their previews and metadata in the library.
+• Paperless Go connects directly to your server. AI processing depends on the services you and your server administrator configure.
+• No ads. See the privacy policy for scanner diagnostics.
 
-Requirements:
-• A running Paperless-ngx instance (https://docs.paperless-ngx.com)
-• Network access to your server (local network or via reverse proxy)
-
-Paperless Go is free and open source software, licensed under AGPL-3.0. View the
-source code at https://github.com/bearyjd/paperless-go
+Paperless Go is free and open source under the AGPL-3.0 license.
+https://github.com/ventouxlabs/paperless-go
 ```
 
 ## Categorization & contact
@@ -69,8 +49,8 @@ source code at https://github.com/bearyjd/paperless-go
 - Category: Productivity
 - Tags: documents, productivity, self-hosted, scanner, paperless-ngx, open source
 - Contact email: `jd@beary.us`
-- Website: `https://github.com/bearyjd/paperless-go`
-- Privacy policy URL: `https://bearyjd.github.io/paperless-go/privacy-policy.html`
+- Website: `https://github.com/ventouxlabs/paperless-go`
+- Privacy policy URL: `https://ventouxlabs.github.io/paperless-go/privacy-policy.html`
 
 ## Graphic assets (all produced ✓)
 - [x] App icon (hi-res) — 512×512 PNG → `assets/icon/icon-512.png`
@@ -89,9 +69,8 @@ source code at https://github.com/bearyjd/paperless-go
 - Shares location: No · In-app purchases: No
 
 ## Data safety
-- See `play-store/data-safety.md` for the verified, copy-into-the-form answers.
-- Summary: no data collected/shared by the developer; encrypted in transit (the
-  shipped build is HTTPS-only); privacy policy URL above.
+- Complete the [data safety review](data-safety.md) for the signed bundle.
+- Check the configured AI services and network settings against the disclosure before submission.
 
 ## App access (REQUIRED — top rejection cause)
 - See `play-store/app-access-instructions.md`. Provide a demo Paperless-ngx

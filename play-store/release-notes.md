@@ -1,24 +1,22 @@
-# Release notes — v1.1.6 (build 11)
+# Release notes for v1.6.0+23
 
-## Google Play — "What's new" (max 500 chars)
-Paste into the production release's release notes:
+## Google Play — What's new (max 500 characters)
+
 ```
-• Full UI redesign: new theme, bundled Space Grotesk font, and a refreshed
-  bottom nav with a raised Scan button.
-• Inbox: swipeable card stack with OCR suggestion chips.
-• Library: omnibox search, stamp filter pills, restyled document cards.
-• Scan: 3-tap capture flow with a reusable metadata sheet.
-• Document details: edit metadata inline from the summary card.
-• Settings: verify Paperless-AI credentials before saving.
+• Ask Paperless-ngx about a document or your archive. Choose a chat service when both are available.
+• Review AI suggestions for metadata and storage paths, then see which ones you changed.
+• Select and copy the full OCR text of long documents.
+• Refresh without losing filters. Scan opens the camera again.
+• Locked documents hide previews and metadata in lists. Bottom navigation keeps its spacing when the keyboard opens.
 ```
 
-## F-Droid changelog
-Not yet written to `metadata/en-US/changelogs/`. Use the same text as above,
-terser, with the versionCode-based filename (111 = base versionCode 11 x 10 + ABI
-index 1, matching the 91/92/93 precedent for v1.1.4).
+## F-Droid
 
-## Notes
-This release bundles the full redesign that had been sitting on `main` since
-the v1.1.5 tag (theme/palette tokens, StampChip, bottom nav, inbox card
-stack, scan flow, library redesign, chat/settings restyle, and detail-screen
-metadata editing), plus HTTP-mock contract tests for PaperlessApi.
+The F-Droid build imports images with the file picker and omits Google ML Kit.
+The camera change applies only to builds with the camera scanner. Server OCR
+text and optional Paperless-ngx AI features remain available.
+
+The three F-Droid changelogs use the Android version codes
+[231](../metadata/en-US/changelogs/231.txt),
+[232](../metadata/en-US/changelogs/232.txt) and
+[233](../metadata/en-US/changelogs/233.txt).

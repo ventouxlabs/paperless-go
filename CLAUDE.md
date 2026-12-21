@@ -5,9 +5,9 @@
 Paperless Go is a Flutter mobile client for Paperless-ngx, a self-hosted document management system. It replaces the abandoned community app with a modern architecture, proper API integration, and a clean UI.
 
 **Backend:** Paperless-ngx REST API (user-configured server URL)
-**AI Pipeline:** Paperless-AI → LiteLLM → Claude models
+**AI Pipeline:** Native Paperless-ngx AI suggestions and chat, optional Paperless-AI chat
 **State Management:** Riverpod
-**HTTP Client:** dio (or http)
+**HTTP Client:** Dio
 **Auth:** Token-based (`Authorization: Token <api_token>`)
 **API Docs:** See your Paperless-ngx instance at `/api/schema/view/`
 
@@ -298,12 +298,7 @@ echo "========================================"
 
 ## Project Structure Reference
 
-> **Verified against the actual tree on 2026-07-07.** The version of this
-> section previously here described files/dirs that don't exist in this
-> repo (`api_constants.dart`, `api_exceptions.dart`, `task.dart`,
-> `paginated_response.dart`, `core/providers/`, top-level `widgets/`/`utils/`,
-> `test/integration/`). Corrected below so an agent doesn't burn turns
-> looking for them. Full detail in `docs/CODEMAPS/`.
+Key paths for 1.6.0+23. See [the codemaps](docs/CODEMAPS/INDEX.md) for routes, data flow and dependencies.
 
 ```
 lib/
@@ -312,10 +307,11 @@ lib/
 │
 ├── core/
 │   ├── api/
-│   │   ├── paperless_api.dart      # All Paperless-ngx endpoints (528 lines — see note below)
+│   │   ├── paperless_api.dart      # Paperless-ngx REST client
 │   │   ├── dio_client.dart         # Dio instance, interceptors (auth, CSRF), providers
 │   │   ├── api_error_mapper.dart   # DioException → friendly message mapping
 │   │   ├── api_providers.dart      # Riverpod providers for the API client + keepAlive lists
+│   │   ├── server_capabilities.dart # AI availability and permissions from ui_settings
 │   │   └── thumbnail_cache_bust.dart
 │   ├── auth/                       # auth_provider, auth_service, secure_storage, server_profiles
 │   ├── database/                   # Drift schema, cache_repository, cache_provider
@@ -328,8 +324,9 @@ lib/
 │   │                               #   document_lock_service, connectivity_service, template_service,
 │   │                               #   home_widget_service, notification_service, pdf_tools_service
 │   ├── router/                     # scan_route_args.dart
-│   ├── theme.dart                  # AppTheme.light()/dark(), ColorScheme.fromSeed
-│   └── design_tokens.dart          # Spacing/Radii constants (no color/type tokens yet — see DESIGN-IS-2026-06-20/AUDIT.md)
+│   ├── settings/start_screen.dart  # Library by default, Inbox by preference
+│   ├── theme.dart                  # AppTheme.light()/dark(), bundled Inter and Space Grotesk
+│   └── design_tokens.dart          # AppTokens theme extension, Spacing and Radii
 │
 ├── features/                       # One dir per feature; providers/notifiers live beside their
 │   │                               #   screen (there is no separate core/providers/ dir)
@@ -337,6 +334,7 @@ lib/
 │   │   custom_fields/, annotate/, ai_chat/, login/, settings/, dashboard/
 │   ├── scanner/                    # Capture → crop → enhance → pdf preview → upload pipeline
 │   │   └── processing/             # Image filters (deskew, binarize, sharpen, etc.), OCR, presets
+│   ├── upload_queue/               # Pending and failed uploads
 │   └── upload/share_intent_handler.dart
 │
 └── shared/widgets/                 # Reusable UI (document_card, tag_chip, stamp_chip,
@@ -345,13 +343,15 @@ lib/
 
 test/
 ├── unit/<feature>/                 # Mirrors lib/features/<feature>/, named *_test.dart
-│   ├── api/                        # api_error_mapper, bulk_edit_url, thumbnail_cache_bust tests
-│   │                               #   (NO API-response-mock tests yet — see .agent_native/agent_roadmap.md #2)
-│   └── style_guard_test.dart       # Enforced repo-wide rules (no raw Colors.red, no .toString() error leaks)
-├── features/scanner/                # Filter-pipeline tests, mirrors lib/features/scanner/
-├── widget/                         # Only 3 files today: empty_state, metadata_dropdown,
-│                                   #   paginated_list_view — see .agent_native/agent_roadmap.md #5
-└── (no test/integration/ or integration_test/ directory exists yet)
+│   ├── api/                        # Dio request and response tests with http_mock_adapter
+│   └── style_guard_test.dart       # Repo-wide style checks
+├── features/scanner/               # Filter pipeline
+├── fixtures/api/                   # JSON fixtures
+├── widget/                         # Screen, component and golden tests
+└── live/                           # Native chat against a live server
+
+integration_test/
+└── export_destination_device_test.dart  # Android export destination tests
 
 debug/
 ├── reports/                        # Generated debug reports (full-codebase-audit.md, etc. exist)
@@ -359,20 +359,9 @@ debug/
 └── logs/                           # Overnight-runner logs (.gitkeep only until a run happens)
 ```
 
-**Known gap:** `pubspec.yaml` has no HTTP-mocking dev dependency
-(`mockito` / `http_mock_adapter` / etc.), so `paperless_api.dart` and
-`dio_client.dart` — the entire HTTP surface — currently have zero
-request/response-shape test coverage. Read `.agent_native/agent_roadmap.md`
-item 2 before relying on Pass 5's "add a test that mocks the exact
-response that caused the failure" below — there is nowhere to put that
-test yet, and `test/unit/api/paperless_api_test.dart` (referenced in
-"Build & Test Commands" below) does not exist.
-
-**Structural note:** `paperless_api.dart` is a single class covering every
-resource (documents, tags, correspondents, document types, storage paths,
-saved views, custom fields, tasks, bulk-edit). It's under this repo's
-800-line file ceiling but is the natural next split point once test
-coverage exists to split it safely.
+The API tests in `test/unit/api/paperless_api_test.dart` cover pagination,
+document parsing and task polling. Separate files in the same directory cover
+downloads, trash, server capabilities and AI suggestions.
 
 ---
 

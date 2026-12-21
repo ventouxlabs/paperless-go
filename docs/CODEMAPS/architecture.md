@@ -1,63 +1,24 @@
-<!-- Generated: 2026-06-19 | Files scanned: 160+ | Token estimate: ~900 -->
-
 # Architecture
 
-## System Overview
-
-```
-Mobile App (Flutter)
-    │
-    ├── Riverpod (state management)
-    ├── Drift/SQLite (offline cache)
-    ├── flutter_secure_storage (auth tokens)
-    │
-    ▼
-Paperless-ngx REST API (user-hosted)
-    │
-    └── Paperless-AI (optional, AI chat via LiteLLM → Claude)
+```mermaid
+flowchart LR
+    UI[Flutter screens] --> State[Riverpod providers]
+    State --> DB[(Drift cache)]
+    State --> Auth[Secure storage]
+    State --> API[PaperlessApi]
+    API --> NGX[Paperless-ngx]
+    State --> Chat[Chat backend selection]
+    Chat -->|Native| API
+    Chat -->|Separate login| AI[Paperless-AI]
 ```
 
-## App Architecture
+## Request flow
 
-```
-main.dart → ProviderScope → PaperlessGoApp (app.dart)
-                                │
-                    GoRouter (auth-gated redirect)
-                                │
-               ┌────────────────┼────────────────┐
-               ▼                ▼                ▼
-          Login Flow      Main Screens      Scanner Flow
-          (login/)        (documents/       (scanner/
-                           dashboard/        upload/)
-                           inbox/
-                           search/
-                           labels/
-                           settings/)
-```
-
-## Layer Diagram
-
-```
-┌─────────────────────────────────────────┐
-│  Screens (ConsumerWidget / StatefulWidget)│
-│  features/*_screen.dart                  │
-├─────────────────────────────────────────┤
-│  Notifiers (@riverpod)                   │
-│  features/*_notifier.dart                │
-├─────────────────────────────────────────┤
-│  API Client (PaperlessApi)               │
-│  core/api/paperless_api.dart (528L)      │
-├─────────────────────────────────────────┤
-│  Models (@freezed + @JsonSerializable)   │
-│  core/models/*.dart                      │
-├─────────────────────────────────────────┤
-│  Cache (Drift/SQLite)                    │
-│  core/database/cache_repository.dart     │
-├─────────────────────────────────────────┤
-│  Auth (token-based, secure storage)      │
-│  core/auth/auth_provider.dart            │
-└─────────────────────────────────────────┘
-```
+1. `lib/main.dart` starts `PaperlessGoApp` inside a Riverpod `ProviderScope`.
+2. GoRouter in `lib/app.dart` handles authentication and resolves `/` to the saved start screen. Library is the default. The shell keeps both queue processors alive.
+3. Screens watch feature providers and notifiers. `core/api/api_providers.dart` supplies the active profile’s `PaperlessApi` client and cached metadata lists.
+4. Dio sends requests to the user's Paperless-ngx server. `core/api/server_capabilities.dart` reads `/api/ui_settings/` to determine AI availability and permissions.
+5. `features/ai_chat/native_chat_providers.dart` selects native chat or the optional Paperless-AI backend. Automatic selection prefers native chat. Native metadata suggestions live in `features/documents/ai_suggestions/`.
 
 ## Key Patterns
 
@@ -71,5 +32,5 @@ main.dart → ProviderScope → PaperlessGoApp (app.dart)
 
 ## Entry Points
 
-- `lib/main.dart` — app bootstrap (10L)
-- `lib/app.dart` — router + theme + share intent handler (633L)
+- `lib/main.dart` — app bootstrap
+- `lib/app.dart` — router + theme + share intent handler
