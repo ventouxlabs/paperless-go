@@ -34,6 +34,24 @@ Checking F-Droid for either of the last two returns `NOT_FOUND`, which reads as
 invisible to F-Droid — this has now stranded users twice (handoff 16, and again
 at v1.1.8-v1.2.1). **Confirm the automatic mirror job succeeded after every release.**
 
+## Recovery for [#77](https://github.com/ventouxlabs/paperless-go/issues/77)
+
+On 21 December 2026 the catalog still served 1.1.7. The mirror had v1.5.2
+but lacked v1.6.0 after the push failed authentication. The earlier catalog
+lag predates this failure. Check both stages independently.
+
+1. Restore write access for the release job through the GitHub Actions
+   secret `GITLAB_MIRROR_TOKEN`. Compare the remote tag objects with
+   `git ls-remote --tags` on each repository. Preserve existing tags.
+2. Use a new release containing [#81](https://github.com/ventouxlabs/paperless-go/pull/81).
+   The v1.6.0 tag predates the stripped lockfile repair. Restoring the mirror
+   alone leaves that tag unable to pass the enforced dependency check.
+3. Check the [upstream recipe](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/com.ventouxlabs.paperlessgo.nogoogle.yml)
+   for the new commit and three ABI codes. If unchanged, investigate tag
+   detection. If updated, check build logs for each ABI and confirm the
+   [public catalog](https://f-droid.org/api/v1/packages/com.ventouxlabs.paperlessgo.nogoogle)
+   actually serves the new codes before closing #77.
+
 ## What in this directory IS live
 
 - `en-US/` — fastlane-style listing text and per-version changelogs, read by
@@ -46,5 +64,5 @@ at v1.1.8-v1.2.1). **Confirm the automatic mirror job succeeded after every rele
 The upstream recipe does `cp pubspec.lock.fdroid pubspec.lock` before
 `flutter pub get --enforce-lockfile`. It is a lockfile pre-resolved against the
 stripped `pubspec.yaml` (no `google_mlkit_text_recognition`,
-no `cunning_document_scanner`, and their orphaned transitive deps). Nothing in
-this repo references it, so it looks vestigial. It is not.
+no `cunning_document_scanner`, and their orphaned transitive deps). CI checks the
+stripped manifest against this lockfile on every pull request.
