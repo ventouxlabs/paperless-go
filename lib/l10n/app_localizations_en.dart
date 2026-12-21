@@ -2090,4 +2090,446 @@ class AppLocalizationsEn extends AppLocalizations {
   String annotateWidth(int width) {
     return 'Stroke width $width';
   }
+
+  @override
+  String get detailAuthReason => 'Authenticate to view locked document';
+
+  @override
+  String get detailLockedMessage => 'This document is locked';
+
+  @override
+  String get detailAuthenticate => 'Authenticate';
+
+  @override
+  String get detailLoadError => 'Failed to load document';
+
+  @override
+  String get detailPreview => 'Preview document';
+
+  @override
+  String get detailTitle => 'Title';
+
+  @override
+  String get detailUseCreated => 'Use as created';
+
+  @override
+  String get detailAsn => 'Archive Serial Number';
+
+  @override
+  String get detailNotSet => 'Not set';
+
+  @override
+  String get detailEditAsn => 'Edit ASN';
+
+  @override
+  String get detailAsnHint => 'Archive serial number';
+
+  @override
+  String get detailAsnClear => 'Leave empty to clear';
+
+  @override
+  String get detailInvalidNumber => 'Invalid number';
+
+  @override
+  String get detailView => 'View';
+
+  @override
+  String get detailPreviewPdf => 'Preview PDF';
+
+  @override
+  String get detailChat => 'Chat about document';
+
+  @override
+  String get detailSimilar => 'More like this';
+
+  @override
+  String get detailSplitDocument => 'Split document';
+
+  @override
+  String get detailAnnotate => 'Annotate';
+
+  @override
+  String get detailExport => 'Export';
+
+  @override
+  String get detailCompressShare => 'Compress & Share';
+
+  @override
+  String get detailCompressSave => 'Compress & Save';
+
+  @override
+  String get detailManage => 'Manage';
+
+  @override
+  String get detailRemoveLock => 'Remove Lock';
+
+  @override
+  String get detailLock => 'Lock Document';
+
+  @override
+  String get detailRotateRight => 'Rotate 90° CW';
+
+  @override
+  String get detailRotateHalf => 'Rotate 180°';
+
+  @override
+  String get detailRotateLeft => 'Rotate 90° CCW';
+
+  @override
+  String get detailLocked => 'Document locked';
+
+  @override
+  String get detailUnlockReason => 'Unlock document';
+
+  @override
+  String get detailUnlocked => 'Document unlocked';
+
+  @override
+  String get detailDownloading => 'Downloading...';
+
+  @override
+  String get detailPageRanges => 'Page ranges';
+
+  @override
+  String get detailPageRangesHint => 'e.g. 1-3, 4-6';
+
+  @override
+  String get detailSplit => 'Split';
+
+  @override
+  String get detailSplitDone => 'Document split successfully';
+
+  @override
+  String get detailQuality => 'Select compression quality';
+
+  @override
+  String get detailCompressing => 'Compressing...';
+
+  @override
+  String get detailTrashMessage =>
+      'The document will be moved to the trash. You can restore it later.';
+
+  @override
+  String get detailCreated => 'Created';
+
+  @override
+  String get detailEditDetails => 'Edit details';
+
+  @override
+  String get detailNoFields => 'No custom fields configured on this server';
+
+  @override
+  String get detailNoValues => 'No values set — tap + to add';
+
+  @override
+  String get detailAllFields => 'All custom fields already assigned';
+
+  @override
+  String get detailAddField => 'Add Custom Field';
+
+  @override
+  String get detailNo => 'No';
+
+  @override
+  String get detailNotes => 'Notes';
+
+  @override
+  String get detailNoNotes => 'No notes yet';
+
+  @override
+  String get detailAddNote => 'Add Note';
+
+  @override
+  String get detailNoteHint => 'Enter note...';
+
+  @override
+  String get detailAdd => 'Add';
+
+  @override
+  String get detailLinkCreated => 'Share link created';
+
+  @override
+  String get detailLinkDeleted => 'Share link deleted';
+
+  @override
+  String get detailShareSettingsError => 'Could not read share link settings.';
+
+  @override
+  String get detailLinks => 'Share Links';
+
+  @override
+  String get detailAddLink => 'Add share link';
+
+  @override
+  String get detailNoLinks => 'No share links';
+
+  @override
+  String get detailCheckUrl => 'Check the public URL in Settings.';
+
+  @override
+  String get detailNoExpiration => 'No expiration';
+
+  @override
+  String get detailDeleteLink => 'Delete link';
+
+  @override
+  String get detailCopied => 'Link copied to clipboard';
+
+  @override
+  String get detailAiSuggested => 'AI Suggested';
+
+  @override
+  String get detailAiUpload => 'AI Applied at Upload';
+
+  @override
+  String get detailAiEdits => 'AI Edits';
+
+  @override
+  String get detailCleared => 'Cleared';
+
+  @override
+  String get detailRemoveHistory => 'Remove from history';
+
+  @override
+  String get detailContent => 'Content';
+
+  @override
+  String get previewLoading => 'Loading...';
+
+  @override
+  String get previewTitle => 'Preview';
+
+  @override
+  String get previewUnavailable => 'No preview for this file type';
+
+  @override
+  String get previewOtherApp =>
+      'This document isn\'t a PDF. Share it to open it in another app.';
+
+  @override
+  String detailScanned(String date) {
+    return 'Scanned $date';
+  }
+
+  @override
+  String detailRotated(int degrees) {
+    return 'Rotated $degrees°';
+  }
+
+  @override
+  String detailField(int id) {
+    return 'Field $id';
+  }
+
+  @override
+  String detailExpires(String date) {
+    return 'Expires: $date';
+  }
+
+  @override
+  String detailEditField(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String previewPages(int page, int total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String previewFileType(String extension) {
+    return 'No preview for .$extension files';
+  }
+
+  @override
+  String detailTitleError(String error) {
+    return 'Failed to update title: $error';
+  }
+
+  @override
+  String detailDateError(String error) {
+    return 'Failed to update date: $error';
+  }
+
+  @override
+  String detailAsnError(String error) {
+    return 'Failed to update ASN: $error';
+  }
+
+  @override
+  String detailMetadataError(String error) {
+    return 'Failed to update details: $error';
+  }
+
+  @override
+  String detailDownloadError(String error) {
+    return 'Download failed: $error';
+  }
+
+  @override
+  String detailSplitError(String error) {
+    return 'Failed to split: $error';
+  }
+
+  @override
+  String detailOpenError(String error) {
+    return 'Failed to load document: $error';
+  }
+
+  @override
+  String detailCompressError(String error) {
+    return 'Compress failed: $error';
+  }
+
+  @override
+  String detailUpdateFieldError(String error) {
+    return 'Failed to update field: $error';
+  }
+
+  @override
+  String detailAddFieldError(String error) {
+    return 'Failed to add field: $error';
+  }
+
+  @override
+  String detailNotesError(String error) {
+    return 'Failed to load notes: $error';
+  }
+
+  @override
+  String detailDeleteNoteError(String error) {
+    return 'Failed to delete note: $error';
+  }
+
+  @override
+  String detailAddNoteError(String error) {
+    return 'Failed to add note: $error';
+  }
+
+  @override
+  String detailCreateLinkError(String error) {
+    return 'Failed to create link: $error';
+  }
+
+  @override
+  String detailDeleteLinkError(String error) {
+    return 'Failed to delete link: $error';
+  }
+
+  @override
+  String get detailQualityLow => 'Low (smallest file)';
+
+  @override
+  String get detailQualityMedium => 'Medium';
+
+  @override
+  String get detailQualityHigh => 'High (best quality)';
+
+  @override
+  String get aiSuggest => 'Suggest with AI';
+
+  @override
+  String get aiSuggestDisclosure =>
+      'Sends this document\'s text to your server\'s AI provider';
+
+  @override
+  String get aiErrorAiDisabled => 'AI is turned off on your Paperless server.';
+
+  @override
+  String get aiErrorAiMisconfigured =>
+      'Your Paperless server\'s AI settings are invalid. Ask your server admin to check them.';
+
+  @override
+  String get aiErrorCannotEdit =>
+      'You can\'t edit this document, so AI can\'t suggest changes to it.';
+
+  @override
+  String get aiErrorDocumentGone =>
+      'This document no longer exists on the server.';
+
+  @override
+  String get aiErrorServerError =>
+      'The server hit an error. Its AI service may be unreachable.';
+
+  @override
+  String get aiErrorAiRejected =>
+      'The AI service rejected the request. Your server admin can find details in the Paperless logs.';
+
+  @override
+  String get aiErrorAiTimedOut => 'The AI service timed out. Try again later.';
+
+  @override
+  String get aiErrorProxyTimeout =>
+      'Your server\'s proxy stopped waiting for the AI. Try again in a minute: the server may still finish and keep the answer.';
+
+  @override
+  String get aiErrorTooSlow =>
+      'The AI took too long to answer. Try again later.';
+
+  @override
+  String get aiErrorLibraryUnavailable =>
+      'Couldn\'t load your tags, correspondents or document types. Check your connection and try again.';
+
+  @override
+  String get aiErrorLibraryForbidden =>
+      'Couldn\'t load your tags, correspondents or document types: your account isn\'t allowed to view them.';
+
+  @override
+  String get aiErrorFailed => 'Could not get AI suggestions.';
+
+  @override
+  String get aiNoChanges => 'No changes suggested';
+
+  @override
+  String get aiProgress =>
+      'Asking AI for suggestions… This can take a minute or two.\n\nCancel stops waiting; the server may still finish the request.';
+
+  @override
+  String get aiUseTitle => 'Use this title';
+
+  @override
+  String get aiSuggestions => 'AI suggestions';
+
+  @override
+  String get aiNewNames => 'Not in your library';
+
+  @override
+  String get aiCreateFirst => 'Create them in Paperless first to use them.';
+
+  @override
+  String get aiNotLoaded => 'Not loaded in the app yet — try again later';
+
+  @override
+  String get aiDocumentTypes => 'Document types';
+
+  @override
+  String get aiStoragePaths => 'Storage paths';
+
+  @override
+  String get aiDateInfo => 'Info only: the document date isn\'t changed.';
+
+  @override
+  String aiDates(String value) {
+    return 'Dates in the document: $value';
+  }
+
+  @override
+  String aiCorrespondent(String value) {
+    return 'AI suggests correspondent: $value';
+  }
+
+  @override
+  String aiDocumentType(String value) {
+    return 'AI suggests document type: $value';
+  }
+
+  @override
+  String aiStoragePath(String value) {
+    return 'AI suggests storage path: $value';
+  }
+
+  @override
+  String aiItems(String kind, String names) {
+    return '$kind: $names';
+  }
 }

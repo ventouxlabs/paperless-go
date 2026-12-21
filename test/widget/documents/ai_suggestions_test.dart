@@ -19,6 +19,7 @@ import 'package:paperless_go/features/documents/ai_suggestions/ai_suggestions_he
 import 'package:paperless_go/features/documents/ai_suggestions/ai_suggestions_prefill.dart';
 
 import '../../helpers/ai_suggestions_fakes.dart';
+import '../../helpers/localized_app.dart';
 
 AiSuggestionsPrefill _prefill(
   Document doc,
@@ -50,7 +51,7 @@ void main() {
               (ref) => capsWith(ai: ai, permissions: permissions),
             ),
           ],
-          child: MaterialApp(
+          child: localizedApp(
             home: Scaffold(
               body: SuggestWithAiTile(document: doc, onTap: onTap ?? () {}),
             ),
@@ -88,7 +89,7 @@ void main() {
                 (ref) => ServerCapabilities.none,
               ),
             ],
-            child: MaterialApp(
+            child: localizedApp(
               home: Scaffold(
                 body: SuggestWithAiTile(document: adminDoc, onTap: () {}),
               ),
@@ -135,7 +136,7 @@ void main() {
         await tester.pumpWidget(
           UncontrolledProviderScope(
             container: container,
-            child: MaterialApp(
+            child: localizedApp(
               home: Scaffold(
                 body: SuggestWithAiTile(document: adminDoc, onTap: () {}),
               ),
@@ -165,10 +166,12 @@ void main() {
     Future<List<bool>> pumpHeader(
       WidgetTester tester, {
       AiSuggestionsPrefill? p,
+      Locale locale = const Locale('en'),
     }) async {
       final changes = <bool>[];
       await tester.pumpWidget(
-        MaterialApp(
+        localizedApp(
+          locale: locale,
           home: Scaffold(
             body: SingleChildScrollView(
               child: AiSuggestionsHeader(
@@ -181,6 +184,19 @@ void main() {
       );
       return changes;
     }
+
+    testWidgets(
+      'French suggestions preserve the proposed title and tag names',
+      (tester) async {
+        await pumpHeader(tester, locale: const Locale('fr'));
+        await tester.pumpAndSettle();
+        expect(find.text('Suggestions de l’IA'), findsOneWidget);
+        expect(find.text('Electricity Bill - March 2026'), findsOneWidget);
+        expect(find.text('Étiquettes : Electricity, Energy'), findsOneWidget);
+        final box = find.widgetWithText(CheckboxListTile, 'Utiliser ce titre');
+        expect(tester.widget<CheckboxListTile>(box).value, isFalse);
+      },
+    );
 
     testWidgets('suggested title with an unticked "Use this title" box that '
         'the header itself keeps', (tester) async {

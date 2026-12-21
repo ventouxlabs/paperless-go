@@ -3,7 +3,22 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/features/documents/document_detail_screen.dart';
 
+import '../../helpers/localized_app.dart';
+
 void main() {
+  testWidgets('French heading preserves the original OCR text', (tester) async {
+    const content = 'Invoice 401 — réception';
+    await tester.pumpWidget(
+      localizedApp(
+        locale: const Locale('fr'),
+        home: const Scaffold(body: DocumentContentSection(content: content)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Contenu'), findsOneWidget);
+    expect(find.text(content, findRichText: true), findsOneWidget);
+  });
+
   testWidgets('scrolling past 20 OCR lines reveals the selectable final line', (
     tester,
   ) async {
@@ -11,7 +26,7 @@ void main() {
     final controller = ScrollController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
-      MaterialApp(
+      localizedApp(
         home: Scaffold(
           body: ListView(
             controller: controller,

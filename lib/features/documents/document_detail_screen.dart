@@ -15,6 +15,8 @@ import '../../core/services/biometric_service.dart';
 import '../../core/services/document_lock_service.dart';
 import '../../core/services/pdf_tools_service.dart';
 import '../../core/api/api_providers.dart';
+import '../../l10n/l10n.dart';
+import '../custom_fields/custom_field_helpers.dart' show dataTypeLabel;
 import '../../core/api/thumbnail_cache_bust.dart';
 import '../../shared/widgets/destructive_button_style.dart';
 import '../../shared/widgets/metadata_dropdown.dart';
@@ -45,7 +47,8 @@ class DocumentDetailScreen extends ConsumerStatefulWidget {
   const DocumentDetailScreen({super.key, required this.documentId});
 
   @override
-  ConsumerState<DocumentDetailScreen> createState() => _DocumentDetailScreenState();
+  ConsumerState<DocumentDetailScreen> createState() =>
+      _DocumentDetailScreenState();
 }
 
 class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
@@ -62,7 +65,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   }
 
   Future<void> _loadLockState() async {
-    final locked = await ref.read(documentLockServiceProvider).isLocked(widget.documentId);
+    final locked = await ref
+        .read(documentLockServiceProvider)
+        .isLocked(widget.documentId);
     if (mounted) {
       setState(() {
         _isLocked = locked;
@@ -73,7 +78,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
 
   Future<void> _authenticate() async {
     final success = await _biometricService.authenticate(
-      reason: 'Authenticate to view locked document',
+      reason: context.l10n.detailAuthReason,
     );
     if (mounted && success) {
       setState(() => _authenticated = true);
@@ -108,12 +113,12 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
             children: [
               const Icon(Icons.lock_outline, size: 64),
               const SizedBox(height: 16),
-              const Text('This document is locked'),
+              Text(context.l10n.detailLockedMessage),
               const SizedBox(height: 24),
               FilledButton.icon(
                 onPressed: _authenticate,
                 icon: const Icon(Icons.fingerprint),
-                label: const Text('Authenticate'),
+                label: Text(context.l10n.detailAuthenticate),
               ),
             ],
           ),
@@ -132,14 +137,18 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, size: 48,
-                  color: Theme.of(context).colorScheme.error),
+              Icon(
+                Icons.error_outline,
+                size: 48,
+                color: Theme.of(context).colorScheme.error,
+              ),
               const SizedBox(height: 16),
-              Text('Failed to load document'),
+              Text(context.l10n.detailLoadError),
               const SizedBox(height: 8),
               FilledButton.tonal(
-                onPressed: () => ref.invalidate(documentDetailProvider(documentId)),
-                child: const Text('Retry'),
+                onPressed: () =>
+                    ref.invalidate(documentDetailProvider(documentId)),
+                child: Text(context.l10n.commonRetry),
               ),
             ],
           ),
@@ -173,16 +182,21 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         final hasChat = ref.watch(chatAvailableProvider);
         return Scaffold(
           appBar: AppBar(
-            title: Text(doc.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            title: Text(
+              doc.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             actions: [
               IconButton(
                 icon: const Icon(Icons.share_outlined),
-                tooltip: 'Share',
-                onPressed: () => _handleAction(context, ref, 'share', doc.title),
+                tooltip: context.l10n.commonShare,
+                onPressed: () =>
+                    _handleAction(context, ref, 'share', doc.title),
               ),
               IconButton(
                 icon: const Icon(Icons.more_vert),
-                tooltip: 'More actions',
+                tooltip: context.l10n.bulkMore,
                 onPressed: () => _showActionsSheet(context, ref, doc, hasChat),
               ),
             ],
@@ -192,54 +206,76 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
             children: [
               // Thumbnail header
               Semantics(
-                label: 'Preview document',
+                label: context.l10n.detailPreview,
                 button: true,
                 child: GestureDetector(
                   onTap: () => context.push('/documents/$documentId/preview'),
-                child: Container(
-                  height: 200,
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: CachedNetworkImage(
-                    imageUrl: cacheBustedThumbnailUrl(
-                      ref.watch(paperlessApiProvider).thumbnailUrl(documentId),
-                      doc.modified,
+                  child: Container(
+                    height: 200,
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHighest,
                     ),
-                    httpHeaders: {'Authorization': ref.watch(paperlessApiProvider).authToken},
-                    cacheManager: ThumbnailCacheManager.instance,
-                    fit: BoxFit.contain,
-                    placeholder: (_, __) => Center(
-                      child: Icon(Icons.description_outlined,
+                    clipBehavior: Clip.antiAlias,
+                    child: CachedNetworkImage(
+                      imageUrl: cacheBustedThumbnailUrl(
+                        ref
+                            .watch(paperlessApiProvider)
+                            .thumbnailUrl(documentId),
+                        doc.modified,
+                      ),
+                      httpHeaders: {
+                        'Authorization': ref
+                            .watch(paperlessApiProvider)
+                            .authToken,
+                      },
+                      cacheManager: ThumbnailCacheManager.instance,
+                      fit: BoxFit.contain,
+                      placeholder: (_, __) => Center(
+                        child: Icon(
+                          Icons.description_outlined,
                           size: 48,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant),
-                    ),
-                    errorWidget: (_, __, ___) => Center(
-                      child: Icon(Icons.broken_image_outlined,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      errorWidget: (_, __, ___) => Center(
+                        child: Icon(
+                          Icons.broken_image_outlined,
                           size: 48,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-              ),
 
               // Title (editable)
               _EditableTile(
-                label: 'Title',
+                label: context.l10n.detailTitle,
                 value: doc.title,
                 onSave: (v) async {
                   try {
-                    await ref.read(documentDetailProvider(documentId).notifier)
+                    await ref
+                        .read(documentDetailProvider(documentId).notifier)
                         .updateField({'title': v});
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to update title: ${friendlyApiMessage(e)}')),
+                        SnackBar(
+                          content: Text(
+                            context.l10n.detailTitleError(
+                              friendlyApiMessage(
+                                e,
+                                fallback: context.l10n.commonUnexpectedError,
+                              ),
+                            ),
+                          ),
+                        ),
                       );
                     }
                   }
@@ -261,18 +297,28 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
 
               // Storage Path
               MetadataDropdown<StoragePath>(
-                label: 'Storage Path',
+                label: context.l10n.metadataStorage,
                 value: storagePath,
                 items: storagePaths.values.toList(),
                 displayName: (sp) => sp.name,
                 onChanged: (sp) async {
                   try {
-                    await ref.read(documentDetailProvider(documentId).notifier)
+                    await ref
+                        .read(documentDetailProvider(documentId).notifier)
                         .updateField({'storage_path': sp?.id});
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to update: ${friendlyApiMessage(e)}')),
+                        SnackBar(
+                          content: Text(
+                            context.l10n.commonFailedUpdate(
+                              friendlyApiMessage(
+                                e,
+                                fallback: context.l10n.commonUnexpectedError,
+                              ),
+                            ),
+                          ),
+                        ),
                       );
                     }
                   }
@@ -290,54 +336,69 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                       Icon(
                         Icons.upload_file_outlined,
                         size: 14,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurfaceVariant,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'Scanned ${DateFormat.yMMMd().format(doc.added!)}',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
+                      Expanded(
+                        child: Text(
+                          context.l10n.detailScanned(
+                            DateFormat.yMMMd(
+                              context.l10n.localeName,
+                            ).format(doc.added!),
+                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
                       ),
-                      const Spacer(),
                       if (doc.added!.toIso8601String().split('T').first !=
                           (doc.created?.toIso8601String().split('T').first ??
                               ''))
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 8),
-                            textStyle:
-                                Theme.of(context).textTheme.labelSmall,
-                          ),
-                          onPressed: () async {
-                            final scanDate = doc.added!
-                                .toIso8601String()
-                                .split('T')
-                                .first;
-                            try {
-                              await ref
-                                  .read(documentDetailProvider(documentId)
-                                      .notifier)
-                                  .updateField({'created': scanDate});
-                            } catch (e) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
+                        Flexible(
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              textStyle: Theme.of(context).textTheme.labelSmall,
+                            ),
+                            onPressed: () async {
+                              final scanDate = doc.added!
+                                  .toIso8601String()
+                                  .split('T')
+                                  .first;
+                              try {
+                                await ref
+                                    .read(
+                                      documentDetailProvider(
+                                        documentId,
+                                      ).notifier,
+                                    )
+                                    .updateField({'created': scanDate});
+                              } catch (e) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
                                       content: Text(
-                                          'Failed to update date: $e')),
-                                );
+                                        context.l10n.detailDateError(
+                                          friendlyApiMessage(
+                                            e,
+                                            fallback: context
+                                                .l10n
+                                                .commonUnexpectedError,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }
                               }
-                            }
-                          },
-                          child: const Text('Use as created'),
+                            },
+                            child: Text(context.l10n.detailUseCreated),
+                          ),
                         ),
                     ],
                   ),
@@ -348,10 +409,13 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.tag),
-                title: Text('Archive Serial Number',
-                    style: Theme.of(context).textTheme.labelSmall),
+                title: Text(
+                  context.l10n.detailAsn,
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
                 subtitle: Text(
-                  doc.archiveSerialNumber?.toString() ?? 'Not set',
+                  doc.archiveSerialNumber?.toString() ??
+                      context.l10n.detailNotSet,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 onTap: () async {
@@ -362,24 +426,25 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                     final result = await showDialog<String>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: const Text('Edit ASN'),
+                        title: Text(context.l10n.detailEditAsn),
                         content: TextField(
                           controller: controller,
                           autofocus: true,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            hintText: 'Archive serial number',
-                            helperText: 'Leave empty to clear',
+                          decoration: InputDecoration(
+                            hintText: context.l10n.detailAsnHint,
+                            helperText: context.l10n.detailAsnClear,
                           ),
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx),
-                            child: const Text('Cancel'),
+                            child: Text(context.l10n.commonCancel),
                           ),
                           FilledButton(
-                            onPressed: () => Navigator.pop(ctx, controller.text),
-                            child: const Text('Save'),
+                            onPressed: () =>
+                                Navigator.pop(ctx, controller.text),
+                            child: Text(context.l10n.commonSave),
                           ),
                         ],
                       ),
@@ -388,17 +453,30 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                       final asn = result.isEmpty ? null : int.tryParse(result);
                       if (result.isNotEmpty && asn == null) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Invalid number')),
+                          SnackBar(
+                            content: Text(context.l10n.detailInvalidNumber),
+                          ),
                         );
                         return;
                       }
                       try {
-                        await ref.read(documentDetailProvider(documentId).notifier)
+                        await ref
+                            .read(documentDetailProvider(documentId).notifier)
                             .updateField({'archive_serial_number': asn});
                       } catch (e) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Failed to update ASN: ${friendlyApiMessage(e)}')),
+                            SnackBar(
+                              content: Text(
+                                context.l10n.detailAsnError(
+                                  friendlyApiMessage(
+                                    e,
+                                    fallback:
+                                        context.l10n.commonUnexpectedError,
+                                  ),
+                                ),
+                              ),
+                            ),
                           );
                         }
                       }
@@ -479,9 +557,11 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         names: AiEditNames(
           tags: {for (final e in tags.entries) e.key: e.value.name},
           correspondents: {
-            for (final e in correspondents.entries) e.key: e.value.name
+            for (final e in correspondents.entries) e.key: e.value.name,
           },
-          documentTypes: {for (final e in docTypes.entries) e.key: e.value.name},
+          documentTypes: {
+            for (final e in docTypes.entries) e.key: e.value.name,
+          },
         ),
       );
     }
@@ -500,8 +580,15 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text(
-                    'Failed to update details: ${friendlyApiMessage(e)}')),
+              content: Text(
+                context.l10n.detailMetadataError(
+                  friendlyApiMessage(
+                    e,
+                    fallback: context.l10n.commonUnexpectedError,
+                  ),
+                ),
+              ),
+            ),
           );
         }
       },
@@ -519,10 +606,14 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   ) async {
     final title = doc.title;
     Widget sectionLabel(BuildContext ctx, String label) => Padding(
-          padding: const EdgeInsets.fromLTRB(
-              Spacing.lg, Spacing.md, Spacing.lg, Spacing.xs),
-          child: Text(label, style: Theme.of(ctx).textTheme.titleSmall),
-        );
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.lg,
+        Spacing.md,
+        Spacing.lg,
+        Spacing.xs,
+      ),
+      child: Text(label, style: Theme.of(ctx).textTheme.titleSmall),
+    );
 
     final action = await showModalBottomSheet<String>(
       context: context,
@@ -531,75 +622,83 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            sectionLabel(ctx, 'View'),
+            sectionLabel(ctx, context.l10n.detailView),
             ListTile(
               leading: const Icon(Icons.picture_as_pdf_outlined),
-              title: const Text('Preview PDF'),
+              title: Text(context.l10n.detailPreviewPdf),
               onTap: () => Navigator.pop(ctx, 'preview'),
             ),
             if (hasChat)
               ListTile(
                 leading: const Icon(Icons.smart_toy_outlined),
-                title: const Text('Chat about document'),
+                title: Text(context.l10n.detailChat),
                 onTap: () => Navigator.pop(ctx, 'chat'),
               ),
             ListTile(
               leading: const Icon(Icons.find_in_page_outlined),
-              title: const Text('More like this'),
+              title: Text(context.l10n.detailSimilar),
               onTap: () => Navigator.pop(ctx, 'more_like'),
             ),
             const Divider(height: 1),
-            sectionLabel(ctx, 'Edit'),
+            sectionLabel(ctx, context.l10n.inboxEdit),
             SuggestWithAiTile(
               document: doc,
               onTap: () => Navigator.pop(ctx, 'ai_suggest'),
             ),
             ListTile(
               leading: const Icon(Icons.rotate_right_outlined),
-              title: const Text('Rotate'),
+              title: Text(context.l10n.bulkRotate),
               onTap: () => Navigator.pop(ctx, 'rotate'),
             ),
             ListTile(
               leading: const Icon(Icons.call_split),
-              title: const Text('Split document'),
+              title: Text(context.l10n.detailSplitDocument),
               onTap: () => Navigator.pop(ctx, 'split'),
             ),
             ListTile(
               leading: const Icon(Icons.draw_outlined),
-              title: const Text('Annotate'),
+              title: Text(context.l10n.detailAnnotate),
               onTap: () => Navigator.pop(ctx, 'annotate'),
             ),
             const Divider(height: 1),
-            sectionLabel(ctx, 'Export'),
+            sectionLabel(ctx, context.l10n.detailExport),
             ListTile(
               leading: const Icon(Icons.folder_outlined),
-              title: const Text('Save to folder'),
+              title: Text(context.l10n.commonSaveToFolder),
               onTap: () => Navigator.pop(ctx, 'download'),
             ),
             ListTile(
               leading: const Icon(Icons.compress),
-              title: const Text('Compress & Share'),
+              title: Text(context.l10n.detailCompressShare),
               onTap: () => Navigator.pop(ctx, 'compress_share'),
             ),
             ListTile(
               leading: const Icon(Icons.folder_zip_outlined),
-              title: const Text('Compress & Save'),
+              title: Text(context.l10n.detailCompressSave),
               onTap: () => Navigator.pop(ctx, 'compress_save'),
             ),
             const Divider(height: 1),
-            sectionLabel(ctx, 'Manage'),
+            sectionLabel(ctx, context.l10n.detailManage),
             ListTile(
               leading: Icon(_isLocked ? Icons.lock_open : Icons.lock_outline),
-              title: Text(_isLocked ? 'Remove Lock' : 'Lock Document'),
+              title: Text(
+                _isLocked
+                    ? context.l10n.detailRemoveLock
+                    : context.l10n.detailLock,
+              ),
               onTap: () =>
                   Navigator.pop(ctx, _isLocked ? 'unlock_doc' : 'lock_doc'),
             ),
             const Divider(height: 1),
             ListTile(
-              leading: Icon(Icons.delete_outline,
-                  color: Theme.of(ctx).colorScheme.error),
-              title: Text('Delete',
-                  style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
+              leading: Icon(
+                Icons.delete_outline,
+                color: Theme.of(ctx).colorScheme.error,
+              ),
+              title: Text(
+                context.l10n.commonDelete,
+                style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+              ),
               onTap: () => Navigator.pop(ctx, 'delete'),
             ),
             const SizedBox(height: Spacing.sm),
@@ -620,9 +719,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           context,
           doc,
           // base: the document as re-read after the AI answered.
-          onSave: (base, result, newTitle, prefill) => _saveMetadata(
-              base, result,
-              title: newTitle, aiPrefill: prefill),
+          onSave: (base, result, newTitle, prefill) =>
+              _saveMetadata(base, result, title: newTitle, aiPrefill: prefill),
         );
       default:
         await _handleAction(context, ref, action, title);
@@ -638,17 +736,17 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.rotate_right),
-              title: const Text('Rotate 90° CW'),
+              title: Text(context.l10n.detailRotateRight),
               onTap: () => Navigator.pop(ctx, 90),
             ),
             ListTile(
               leading: const Icon(Icons.rotate_90_degrees_cw),
-              title: const Text('Rotate 180°'),
+              title: Text(context.l10n.detailRotateHalf),
               onTap: () => Navigator.pop(ctx, 180),
             ),
             ListTile(
               leading: const Icon(Icons.rotate_left),
-              title: const Text('Rotate 90° CCW'),
+              title: Text(context.l10n.detailRotateLeft),
               onTap: () => Navigator.pop(ctx, 270),
             ),
           ],
@@ -661,7 +759,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
 
   Future<void> _rotate(BuildContext context, WidgetRef ref, int degrees) async {
     try {
-      await ref.read(paperlessApiProvider).bulkEdit(
+      await ref
+          .read(paperlessApiProvider)
+          .bulkEdit(
             documents: [documentId],
             method: 'rotate',
             parameters: {'degrees': degrees},
@@ -671,20 +771,32 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       ref.invalidate(documentDetailProvider(documentId));
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Rotated $degrees°')),
+          SnackBar(content: Text(context.l10n.detailRotated(degrees))),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to rotate: ${friendlyApiMessage(e)}')),
+          SnackBar(
+            content: Text(
+              context.l10n.bulkRotateFailed(
+                friendlyApiMessage(
+                  e,
+                  fallback: context.l10n.commonUnexpectedError,
+                ),
+              ),
+            ),
+          ),
         );
       }
     }
   }
 
   Future<void> _handleAction(
-    BuildContext context, WidgetRef ref, String action, String title,
+    BuildContext context,
+    WidgetRef ref,
+    String action,
+    String title,
   ) async {
     switch (action) {
       case 'lock_doc':
@@ -692,22 +804,22 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         ref.invalidate(lockedDocumentIdsProvider);
         if (mounted) setState(() => _isLocked = true);
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Document locked')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(context.l10n.detailLocked)));
         }
       case 'unlock_doc':
         final authed = await _biometricService.authenticate(
-          reason: 'Unlock document',
+          reason: context.l10n.detailUnlockReason,
         );
         if (!authed) return;
         await ref.read(documentLockServiceProvider).unlock(documentId);
         ref.invalidate(lockedDocumentIdsProvider);
         if (mounted) setState(() => _isLocked = false);
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Document unlocked')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(context.l10n.detailUnlocked)));
         }
       case 'download':
         try {
@@ -719,7 +831,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               // an Error, not an Exception.
               if (!context.mounted) return const <ExportFile>[];
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Downloading...')),
+                SnackBar(content: Text(context.l10n.detailDownloading)),
               );
               final path = await ref.read(
                 documentDownloadProvider(documentId, title).future,
@@ -743,7 +855,16 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           if (context.mounted) {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Download failed: ${friendlyApiMessage(e)}')),
+              SnackBar(
+                content: Text(
+                  context.l10n.detailDownloadError(
+                    friendlyApiMessage(
+                      e,
+                      fallback: context.l10n.commonUnexpectedError,
+                    ),
+                  ),
+                ),
+              ),
             );
           }
         }
@@ -756,7 +877,16 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         } catch (e) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Share failed: ${friendlyApiMessage(e)}')),
+              SnackBar(
+                content: Text(
+                  context.l10n.libraryShareFailed(
+                    friendlyApiMessage(
+                      e,
+                      fallback: context.l10n.commonUnexpectedError,
+                    ),
+                  ),
+                ),
+              ),
             );
           }
         }
@@ -769,23 +899,23 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Split document'),
+            title: Text(context.l10n.detailSplitDocument),
             content: TextField(
               controller: controller,
-              decoration: const InputDecoration(
-                labelText: 'Page ranges',
-                hintText: 'e.g. 1-3, 4-6',
+              decoration: InputDecoration(
+                labelText: context.l10n.detailPageRanges,
+                hintText: context.l10n.detailPageRangesHint,
               ),
               autofocus: true,
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.commonCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Split'),
+                child: Text(context.l10n.detailSplit),
               ),
             ],
           ),
@@ -794,7 +924,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           final input = controller.text.trim();
           if (input.isEmpty) break;
           try {
-            await ref.read(paperlessApiProvider).bulkEdit(
+            await ref
+                .read(paperlessApiProvider)
+                .bulkEdit(
                   documents: [documentId],
                   method: 'split',
                   parameters: {'pages': input},
@@ -805,13 +937,22 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
             }
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Document split successfully')),
+                SnackBar(content: Text(context.l10n.detailSplitDone)),
               );
             }
           } catch (e) {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Failed to split: ${friendlyApiMessage(e)}')),
+                SnackBar(
+                  content: Text(
+                    context.l10n.detailSplitError(
+                      friendlyApiMessage(
+                        e,
+                        fallback: context.l10n.commonUnexpectedError,
+                      ),
+                    ),
+                  ),
+                ),
               );
             }
           }
@@ -819,25 +960,39 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       case 'annotate':
         try {
           final dir = await getTemporaryDirectory();
-          final file = await ref.read(paperlessApiProvider).downloadDocumentTyped(
+          final file = await ref
+              .read(paperlessApiProvider)
+              .downloadDocumentTyped(
                 documentId,
                 (extension) => '${dir.path}/annotate_$documentId.$extension',
               );
           // An original Paperless never archived isn't a PDF (#43).
           ensurePdfFile(file.path, action: 'annotated');
           if (context.mounted) {
-            context.push('/annotate', extra: {'pdfPath': file.path, 'title': title});
+            context.push(
+              '/annotate',
+              extra: {'pdfPath': file.path, 'title': title},
+            );
           }
         } on NotPdfDocumentException catch (e) {
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(e.message)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(e.message)));
           }
         } on Exception catch (e) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Failed to load document: ${friendlyApiMessage(e)}')),
+              SnackBar(
+                content: Text(
+                  context.l10n.detailOpenError(
+                    friendlyApiMessage(
+                      e,
+                      fallback: context.l10n.commonUnexpectedError,
+                    ),
+                  ),
+                ),
+              ),
             );
           }
         }
@@ -846,11 +1001,19 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         final selectedQuality = await showDialog<CompressionQuality>(
           context: context,
           builder: (ctx) => SimpleDialog(
-            title: const Text('Select compression quality'),
-            children: CompressionQuality.values.map((q) => SimpleDialogOption(
-              onPressed: () => Navigator.pop(ctx, q),
-              child: Text(q.label),
-            )).toList(),
+            title: Text(context.l10n.detailQuality),
+            children: CompressionQuality.values
+                .map(
+                  (q) => SimpleDialogOption(
+                    onPressed: () => Navigator.pop(ctx, q),
+                    child: Text(switch (q) {
+                      CompressionQuality.low => ctx.l10n.detailQualityLow,
+                      CompressionQuality.medium => ctx.l10n.detailQualityMedium,
+                      CompressionQuality.high => ctx.l10n.detailQualityHigh,
+                    }),
+                  ),
+                )
+                .toList(),
           ),
         );
         if (selectedQuality == null) break;
@@ -858,7 +1021,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         Future<String> compress() async {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Compressing...')),
+              SnackBar(content: Text(context.l10n.detailCompressing)),
             );
           }
           final tempPath = await ref.read(
@@ -904,15 +1067,24 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         } on NotPdfDocumentException catch (e) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(e.message)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(e.message)));
           }
         } on Exception catch (e) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Compress failed: ${friendlyApiMessage(e)}')),
+              SnackBar(
+                content: Text(
+                  context.l10n.detailCompressError(
+                    friendlyApiMessage(
+                      e,
+                      fallback: context.l10n.commonUnexpectedError,
+                    ),
+                  ),
+                ),
+              ),
             );
           }
         }
@@ -920,14 +1092,17 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Move to trash?'),
-            content: const Text('The document will be moved to the trash. You can restore it later.'),
+            title: Text(context.l10n.bulkTrashTitle),
+            content: Text(context.l10n.detailTrashMessage),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(context.l10n.commonCancel),
+              ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 style: destructiveButtonStyle(context),
-                child: const Text('Move to Trash'),
+                child: Text(context.l10n.bulkTrash),
               ),
             ],
           ),
@@ -945,7 +1120,16 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           } catch (e) {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Delete failed: ${friendlyApiMessage(e)}')),
+                SnackBar(
+                  content: Text(
+                    context.l10n.commonFailedDelete(
+                      friendlyApiMessage(
+                        e,
+                        fallback: context.l10n.commonUnexpectedError,
+                      ),
+                    ),
+                  ),
+                ),
               );
             }
           }
@@ -980,17 +1164,20 @@ class _EditableTile extends StatelessWidget {
           final result = await showDialog<String>(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: Text('Edit $label'),
+              title: Text(context.l10n.detailEditField(label)),
               content: TextField(
                 controller: controller,
                 autofocus: true,
                 decoration: InputDecoration(hintText: label),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text(context.l10n.commonCancel),
+                ),
                 FilledButton(
                   onPressed: () => Navigator.pop(ctx, controller.text),
-                  child: const Text('Save'),
+                  child: Text(context.l10n.commonSave),
                 ),
               ],
             ),
@@ -1028,46 +1215,60 @@ class _MetadataSummaryCard extends StatelessWidget {
     final tokens = AppTokens.of(context);
 
     Widget row(IconData icon, String label, String? value) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: tokens.inkSoft),
-              const SizedBox(width: Spacing.md),
-              Text(label,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: tokens.inkSoft)),
-              const Spacer(),
-              Flexible(
-                child: Text(
-                  value ?? 'None',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: value == null ? tokens.inkSoft : tokens.ink,
-                      ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+      padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: tokens.inkSoft),
+          const SizedBox(width: Spacing.md),
+          Text(
+            label,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: tokens.inkSoft),
           ),
-        );
+          const Spacer(),
+          Flexible(
+            child: Text(
+              value ?? context.l10n.metadataNone,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: value == null ? tokens.inkSoft : tokens.ink,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
 
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-            Spacing.lg, Spacing.md, Spacing.lg, Spacing.md),
+          Spacing.lg,
+          Spacing.md,
+          Spacing.lg,
+          Spacing.md,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            row(Icons.person_outline, 'Correspondent', correspondentName),
-            row(Icons.category_outlined, 'Type', documentTypeName),
             row(
-                Icons.calendar_today_outlined,
-                'Created',
-                created != null
-                    ? DateFormat.yMMMd().format(created!)
-                    : null),
+              Icons.person_outline,
+              context.l10n.commonCorrespondent,
+              correspondentName,
+            ),
+            row(
+              Icons.category_outlined,
+              context.l10n.customFieldsType,
+              documentTypeName,
+            ),
+            row(
+              Icons.calendar_today_outlined,
+              context.l10n.detailCreated,
+              created != null
+                  ? DateFormat.yMMMd(context.l10n.localeName).format(created!)
+                  : null,
+            ),
             if (tags.isNotEmpty) ...[
               const SizedBox(height: Spacing.sm),
               Wrap(
@@ -1082,7 +1283,7 @@ class _MetadataSummaryCard extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onEdit,
                 icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('Edit details'),
+                label: Text(context.l10n.detailEditDetails),
               ),
             ),
           ],
@@ -1111,13 +1312,18 @@ class _CustomFieldsSection extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Semantics(
+            Expanded(
+              child: Semantics(
                 header: true,
-                child: Text('Custom Fields',
-                    style: Theme.of(context).textTheme.titleSmall)),
-            const Spacer(),
+                child: Text(
+                  context.l10n.settingsCustomFields,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+            ),
             IconButton(
               icon: const Icon(Icons.add, size: 20),
+              tooltip: context.l10n.detailAddField,
               onPressed: fieldsAsync.isLoading
                   ? null
                   : () => _showAddFieldPicker(context, ref, fieldDefs),
@@ -1127,22 +1333,23 @@ class _CustomFieldsSection extends ConsumerWidget {
         const SizedBox(height: 8),
         if (fieldInstances.isEmpty && fieldDefs.isEmpty)
           Text(
-            'No custom fields configured on this server',
+            context.l10n.detailNoFields,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           )
         else if (fieldInstances.isEmpty)
           Text(
-            'No values set — tap + to add',
+            context.l10n.detailNoValues,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           )
         else
           ...fieldInstances.map((instance) {
             final fieldDef = fieldDefs[instance.field];
-            final fieldName = fieldDef?.name ?? 'Field ${instance.field}';
+            final fieldName =
+                fieldDef?.name ?? context.l10n.detailField(instance.field);
             final dataType = fieldDef?.dataType ?? 'string';
 
             return Padding(
@@ -1169,8 +1376,15 @@ class _CustomFieldsSection extends ConsumerWidget {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                            content:
-                                Text('Failed to update field: ${friendlyApiMessage(e)}')),
+                          content: Text(
+                            context.l10n.detailUpdateFieldError(
+                              friendlyApiMessage(
+                                e,
+                                fallback: context.l10n.commonUnexpectedError,
+                              ),
+                            ),
+                          ),
+                        ),
                       );
                     }
                   }
@@ -1189,15 +1403,14 @@ class _CustomFieldsSection extends ConsumerWidget {
   ) {
     // Only show fields that aren't already assigned
     final assignedIds = fieldInstances.map((fi) => fi.field).toSet();
-    final available = fieldDefs.values
-        .where((f) => !assignedIds.contains(f.id))
-        .toList()
-      ..sort((a, b) => a.name.compareTo(b.name));
+    final available =
+        fieldDefs.values.where((f) => !assignedIds.contains(f.id)).toList()
+          ..sort((a, b) => a.name.compareTo(b.name));
 
     if (available.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('All custom fields already assigned')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.detailAllFields)));
       return;
     }
 
@@ -1214,19 +1427,25 @@ class _CustomFieldsSection extends ConsumerWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Text('Add Custom Field',
-                    style: Theme.of(ctx).textTheme.titleMedium),
+                child: Text(
+                  context.l10n.detailAddField,
+                  style: Theme.of(ctx).textTheme.titleMedium,
+                ),
               ),
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
                   children: available
-                      .map((f) => ListTile(
-                            title: Text(f.name),
-                            subtitle: Text(f.dataType,
-                                style: Theme.of(ctx).textTheme.bodySmall),
-                            onTap: () => Navigator.pop(ctx, f),
-                          ))
+                      .map(
+                        (f) => ListTile(
+                          title: Text(f.name),
+                          subtitle: Text(
+                            dataTypeLabel(ctx.l10n, f.dataType),
+                            style: Theme.of(ctx).textTheme.bodySmall,
+                          ),
+                          onTap: () => Navigator.pop(ctx, f),
+                        ),
+                      )
                       .toList(),
                 ),
               ),
@@ -1247,8 +1466,9 @@ class _CustomFieldsSection extends ConsumerWidget {
         extraData: selectedField.extraData,
         onSave: (newValue) async {
           final updatedFields = [
-            ...fieldInstances
-                .map((fi) => {'field': fi.field, 'value': fi.value}),
+            ...fieldInstances.map(
+              (fi) => {'field': fi.field, 'value': fi.value},
+            ),
             {'field': selectedField.id, 'value': newValue},
           ];
           try {
@@ -1258,7 +1478,16 @@ class _CustomFieldsSection extends ConsumerWidget {
           } catch (e) {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Failed to add field: ${friendlyApiMessage(e)}')),
+                SnackBar(
+                  content: Text(
+                    context.l10n.detailAddFieldError(
+                      friendlyApiMessage(
+                        e,
+                        fallback: context.l10n.commonUnexpectedError,
+                      ),
+                    ),
+                  ),
+                ),
               );
             }
           }
@@ -1270,13 +1499,20 @@ class _CustomFieldsSection extends ConsumerWidget {
 
 /// Returns a display string for a custom field value.
 /// Package-visible so tests can call it directly.
-String displayCustomFieldValue(dynamic val, String type,
-    {Map<String, dynamic>? extraData}) {
-  if (val == null) return 'Not set';
-  if (type == 'boolean') return val == true ? 'Yes' : 'No';
+String displayCustomFieldValue(
+  dynamic val,
+  String type, {
+  Map<String, dynamic>? extraData,
+  AppLocalizations? strings,
+}) {
+  strings ??= lookupAppLocalizations(const Locale('en'));
+  if (val == null) return strings.detailNotSet;
+  if (type == 'boolean') {
+    return val == true ? strings.workflowYes : strings.detailNo;
+  }
   if (type == 'date' && val is String && val.isNotEmpty) {
     try {
-      return DateFormat.yMMMd().format(DateTime.parse(val));
+      return DateFormat.yMMMd(strings.localeName).format(DateTime.parse(val));
     } catch (_) {
       return val;
     }
@@ -1290,7 +1526,6 @@ String displayCustomFieldValue(dynamic val, String type,
 }
 
 String _displaySelectValue(dynamic val, List<dynamic> options) {
-  if (val == null) return 'Not set';
   for (final opt in options) {
     if (opt is Map) {
       if (opt['id'] == val || opt['id'].toString() == val.toString()) {
@@ -1317,7 +1552,8 @@ Future<void> _editCustomFieldValue({
     case 'boolean':
       onSave(currentValue != true);
     case 'date':
-      final current = currentValue is String && currentValue.toString().isNotEmpty
+      final current =
+          currentValue is String && currentValue.toString().isNotEmpty
           ? DateTime.tryParse(currentValue.toString())
           : null;
       final picked = await showDatePicker(
@@ -1330,15 +1566,49 @@ Future<void> _editCustomFieldValue({
         onSave(picked.toIso8601String().split('T').first);
       }
     case 'integer':
-      await _editCustomFieldText(context, fieldName, currentValue, TextInputType.number, onSave, dataType);
+      await _editCustomFieldText(
+        context,
+        fieldName,
+        currentValue,
+        TextInputType.number,
+        onSave,
+        dataType,
+      );
     case 'float' || 'monetary':
-      await _editCustomFieldText(context, fieldName, currentValue, const TextInputType.numberWithOptions(decimal: true), onSave, dataType);
+      await _editCustomFieldText(
+        context,
+        fieldName,
+        currentValue,
+        const TextInputType.numberWithOptions(decimal: true),
+        onSave,
+        dataType,
+      );
     case 'url':
-      await _editCustomFieldText(context, fieldName, currentValue, TextInputType.url, onSave, dataType);
+      await _editCustomFieldText(
+        context,
+        fieldName,
+        currentValue,
+        TextInputType.url,
+        onSave,
+        dataType,
+      );
     case 'select':
-      await _editCustomFieldSelect(context, fieldName, currentValue, extraData, onSave);
+      await _editCustomFieldSelect(
+        context,
+        fieldName,
+        currentValue,
+        extraData,
+        onSave,
+      );
     default:
-      await _editCustomFieldText(context, fieldName, currentValue, TextInputType.text, onSave, dataType);
+      await _editCustomFieldText(
+        context,
+        fieldName,
+        currentValue,
+        TextInputType.text,
+        onSave,
+        dataType,
+      );
   }
 }
 
@@ -1350,12 +1620,14 @@ Future<void> _editCustomFieldText(
   ValueChanged<dynamic> onSave,
   String dataType,
 ) async {
-  final controller = TextEditingController(text: currentValue?.toString() ?? '');
+  final controller = TextEditingController(
+    text: currentValue?.toString() ?? '',
+  );
   try {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Edit $fieldName'),
+        title: Text(context.l10n.detailEditField(fieldName)),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -1363,10 +1635,13 @@ Future<void> _editCustomFieldText(
           decoration: InputDecoration(hintText: fieldName),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(context.l10n.commonCancel),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, controller.text),
-            child: const Text('Save'),
+            child: Text(context.l10n.commonSave),
           ),
         ],
       ),
@@ -1395,7 +1670,14 @@ Future<void> _editCustomFieldSelect(
   const selectNone = '__none__';
   final options = extraData?['select_options'] as List<dynamic>? ?? [];
   if (options.isEmpty) {
-    await _editCustomFieldText(context, fieldName, currentValue, TextInputType.text, onSave, 'string');
+    await _editCustomFieldText(
+      context,
+      fieldName,
+      currentValue,
+      TextInputType.text,
+      onSave,
+      'string',
+    );
     return;
   }
   final result = await showModalBottomSheet<dynamic>(
@@ -1411,23 +1693,31 @@ Future<void> _editCustomFieldSelect(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(fieldName, style: Theme.of(ctx).textTheme.titleMedium),
+              child: Text(
+                fieldName,
+                style: Theme.of(ctx).textTheme.titleMedium,
+              ),
             ),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
                 children: [
                   ListTile(
-                    title: const Text('None'),
-                    trailing: currentValue == null ? const Icon(Icons.check) : null,
+                    title: Text(context.l10n.metadataNone),
+                    trailing: currentValue == null
+                        ? const Icon(Icons.check)
+                        : null,
                     onTap: () => Navigator.pop(ctx, selectNone),
                   ),
                   ...options.map((opt) {
                     final id = opt is Map ? opt['id'] : opt;
                     final label = opt is Map
-                        ? (opt['label']?.toString() ?? opt['id']?.toString() ?? '')
+                        ? (opt['label']?.toString() ??
+                              opt['id']?.toString() ??
+                              '')
                         : opt.toString();
-                    final isSelected = id == currentValue ||
+                    final isSelected =
+                        id == currentValue ||
                         id.toString() == currentValue.toString();
                     return ListTile(
                       title: Text(label),
@@ -1474,7 +1764,12 @@ class _CustomFieldTile extends StatelessWidget {
       leading: Icon(_iconForType(dataType)),
       title: Text(fieldName, style: Theme.of(context).textTheme.labelSmall),
       subtitle: Text(
-        displayCustomFieldValue(value, dataType, extraData: extraData),
+        displayCustomFieldValue(
+          value,
+          dataType,
+          extraData: extraData,
+          strings: context.l10n,
+        ),
         style: Theme.of(context).textTheme.bodyMedium,
       ),
       onTap: () => _editField(context),
@@ -1517,10 +1812,17 @@ class _NotesSection extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Semantics(header: true, child: Text('Notes', style: Theme.of(context).textTheme.titleSmall)),
+            Semantics(
+              header: true,
+              child: Text(
+                context.l10n.detailNotes,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
             const Spacer(),
             IconButton(
               icon: const Icon(Icons.add, size: 20),
+              tooltip: context.l10n.detailAddNote,
               onPressed: () => _addNote(context, ref),
             ),
           ],
@@ -1528,38 +1830,68 @@ class _NotesSection extends ConsumerWidget {
         const SizedBox(height: 8),
         notesAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => Text('Failed to load notes: ${friendlyApiMessage(err)}'),
+          error: (err, _) => Text(
+            context.l10n.detailNotesError(
+              friendlyApiMessage(
+                err,
+                fallback: context.l10n.commonUnexpectedError,
+              ),
+            ),
+          ),
           data: (notes) {
             if (notes.isEmpty) {
               return Text(
-                'No notes yet',
+                context.l10n.detailNoNotes,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               );
             }
             return Column(
-              children: notes.map((note) => Card(
-                child: ListTile(
-                  title: Text(note.note),
-                  subtitle: Text(DateFormat.yMMMd().add_Hm().format(note.created)),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline, size: 18),
-                    onPressed: () async {
-                      try {
-                        await ref.read(documentNotesProvider(documentId).notifier)
-                            .deleteNote(note.id);
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Failed to delete note: ${friendlyApiMessage(e)}')),
-                          );
-                        }
-                      }
-                    },
-                  ),
-                ),
-              )).toList(),
+              children: notes
+                  .map(
+                    (note) => Card(
+                      child: ListTile(
+                        title: Text(note.note),
+                        subtitle: Text(
+                          DateFormat.yMMMd(
+                            context.l10n.localeName,
+                          ).add_Hm().format(note.created),
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          tooltip: context.l10n.commonDelete,
+                          onPressed: () async {
+                            try {
+                              await ref
+                                  .read(
+                                    documentNotesProvider(documentId).notifier,
+                                  )
+                                  .deleteNote(note.id);
+                            } catch (e) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      context.l10n.detailDeleteNoteError(
+                                        friendlyApiMessage(
+                                          e,
+                                          fallback: context
+                                              .l10n
+                                              .commonUnexpectedError,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
             );
           },
         ),
@@ -1572,35 +1904,48 @@ class _NotesSection extends ConsumerWidget {
     showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Add Note'),
+        title: Text(context.l10n.detailAddNote),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLines: 4,
-          decoration: const InputDecoration(hintText: 'Enter note...'),
+          decoration: InputDecoration(hintText: context.l10n.detailNoteHint),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(context.l10n.commonCancel),
+          ),
           FilledButton(
             onPressed: () {
               final text = controller.text.trim();
               Navigator.pop(ctx, text.isNotEmpty ? text : null);
             },
-            child: const Text('Add'),
+            child: Text(context.l10n.detailAdd),
           ),
         ],
       ),
     ).then((noteText) {
       if (noteText != null && context.mounted) {
-        ref.read(documentNotesProvider(documentId).notifier)
+        ref
+            .read(documentNotesProvider(documentId).notifier)
             .addNote(noteText)
             .catchError((e) {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Failed to add note: ${friendlyApiMessage(e)}')),
-            );
-          }
-        });
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      context.l10n.detailAddNoteError(
+                        friendlyApiMessage(
+                          e,
+                          fallback: context.l10n.commonUnexpectedError,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+            });
       }
     });
   }
@@ -1628,9 +1973,19 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
     try {
       final api = ref.read(paperlessApiProvider);
       final links = await api.getShareLinks(widget.documentId);
-      if (mounted) setState(() { _links = links; _loading = false; });
+      if (mounted) {
+        setState(() {
+          _links = links;
+          _loading = false;
+        });
+      }
     } catch (_) {
-      if (mounted) setState(() { _links = []; _loading = false; });
+      if (mounted) {
+        setState(() {
+          _links = [];
+          _loading = false;
+        });
+      }
     }
   }
 
@@ -1640,14 +1995,23 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
       await api.createShareLink(documentId: widget.documentId);
       await _loadLinks();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Share link created')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.detailLinkCreated)));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to create link: ${friendlyApiMessage(e)}')),
+          SnackBar(
+            content: Text(
+              context.l10n.detailCreateLinkError(
+                friendlyApiMessage(
+                  e,
+                  fallback: context.l10n.commonUnexpectedError,
+                ),
+              ),
+            ),
+          ),
         );
       }
     }
@@ -1659,14 +2023,23 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
       await api.deleteShareLink(linkId);
       await _loadLinks();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Share link deleted')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.detailLinkDeleted)));
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to delete link: ${friendlyApiMessage(e)}')),
+          SnackBar(
+            content: Text(
+              context.l10n.detailDeleteLinkError(
+                friendlyApiMessage(
+                  e,
+                  fallback: context.l10n.commonUnexpectedError,
+                ),
+              ),
+            ),
+          ),
         );
       }
     }
@@ -1676,7 +2049,7 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
   Widget build(BuildContext context) {
     final profiles = ref.watch(serverProfilesNotifierProvider);
     if (profiles.loadFailed) {
-      return const Text('Could not read share link settings.');
+      return Text(context.l10n.detailShareSettingsError);
     }
     if (!profiles.loaded) return const SizedBox.shrink();
     final api = ref.watch(paperlessApiProvider);
@@ -1685,11 +2058,18 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
       children: [
         Row(
           children: [
-            Semantics(header: true, child: Text('Share Links', style: Theme.of(context).textTheme.titleSmall)),
-            const Spacer(),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  context.l10n.detailLinks,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+            ),
             IconButton(
               icon: const Icon(Icons.add_link, size: 20),
-              tooltip: 'Add share link',
+              tooltip: context.l10n.detailAddLink,
               onPressed: _createLink,
             ),
           ],
@@ -1699,7 +2079,7 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
           const Center(child: CircularProgressIndicator())
         else if (_links == null || _links!.isEmpty)
           Text(
-            'No share links',
+            context.l10n.detailNoLinks,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -1715,7 +2095,7 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
                 slug: slug,
               );
             } on FormatException {
-              return const Text('Check the public URL in Settings.');
+              return Text(context.l10n.detailCheckUrl);
             }
             final expiration = link['expiration'] as String?;
             final linkId = link['id'] as int;
@@ -1723,24 +2103,30 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
             return Card(
               child: ListTile(
                 leading: const Icon(Icons.link, size: 20),
-                title: Text(linkUrl,
-                    style: const TextStyle(fontSize: 13),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
+                title: Text(
+                  linkUrl,
+                  style: const TextStyle(fontSize: 13),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 subtitle: expiration != null
-                    ? Text('Expires: $expiration',
-                        style: const TextStyle(fontSize: 11))
-                    : const Text('No expiration',
-                        style: TextStyle(fontSize: 11)),
+                    ? Text(
+                        context.l10n.detailExpires(expiration),
+                        style: const TextStyle(fontSize: 11),
+                      )
+                    : Text(
+                        context.l10n.detailNoExpiration,
+                        style: TextStyle(fontSize: 11),
+                      ),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline, size: 18),
-                  tooltip: 'Delete link',
+                  tooltip: context.l10n.detailDeleteLink,
                   onPressed: () => _deleteLink(linkId),
                 ),
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: linkUrl));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Link copied to clipboard')),
+                    SnackBar(content: Text(context.l10n.detailCopied)),
                   );
                 },
               ),
@@ -1783,11 +2169,13 @@ class AiEditTrailSection extends ConsumerWidget {
                     color: Theme.of(context).colorScheme.tertiary,
                   ),
                   const SizedBox(width: 8),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      _aiTrailHeading(group.key),
-                      style: Theme.of(context).textTheme.titleSmall,
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        _aiTrailHeading(context, group.key),
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
                     ),
                   ),
                 ],
@@ -1804,11 +2192,11 @@ class AiEditTrailSection extends ConsumerWidget {
   }
 }
 
-String _aiTrailHeading(String source) => switch (source) {
-      'native_ai' => 'AI Suggested',
-      'ocr_suggestion' => 'AI Applied at Upload',
-      _ => 'AI Edits',
-    };
+String _aiTrailHeading(BuildContext context, String source) => switch (source) {
+  'native_ai' => context.l10n.detailAiSuggested,
+  'ocr_suggestion' => context.l10n.detailAiUpload,
+  _ => context.l10n.detailAiEdits,
+};
 
 class _AiEditRow extends ConsumerWidget {
   final int documentId;
@@ -1825,23 +2213,20 @@ class _AiEditRow extends ConsumerWidget {
         color: Theme.of(context).colorScheme.tertiary,
       ),
       title: Text(
-        _fieldLabel(edit.fieldName),
+        _fieldLabel(context, edit.fieldName),
         style: Theme.of(context).textTheme.labelMedium,
       ),
       subtitle: edit.newValue != null
-          ? Text(
-              edit.newValue!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            )
+          ? Text(edit.newValue!, maxLines: 1, overflow: TextOverflow.ellipsis)
           : Text(
-              'Cleared',
+              context.l10n.detailCleared,
               style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
       trailing: IconButton(
         icon: const Icon(Icons.delete_outline, size: 18),
-        tooltip: 'Remove from history',
+        tooltip: context.l10n.detailRemoveHistory,
         onPressed: () {
           ref
               .read(aiEditTrailProvider(documentId).notifier)
@@ -1854,19 +2239,21 @@ class _AiEditRow extends ConsumerWidget {
     );
   }
 
-  String _fieldLabel(String fieldName) {
+  String _fieldLabel(BuildContext context, String fieldName) {
     return switch (fieldName) {
-      'title' => 'Title',
-      'correspondent' => 'Correspondent',
-      'document_type' => 'Document Type',
-      'tags' => 'Tags',
-      'created' => 'Created Date',
-      _ => fieldName
-              .split('_')
-              .map((w) => w.isEmpty
-                  ? ''
-                  : '${w[0].toUpperCase()}${w.substring(1)}')
-              .join(' '),
+      'title' => context.l10n.detailTitle,
+      'correspondent' => context.l10n.commonCorrespondent,
+      'document_type' => context.l10n.commonDocumentType,
+      'storage_path' => context.l10n.metadataStorage,
+      'tags' => context.l10n.commonTags,
+      'created' => context.l10n.filterCreated,
+      _ =>
+        fieldName
+            .split('_')
+            .map(
+              (w) => w.isEmpty ? '' : '${w[0].toUpperCase()}${w.substring(1)}',
+            )
+            .join(' '),
     };
   }
 }
@@ -1884,7 +2271,10 @@ class DocumentContentSection extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text('Content', style: theme.textTheme.titleSmall),
+          child: Text(
+            context.l10n.detailContent,
+            style: theme.textTheme.titleSmall,
+          ),
         ),
         const SizedBox(height: 8),
         Container(

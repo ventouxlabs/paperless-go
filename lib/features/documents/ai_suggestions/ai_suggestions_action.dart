@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/server_capabilities.dart';
 import '../../../core/models/document.dart';
+import '../../../l10n/l10n.dart';
 
 /// "Suggest with AI" needs the server's AI module switched on and change
 /// permission on THIS document. `userCanChange` is null when the server
@@ -49,10 +50,8 @@ class _SuggestWithAiTileState extends ConsumerState<SuggestWithAiTile> {
     if (!_visible) return const SizedBox.shrink();
     return ListTile(
       leading: const Icon(Icons.auto_awesome_outlined),
-      title: const Text('Suggest with AI'),
-      subtitle: const Text(
-        "Sends this document's text to your server's AI provider",
-      ),
+      title: Text(context.l10n.aiSuggest),
+      subtitle: Text(context.l10n.aiSuggestDisclosure),
       onTap: widget.onTap,
     );
   }

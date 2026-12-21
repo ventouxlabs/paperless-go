@@ -2118,4 +2118,455 @@ class AppLocalizationsFr extends AppLocalizations {
   String annotateWidth(int width) {
     return 'Épaisseur du trait : $width';
   }
+
+  @override
+  String get detailAuthReason =>
+      'Authentifiez-vous pour afficher ce document verrouillé';
+
+  @override
+  String get detailLockedMessage => 'Ce document est verrouillé';
+
+  @override
+  String get detailAuthenticate => 'S’authentifier';
+
+  @override
+  String get detailLoadError => 'Impossible de charger le document';
+
+  @override
+  String get detailPreview => 'Afficher un aperçu du document';
+
+  @override
+  String get detailTitle => 'Titre';
+
+  @override
+  String get detailUseCreated => 'Utiliser comme date de création';
+
+  @override
+  String get detailAsn => 'Numéro de série d’archive';
+
+  @override
+  String get detailNotSet => 'Non renseigné';
+
+  @override
+  String get detailEditAsn => 'Modifier le numéro d’archive';
+
+  @override
+  String get detailAsnHint => 'Numéro de série d’archive';
+
+  @override
+  String get detailAsnClear => 'Laissez vide pour effacer';
+
+  @override
+  String get detailInvalidNumber => 'Nombre non valide';
+
+  @override
+  String get detailView => 'Afficher';
+
+  @override
+  String get detailPreviewPdf => 'Aperçu du PDF';
+
+  @override
+  String get detailChat => 'Discuter de ce document';
+
+  @override
+  String get detailSimilar => 'Documents similaires';
+
+  @override
+  String get detailSplitDocument => 'Scinder le document';
+
+  @override
+  String get detailAnnotate => 'Annoter';
+
+  @override
+  String get detailExport => 'Exporter';
+
+  @override
+  String get detailCompressShare => 'Compresser et partager';
+
+  @override
+  String get detailCompressSave => 'Compresser et enregistrer';
+
+  @override
+  String get detailManage => 'Gérer';
+
+  @override
+  String get detailRemoveLock => 'Retirer le verrouillage';
+
+  @override
+  String get detailLock => 'Verrouiller le document';
+
+  @override
+  String get detailRotateRight => 'Pivoter de 90° vers la droite';
+
+  @override
+  String get detailRotateHalf => 'Pivoter de 180°';
+
+  @override
+  String get detailRotateLeft => 'Pivoter de 90° vers la gauche';
+
+  @override
+  String get detailLocked => 'Document verrouillé';
+
+  @override
+  String get detailUnlockReason => 'Déverrouiller le document';
+
+  @override
+  String get detailUnlocked => 'Document déverrouillé';
+
+  @override
+  String get detailDownloading => 'Téléchargement…';
+
+  @override
+  String get detailPageRanges => 'Plages de pages';
+
+  @override
+  String get detailPageRangesHint => 'Ex. 1-3, 4-6';
+
+  @override
+  String get detailSplit => 'Scinder';
+
+  @override
+  String get detailSplitDone => 'Document scindé';
+
+  @override
+  String get detailQuality => 'Choisir la qualité de compression';
+
+  @override
+  String get detailCompressing => 'Compression…';
+
+  @override
+  String get detailTrashMessage =>
+      'Le document sera placé dans la corbeille. Vous pourrez le restaurer plus tard.';
+
+  @override
+  String get detailCreated => 'Création';
+
+  @override
+  String get detailEditDetails => 'Modifier les détails';
+
+  @override
+  String get detailNoFields =>
+      'Aucun champ personnalisé configuré sur ce serveur';
+
+  @override
+  String get detailNoValues =>
+      'Aucune valeur. Appuyez sur + pour en ajouter une.';
+
+  @override
+  String get detailAllFields =>
+      'Tous les champs personnalisés sont déjà attribués';
+
+  @override
+  String get detailAddField => 'Ajouter un champ personnalisé';
+
+  @override
+  String get detailNo => 'Non';
+
+  @override
+  String get detailNotes => 'Notes';
+
+  @override
+  String get detailNoNotes => 'Aucune note pour le moment';
+
+  @override
+  String get detailAddNote => 'Ajouter une note';
+
+  @override
+  String get detailNoteHint => 'Saisissez une note…';
+
+  @override
+  String get detailAdd => 'Ajouter';
+
+  @override
+  String get detailLinkCreated => 'Lien de partage créé';
+
+  @override
+  String get detailLinkDeleted => 'Lien de partage supprimé';
+
+  @override
+  String get detailShareSettingsError =>
+      'Impossible de lire les paramètres des liens de partage.';
+
+  @override
+  String get detailLinks => 'Liens de partage';
+
+  @override
+  String get detailAddLink => 'Ajouter un lien de partage';
+
+  @override
+  String get detailNoLinks => 'Aucun lien de partage';
+
+  @override
+  String get detailCheckUrl => 'Vérifiez l’URL publique dans les paramètres.';
+
+  @override
+  String get detailNoExpiration => 'Sans date d’expiration';
+
+  @override
+  String get detailDeleteLink => 'Supprimer le lien';
+
+  @override
+  String get detailCopied => 'Lien copié dans le presse-papiers';
+
+  @override
+  String get detailAiSuggested => 'Suggestions de l’IA';
+
+  @override
+  String get detailAiUpload => 'IA appliquée à l’envoi';
+
+  @override
+  String get detailAiEdits => 'Modifications par l’IA';
+
+  @override
+  String get detailCleared => 'Valeur effacée';
+
+  @override
+  String get detailRemoveHistory => 'Retirer de l’historique';
+
+  @override
+  String get detailContent => 'Contenu';
+
+  @override
+  String get previewLoading => 'Chargement…';
+
+  @override
+  String get previewTitle => 'Aperçu';
+
+  @override
+  String get previewUnavailable => 'Aucun aperçu pour ce type de fichier';
+
+  @override
+  String get previewOtherApp =>
+      'Ce document n’est pas un PDF. Partagez-le pour l’ouvrir dans une autre application.';
+
+  @override
+  String detailScanned(String date) {
+    return 'Numérisé le $date';
+  }
+
+  @override
+  String detailRotated(int degrees) {
+    return 'Rotation de $degrees°';
+  }
+
+  @override
+  String detailField(int id) {
+    return 'Champ $id';
+  }
+
+  @override
+  String detailExpires(String date) {
+    return 'Expire le $date';
+  }
+
+  @override
+  String detailEditField(String name) {
+    return 'Modifier le champ « $name »';
+  }
+
+  @override
+  String previewPages(int page, int total) {
+    return 'Page $page sur $total';
+  }
+
+  @override
+  String previewFileType(String extension) {
+    return 'Aucun aperçu pour les fichiers .$extension';
+  }
+
+  @override
+  String detailTitleError(String error) {
+    return 'Impossible de modifier le titre : $error';
+  }
+
+  @override
+  String detailDateError(String error) {
+    return 'Impossible de modifier la date : $error';
+  }
+
+  @override
+  String detailAsnError(String error) {
+    return 'Impossible de modifier le numéro d’archive : $error';
+  }
+
+  @override
+  String detailMetadataError(String error) {
+    return 'Impossible de modifier les détails : $error';
+  }
+
+  @override
+  String detailDownloadError(String error) {
+    return 'Échec du téléchargement : $error';
+  }
+
+  @override
+  String detailSplitError(String error) {
+    return 'Impossible de scinder le document : $error';
+  }
+
+  @override
+  String detailOpenError(String error) {
+    return 'Impossible de charger le document : $error';
+  }
+
+  @override
+  String detailCompressError(String error) {
+    return 'Échec de la compression : $error';
+  }
+
+  @override
+  String detailUpdateFieldError(String error) {
+    return 'Impossible de modifier le champ : $error';
+  }
+
+  @override
+  String detailAddFieldError(String error) {
+    return 'Impossible d’ajouter le champ : $error';
+  }
+
+  @override
+  String detailNotesError(String error) {
+    return 'Impossible de charger les notes : $error';
+  }
+
+  @override
+  String detailDeleteNoteError(String error) {
+    return 'Impossible de supprimer la note : $error';
+  }
+
+  @override
+  String detailAddNoteError(String error) {
+    return 'Impossible d’ajouter la note : $error';
+  }
+
+  @override
+  String detailCreateLinkError(String error) {
+    return 'Impossible de créer le lien : $error';
+  }
+
+  @override
+  String detailDeleteLinkError(String error) {
+    return 'Impossible de supprimer le lien : $error';
+  }
+
+  @override
+  String get detailQualityLow => 'Faible (fichier le plus petit)';
+
+  @override
+  String get detailQualityMedium => 'Moyenne';
+
+  @override
+  String get detailQualityHigh => 'Élevée (meilleure qualité)';
+
+  @override
+  String get aiSuggest => 'Demander des suggestions à l’IA';
+
+  @override
+  String get aiSuggestDisclosure =>
+      'Envoie le texte de ce document au fournisseur d’IA de votre serveur';
+
+  @override
+  String get aiErrorAiDisabled =>
+      'L’IA est désactivée sur votre serveur Paperless.';
+
+  @override
+  String get aiErrorAiMisconfigured =>
+      'Les paramètres d’IA de votre serveur Paperless sont invalides. Demandez à l’administrateur de les vérifier.';
+
+  @override
+  String get aiErrorCannotEdit =>
+      'Vous ne pouvez pas modifier ce document. L’IA ne peut donc pas suggérer de modifications.';
+
+  @override
+  String get aiErrorDocumentGone => 'Ce document n’existe plus sur le serveur.';
+
+  @override
+  String get aiErrorServerError =>
+      'Le serveur a rencontré une erreur. Son service d’IA est peut-être inaccessible.';
+
+  @override
+  String get aiErrorAiRejected =>
+      'Le service d’IA a rejeté la demande. L’administrateur du serveur peut consulter les journaux de Paperless pour en savoir plus.';
+
+  @override
+  String get aiErrorAiTimedOut =>
+      'Le délai d’attente du service d’IA a expiré. Réessayez plus tard.';
+
+  @override
+  String get aiErrorProxyTimeout =>
+      'Le proxy de votre serveur a cessé d’attendre la réponse de l’IA. Réessayez dans une minute. Le serveur peut encore terminer la demande et conserver la réponse.';
+
+  @override
+  String get aiErrorTooSlow =>
+      'L’IA a mis trop de temps à répondre. Réessayez plus tard.';
+
+  @override
+  String get aiErrorLibraryUnavailable =>
+      'Impossible de charger vos étiquettes, correspondants ou types de documents. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get aiErrorLibraryForbidden =>
+      'Impossible de charger vos étiquettes, correspondants ou types de documents. Votre compte ne vous permet pas de les consulter.';
+
+  @override
+  String get aiErrorFailed => 'Impossible d’obtenir des suggestions de l’IA.';
+
+  @override
+  String get aiNoChanges => 'Aucune modification suggérée';
+
+  @override
+  String get aiProgress =>
+      'Demande de suggestions à l’IA… Cela peut prendre une ou deux minutes.\n\nAnnuler met fin à l’attente. Le serveur peut encore terminer la demande.';
+
+  @override
+  String get aiUseTitle => 'Utiliser ce titre';
+
+  @override
+  String get aiSuggestions => 'Suggestions de l’IA';
+
+  @override
+  String get aiNewNames => 'Absents de votre bibliothèque';
+
+  @override
+  String get aiCreateFirst =>
+      'Créez-les d’abord dans Paperless pour pouvoir les utiliser.';
+
+  @override
+  String get aiNotLoaded =>
+      'Éléments pas encore chargés dans l’application. Réessayez plus tard.';
+
+  @override
+  String get aiDocumentTypes => 'Types de documents';
+
+  @override
+  String get aiStoragePaths => 'Chemins de stockage';
+
+  @override
+  String get aiDateInfo =>
+      'À titre indicatif uniquement. La date du document reste inchangée.';
+
+  @override
+  String aiDates(String value) {
+    return 'Dates dans le document : $value';
+  }
+
+  @override
+  String aiCorrespondent(String value) {
+    return 'Correspondant suggéré par l’IA : $value';
+  }
+
+  @override
+  String aiDocumentType(String value) {
+    return 'Type de document suggéré par l’IA : $value';
+  }
+
+  @override
+  String aiStoragePath(String value) {
+    return 'Chemin de stockage suggéré par l’IA : $value';
+  }
+
+  @override
+  String aiItems(String kind, String names) {
+    return '$kind : $names';
+  }
 }

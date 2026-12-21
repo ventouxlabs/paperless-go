@@ -1,7 +1,23 @@
+import 'package:flutter/widgets.dart';
+import 'package:paperless_go/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/features/documents/document_detail_screen.dart';
 
 void main() {
+  test('French field labels keep server values intact', () {
+    final strings = lookupAppLocalizations(const Locale('fr'));
+    expect(
+      displayCustomFieldValue(null, 'string', strings: strings),
+      'Non renseigné',
+    );
+    expect(displayCustomFieldValue(true, 'boolean', strings: strings), 'Oui');
+    expect(displayCustomFieldValue(false, 'boolean', strings: strings), 'Non');
+    expect(
+      displayCustomFieldValue('Archive', 'string', strings: strings),
+      'Archive',
+    );
+  });
+
   group('displayCustomFieldValue — select type', () {
     test('returns label for matching integer id', () {
       final extraData = {
@@ -11,14 +27,14 @@ void main() {
         ],
       };
       expect(
-          displayCustomFieldValue(1, 'select', extraData: extraData),
-          'Approved');
+        displayCustomFieldValue(1, 'select', extraData: extraData),
+        'Approved',
+      );
       expect(
-          displayCustomFieldValue(null, 'select', extraData: extraData),
-          'Not set');
-      expect(
-          displayCustomFieldValue(99, 'select', extraData: extraData),
-          '99');
+        displayCustomFieldValue(null, 'select', extraData: extraData),
+        'Not set',
+      );
+      expect(displayCustomFieldValue(99, 'select', extraData: extraData), '99');
     });
 
     test('returns label for matching string id', () {
@@ -29,8 +45,9 @@ void main() {
         ],
       };
       expect(
-          displayCustomFieldValue('blue', 'select', extraData: extraData),
-          'Blue');
+        displayCustomFieldValue('blue', 'select', extraData: extraData),
+        'Blue',
+      );
     });
 
     test('handles plain string options', () {
@@ -38,11 +55,13 @@ void main() {
         'select_options': ['Red', 'Green', 'Blue'],
       };
       expect(
-          displayCustomFieldValue('Green', 'select', extraData: extraData),
-          'Green');
+        displayCustomFieldValue('Green', 'select', extraData: extraData),
+        'Green',
+      );
       expect(
-          displayCustomFieldValue(null, 'select', extraData: extraData),
-          'Not set');
+        displayCustomFieldValue(null, 'select', extraData: extraData),
+        'Not set',
+      );
     });
 
     test('falls back to id when label is null', () {
@@ -51,9 +70,7 @@ void main() {
           {'id': 42, 'label': null},
         ],
       };
-      expect(
-          displayCustomFieldValue(42, 'select', extraData: extraData),
-          '42');
+      expect(displayCustomFieldValue(42, 'select', extraData: extraData), '42');
     });
 
     test('returns empty string when both label and id are null', () {
@@ -64,8 +81,9 @@ void main() {
       };
       // val doesn't match (null val returns 'Not set'), so just verify no crash
       expect(
-          displayCustomFieldValue(null, 'select', extraData: extraData),
-          'Not set');
+        displayCustomFieldValue(null, 'select', extraData: extraData),
+        'Not set',
+      );
     });
   });
 

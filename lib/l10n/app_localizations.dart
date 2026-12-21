@@ -3344,6 +3344,758 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stroke width {width}'**
   String annotateWidth(int width);
+
+  /// Document details. Authenticate to view locked document
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to view locked document'**
+  String get detailAuthReason;
+
+  /// Document details. This document is locked
+  ///
+  /// In en, this message translates to:
+  /// **'This document is locked'**
+  String get detailLockedMessage;
+
+  /// Document details. Authenticate
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate'**
+  String get detailAuthenticate;
+
+  /// Document details. Failed to load document
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load document'**
+  String get detailLoadError;
+
+  /// Document details. Preview document
+  ///
+  /// In en, this message translates to:
+  /// **'Preview document'**
+  String get detailPreview;
+
+  /// Document details. Title
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get detailTitle;
+
+  /// Document details. Use as created
+  ///
+  /// In en, this message translates to:
+  /// **'Use as created'**
+  String get detailUseCreated;
+
+  /// Document details. Archive Serial Number
+  ///
+  /// In en, this message translates to:
+  /// **'Archive Serial Number'**
+  String get detailAsn;
+
+  /// Document details. Not set
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get detailNotSet;
+
+  /// Document details. Edit ASN
+  ///
+  /// In en, this message translates to:
+  /// **'Edit ASN'**
+  String get detailEditAsn;
+
+  /// Document details. Archive serial number
+  ///
+  /// In en, this message translates to:
+  /// **'Archive serial number'**
+  String get detailAsnHint;
+
+  /// Document details. Leave empty to clear
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to clear'**
+  String get detailAsnClear;
+
+  /// Document details. Invalid number
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid number'**
+  String get detailInvalidNumber;
+
+  /// Document details. View
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get detailView;
+
+  /// Document details. Preview PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Preview PDF'**
+  String get detailPreviewPdf;
+
+  /// Document details. Chat about document
+  ///
+  /// In en, this message translates to:
+  /// **'Chat about document'**
+  String get detailChat;
+
+  /// Document details. More like this
+  ///
+  /// In en, this message translates to:
+  /// **'More like this'**
+  String get detailSimilar;
+
+  /// Document details. Split document
+  ///
+  /// In en, this message translates to:
+  /// **'Split document'**
+  String get detailSplitDocument;
+
+  /// Document details. Annotate
+  ///
+  /// In en, this message translates to:
+  /// **'Annotate'**
+  String get detailAnnotate;
+
+  /// Document details. Export
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get detailExport;
+
+  /// Document details. Compress & Share
+  ///
+  /// In en, this message translates to:
+  /// **'Compress & Share'**
+  String get detailCompressShare;
+
+  /// Document details. Compress & Save
+  ///
+  /// In en, this message translates to:
+  /// **'Compress & Save'**
+  String get detailCompressSave;
+
+  /// Document details. Manage
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get detailManage;
+
+  /// Document details. Remove Lock
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Lock'**
+  String get detailRemoveLock;
+
+  /// Document details. Lock Document
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Document'**
+  String get detailLock;
+
+  /// Document details. Rotate 90° CW
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate 90° CW'**
+  String get detailRotateRight;
+
+  /// Document details. Rotate 180°
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate 180°'**
+  String get detailRotateHalf;
+
+  /// Document details. Rotate 90° CCW
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate 90° CCW'**
+  String get detailRotateLeft;
+
+  /// Document details. Document locked
+  ///
+  /// In en, this message translates to:
+  /// **'Document locked'**
+  String get detailLocked;
+
+  /// Document details. Unlock document
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock document'**
+  String get detailUnlockReason;
+
+  /// Document details. Document unlocked
+  ///
+  /// In en, this message translates to:
+  /// **'Document unlocked'**
+  String get detailUnlocked;
+
+  /// Document details. Downloading...
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading...'**
+  String get detailDownloading;
+
+  /// Document details. Page ranges
+  ///
+  /// In en, this message translates to:
+  /// **'Page ranges'**
+  String get detailPageRanges;
+
+  /// Document details. e.g. 1-3, 4-6
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1-3, 4-6'**
+  String get detailPageRangesHint;
+
+  /// Document details. Split
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get detailSplit;
+
+  /// Document details. Document split successfully
+  ///
+  /// In en, this message translates to:
+  /// **'Document split successfully'**
+  String get detailSplitDone;
+
+  /// Document details. Select compression quality
+  ///
+  /// In en, this message translates to:
+  /// **'Select compression quality'**
+  String get detailQuality;
+
+  /// Document details. Compressing...
+  ///
+  /// In en, this message translates to:
+  /// **'Compressing...'**
+  String get detailCompressing;
+
+  /// Document details. The document will be moved to the trash. You can restore it later.
+  ///
+  /// In en, this message translates to:
+  /// **'The document will be moved to the trash. You can restore it later.'**
+  String get detailTrashMessage;
+
+  /// Document details. Created
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get detailCreated;
+
+  /// Document details. Edit details
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get detailEditDetails;
+
+  /// Document details. No custom fields configured on this server
+  ///
+  /// In en, this message translates to:
+  /// **'No custom fields configured on this server'**
+  String get detailNoFields;
+
+  /// Document details. No values set — tap + to add
+  ///
+  /// In en, this message translates to:
+  /// **'No values set — tap + to add'**
+  String get detailNoValues;
+
+  /// Document details. All custom fields already assigned
+  ///
+  /// In en, this message translates to:
+  /// **'All custom fields already assigned'**
+  String get detailAllFields;
+
+  /// Document details. Add Custom Field
+  ///
+  /// In en, this message translates to:
+  /// **'Add Custom Field'**
+  String get detailAddField;
+
+  /// Document details. No
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get detailNo;
+
+  /// Document details. Notes
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get detailNotes;
+
+  /// Document details. No notes yet
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get detailNoNotes;
+
+  /// Document details. Add Note
+  ///
+  /// In en, this message translates to:
+  /// **'Add Note'**
+  String get detailAddNote;
+
+  /// Document details. Enter note...
+  ///
+  /// In en, this message translates to:
+  /// **'Enter note...'**
+  String get detailNoteHint;
+
+  /// Document details. Add
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get detailAdd;
+
+  /// Document details. Share link created
+  ///
+  /// In en, this message translates to:
+  /// **'Share link created'**
+  String get detailLinkCreated;
+
+  /// Document details. Share link deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Share link deleted'**
+  String get detailLinkDeleted;
+
+  /// Document details. Could not read share link settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read share link settings.'**
+  String get detailShareSettingsError;
+
+  /// Document details. Share Links
+  ///
+  /// In en, this message translates to:
+  /// **'Share Links'**
+  String get detailLinks;
+
+  /// Document details. Add share link
+  ///
+  /// In en, this message translates to:
+  /// **'Add share link'**
+  String get detailAddLink;
+
+  /// Document details. No share links
+  ///
+  /// In en, this message translates to:
+  /// **'No share links'**
+  String get detailNoLinks;
+
+  /// Document details. Check the public URL in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the public URL in Settings.'**
+  String get detailCheckUrl;
+
+  /// Document details. No expiration
+  ///
+  /// In en, this message translates to:
+  /// **'No expiration'**
+  String get detailNoExpiration;
+
+  /// Document details. Delete link
+  ///
+  /// In en, this message translates to:
+  /// **'Delete link'**
+  String get detailDeleteLink;
+
+  /// Document details. Link copied to clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied to clipboard'**
+  String get detailCopied;
+
+  /// Document details. AI Suggested
+  ///
+  /// In en, this message translates to:
+  /// **'AI Suggested'**
+  String get detailAiSuggested;
+
+  /// Document details. AI Applied at Upload
+  ///
+  /// In en, this message translates to:
+  /// **'AI Applied at Upload'**
+  String get detailAiUpload;
+
+  /// Document details. AI Edits
+  ///
+  /// In en, this message translates to:
+  /// **'AI Edits'**
+  String get detailAiEdits;
+
+  /// Document details. Cleared
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared'**
+  String get detailCleared;
+
+  /// Document details. Remove from history
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from history'**
+  String get detailRemoveHistory;
+
+  /// Document details. Content
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get detailContent;
+
+  /// Document preview. Loading...
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get previewLoading;
+
+  /// Document preview. Preview
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get previewTitle;
+
+  /// Document preview. No preview for this file type
+  ///
+  /// In en, this message translates to:
+  /// **'No preview for this file type'**
+  String get previewUnavailable;
+
+  /// Document preview. This document isn't a PDF. Share it to open it in another app.
+  ///
+  /// In en, this message translates to:
+  /// **'This document isn\'t a PDF. Share it to open it in another app.'**
+  String get previewOtherApp;
+
+  /// Document details. Scanned {date}
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned {date}'**
+  String detailScanned(String date);
+
+  /// Document details. Rotated {degrees}°
+  ///
+  /// In en, this message translates to:
+  /// **'Rotated {degrees}°'**
+  String detailRotated(int degrees);
+
+  /// Document details. Field {id}
+  ///
+  /// In en, this message translates to:
+  /// **'Field {id}'**
+  String detailField(int id);
+
+  /// Document details. Expires: {date}
+  ///
+  /// In en, this message translates to:
+  /// **'Expires: {date}'**
+  String detailExpires(String date);
+
+  /// Document details. Edit {name}
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String detailEditField(String name);
+
+  /// Document preview. Page {page} of {total}
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String previewPages(int page, int total);
+
+  /// Document preview. No preview for .{extension} files
+  ///
+  /// In en, this message translates to:
+  /// **'No preview for .{extension} files'**
+  String previewFileType(String extension);
+
+  /// Document details. Failed to update title: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update title: {error}'**
+  String detailTitleError(String error);
+
+  /// Document details. Failed to update date: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update date: {error}'**
+  String detailDateError(String error);
+
+  /// Document details. Failed to update ASN: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update ASN: {error}'**
+  String detailAsnError(String error);
+
+  /// Document details. Failed to update details: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update details: {error}'**
+  String detailMetadataError(String error);
+
+  /// Document details. Download failed: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed: {error}'**
+  String detailDownloadError(String error);
+
+  /// Document details. Failed to split: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to split: {error}'**
+  String detailSplitError(String error);
+
+  /// Document details. Failed to load document: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load document: {error}'**
+  String detailOpenError(String error);
+
+  /// Document details. Compress failed: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Compress failed: {error}'**
+  String detailCompressError(String error);
+
+  /// Document details. Failed to update field: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update field: {error}'**
+  String detailUpdateFieldError(String error);
+
+  /// Document details. Failed to add field: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add field: {error}'**
+  String detailAddFieldError(String error);
+
+  /// Document details. Failed to load notes: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load notes: {error}'**
+  String detailNotesError(String error);
+
+  /// Document details. Failed to delete note: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete note: {error}'**
+  String detailDeleteNoteError(String error);
+
+  /// Document details. Failed to add note: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add note: {error}'**
+  String detailAddNoteError(String error);
+
+  /// Document details. Failed to create link: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create link: {error}'**
+  String detailCreateLinkError(String error);
+
+  /// Document details. Failed to delete link: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete link: {error}'**
+  String detailDeleteLinkError(String error);
+
+  /// Document details. Low (smallest file)
+  ///
+  /// In en, this message translates to:
+  /// **'Low (smallest file)'**
+  String get detailQualityLow;
+
+  /// Document details. Medium
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get detailQualityMedium;
+
+  /// Document details. High (best quality)
+  ///
+  /// In en, this message translates to:
+  /// **'High (best quality)'**
+  String get detailQualityHigh;
+
+  /// Document AI suggestions. Suggest with AI
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest with AI'**
+  String get aiSuggest;
+
+  /// Document AI suggestions. Sends this document's text to your server's AI provider
+  ///
+  /// In en, this message translates to:
+  /// **'Sends this document\'s text to your server\'s AI provider'**
+  String get aiSuggestDisclosure;
+
+  /// Document AI suggestions. AI is turned off on your Paperless server.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is turned off on your Paperless server.'**
+  String get aiErrorAiDisabled;
+
+  /// Document AI suggestions. Your Paperless server's AI settings are invalid. Ask your server admin to check them.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Paperless server\'s AI settings are invalid. Ask your server admin to check them.'**
+  String get aiErrorAiMisconfigured;
+
+  /// Document AI suggestions. You can't edit this document, so AI can't suggest changes to it.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t edit this document, so AI can\'t suggest changes to it.'**
+  String get aiErrorCannotEdit;
+
+  /// Document AI suggestions. This document no longer exists on the server.
+  ///
+  /// In en, this message translates to:
+  /// **'This document no longer exists on the server.'**
+  String get aiErrorDocumentGone;
+
+  /// Document AI suggestions. The server hit an error. Its AI service may be unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The server hit an error. Its AI service may be unreachable.'**
+  String get aiErrorServerError;
+
+  /// Document AI suggestions. The AI service rejected the request. Your server admin can find details in the Paperless logs.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI service rejected the request. Your server admin can find details in the Paperless logs.'**
+  String get aiErrorAiRejected;
+
+  /// Document AI suggestions. The AI service timed out. Try again later.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI service timed out. Try again later.'**
+  String get aiErrorAiTimedOut;
+
+  /// Document AI suggestions. Your server's proxy stopped waiting for the AI. Try again in a minute: the server may still finish and keep the answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your server\'s proxy stopped waiting for the AI. Try again in a minute: the server may still finish and keep the answer.'**
+  String get aiErrorProxyTimeout;
+
+  /// Document AI suggestions. The AI took too long to answer. Try again later.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI took too long to answer. Try again later.'**
+  String get aiErrorTooSlow;
+
+  /// Document AI suggestions. Couldn't load your tags, correspondents or document types. Check your connection and try again.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your tags, correspondents or document types. Check your connection and try again.'**
+  String get aiErrorLibraryUnavailable;
+
+  /// Document AI suggestions. Couldn't load your tags, correspondents or document types: your account isn't allowed to view them.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your tags, correspondents or document types: your account isn\'t allowed to view them.'**
+  String get aiErrorLibraryForbidden;
+
+  /// Document AI suggestions. Could not get AI suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get AI suggestions.'**
+  String get aiErrorFailed;
+
+  /// Document AI suggestions. No changes suggested
+  ///
+  /// In en, this message translates to:
+  /// **'No changes suggested'**
+  String get aiNoChanges;
+
+  /// Document AI suggestions. Asking AI for suggestions… This can take a minute or two.
+  ///
+  /// Cancel stops waiting; the server may still finish the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking AI for suggestions… This can take a minute or two.\n\nCancel stops waiting; the server may still finish the request.'**
+  String get aiProgress;
+
+  /// Document AI suggestions. Use this title
+  ///
+  /// In en, this message translates to:
+  /// **'Use this title'**
+  String get aiUseTitle;
+
+  /// Document AI suggestions. AI suggestions
+  ///
+  /// In en, this message translates to:
+  /// **'AI suggestions'**
+  String get aiSuggestions;
+
+  /// Document AI suggestions. Not in your library
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your library'**
+  String get aiNewNames;
+
+  /// Document AI suggestions. Create them in Paperless first to use them.
+  ///
+  /// In en, this message translates to:
+  /// **'Create them in Paperless first to use them.'**
+  String get aiCreateFirst;
+
+  /// Document AI suggestions. Not loaded in the app yet — try again later
+  ///
+  /// In en, this message translates to:
+  /// **'Not loaded in the app yet — try again later'**
+  String get aiNotLoaded;
+
+  /// Document AI suggestions. Document types
+  ///
+  /// In en, this message translates to:
+  /// **'Document types'**
+  String get aiDocumentTypes;
+
+  /// Document AI suggestions. Storage paths
+  ///
+  /// In en, this message translates to:
+  /// **'Storage paths'**
+  String get aiStoragePaths;
+
+  /// Document AI suggestions. Info only: the document date isn't changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Info only: the document date isn\'t changed.'**
+  String get aiDateInfo;
+
+  /// Document AI suggestions. Dates in the document: {value}
+  ///
+  /// In en, this message translates to:
+  /// **'Dates in the document: {value}'**
+  String aiDates(String value);
+
+  /// Document AI suggestions. AI suggests correspondent: {value}
+  ///
+  /// In en, this message translates to:
+  /// **'AI suggests correspondent: {value}'**
+  String aiCorrespondent(String value);
+
+  /// Document AI suggestions. AI suggests document type: {value}
+  ///
+  /// In en, this message translates to:
+  /// **'AI suggests document type: {value}'**
+  String aiDocumentType(String value);
+
+  /// Document AI suggestions. AI suggests storage path: {value}
+  ///
+  /// In en, this message translates to:
+  /// **'AI suggests storage path: {value}'**
+  String aiStoragePath(String value);
+
+  /// Document AI suggestions. {kind}: {names}
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: {names}'**
+  String aiItems(String kind, String names);
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_error_mapper.dart';
 import '../../../core/design_tokens.dart';
 import '../../../core/models/document.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/metadata_sheet.dart';
 import 'ai_suggestions_error.dart';
 import 'ai_suggestions_header.dart';
@@ -15,46 +16,38 @@ import 'ai_suggestions_prefill.dart';
 /// Receives the sheet's result, the document the sheet was opened with (the
 /// PATCH must diff against it), the AI title when "Use this title" was
 /// ticked (null otherwise), and the suggestions the sheet was opened with.
-typedef AiSuggestionsSave = void Function(Document base,
-    MetadataSheetResult result, String? title, AiSuggestionsPrefill prefill);
+typedef AiSuggestionsSave =
+    void Function(
+      Document base,
+      MetadataSheetResult result,
+      String? title,
+      AiSuggestionsPrefill prefill,
+    );
 
-/// The text for each [AiSuggestionsErrorKind]; every error sentence of this
-/// feature is here. [cause] only feeds [AiSuggestionsErrorKind.other].
-String aiSuggestionsErrorText(AiSuggestionsErrorKind kind, Object? cause) =>
-    switch (kind) {
-      AiSuggestionsErrorKind.aiDisabled =>
-        'AI is turned off on your Paperless server.',
-      AiSuggestionsErrorKind.aiMisconfigured =>
-        "Your Paperless server's AI settings are invalid. "
-            'Ask your server admin to check them.',
-      AiSuggestionsErrorKind.cannotEdit =>
-        "You can't edit this document, so AI can't suggest changes to it.",
-      AiSuggestionsErrorKind.documentGone =>
-        'This document no longer exists on the server.',
-      AiSuggestionsErrorKind.serverError =>
-        'The server hit an error. Its AI service may be unreachable.',
-      AiSuggestionsErrorKind.aiRejected =>
-        'The AI service rejected the request. Your server admin can find '
-            'details in the Paperless logs.',
-      AiSuggestionsErrorKind.aiTimedOut =>
-        'The AI service timed out. Try again later.',
-      AiSuggestionsErrorKind.proxyTimeout =>
-        "Your server's proxy stopped waiting for the AI. Try again in a "
-            'minute: the server may still finish and keep the answer.',
-      AiSuggestionsErrorKind.tooSlow =>
-        'The AI took too long to answer. Try again later.',
-      AiSuggestionsErrorKind.libraryUnavailable =>
-        "Couldn't load your tags, correspondents or document types. "
-            'Check your connection and try again.',
-      AiSuggestionsErrorKind.libraryForbidden =>
-        "Couldn't load your tags, correspondents or document types: your "
-            "account isn't allowed to view them.",
-      AiSuggestionsErrorKind.failed => _couldNotGetSuggestions,
-      AiSuggestionsErrorKind.other =>
-        friendlyApiMessage(cause, fallback: _couldNotGetSuggestions),
-    };
-
-const _couldNotGetSuggestions = 'Could not get AI suggestions.';
+/// [cause] only feeds [AiSuggestionsErrorKind.other].
+String aiSuggestionsErrorText(
+  AppLocalizations strings,
+  AiSuggestionsErrorKind kind,
+  Object? cause,
+) => switch (kind) {
+  AiSuggestionsErrorKind.aiDisabled => strings.aiErrorAiDisabled,
+  AiSuggestionsErrorKind.aiMisconfigured => strings.aiErrorAiMisconfigured,
+  AiSuggestionsErrorKind.cannotEdit => strings.aiErrorCannotEdit,
+  AiSuggestionsErrorKind.documentGone => strings.aiErrorDocumentGone,
+  AiSuggestionsErrorKind.serverError => strings.aiErrorServerError,
+  AiSuggestionsErrorKind.aiRejected => strings.aiErrorAiRejected,
+  AiSuggestionsErrorKind.aiTimedOut => strings.aiErrorAiTimedOut,
+  AiSuggestionsErrorKind.proxyTimeout => strings.aiErrorProxyTimeout,
+  AiSuggestionsErrorKind.tooSlow => strings.aiErrorTooSlow,
+  AiSuggestionsErrorKind.libraryUnavailable =>
+    strings.aiErrorLibraryUnavailable,
+  AiSuggestionsErrorKind.libraryForbidden => strings.aiErrorLibraryForbidden,
+  AiSuggestionsErrorKind.failed => strings.aiErrorFailed,
+  AiSuggestionsErrorKind.other => friendlyApiMessage(
+    cause,
+    fallback: strings.aiErrorFailed,
+  ),
+};
 
 /// "Suggest with AI": asks the server once (cancellable progress dialog), then
 /// opens the metadata sheet pre-filled with the usable suggestions, or tells
@@ -79,7 +72,10 @@ Future<void> showAiSuggestions(
       _showNoChanges(context, base, prefill, onSave);
     case AiSuggestionsFailure(:final kind, :final cause):
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(aiSuggestionsErrorText(kind, cause))));
+        SnackBar(
+          content: Text(aiSuggestionsErrorText(context.l10n, kind, cause)),
+        ),
+      );
     case AiSuggestionsIdle() || AiSuggestionsLoading() || null:
       break; // Cancelled (button or back): nothing to say.
   }
@@ -91,25 +87,27 @@ void _showNoChanges(
   AiSuggestionsPrefill prefill,
   AiSuggestionsSave onSave,
 ) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: const Text('No changes suggested'),
-    // With an action, a SnackBar persists by default until tapped, and every
-    // later snackbar in the app would queue behind it.
-    persist: false,
-    duration: const Duration(seconds: 8),
-    action: prefill.hasInfo
-        ? SnackBarAction(
-            label: 'Details',
-            onPressed: () {
-              // The snackbar follows the user to other pages; open the sheet
-              // only over this document's screen.
-              if (!context.mounted) return;
-              if (ModalRoute.of(context)?.isCurrent != true) return;
-              unawaited(_openSheet(context, base, prefill, onSave));
-            },
-          )
-        : null,
-  ));
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(context.l10n.aiNoChanges),
+      // With an action, a SnackBar persists by default until tapped, and every
+      // later snackbar in the app would queue behind it.
+      persist: false,
+      duration: const Duration(seconds: 8),
+      action: prefill.hasInfo
+          ? SnackBarAction(
+              label: context.l10n.commonDetails,
+              onPressed: () {
+                // The snackbar follows the user to other pages; open the sheet
+                // only over this document's screen.
+                if (!context.mounted) return;
+                if (ModalRoute.of(context)?.isCurrent != true) return;
+                unawaited(_openSheet(context, base, prefill, onSave));
+              },
+            )
+          : null,
+    ),
+  );
 }
 
 /// Dismissing the sheet (swipe, back) drops the result. That's fine: the
@@ -141,8 +139,12 @@ Future<void> _openSheet(
         prefill: prefill,
         onUseTitleChanged: (value) => useTitle = value,
       ),
-      onSave: (result) =>
-          onSave(base, result, useTitle ? prefill.suggestedTitle : null, prefill),
+      onSave: (result) => onSave(
+        base,
+        result,
+        useTitle ? prefill.suggestedTitle : null,
+        prefill,
+      ),
     ),
   );
 }
@@ -201,15 +203,12 @@ class _AiSuggestionsProgressDialogState
         if (didPop) ref.read(_provider.notifier).cancel();
       },
       child: AlertDialog(
-        content: const Row(
+        scrollable: true,
+        content: Row(
           children: [
-            CircularProgressIndicator(),
-            SizedBox(width: Spacing.lg),
-            Expanded(
-              child: Text('Asking AI for suggestions… This can take a minute '
-                  'or two.\n\nCancel stops waiting; the server may still '
-                  'finish the request.'),
-            ),
+            const CircularProgressIndicator(),
+            const SizedBox(width: Spacing.lg),
+            Expanded(child: Text(context.l10n.aiProgress)),
           ],
         ),
         actions: [
@@ -218,7 +217,7 @@ class _AiSuggestionsProgressDialogState
               ref.read(_provider.notifier).cancel();
               _close();
             },
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
         ],
       ),
