@@ -2412,5 +2412,285 @@
         "type": "String"
       }
     }
+  },
+  "queueDeleteAll": "Delete all failed",
+  "@queueDeleteAll": {
+    "description": "Toolbar action affecting failed uploads across all profiles."
+  },
+  "queueReadError": "Could not read the queue",
+  "@queueReadError": {
+    "description": "Error loading the local upload queue."
+  },
+  "queueReopen": "Reopen this screen to try again.",
+  "@queueReopen": {
+    "description": "How to retry reading the queue."
+  },
+  "queueEmpty": "Nothing waiting",
+  "@queueEmpty": {
+    "description": "Empty upload queue heading."
+  },
+  "queueEmptyHint": "Documents you share or scan while offline will appear here until they reach your server.",
+  "@queueEmptyHint": {
+    "description": "Empty queue guidance."
+  },
+  "queueOtherWarning": "{count, plural, one{{count} of them was queued for a different server} other{{count} of them were queued for a different server}} ({servers}).",
+  "@queueOtherWarning": {
+    "description": "Cross-profile deletion warning with the affected server addresses.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "servers": {
+        "type": "String"
+      }
+    }
+  },
+  "queueLegacyWarning": "{count, plural, one{{count} was queued before server profiles existed, so there is no record of where it belongs.} other{{count} were queued before server profiles existed, so there is no record of where they belong.}}",
+  "@queueLegacyWarning": {
+    "description": "Warn that failed rows created before server profiles have an unknown destination.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueDeleteFailed": "Delete {count, plural, one{{count} failed upload} other{{count} failed uploads}}?",
+  "@queueDeleteFailed": {
+    "description": "Bulk deletion dialog heading.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueBulkConsequence": "Their files are deleted from this device. If a document was only ever shared into Paperless Go, this is the last copy of it.",
+  "@queueBulkConsequence": {
+    "description": "Explain potential loss of the last copy before bulk deletion."
+  },
+  "queueDeleted": "Deleted {count, plural, one{{count} failed upload} other{{count} failed uploads}}.",
+  "@queueDeleted": {
+    "description": "Actual failed uploads removed after confirmation.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueStatusDate": "{status} · queued {date}",
+  "@queueStatusDate": {
+    "description": "Current upload status and the localized date it entered the queue.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "queueDestination": "Queued for",
+  "@queueDestination": {
+    "description": "Original server for an upload belonging to another profile."
+  },
+  "queueUnknownServer": "an unknown server",
+  "@queueUnknownServer": {
+    "description": "Fallback for a missing destination."
+  },
+  "queueNote": "Note",
+  "@queueNote": {
+    "description": "Explanation on a legacy upload."
+  },
+  "queueLegacyNote": "This upload predates server profiles, so Paperless Go will not guess which server it belongs to. Delete it and share the document again.",
+  "@queueLegacyNote": {
+    "description": "Recovery instructions for an upload without a known destination."
+  },
+  "queueAttempts": "Attempts",
+  "@queueAttempts": {
+    "description": "Number of attempts for one upload."
+  },
+  "queueRetryStarted": "Retrying…",
+  "@queueRetryStarted": {
+    "description": "Confirmation after asking to retry."
+  },
+  "queueDeleteOne": "Delete this upload?",
+  "@queueDeleteOne": {
+    "description": "Single upload deletion dialog title."
+  },
+  "queueSingleConsequence": "The file is deleted from this device. If this document was only ever shared into Paperless Go, this is the last copy of it.",
+  "@queueSingleConsequence": {
+    "description": "Warn that deleting this upload may remove the last copy."
+  },
+  "queueWaiting": "Waiting",
+  "@queueWaiting": {
+    "description": "Upload waiting for its first attempt."
+  },
+  "queueRetrying": "Retrying",
+  "@queueRetrying": {
+    "description": "Upload with retries remaining."
+  },
+  "queueFailed": "Failed",
+  "@queueFailed": {
+    "description": "Upload with no automatic retries remaining."
+  },
+  "queueOtherServer": "Queued for another server",
+  "@queueOtherServer": {
+    "description": "Upload waiting for a different server profile."
+  },
+  "queueNeedsAttention": "Needs attention",
+  "@queueNeedsAttention": {
+    "description": "Legacy upload without a server profile."
+  },
+  "queueUnreadable": "{count, plural, one{{count} queued item is damaged and cannot be read. Its file is still on this device. Clearing the app's storage is the only way to reclaim it.} other{{count} queued items are damaged and cannot be read. Their files are still on this device. Clearing the app's storage is the only way to reclaim them.}}",
+  "@queueUnreadable": {
+    "description": "Explain why storage is still used by unreadable queue rows.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueRetention": "Paperless Go keeps the file for an upload it has given up on, rather than deleting it — it may be the only copy of that document. Delete them here once you no longer need them.",
+  "@queueRetention": {
+    "description": "Explain why abandoned uploads are retained on the device."
+  },
+  "queueErrorReleased": "Stopped trying after waiting too long to reach it, and the file was deleted from this device to free up storage.",
+  "@queueErrorReleased": {
+    "description": "Historical retention event where the file was removed."
+  },
+  "queueErrorAbandoned": "Stopped trying after waiting too long to reach it.",
+  "@queueErrorAbandoned": {
+    "description": "Retention timeout without a file deletion."
+  },
+  "queueErrorMissing": "The file is no longer on this device.",
+  "@queueErrorMissing": {
+    "description": "Missing queued file."
+  },
+  "queueErrorTags": "The saved tags for this document could not be read.",
+  "@queueErrorTags": {
+    "description": "Unreadable tags."
+  },
+  "queueErrorUnreachable": "Could not reach the server.",
+  "@queueErrorUnreachable": {
+    "description": "Network failure reaching the server."
+  },
+  "queueErrorLookup": "Could not find that server address.",
+  "@queueErrorLookup": {
+    "description": "Host lookup failed."
+  },
+  "queueErrorTimeout": "The server took too long to respond.",
+  "@queueErrorTimeout": {
+    "description": "Connection or response timeout."
+  },
+  "queueErrorSend": "The upload timed out.",
+  "@queueErrorSend": {
+    "description": "Upload send timeout."
+  },
+  "queueErrorSignedOut": "You were not signed in.",
+  "@queueErrorSignedOut": {
+    "description": "Missing session during upload."
+  },
+  "queueErrorUnauthorized": "Your server rejected the sign-in for this upload.",
+  "@queueErrorUnauthorized": {
+    "description": "Upload returned HTTP 401."
+  },
+  "queueErrorForbidden": "Your account is not allowed to upload this document.",
+  "@queueErrorForbidden": {
+    "description": "Upload returned HTTP 403."
+  },
+  "queueErrorTooLarge": "The server rejected this document as too large.",
+  "@queueErrorTooLarge": {
+    "description": "Upload returned HTTP 413."
+  },
+  "queueErrorServer": "The server had a problem accepting this document.",
+  "@queueErrorServer": {
+    "description": "Upload returned HTTP 500."
+  },
+  "queueErrorGeneric": "The upload did not complete.",
+  "@queueErrorGeneric": {
+    "description": "Fallback summary without raw diagnostic details."
+  },
+  "annotateSaving": "Saving annotated PDF...",
+  "@annotateSaving": {
+    "description": "PDF export progress message."
+  },
+  "annotateShareFailed": "Share failed: {error}",
+  "@annotateShareFailed": {
+    "description": "Could not share the annotated PDF.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "annotateSaveFailed": "Save failed: {error}",
+  "@annotateSaveFailed": {
+    "description": "Could not save the annotated PDF.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "annotateUndo": "Undo",
+  "@annotateUndo": {
+    "description": "Undo the last annotation."
+  },
+  "annotateRedo": "Redo",
+  "@annotateRedo": {
+    "description": "Redo the last undone annotation."
+  },
+  "annotateLoadFailed": "Failed to load PDF",
+  "@annotateLoadFailed": {
+    "description": "PDF rendering failed."
+  },
+  "annotateNoPages": "No pages found",
+  "@annotateNoPages": {
+    "description": "No pages to annotate."
+  },
+  "annotatePage": "Page {page} of {total}",
+  "@annotatePage": {
+    "description": "Current page number and total PDF pages.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "annotatePen": "Pen",
+  "@annotatePen": {
+    "description": "Freehand drawing tool."
+  },
+  "annotateHighlight": "Highlight",
+  "@annotateHighlight": {
+    "description": "Highlight tool."
+  },
+  "annotateRedact": "Redact",
+  "@annotateRedact": {
+    "description": "Cover part of the page with a black mark."
+  },
+  "annotateEraser": "Eraser",
+  "@annotateEraser": {
+    "description": "Remove a drawn annotation."
+  },
+  "annotateColor": "Color {index}",
+  "@annotateColor": {
+    "description": "Accessible color swatch number starting at one.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "annotateWidth": "Stroke width {width}",
+  "@annotateWidth": {
+    "description": "Accessible stroke width choice.",
+    "placeholders": {
+      "width": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -1860,4 +1860,234 @@ class AppLocalizationsEn extends AppLocalizations {
   String workflowUpdateError(String error) {
     return 'Failed to update workflow: $error';
   }
+
+  @override
+  String get queueDeleteAll => 'Delete all failed';
+
+  @override
+  String get queueReadError => 'Could not read the queue';
+
+  @override
+  String get queueReopen => 'Reopen this screen to try again.';
+
+  @override
+  String get queueEmpty => 'Nothing waiting';
+
+  @override
+  String get queueEmptyHint =>
+      'Documents you share or scan while offline will appear here until they reach your server.';
+
+  @override
+  String queueOtherWarning(int count, String servers) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of them were queued for a different server',
+      one: '$count of them was queued for a different server',
+    );
+    return '$_temp0 ($servers).';
+  }
+
+  @override
+  String queueLegacyWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count were queued before server profiles existed, so there is no record of where they belong.',
+      one:
+          '$count was queued before server profiles existed, so there is no record of where it belongs.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String queueDeleteFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count failed uploads',
+      one: '$count failed upload',
+    );
+    return 'Delete $_temp0?';
+  }
+
+  @override
+  String get queueBulkConsequence =>
+      'Their files are deleted from this device. If a document was only ever shared into Paperless Go, this is the last copy of it.';
+
+  @override
+  String queueDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count failed uploads',
+      one: '$count failed upload',
+    );
+    return 'Deleted $_temp0.';
+  }
+
+  @override
+  String queueStatusDate(String status, String date) {
+    return '$status · queued $date';
+  }
+
+  @override
+  String get queueDestination => 'Queued for';
+
+  @override
+  String get queueUnknownServer => 'an unknown server';
+
+  @override
+  String get queueNote => 'Note';
+
+  @override
+  String get queueLegacyNote =>
+      'This upload predates server profiles, so Paperless Go will not guess which server it belongs to. Delete it and share the document again.';
+
+  @override
+  String get queueAttempts => 'Attempts';
+
+  @override
+  String get queueRetryStarted => 'Retrying…';
+
+  @override
+  String get queueDeleteOne => 'Delete this upload?';
+
+  @override
+  String get queueSingleConsequence =>
+      'The file is deleted from this device. If this document was only ever shared into Paperless Go, this is the last copy of it.';
+
+  @override
+  String get queueWaiting => 'Waiting';
+
+  @override
+  String get queueRetrying => 'Retrying';
+
+  @override
+  String get queueFailed => 'Failed';
+
+  @override
+  String get queueOtherServer => 'Queued for another server';
+
+  @override
+  String get queueNeedsAttention => 'Needs attention';
+
+  @override
+  String queueUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count queued items are damaged and cannot be read. Their files are still on this device. Clearing the app\'s storage is the only way to reclaim them.',
+      one:
+          '$count queued item is damaged and cannot be read. Its file is still on this device. Clearing the app\'s storage is the only way to reclaim it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueRetention =>
+      'Paperless Go keeps the file for an upload it has given up on, rather than deleting it — it may be the only copy of that document. Delete them here once you no longer need them.';
+
+  @override
+  String get queueErrorReleased =>
+      'Stopped trying after waiting too long to reach it, and the file was deleted from this device to free up storage.';
+
+  @override
+  String get queueErrorAbandoned =>
+      'Stopped trying after waiting too long to reach it.';
+
+  @override
+  String get queueErrorMissing => 'The file is no longer on this device.';
+
+  @override
+  String get queueErrorTags =>
+      'The saved tags for this document could not be read.';
+
+  @override
+  String get queueErrorUnreachable => 'Could not reach the server.';
+
+  @override
+  String get queueErrorLookup => 'Could not find that server address.';
+
+  @override
+  String get queueErrorTimeout => 'The server took too long to respond.';
+
+  @override
+  String get queueErrorSend => 'The upload timed out.';
+
+  @override
+  String get queueErrorSignedOut => 'You were not signed in.';
+
+  @override
+  String get queueErrorUnauthorized =>
+      'Your server rejected the sign-in for this upload.';
+
+  @override
+  String get queueErrorForbidden =>
+      'Your account is not allowed to upload this document.';
+
+  @override
+  String get queueErrorTooLarge =>
+      'The server rejected this document as too large.';
+
+  @override
+  String get queueErrorServer =>
+      'The server had a problem accepting this document.';
+
+  @override
+  String get queueErrorGeneric => 'The upload did not complete.';
+
+  @override
+  String get annotateSaving => 'Saving annotated PDF...';
+
+  @override
+  String annotateShareFailed(String error) {
+    return 'Share failed: $error';
+  }
+
+  @override
+  String annotateSaveFailed(String error) {
+    return 'Save failed: $error';
+  }
+
+  @override
+  String get annotateUndo => 'Undo';
+
+  @override
+  String get annotateRedo => 'Redo';
+
+  @override
+  String get annotateLoadFailed => 'Failed to load PDF';
+
+  @override
+  String get annotateNoPages => 'No pages found';
+
+  @override
+  String annotatePage(int page, int total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String get annotatePen => 'Pen';
+
+  @override
+  String get annotateHighlight => 'Highlight';
+
+  @override
+  String get annotateRedact => 'Redact';
+
+  @override
+  String get annotateEraser => 'Eraser';
+
+  @override
+  String annotateColor(int index) {
+    return 'Color $index';
+  }
+
+  @override
+  String annotateWidth(int width) {
+    return 'Stroke width $width';
+  }
 }

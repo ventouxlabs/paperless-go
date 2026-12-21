@@ -1888,4 +1888,234 @@ class AppLocalizationsFr extends AppLocalizations {
   String workflowUpdateError(String error) {
     return 'Échec de la mise à jour du workflow : $error';
   }
+
+  @override
+  String get queueDeleteAll => 'Supprimer tous les envois en échec';
+
+  @override
+  String get queueReadError => 'Impossible de lire la file d’envoi';
+
+  @override
+  String get queueReopen => 'Rouvrez cet écran pour réessayer.';
+
+  @override
+  String get queueEmpty => 'Aucun envoi en attente';
+
+  @override
+  String get queueEmptyHint =>
+      'Les documents partagés ou numérisés hors connexion restent ici jusqu’à leur réception par votre serveur.';
+
+  @override
+  String queueOtherWarning(int count, String servers) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count envois concernent un ou plusieurs autres serveurs',
+      one: '$count envoi est destiné à un autre serveur',
+    );
+    return '$_temp0 ($servers).';
+  }
+
+  @override
+  String queueLegacyWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count envois datent d’avant la création des profils de serveur. Leur destination est inconnue.',
+      one:
+          '$count envoi date d’avant la création des profils de serveur. Sa destination est inconnue.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String queueDeleteFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Supprimer $count envois en échec ?',
+      one: 'Supprimer $count envoi en échec ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueBulkConsequence =>
+      'Les fichiers seront supprimés de cet appareil. Si un document a uniquement été partagé avec Paperless Go, vous en supprimerez la dernière copie.';
+
+  @override
+  String queueDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count envois en échec supprimés.',
+      one: '$count envoi en échec supprimé.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String queueStatusDate(String status, String date) {
+    return '$status · mis en file le $date';
+  }
+
+  @override
+  String get queueDestination => 'Destination';
+
+  @override
+  String get queueUnknownServer => 'serveur inconnu';
+
+  @override
+  String get queueNote => 'Note';
+
+  @override
+  String get queueLegacyNote =>
+      'Cet envoi est antérieur aux profils de serveur. Paperless Go ne peut pas déterminer sa destination. Supprimez cet envoi et partagez de nouveau le document.';
+
+  @override
+  String get queueAttempts => 'Tentatives';
+
+  @override
+  String get queueRetryStarted => 'Nouvelle tentative…';
+
+  @override
+  String get queueDeleteOne => 'Supprimer cet envoi ?';
+
+  @override
+  String get queueSingleConsequence =>
+      'Le fichier sera supprimé de cet appareil. Si ce document a uniquement été partagé avec Paperless Go, vous en supprimerez la dernière copie.';
+
+  @override
+  String get queueWaiting => 'En attente';
+
+  @override
+  String get queueRetrying => 'Nouvelle tentative';
+
+  @override
+  String get queueFailed => 'Échec';
+
+  @override
+  String get queueOtherServer => 'En attente pour un autre serveur';
+
+  @override
+  String get queueNeedsAttention => 'À vérifier';
+
+  @override
+  String queueUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count éléments de la file sont endommagés et illisibles. Les fichiers restent sur cet appareil.',
+      one:
+          '$count élément de la file est endommagé et illisible. Le fichier reste sur cet appareil.',
+    );
+    return '$_temp0 Seul l’effacement des données de l’application permet de récupérer cet espace.';
+  }
+
+  @override
+  String get queueRetention =>
+      'Lorsque les tentatives d’envoi cessent, Paperless Go conserve les fichiers, car il peut s’agir de la seule copie des documents. Supprimez-les ici lorsque vous n’en avez plus besoin.';
+
+  @override
+  String get queueErrorReleased =>
+      'Le délai de connexion au serveur a expiré. Les tentatives ont cessé et le fichier a été supprimé de cet appareil pour libérer de l’espace.';
+
+  @override
+  String get queueErrorAbandoned =>
+      'Les tentatives ont cessé après une attente trop longue pour joindre le serveur.';
+
+  @override
+  String get queueErrorMissing => 'Le fichier n’est plus sur cet appareil.';
+
+  @override
+  String get queueErrorTags =>
+      'Impossible de lire les étiquettes enregistrées pour ce document.';
+
+  @override
+  String get queueErrorUnreachable => 'Impossible de joindre le serveur.';
+
+  @override
+  String get queueErrorLookup => 'Impossible de trouver l’adresse du serveur.';
+
+  @override
+  String get queueErrorTimeout => 'Le serveur a mis trop de temps à répondre.';
+
+  @override
+  String get queueErrorSend => 'Le délai d’envoi a expiré.';
+
+  @override
+  String get queueErrorSignedOut => 'Vous n’étiez pas connecté.';
+
+  @override
+  String get queueErrorUnauthorized =>
+      'Le serveur a refusé l’authentification pour cet envoi.';
+
+  @override
+  String get queueErrorForbidden =>
+      'Votre compte ne permet pas d’envoyer ce document.';
+
+  @override
+  String get queueErrorTooLarge =>
+      'Le serveur a refusé ce document, car il est trop volumineux.';
+
+  @override
+  String get queueErrorServer =>
+      'Le serveur a rencontré un problème lors de la réception de ce document.';
+
+  @override
+  String get queueErrorGeneric => 'L’envoi n’a pas abouti.';
+
+  @override
+  String get annotateSaving => 'Enregistrement du PDF annoté…';
+
+  @override
+  String annotateShareFailed(String error) {
+    return 'Échec du partage : $error';
+  }
+
+  @override
+  String annotateSaveFailed(String error) {
+    return 'Échec de l’enregistrement : $error';
+  }
+
+  @override
+  String get annotateUndo => 'Annuler';
+
+  @override
+  String get annotateRedo => 'Rétablir';
+
+  @override
+  String get annotateLoadFailed => 'Impossible de charger le PDF';
+
+  @override
+  String get annotateNoPages => 'Aucune page trouvée';
+
+  @override
+  String annotatePage(int page, int total) {
+    return 'Page $page sur $total';
+  }
+
+  @override
+  String get annotatePen => 'Stylo';
+
+  @override
+  String get annotateHighlight => 'Surligner';
+
+  @override
+  String get annotateRedact => 'Masquer';
+
+  @override
+  String get annotateEraser => 'Gomme';
+
+  @override
+  String annotateColor(int index) {
+    return 'Couleur $index';
+  }
+
+  @override
+  String annotateWidth(int width) {
+    return 'Épaisseur du trait : $width';
+  }
 }

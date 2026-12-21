@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/services/pdf_renderer_channel.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../core/services/export_destination_service.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/save_to_folder_action.dart';
 import 'annotation_export.dart';
 import 'annotation_model.dart';
@@ -163,7 +164,7 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
   Future<void> _saveAndShare() async {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Saving annotated PDF...')),
+      SnackBar(content: Text(context.l10n.annotateSaving)),
     );
     try {
       final path = await _renderAnnotatedPdf();
@@ -171,7 +172,9 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
     } on Exception catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Share failed: ${friendlyApiMessage(e)}')),
+          SnackBar(content: Text(context.l10n.annotateShareFailed(
+            friendlyApiMessage(e, fallback: context.l10n.commonUnexpectedError),
+          ))),
         );
       }
     }
@@ -186,7 +189,7 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
         produceFiles: () async {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Saving annotated PDF...')),
+              SnackBar(content: Text(context.l10n.annotateSaving)),
             );
           }
           final path = await _renderAnnotatedPdf();
@@ -207,7 +210,9 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Save failed: ${friendlyApiMessage(e)}')),
+          SnackBar(content: Text(context.l10n.annotateSaveFailed(
+            friendlyApiMessage(e, fallback: context.l10n.commonUnexpectedError),
+          ))),
         );
       }
     }
@@ -229,22 +234,22 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.undo),
-            tooltip: 'Undo',
+            tooltip: context.l10n.annotateUndo,
             onPressed: _annotationState.canUndo ? _undo : null,
           ),
           IconButton(
             icon: const Icon(Icons.redo),
-            tooltip: 'Redo',
+            tooltip: context.l10n.annotateRedo,
             onPressed: _annotationState.canRedo ? _redo : null,
           ),
           IconButton(
             icon: const Icon(Icons.share),
-            tooltip: 'Share',
+            tooltip: context.l10n.commonShare,
             onPressed: _saveAndShare,
           ),
           IconButton(
             icon: const Icon(Icons.folder_outlined),
-            tooltip: 'Save to folder',
+            tooltip: context.l10n.commonSaveToFolder,
             onPressed: _saveToFolder,
           ),
         ],
@@ -260,7 +265,7 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
                           size: 48, color: Colors.white54),
                       const SizedBox(height: 16),
                       Text(
-                        'Failed to load PDF',
+                        context.l10n.annotateLoadFailed,
                         style: const TextStyle(color: Colors.white),
                       ),
                       const SizedBox(height: 8),
@@ -273,10 +278,10 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
                   ),
                 )
               : _pages.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
-                        'No pages found',
-                        style: TextStyle(color: Colors.white54),
+                        context.l10n.annotateNoPages,
+                        style: const TextStyle(color: Colors.white54),
                       ),
                     )
                   : Column(
@@ -327,6 +332,7 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 IconButton(
+                                  tooltip: MaterialLocalizations.of(context).previousPageTooltip,
                                   icon: const Icon(Icons.chevron_left,
                                       color: Colors.white),
                                   onPressed: _currentPage > 0
@@ -335,10 +341,13 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
                                       : null,
                                 ),
                                 Text(
-                                  'Page ${_currentPage + 1} of ${_pages.length}',
+                                  context.l10n.annotatePage(
+                                    _currentPage + 1, _pages.length,
+                                  ),
                                   style: const TextStyle(color: Colors.white),
                                 ),
                                 IconButton(
+                                  tooltip: MaterialLocalizations.of(context).nextPageTooltip,
                                   icon: const Icon(Icons.chevron_right,
                                       color: Colors.white),
                                   onPressed:
@@ -392,43 +401,55 @@ class _AnnotationToolbar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: SafeArea(
         top: false,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        child: Wrap(
+          alignment: WrapAlignment.spaceEvenly,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             _ToolButton(
               icon: Icons.edit,
-              label: 'Pen',
+              label: context.l10n.annotatePen,
               selected: currentTool == AnnotationTool.pen,
               onTap: () => onToolChanged(AnnotationTool.pen),
             ),
             _ToolButton(
               icon: Icons.highlight,
-              label: 'Highlight',
+              label: context.l10n.annotateHighlight,
               selected: currentTool == AnnotationTool.highlight,
               onTap: () => onToolChanged(AnnotationTool.highlight),
             ),
             _ToolButton(
               icon: Icons.rectangle,
-              label: 'Redact',
+              label: context.l10n.annotateRedact,
               selected: currentTool == AnnotationTool.redact,
               onTap: () => onToolChanged(AnnotationTool.redact),
             ),
             _ToolButton(
               icon: Icons.cleaning_services,
-              label: 'Eraser',
+              label: context.l10n.annotateEraser,
               selected: currentTool == AnnotationTool.eraser,
               onTap: () => onToolChanged(AnnotationTool.eraser),
             ),
-            if (currentTool == AnnotationTool.pen) ...[
-              _ColorPicker(
-                currentColor: penColor,
-                onColorChanged: onColorChanged,
+            // Keep the page canvas fixed when longer tool labels wrap.
+            // Annotations are positioned in canvas coordinates.
+            Visibility(
+              visible: currentTool == AnnotationTool.pen,
+              maintainSize: true,
+              maintainState: true,
+              maintainAnimation: true,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _ColorPicker(
+                    currentColor: penColor,
+                    onColorChanged: onColorChanged,
+                  ),
+                  _WidthPicker(
+                    currentWidth: penWidth,
+                    onWidthChanged: onWidthChanged,
+                  ),
+                ],
               ),
-              _WidthPicker(
-                currentWidth: penWidth,
-                onWidthChanged: onWidthChanged,
-              ),
-            ],
+            ),
           ],
         ),
       ),
@@ -504,7 +525,7 @@ class _ColorPicker extends StatelessWidget {
       children: _colors.map((color) {
         final selected = currentColor.toARGB32() == color.toARGB32();
         return Semantics(
-          label: 'Color ${_colors.indexOf(color) + 1}',
+          label: context.l10n.annotateColor(_colors.indexOf(color) + 1),
           button: true,
           selected: selected,
           child: GestureDetector(
@@ -546,7 +567,7 @@ class _WidthPicker extends StatelessWidget {
       children: _widths.map((w) {
         final selected = currentWidth == w;
         return Semantics(
-          label: 'Stroke width ${w.round()}',
+          label: context.l10n.annotateWidth(w.round()),
           button: true,
           selected: selected,
           child: GestureDetector(

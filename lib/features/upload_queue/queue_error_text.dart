@@ -6,15 +6,17 @@
 /// row reaches this screen the exception is long gone and only its string
 /// survives.
 ///
-/// Pure and string-only so it can be table-tested without a database.
+/// The stored patterns stay in English. Only their summaries are localized.
 library;
+
+import '../../l10n/app_localizations.dart';
 
 /// A one-line summary of [rawError], suitable for a queue row.
 ///
 /// Returns null when there is nothing useful to say, so callers can omit the
 /// line entirely rather than render "An unexpected error occurred." under every
 /// row that is simply still waiting.
-String? queueErrorSummary(String? rawError) {
+String? queueErrorSummary(AppLocalizations l10n, String? rawError) {
   if (rawError == null) return null;
   final raw = rawError.trim();
   if (raw.isEmpty) return null;
@@ -24,30 +26,28 @@ String? queueErrorSummary(String? rawError) {
   // useful of the two readings. The two retention messages also need this
   // ordering — 'has been deleted from this device' must be checked before the
   // generic 'Gave up after' match would otherwise never fire.
-  const patterns = <String, String>{
-    'has been deleted from this device':
-        'Stopped trying after waiting too long to reach it, and the file was '
-        'deleted from this device to free up storage.',
-    'Gave up after': 'Stopped trying after waiting too long to reach it.',
-    'no longer available': 'The file is no longer on this device.',
-    'unreadable': 'The saved tags for this document could not be read.',
-    'SocketException': 'Could not reach the server.',
-    'Failed host lookup': 'Could not find that server address.',
-    'connectionTimeout': 'The server took too long to respond.',
-    'receiveTimeout': 'The server took too long to respond.',
-    'sendTimeout': 'The upload timed out.',
-    'connectionError': 'Could not reach the server.',
-    'NotAuthenticatedException': 'You were not signed in.',
-    '401': 'Your server rejected the sign-in for this upload.',
-    '403': 'Your account is not allowed to upload this document.',
-    '413': 'The server rejected this document as too large.',
-    '500': 'The server had a problem accepting this document.',
+  final patterns = <String, String>{
+    'has been deleted from this device': l10n.queueErrorReleased,
+    'Gave up after': l10n.queueErrorAbandoned,
+    'no longer available': l10n.queueErrorMissing,
+    'unreadable': l10n.queueErrorTags,
+    'SocketException': l10n.queueErrorUnreachable,
+    'Failed host lookup': l10n.queueErrorLookup,
+    'connectionTimeout': l10n.queueErrorTimeout,
+    'receiveTimeout': l10n.queueErrorTimeout,
+    'sendTimeout': l10n.queueErrorSend,
+    'connectionError': l10n.queueErrorUnreachable,
+    'NotAuthenticatedException': l10n.queueErrorSignedOut,
+    '401': l10n.queueErrorUnauthorized,
+    '403': l10n.queueErrorForbidden,
+    '413': l10n.queueErrorTooLarge,
+    '500': l10n.queueErrorServer,
   };
 
   for (final entry in patterns.entries) {
     if (raw.contains(entry.key)) return entry.value;
   }
-  return 'The upload did not complete.';
+  return l10n.queueErrorGeneric;
 }
 
 /// Messages this app wrote itself, in plain language, into `lastError`.
