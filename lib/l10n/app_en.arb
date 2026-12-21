@@ -1780,5 +1780,307 @@
   "dashboardPaths": "Storage Paths",
   "@dashboardPaths": {
     "description": "Dashboard screen. Storage Paths"
+  },
+  "commonName": "Name",
+  "@commonName": {
+    "description": "Name field for a label or custom field."
+  },
+  "commonCreate": "Create",
+  "@commonCreate": {
+    "description": "Confirm creating a label or custom field."
+  },
+  "commonLoadFailed": "Failed to load\n{error}",
+  "@commonLoadFailed": {
+    "description": "List loading failure followed by a server error on its own line.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "commonUnexpectedError": "An unexpected error occurred.",
+  "@commonUnexpectedError": {
+    "description": "Fallback when the server error has no specific message."
+  },
+  "labelsTitle": "Labels",
+  "@labelsTitle": {
+    "description": "Title of the label management screen."
+  },
+  "labelsCorrespondents": "Correspondents",
+  "@labelsCorrespondents": {
+    "description": "Correspondent management tab."
+  },
+  "labelsTypes": "Doc Types",
+  "@labelsTypes": {
+    "description": "Document type management tab."
+  },
+  "labelsPaths": "Paths",
+  "@labelsPaths": {
+    "description": "Storage path management tab."
+  },
+  "labelsCount": "{count, plural, =0{0 documents} one{1 document} other{{count} documents}}",
+  "@labelsCount": {
+    "description": "Number of documents assigned to a label.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsPathSummary": "{documents} — {path}",
+  "@labelsPathSummary": {
+    "description": "Localized document count followed by the server storage path.",
+    "placeholders": {
+      "documents": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsNoTags": "No tags",
+  "@labelsNoTags": {
+    "description": "Empty tag list heading."
+  },
+  "labelsTagsHint": "Tags help you organize and find documents quickly",
+  "@labelsTagsHint": {
+    "description": "Empty tag list guidance."
+  },
+  "labelsNoCorrespondents": "No correspondents",
+  "@labelsNoCorrespondents": {
+    "description": "Empty correspondent list heading."
+  },
+  "labelsCorrespondentsHint": "Track who sent or received your documents",
+  "@labelsCorrespondentsHint": {
+    "description": "Empty correspondent list guidance."
+  },
+  "labelsNoTypes": "No document types",
+  "@labelsNoTypes": {
+    "description": "Empty document type list heading."
+  },
+  "labelsTypesHint": "Categorize documents by type for easier filtering",
+  "@labelsTypesHint": {
+    "description": "Empty document type list guidance."
+  },
+  "labelsNoPaths": "No storage paths",
+  "@labelsNoPaths": {
+    "description": "Empty storage path list heading."
+  },
+  "labelsPathsHint": "Control where documents are stored on disk",
+  "@labelsPathsHint": {
+    "description": "Empty storage path list guidance."
+  },
+  "labelsCreateTag": "Create Tag",
+  "@labelsCreateTag": {
+    "description": "New tag dialog title."
+  },
+  "labelsEditTag": "Edit Tag",
+  "@labelsEditTag": {
+    "description": "Edit tag dialog title."
+  },
+  "labelsDeleteTag": "Delete Tag?",
+  "@labelsDeleteTag": {
+    "description": "Delete tag dialog title."
+  },
+  "labelsColor": "Color (hex, e.g. #ff0000)",
+  "@labelsColor": {
+    "description": "Tag color field with a hexadecimal example."
+  },
+  "labelsCreateCorrespondent": "Create Correspondent",
+  "@labelsCreateCorrespondent": {
+    "description": "New correspondent dialog title."
+  },
+  "labelsEditCorrespondent": "Edit Correspondent",
+  "@labelsEditCorrespondent": {
+    "description": "Edit correspondent dialog title."
+  },
+  "labelsDeleteCorrespondent": "Delete Correspondent?",
+  "@labelsDeleteCorrespondent": {
+    "description": "Delete correspondent dialog title."
+  },
+  "labelsCreateType": "Create Document Type",
+  "@labelsCreateType": {
+    "description": "New document type dialog title."
+  },
+  "labelsEditType": "Edit Document Type",
+  "@labelsEditType": {
+    "description": "Edit document type dialog title."
+  },
+  "labelsDeleteType": "Delete Document Type?",
+  "@labelsDeleteType": {
+    "description": "Delete document type dialog title."
+  },
+  "labelsCreatePath": "Create Storage Path",
+  "@labelsCreatePath": {
+    "description": "New storage path dialog title."
+  },
+  "labelsEditPath": "Edit Storage Path",
+  "@labelsEditPath": {
+    "description": "Edit storage path dialog title."
+  },
+  "labelsDeletePath": "Delete Storage Path?",
+  "@labelsDeletePath": {
+    "description": "Delete storage path dialog title."
+  },
+  "labelsPath": "Path",
+  "@labelsPath": {
+    "description": "Storage path template input."
+  },
+  "labelsPathExample": "e.g. {example}",
+  "@labelsPathExample": {
+    "description": "Example with Paperless path tokens that must stay unchanged.",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsDeleteConfirm": "Delete \"{name}\"? This cannot be undone.",
+  "@labelsDeleteConfirm": {
+    "description": "Irreversible removal of a named tag, correspondent, document type or path.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsSaveFailed": "Failed: {error}",
+  "@labelsSaveFailed": {
+    "description": "Label creation or edit error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsDeleteFailed": "Delete failed: {error}",
+  "@labelsDeleteFailed": {
+    "description": "Label deletion error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "customFieldsEmpty": "No custom fields defined",
+  "@customFieldsEmpty": {
+    "description": "Empty custom field list heading."
+  },
+  "customFieldsHint": "Tap + to create one",
+  "@customFieldsHint": {
+    "description": "Empty custom field list guidance."
+  },
+  "customFieldsDeleteTooltip": "Delete field",
+  "@customFieldsDeleteTooltip": {
+    "description": "Delete button on a custom field row."
+  },
+  "customFieldsOptionsCount": "Select · {count, plural, =0{0 options} one{1 option} other{{count} options}}",
+  "@customFieldsOptionsCount": {
+    "description": "Number of choices available for a select field.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "customFieldsCreate": "Create Custom Field",
+  "@customFieldsCreate": {
+    "description": "New field dialog title."
+  },
+  "customFieldsType": "Type",
+  "@customFieldsType": {
+    "description": "Custom field type picker."
+  },
+  "customFieldsOptions": "Options (comma-separated)",
+  "@customFieldsOptions": {
+    "description": "Input for the choices in a select field."
+  },
+  "customFieldsExample": "e.g. Option A, Option B, Option C",
+  "@customFieldsExample": {
+    "description": "Example of comma-separated choices."
+  },
+  "customFieldsCreated": "Custom field created",
+  "@customFieldsCreated": {
+    "description": "Creation confirmation."
+  },
+  "customFieldsCreateFailed": "Failed to create: {error}",
+  "@customFieldsCreateFailed": {
+    "description": "Custom field creation error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "customFieldsRename": "Rename Field",
+  "@customFieldsRename": {
+    "description": "Custom field rename dialog title."
+  },
+  "customFieldsRenamed": "Field renamed",
+  "@customFieldsRenamed": {
+    "description": "Rename confirmation."
+  },
+  "customFieldsRenameFailed": "Failed to rename: {error}",
+  "@customFieldsRenameFailed": {
+    "description": "Custom field rename error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "customFieldsDelete": "Delete Custom Field?",
+  "@customFieldsDelete": {
+    "description": "Custom field deletion dialog title."
+  },
+  "customFieldsDeleteConfirm": "Delete \"{name}\"? This will remove the field from all documents and cannot be undone.",
+  "@customFieldsDeleteConfirm": {
+    "description": "Permanent deletion warning for a named field.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customFieldsDeleted": "Custom field deleted",
+  "@customFieldsDeleted": {
+    "description": "Deletion confirmation."
+  },
+  "customFieldsText": "Text",
+  "@customFieldsText": {
+    "description": "Free text field type."
+  },
+  "customFieldsUrl": "URL",
+  "@customFieldsUrl": {
+    "description": "Web address field type."
+  },
+  "customFieldsDate": "Date",
+  "@customFieldsDate": {
+    "description": "Date field type."
+  },
+  "customFieldsBoolean": "Boolean",
+  "@customFieldsBoolean": {
+    "description": "True or false field type."
+  },
+  "customFieldsInteger": "Integer",
+  "@customFieldsInteger": {
+    "description": "Integer field type."
+  },
+  "customFieldsFloat": "Float",
+  "@customFieldsFloat": {
+    "description": "Floating-point field type."
+  },
+  "customFieldsMonetary": "Monetary",
+  "@customFieldsMonetary": {
+    "description": "Currency amount field type."
+  },
+  "customFieldsLink": "Document Link",
+  "@customFieldsLink": {
+    "description": "Link to a document in Paperless."
+  },
+  "customFieldsSelect": "Select",
+  "@customFieldsSelect": {
+    "description": "Field with predefined options."
   }
 }

@@ -1388,4 +1388,226 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardPaths => 'Storage Paths';
+
+  @override
+  String get commonName => 'Name';
+
+  @override
+  String get commonCreate => 'Create';
+
+  @override
+  String commonLoadFailed(String error) {
+    return 'Failed to load\n$error';
+  }
+
+  @override
+  String get commonUnexpectedError => 'An unexpected error occurred.';
+
+  @override
+  String get labelsTitle => 'Labels';
+
+  @override
+  String get labelsCorrespondents => 'Correspondents';
+
+  @override
+  String get labelsTypes => 'Doc Types';
+
+  @override
+  String get labelsPaths => 'Paths';
+
+  @override
+  String labelsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+      zero: '0 documents',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsPathSummary(String documents, String path) {
+    return '$documents — $path';
+  }
+
+  @override
+  String get labelsNoTags => 'No tags';
+
+  @override
+  String get labelsTagsHint =>
+      'Tags help you organize and find documents quickly';
+
+  @override
+  String get labelsNoCorrespondents => 'No correspondents';
+
+  @override
+  String get labelsCorrespondentsHint =>
+      'Track who sent or received your documents';
+
+  @override
+  String get labelsNoTypes => 'No document types';
+
+  @override
+  String get labelsTypesHint =>
+      'Categorize documents by type for easier filtering';
+
+  @override
+  String get labelsNoPaths => 'No storage paths';
+
+  @override
+  String get labelsPathsHint => 'Control where documents are stored on disk';
+
+  @override
+  String get labelsCreateTag => 'Create Tag';
+
+  @override
+  String get labelsEditTag => 'Edit Tag';
+
+  @override
+  String get labelsDeleteTag => 'Delete Tag?';
+
+  @override
+  String get labelsColor => 'Color (hex, e.g. #ff0000)';
+
+  @override
+  String get labelsCreateCorrespondent => 'Create Correspondent';
+
+  @override
+  String get labelsEditCorrespondent => 'Edit Correspondent';
+
+  @override
+  String get labelsDeleteCorrespondent => 'Delete Correspondent?';
+
+  @override
+  String get labelsCreateType => 'Create Document Type';
+
+  @override
+  String get labelsEditType => 'Edit Document Type';
+
+  @override
+  String get labelsDeleteType => 'Delete Document Type?';
+
+  @override
+  String get labelsCreatePath => 'Create Storage Path';
+
+  @override
+  String get labelsEditPath => 'Edit Storage Path';
+
+  @override
+  String get labelsDeletePath => 'Delete Storage Path?';
+
+  @override
+  String get labelsPath => 'Path';
+
+  @override
+  String labelsPathExample(String example) {
+    return 'e.g. $example';
+  }
+
+  @override
+  String labelsDeleteConfirm(String name) {
+    return 'Delete \"$name\"? This cannot be undone.';
+  }
+
+  @override
+  String labelsSaveFailed(String error) {
+    return 'Failed: $error';
+  }
+
+  @override
+  String labelsDeleteFailed(String error) {
+    return 'Delete failed: $error';
+  }
+
+  @override
+  String get customFieldsEmpty => 'No custom fields defined';
+
+  @override
+  String get customFieldsHint => 'Tap + to create one';
+
+  @override
+  String get customFieldsDeleteTooltip => 'Delete field';
+
+  @override
+  String customFieldsOptionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count options',
+      one: '1 option',
+      zero: '0 options',
+    );
+    return 'Select · $_temp0';
+  }
+
+  @override
+  String get customFieldsCreate => 'Create Custom Field';
+
+  @override
+  String get customFieldsType => 'Type';
+
+  @override
+  String get customFieldsOptions => 'Options (comma-separated)';
+
+  @override
+  String get customFieldsExample => 'e.g. Option A, Option B, Option C';
+
+  @override
+  String get customFieldsCreated => 'Custom field created';
+
+  @override
+  String customFieldsCreateFailed(String error) {
+    return 'Failed to create: $error';
+  }
+
+  @override
+  String get customFieldsRename => 'Rename Field';
+
+  @override
+  String get customFieldsRenamed => 'Field renamed';
+
+  @override
+  String customFieldsRenameFailed(String error) {
+    return 'Failed to rename: $error';
+  }
+
+  @override
+  String get customFieldsDelete => 'Delete Custom Field?';
+
+  @override
+  String customFieldsDeleteConfirm(String name) {
+    return 'Delete \"$name\"? This will remove the field from all documents and cannot be undone.';
+  }
+
+  @override
+  String get customFieldsDeleted => 'Custom field deleted';
+
+  @override
+  String get customFieldsText => 'Text';
+
+  @override
+  String get customFieldsUrl => 'URL';
+
+  @override
+  String get customFieldsDate => 'Date';
+
+  @override
+  String get customFieldsBoolean => 'Boolean';
+
+  @override
+  String get customFieldsInteger => 'Integer';
+
+  @override
+  String get customFieldsFloat => 'Float';
+
+  @override
+  String get customFieldsMonetary => 'Monetary';
+
+  @override
+  String get customFieldsLink => 'Document Link';
+
+  @override
+  String get customFieldsSelect => 'Select';
 }

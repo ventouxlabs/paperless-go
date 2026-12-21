@@ -1,22 +1,33 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/features/custom_fields/custom_field_helpers.dart';
 
+import 'package:paperless_go/l10n/app_localizations_en.dart';
+import 'package:paperless_go/l10n/app_localizations_fr.dart';
+
 void main() {
+  final en = AppLocalizationsEn();
   group('dataTypeLabel', () {
     test('returns label for all known data types', () {
-      expect(dataTypeLabel('string'), 'Text');
-      expect(dataTypeLabel('url'), 'URL');
-      expect(dataTypeLabel('date'), 'Date');
-      expect(dataTypeLabel('boolean'), 'Boolean');
-      expect(dataTypeLabel('integer'), 'Integer');
-      expect(dataTypeLabel('float'), 'Float');
-      expect(dataTypeLabel('monetary'), 'Monetary');
-      expect(dataTypeLabel('document_link'), 'Document Link');
-      expect(dataTypeLabel('select'), 'Select');
+      expect(dataTypeLabel(en, 'string'), 'Text');
+      expect(dataTypeLabel(en, 'url'), 'URL');
+      expect(dataTypeLabel(en, 'date'), 'Date');
+      expect(dataTypeLabel(en, 'boolean'), 'Boolean');
+      expect(dataTypeLabel(en, 'integer'), 'Integer');
+      expect(dataTypeLabel(en, 'float'), 'Float');
+      expect(dataTypeLabel(en, 'monetary'), 'Monetary');
+      expect(dataTypeLabel(en, 'document_link'), 'Document Link');
+      expect(dataTypeLabel(en, 'select'), 'Select');
+    });
+
+    test('French labels leave unrecognized server types alone', () {
+      final fr = AppLocalizationsFr();
+      expect(dataTypeLabel(fr, 'document_link'), 'Lien vers un document');
+      expect(dataTypeLabel(fr, 'integer'), 'Nombre entier');
+      expect(dataTypeLabel(fr, 'unknown'), 'unknown');
     });
 
     test('returns input string for unknown type', () {
-      expect(dataTypeLabel('custom_new_type'), 'custom_new_type');
+      expect(dataTypeLabel(en, 'custom_new_type'), 'custom_new_type');
     });
   });
 

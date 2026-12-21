@@ -1415,4 +1415,227 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dashboardPaths => 'Chemins de stockage';
+
+  @override
+  String get commonName => 'Nom';
+
+  @override
+  String get commonCreate => 'Créer';
+
+  @override
+  String commonLoadFailed(String error) {
+    return 'Échec du chargement\n$error';
+  }
+
+  @override
+  String get commonUnexpectedError => 'Une erreur inattendue s’est produite.';
+
+  @override
+  String get labelsTitle => 'Étiquettes';
+
+  @override
+  String get labelsCorrespondents => 'Correspondants';
+
+  @override
+  String get labelsTypes => 'Types de documents';
+
+  @override
+  String get labelsPaths => 'Chemins';
+
+  @override
+  String labelsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+      zero: '0 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsPathSummary(String documents, String path) {
+    return '$documents — $path';
+  }
+
+  @override
+  String get labelsNoTags => 'Aucune étiquette';
+
+  @override
+  String get labelsTagsHint =>
+      'Les étiquettes vous aident à classer et à retrouver rapidement vos documents.';
+
+  @override
+  String get labelsNoCorrespondents => 'Aucun correspondant';
+
+  @override
+  String get labelsCorrespondentsHint =>
+      'Identifiez les expéditeurs et les destinataires de vos documents.';
+
+  @override
+  String get labelsNoTypes => 'Aucun type de document';
+
+  @override
+  String get labelsTypesHint =>
+      'Classez les documents par type pour faciliter le filtrage.';
+
+  @override
+  String get labelsNoPaths => 'Aucun chemin de stockage';
+
+  @override
+  String get labelsPathsHint =>
+      'Choisissez où stocker les documents sur le disque.';
+
+  @override
+  String get labelsCreateTag => 'Créer une étiquette';
+
+  @override
+  String get labelsEditTag => 'Modifier l’étiquette';
+
+  @override
+  String get labelsDeleteTag => 'Supprimer l’étiquette ?';
+
+  @override
+  String get labelsColor => 'Couleur (hex., ex. : #ff0000)';
+
+  @override
+  String get labelsCreateCorrespondent => 'Créer un correspondant';
+
+  @override
+  String get labelsEditCorrespondent => 'Modifier le correspondant';
+
+  @override
+  String get labelsDeleteCorrespondent => 'Supprimer le correspondant ?';
+
+  @override
+  String get labelsCreateType => 'Créer un type de document';
+
+  @override
+  String get labelsEditType => 'Modifier le type de document';
+
+  @override
+  String get labelsDeleteType => 'Supprimer le type de document ?';
+
+  @override
+  String get labelsCreatePath => 'Créer un chemin de stockage';
+
+  @override
+  String get labelsEditPath => 'Modifier le chemin de stockage';
+
+  @override
+  String get labelsDeletePath => 'Supprimer le chemin de stockage ?';
+
+  @override
+  String get labelsPath => 'Chemin';
+
+  @override
+  String labelsPathExample(String example) {
+    return 'Ex. : $example';
+  }
+
+  @override
+  String labelsDeleteConfirm(String name) {
+    return 'Supprimer « $name » ? Cette action est irréversible.';
+  }
+
+  @override
+  String labelsSaveFailed(String error) {
+    return 'Échec de l’enregistrement : $error';
+  }
+
+  @override
+  String labelsDeleteFailed(String error) {
+    return 'Échec de la suppression : $error';
+  }
+
+  @override
+  String get customFieldsEmpty => 'Aucun champ personnalisé';
+
+  @override
+  String get customFieldsHint => 'Appuyez sur + pour en créer un.';
+
+  @override
+  String get customFieldsDeleteTooltip => 'Supprimer le champ';
+
+  @override
+  String customFieldsOptionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count options',
+      one: '1 option',
+      zero: '0 option',
+    );
+    return 'Liste de choix · $_temp0';
+  }
+
+  @override
+  String get customFieldsCreate => 'Créer un champ personnalisé';
+
+  @override
+  String get customFieldsType => 'Type';
+
+  @override
+  String get customFieldsOptions => 'Options séparées par des virgules';
+
+  @override
+  String get customFieldsExample => 'Ex. : Option A, Option B, Option C';
+
+  @override
+  String get customFieldsCreated => 'Champ personnalisé créé';
+
+  @override
+  String customFieldsCreateFailed(String error) {
+    return 'Échec de la création : $error';
+  }
+
+  @override
+  String get customFieldsRename => 'Renommer le champ';
+
+  @override
+  String get customFieldsRenamed => 'Champ renommé';
+
+  @override
+  String customFieldsRenameFailed(String error) {
+    return 'Échec du renommage : $error';
+  }
+
+  @override
+  String get customFieldsDelete => 'Supprimer le champ personnalisé ?';
+
+  @override
+  String customFieldsDeleteConfirm(String name) {
+    return 'Supprimer « $name » ? Ce champ sera retiré de tous les documents. Cette action est irréversible.';
+  }
+
+  @override
+  String get customFieldsDeleted => 'Champ personnalisé supprimé';
+
+  @override
+  String get customFieldsText => 'Texte';
+
+  @override
+  String get customFieldsUrl => 'URL';
+
+  @override
+  String get customFieldsDate => 'Date';
+
+  @override
+  String get customFieldsBoolean => 'Booléen';
+
+  @override
+  String get customFieldsInteger => 'Nombre entier';
+
+  @override
+  String get customFieldsFloat => 'Nombre décimal';
+
+  @override
+  String get customFieldsMonetary => 'Montant';
+
+  @override
+  String get customFieldsLink => 'Lien vers un document';
+
+  @override
+  String get customFieldsSelect => 'Liste de choix';
 }

@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 
-String dataTypeLabel(String dataType) {
+import '../../l10n/app_localizations.dart';
+
+String dataTypeLabel(AppLocalizations l10n, String dataType) {
   return switch (dataType) {
-    'string' => 'Text',
-    'url' => 'URL',
-    'date' => 'Date',
-    'boolean' => 'Boolean',
-    'integer' => 'Integer',
-    'float' => 'Float',
-    'monetary' => 'Monetary',
-    'document_link' => 'Document Link',
-    'select' => 'Select',
+    'string' => l10n.customFieldsText,
+    'url' => l10n.customFieldsUrl,
+    'date' => l10n.customFieldsDate,
+    'boolean' => l10n.customFieldsBoolean,
+    'integer' => l10n.customFieldsInteger,
+    'float' => l10n.customFieldsFloat,
+    'monetary' => l10n.customFieldsMonetary,
+    'document_link' => l10n.customFieldsLink,
+    'select' => l10n.customFieldsSelect,
     _ => dataType,
   };
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_providers.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets/destructive_button_style.dart';
 import '../../core/models/correspondent.dart';
 import '../../core/models/document_type.dart';
@@ -17,18 +18,19 @@ class LabelsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     return DefaultTabController(
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Labels'),
-          bottom: const TabBar(
+          title: Text(l10n.labelsTitle),
+          bottom: TabBar(
             isScrollable: true,
             tabs: [
-              Tab(text: 'Tags'),
-              Tab(text: 'Correspondents'),
-              Tab(text: 'Doc Types'),
-              Tab(text: 'Paths'),
+              Tab(text: l10n.commonTags),
+              Tab(text: l10n.labelsCorrespondents),
+              Tab(text: l10n.labelsTypes),
+              Tab(text: l10n.labelsPaths),
             ],
           ),
         ),
@@ -50,6 +52,7 @@ class _TagsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final tagsAsync = ref.watch(tagsProvider);
 
     return tagsAsync.when(
@@ -60,11 +63,15 @@ class _TagsTab extends ConsumerWidget {
           children: [
             const Icon(Icons.error_outline, size: 48),
             const SizedBox(height: 16),
-            Text('Failed to load\n${friendlyApiMessage(err)}', textAlign: TextAlign.center),
+            Text(
+              l10n.commonLoadFailed(friendlyApiMessage(err,
+                  fallback: l10n.commonUnexpectedError)),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
             FilledButton.tonal(
               onPressed: () => ref.invalidate(tagsProvider),
-              child: const Text('Retry'),
+              child: Text(l10n.commonRetry),
             ),
           ],
         ),
@@ -75,10 +82,10 @@ class _TagsTab extends ConsumerWidget {
 
         return Scaffold(
           body: sorted.isEmpty
-              ? const EmptyState(
+              ? EmptyState(
                   icon: Icons.label_outline,
-                  title: 'No tags',
-                  description: 'Tags help you organize and find documents quickly',
+                  title: l10n.labelsNoTags,
+                  description: l10n.labelsTagsHint,
                 )
               : ListView.builder(
                   itemCount: sorted.length,
@@ -91,15 +98,17 @@ class _TagsTab extends ConsumerWidget {
                             Theme.of(context).colorScheme.secondaryContainer,
                       ),
                       title: Text(tag.name),
-                      subtitle: Text('${tag.documentCount} documents'),
+                      subtitle: Text(l10n.labelsCount(tag.documentCount)),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
+                            tooltip: l10n.labelsEditTag,
                             icon: const Icon(Icons.edit_outlined, size: 20),
                             onPressed: () => _editTag(context, ref, tag),
                           ),
                           IconButton(
+                            tooltip: l10n.commonDelete,
                             icon: Icon(Icons.delete_outline, size: 20,
                                 color: Theme.of(context).colorScheme.error),
                             onPressed: () => _deleteTag(context, ref, tag),
@@ -110,6 +119,7 @@ class _TagsTab extends ConsumerWidget {
                   },
                 ),
           floatingActionButton: FloatingActionButton(
+            tooltip: l10n.labelsCreateTag,
             onPressed: () => _createTag(context, ref),
             child: const Icon(Icons.add),
           ),
@@ -130,23 +140,24 @@ class _TagsTab extends ConsumerWidget {
     final nameController = TextEditingController(text: existing?.name ?? '');
     final colourController = TextEditingController(text: existing?.colour ?? '');
 
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(existing == null ? 'Create Tag' : 'Edit Tag'),
+        title: Text(existing == null ? l10n.labelsCreateTag : l10n.labelsEditTag),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
               autofocus: true,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: InputDecoration(labelText: l10n.commonName),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: colourController,
-              decoration: const InputDecoration(
-                labelText: 'Color (hex, e.g. #ff0000)',
+              decoration: InputDecoration(
+                labelText: l10n.labelsColor,
               ),
             ),
           ],
@@ -154,7 +165,7 @@ class _TagsTab extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -171,11 +182,14 @@ class _TagsTab extends ConsumerWidget {
               if (ctx.mounted) Navigator.pop(ctx);
               if (!success && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Failed: ${notifier.lastError}')),
+                  SnackBar(content: Text(l10n.labelsSaveFailed(
+                    friendlyApiMessage(notifier.lastError,
+                        fallback: l10n.commonUnexpectedError),
+                  ))),
                 );
               }
             },
-            child: Text(existing == null ? 'Create' : 'Save'),
+            child: Text(existing == null ? l10n.commonCreate : l10n.commonSave),
           ),
         ],
       ),
@@ -183,15 +197,16 @@ class _TagsTab extends ConsumerWidget {
   }
 
   void _deleteTag(BuildContext context, WidgetRef ref, Tag tag) {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Tag?'),
-        content: Text('Delete "${tag.name}"? This cannot be undone.'),
+        title: Text(l10n.labelsDeleteTag),
+        content: Text(l10n.labelsDeleteConfirm(tag.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -200,12 +215,15 @@ class _TagsTab extends ConsumerWidget {
               final success = await notifier.deleteTag(tag.id);
               if (!success && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Delete failed: ${notifier.lastError}')),
+                  SnackBar(content: Text(l10n.labelsDeleteFailed(
+                    friendlyApiMessage(notifier.lastError,
+                        fallback: l10n.commonUnexpectedError),
+                  ))),
                 );
               }
             },
             style: destructiveButtonStyle(context),
-            child: const Text('Delete'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -218,6 +236,7 @@ class _CorrespondentsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final corrsAsync = ref.watch(correspondentsProvider);
 
     return corrsAsync.when(
@@ -228,11 +247,15 @@ class _CorrespondentsTab extends ConsumerWidget {
           children: [
             const Icon(Icons.error_outline, size: 48),
             const SizedBox(height: 16),
-            Text('Failed to load\n${friendlyApiMessage(err)}', textAlign: TextAlign.center),
+            Text(
+              l10n.commonLoadFailed(friendlyApiMessage(err,
+                  fallback: l10n.commonUnexpectedError)),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
             FilledButton.tonal(
               onPressed: () => ref.invalidate(correspondentsProvider),
-              child: const Text('Retry'),
+              child: Text(l10n.commonRetry),
             ),
           ],
         ),
@@ -243,10 +266,10 @@ class _CorrespondentsTab extends ConsumerWidget {
 
         return Scaffold(
           body: sorted.isEmpty
-              ? const EmptyState(
+              ? EmptyState(
                   icon: Icons.person_outline,
-                  title: 'No correspondents',
-                  description: 'Track who sent or received your documents',
+                  title: l10n.labelsNoCorrespondents,
+                  description: l10n.labelsCorrespondentsHint,
                 )
               : ListView.builder(
                   itemCount: sorted.length,
@@ -259,16 +282,18 @@ class _CorrespondentsTab extends ConsumerWidget {
                             : '?'),
                       ),
                       title: Text(corr.name),
-                      subtitle: Text('${corr.documentCount} documents'),
+                      subtitle: Text(l10n.labelsCount(corr.documentCount)),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
+                            tooltip: l10n.labelsEditCorrespondent,
                             icon: const Icon(Icons.edit_outlined, size: 20),
                             onPressed: () =>
                                 _editCorrespondent(context, ref, corr),
                           ),
                           IconButton(
+                            tooltip: l10n.commonDelete,
                             icon: Icon(Icons.delete_outline, size: 20,
                                 color: Theme.of(context).colorScheme.error),
                             onPressed: () =>
@@ -280,6 +305,7 @@ class _CorrespondentsTab extends ConsumerWidget {
                   },
                 ),
           floatingActionButton: FloatingActionButton(
+            tooltip: l10n.labelsCreateCorrespondent,
             onPressed: () => _createCorrespondent(context, ref),
             child: const Icon(Icons.add),
           ),
@@ -301,20 +327,21 @@ class _CorrespondentsTab extends ConsumerWidget {
       BuildContext context, WidgetRef ref, Correspondent? existing) {
     final nameController = TextEditingController(text: existing?.name ?? '');
 
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title:
-            Text(existing == null ? 'Create Correspondent' : 'Edit Correspondent'),
+            Text(existing == null ? l10n.labelsCreateCorrespondent : l10n.labelsEditCorrespondent),
         content: TextField(
           controller: nameController,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Name'),
+          decoration: InputDecoration(labelText: l10n.commonName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -327,11 +354,14 @@ class _CorrespondentsTab extends ConsumerWidget {
               if (ctx.mounted) Navigator.pop(ctx);
               if (!success && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Failed: ${notifier.lastError}')),
+                  SnackBar(content: Text(l10n.labelsSaveFailed(
+                    friendlyApiMessage(notifier.lastError,
+                        fallback: l10n.commonUnexpectedError),
+                  ))),
                 );
               }
             },
-            child: Text(existing == null ? 'Create' : 'Save'),
+            child: Text(existing == null ? l10n.commonCreate : l10n.commonSave),
           ),
         ],
       ),
@@ -340,15 +370,16 @@ class _CorrespondentsTab extends ConsumerWidget {
 
   void _deleteCorrespondent(
       BuildContext context, WidgetRef ref, Correspondent corr) {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Correspondent?'),
-        content: Text('Delete "${corr.name}"? This cannot be undone.'),
+        title: Text(l10n.labelsDeleteCorrespondent),
+        content: Text(l10n.labelsDeleteConfirm(corr.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -357,12 +388,15 @@ class _CorrespondentsTab extends ConsumerWidget {
               final success = await notifier.deleteCorrespondent(corr.id);
               if (!success && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Delete failed: ${notifier.lastError}')),
+                  SnackBar(content: Text(l10n.labelsDeleteFailed(
+                    friendlyApiMessage(notifier.lastError,
+                        fallback: l10n.commonUnexpectedError),
+                  ))),
                 );
               }
             },
             style: destructiveButtonStyle(context),
-            child: const Text('Delete'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -375,6 +409,7 @@ class _DocumentTypesTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final typesAsync = ref.watch(documentTypesProvider);
 
     return typesAsync.when(
@@ -385,11 +420,15 @@ class _DocumentTypesTab extends ConsumerWidget {
           children: [
             const Icon(Icons.error_outline, size: 48),
             const SizedBox(height: 16),
-            Text('Failed to load\n${friendlyApiMessage(err)}', textAlign: TextAlign.center),
+            Text(
+              l10n.commonLoadFailed(friendlyApiMessage(err,
+                  fallback: l10n.commonUnexpectedError)),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
             FilledButton.tonal(
               onPressed: () => ref.invalidate(documentTypesProvider),
-              child: const Text('Retry'),
+              child: Text(l10n.commonRetry),
             ),
           ],
         ),
@@ -400,10 +439,10 @@ class _DocumentTypesTab extends ConsumerWidget {
 
         return Scaffold(
           body: sorted.isEmpty
-              ? const EmptyState(
+              ? EmptyState(
                   icon: Icons.description_outlined,
-                  title: 'No document types',
-                  description: 'Categorize documents by type for easier filtering',
+                  title: l10n.labelsNoTypes,
+                  description: l10n.labelsTypesHint,
                 )
               : ListView.builder(
                   itemCount: sorted.length,
@@ -413,16 +452,18 @@ class _DocumentTypesTab extends ConsumerWidget {
                       leading: const CircleAvatar(
                           child: Icon(Icons.description_outlined)),
                       title: Text(dt.name),
-                      subtitle: Text('${dt.documentCount} documents'),
+                      subtitle: Text(l10n.labelsCount(dt.documentCount)),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
+                            tooltip: l10n.labelsEditType,
                             icon: const Icon(Icons.edit_outlined, size: 20),
                             onPressed: () =>
                                 _editDocType(context, ref, dt),
                           ),
                           IconButton(
+                            tooltip: l10n.commonDelete,
                             icon: Icon(Icons.delete_outline, size: 20,
                                 color: Theme.of(context).colorScheme.error),
                             onPressed: () =>
@@ -434,6 +475,7 @@ class _DocumentTypesTab extends ConsumerWidget {
                   },
                 ),
           floatingActionButton: FloatingActionButton(
+            tooltip: l10n.labelsCreateType,
             onPressed: () => _createDocType(context, ref),
             child: const Icon(Icons.add),
           ),
@@ -454,20 +496,21 @@ class _DocumentTypesTab extends ConsumerWidget {
       BuildContext context, WidgetRef ref, DocumentType? existing) {
     final nameController = TextEditingController(text: existing?.name ?? '');
 
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title:
-            Text(existing == null ? 'Create Document Type' : 'Edit Document Type'),
+            Text(existing == null ? l10n.labelsCreateType : l10n.labelsEditType),
         content: TextField(
           controller: nameController,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Name'),
+          decoration: InputDecoration(labelText: l10n.commonName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -480,11 +523,14 @@ class _DocumentTypesTab extends ConsumerWidget {
               if (ctx.mounted) Navigator.pop(ctx);
               if (!success && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Failed: ${notifier.lastError}')),
+                  SnackBar(content: Text(l10n.labelsSaveFailed(
+                    friendlyApiMessage(notifier.lastError,
+                        fallback: l10n.commonUnexpectedError),
+                  ))),
                 );
               }
             },
-            child: Text(existing == null ? 'Create' : 'Save'),
+            child: Text(existing == null ? l10n.commonCreate : l10n.commonSave),
           ),
         ],
       ),
@@ -492,15 +538,16 @@ class _DocumentTypesTab extends ConsumerWidget {
   }
 
   void _deleteDocType(BuildContext context, WidgetRef ref, DocumentType dt) {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Document Type?'),
-        content: Text('Delete "${dt.name}"? This cannot be undone.'),
+        title: Text(l10n.labelsDeleteType),
+        content: Text(l10n.labelsDeleteConfirm(dt.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -509,12 +556,15 @@ class _DocumentTypesTab extends ConsumerWidget {
               final success = await notifier.deleteDocumentType(dt.id);
               if (!success && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Delete failed: ${notifier.lastError}')),
+                  SnackBar(content: Text(l10n.labelsDeleteFailed(
+                    friendlyApiMessage(notifier.lastError,
+                        fallback: l10n.commonUnexpectedError),
+                  ))),
                 );
               }
             },
             style: destructiveButtonStyle(context),
-            child: const Text('Delete'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -527,6 +577,7 @@ class _StoragePathsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final pathsAsync = ref.watch(storagePathsProvider);
 
     return pathsAsync.when(
@@ -537,11 +588,15 @@ class _StoragePathsTab extends ConsumerWidget {
           children: [
             const Icon(Icons.error_outline, size: 48),
             const SizedBox(height: 16),
-            Text('Failed to load\n${friendlyApiMessage(err)}', textAlign: TextAlign.center),
+            Text(
+              l10n.commonLoadFailed(friendlyApiMessage(err,
+                  fallback: l10n.commonUnexpectedError)),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
             FilledButton.tonal(
               onPressed: () => ref.invalidate(storagePathsProvider),
-              child: const Text('Retry'),
+              child: Text(l10n.commonRetry),
             ),
           ],
         ),
@@ -552,10 +607,10 @@ class _StoragePathsTab extends ConsumerWidget {
 
         return Scaffold(
           body: sorted.isEmpty
-              ? const EmptyState(
+              ? EmptyState(
                   icon: Icons.folder_outlined,
-                  title: 'No storage paths',
-                  description: 'Control where documents are stored on disk',
+                  title: l10n.labelsNoPaths,
+                  description: l10n.labelsPathsHint,
                 )
               : ListView.builder(
                   itemCount: sorted.length,
@@ -565,16 +620,19 @@ class _StoragePathsTab extends ConsumerWidget {
                       leading: const CircleAvatar(
                           child: Icon(Icons.folder_outlined)),
                       title: Text(sp.name),
-                      subtitle: Text('${sp.documentCount} documents — ${sp.path}'),
+                      subtitle: Text(l10n.labelsPathSummary(
+                        l10n.labelsCount(sp.documentCount), sp.path)),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
+                            tooltip: l10n.labelsEditPath,
                             icon: const Icon(Icons.edit_outlined, size: 20),
                             onPressed: () =>
                                 _editStoragePath(context, ref, sp),
                           ),
                           IconButton(
+                            tooltip: l10n.commonDelete,
                             icon: Icon(Icons.delete_outline, size: 20,
                                 color: Theme.of(context).colorScheme.error),
                             onPressed: () =>
@@ -586,6 +644,7 @@ class _StoragePathsTab extends ConsumerWidget {
                   },
                 ),
           floatingActionButton: FloatingActionButton(
+            tooltip: l10n.labelsCreatePath,
             onPressed: () => _createStoragePath(context, ref),
             child: const Icon(Icons.add),
           ),
@@ -608,25 +667,26 @@ class _StoragePathsTab extends ConsumerWidget {
     final nameController = TextEditingController(text: existing?.name ?? '');
     final pathController = TextEditingController(text: existing?.path ?? '');
 
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title:
-            Text(existing == null ? 'Create Storage Path' : 'Edit Storage Path'),
+            Text(existing == null ? l10n.labelsCreatePath : l10n.labelsEditPath),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
               autofocus: true,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: InputDecoration(labelText: l10n.commonName),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: pathController,
-              decoration: const InputDecoration(
-                labelText: 'Path',
-                hintText: 'e.g. archive/{correspondent}/{title}',
+              decoration: InputDecoration(
+                labelText: l10n.labelsPath,
+                hintText: l10n.labelsPathExample('archive/{correspondent}/{title}'),
               ),
             ),
           ],
@@ -634,7 +694,7 @@ class _StoragePathsTab extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -652,11 +712,14 @@ class _StoragePathsTab extends ConsumerWidget {
               if (ctx.mounted) Navigator.pop(ctx);
               if (!success && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Failed: ${notifier.lastError}')),
+                  SnackBar(content: Text(l10n.labelsSaveFailed(
+                    friendlyApiMessage(notifier.lastError,
+                        fallback: l10n.commonUnexpectedError),
+                  ))),
                 );
               }
             },
-            child: Text(existing == null ? 'Create' : 'Save'),
+            child: Text(existing == null ? l10n.commonCreate : l10n.commonSave),
           ),
         ],
       ),
@@ -665,15 +728,16 @@ class _StoragePathsTab extends ConsumerWidget {
 
   void _deleteStoragePath(
       BuildContext context, WidgetRef ref, StoragePath sp) {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Storage Path?'),
-        content: Text('Delete "${sp.name}"? This cannot be undone.'),
+        title: Text(l10n.labelsDeletePath),
+        content: Text(l10n.labelsDeleteConfirm(sp.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -682,12 +746,15 @@ class _StoragePathsTab extends ConsumerWidget {
               final success = await notifier.deleteStoragePath(sp.id);
               if (!success && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Delete failed: ${notifier.lastError}')),
+                  SnackBar(content: Text(l10n.labelsDeleteFailed(
+                    friendlyApiMessage(notifier.lastError,
+                        fallback: l10n.commonUnexpectedError),
+                  ))),
                 );
               }
             },
             style: destructiveButtonStyle(context),
-            child: const Text('Delete'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
