@@ -49,7 +49,7 @@ void main() {
 
     testWidgets('crop title is white in the $name theme', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        localizedApp(
           theme: theme,
           home: const CropScreen(imagePath: '/nonexistent.jpg'),
         ),

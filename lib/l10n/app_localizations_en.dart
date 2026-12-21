@@ -2532,4 +2532,383 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiItems(String kind, String names) {
     return '$kind: $names';
   }
+
+  @override
+  String get scanAddDocument => 'Add a document';
+
+  @override
+  String get scanSteps => 'Capture, confirm, upload';
+
+  @override
+  String get scanEnhancement => 'ENHANCEMENT';
+
+  @override
+  String get scanPresetSaveError =>
+      'Couldn\'t save that enhancement preset. Please try again.';
+
+  @override
+  String get scanBatch => 'Batch scan';
+
+  @override
+  String get scanUploadFile => 'Upload file';
+
+  @override
+  String scanCameraError(String error) {
+    return 'Scanner error: $error';
+  }
+
+  @override
+  String scanPickerError(String error) {
+    return 'File picker error: $error';
+  }
+
+  @override
+  String get scanMixedFiles => 'Select one PDF or only image files at a time.';
+
+  @override
+  String get scanDocument => 'Scan document';
+
+  @override
+  String get scanCamera => 'Camera scan';
+
+  @override
+  String scanCaptured(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+      zero: '0 pages',
+    );
+    return 'Scanned $_temp0';
+  }
+
+  @override
+  String get scanCrop => 'Crop';
+
+  @override
+  String get scanReset => 'Reset';
+
+  @override
+  String get scanApplyCrop => 'Apply crop';
+
+  @override
+  String scanCropError(String error) {
+    return 'Crop failed: $error';
+  }
+
+  @override
+  String scanPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+      zero: '0 pages',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanReview(String pages) {
+    return 'Review · $pages';
+  }
+
+  @override
+  String get scanNoPages => 'No pages';
+
+  @override
+  String scanPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get scanContinue => 'Continue';
+
+  @override
+  String get scanAdjust => 'Adjust enhancement & quality';
+
+  @override
+  String scanPrepareError(String error) {
+    return 'Could not prepare document: $error';
+  }
+
+  @override
+  String scanRotateError(String error) {
+    return 'Rotate failed: $error';
+  }
+
+  @override
+  String get scanLastPage => 'Cannot remove the last page';
+
+  @override
+  String get scanRemovePage => 'Remove page';
+
+  @override
+  String get scanRotateLeft => 'Rotate left';
+
+  @override
+  String get scanRotateRight => 'Rotate right';
+
+  @override
+  String get scanMoveLeft => 'Move left';
+
+  @override
+  String get scanMoveRight => 'Move right';
+
+  @override
+  String scanUnreadablePage(int page) {
+    return 'Page $page could not be read, so it would be missing from the PDF. Re-scan that page and try again.';
+  }
+
+  @override
+  String scanUnreadablePages(String pages) {
+    return 'Pages $pages could not be read, so they would be missing from the PDF. Re-scan those pages and try again.';
+  }
+
+  @override
+  String scanEnhance(int page, int total) {
+    return 'Enhance ($page/$total)';
+  }
+
+  @override
+  String get scanOriginal => 'Original';
+
+  @override
+  String get scanShowOriginal => 'Long press to see original';
+
+  @override
+  String scanStage(int page, String stage, int percent) {
+    return 'Page $page: $stage  $percent%';
+  }
+
+  @override
+  String scanProgress(int current, int total) {
+    return 'Processing $current/$total pages...';
+  }
+
+  @override
+  String scanPdfError(String error) {
+    return 'PDF generation failed: $error';
+  }
+
+  @override
+  String get scanUpload => 'Upload';
+
+  @override
+  String get scanGenerating => 'Generating PDF...';
+
+  @override
+  String scanPdfReady(String size) {
+    return 'PDF ready — $size';
+  }
+
+  @override
+  String get scanQuality => 'Quality';
+
+  @override
+  String scanBytes(String size) {
+    return '$size B';
+  }
+
+  @override
+  String scanKilobytes(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String scanMegabytes(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String get scanUploadSuccess => 'Document uploaded successfully!';
+
+  @override
+  String get scanUploadQueued => 'No connection — upload queued for later';
+
+  @override
+  String get scanUploadScanTitle => 'Upload Scan';
+
+  @override
+  String get scanUploadFileTitle => 'Upload File';
+
+  @override
+  String get scanUploadApplyTemplate => 'Apply template';
+
+  @override
+  String get scanUploadTitle => 'Title';
+
+  @override
+  String get scanUploadTitleHint => 'Leave empty for auto-detection';
+
+  @override
+  String get scanUploadEdit => 'Edit details';
+
+  @override
+  String get scanUploadSending => 'Uploading...';
+
+  @override
+  String get scanUploadProcessing => 'Processing document...';
+
+  @override
+  String get scanUploadSaveTemplate => 'Save as template';
+
+  @override
+  String get scanUploadNoMetadata => 'No metadata yet — add details below';
+
+  @override
+  String get scanUploadNoTemplates => 'No templates saved yet';
+
+  @override
+  String get scanUploadApplyHeading => 'Apply Template';
+
+  @override
+  String get scanUploadSaveHeading => 'Save as Template';
+
+  @override
+  String get scanUploadTemplateName => 'Template name';
+
+  @override
+  String get scanUploadTemplateExample => 'e.g. Invoice, Bank Statement';
+
+  @override
+  String scanUploadFailure(String error) {
+    return 'Upload failed: $error';
+  }
+
+  @override
+  String get scanUnknownError => 'Unknown error';
+
+  @override
+  String scanPreviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count scanned pages',
+      one: '1 scanned page',
+      zero: '0 scanned pages',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanAddValue(String value) {
+    return 'Add $value';
+  }
+
+  @override
+  String scanTemplateApplied(String name) {
+    return 'Applied template \"$name\"';
+  }
+
+  @override
+  String scanTemplateSaved(String name) {
+    return 'Saved template \"$name\"';
+  }
+
+  @override
+  String scanTemplateError(String error) {
+    return 'Failed to save template: $error';
+  }
+
+  @override
+  String get scanPresetNoneLabel => 'None';
+
+  @override
+  String get scanPresetAutoLabel => 'Auto';
+
+  @override
+  String get scanPresetReceiptLabel => 'Receipt';
+
+  @override
+  String get scanPresetBwTextLabel => 'B&W Text';
+
+  @override
+  String get scanPresetColorDocumentLabel => 'Color Doc';
+
+  @override
+  String get scanPresetPhotoLabel => 'Photo';
+
+  @override
+  String get scanPresetNoneDescription => 'No processing applied';
+
+  @override
+  String get scanPresetAutoDescription => 'Deskew + contrast + sharpen';
+
+  @override
+  String get scanPresetReceiptDescription =>
+      'Deskew + high contrast + binarize for thermal paper';
+
+  @override
+  String get scanPresetBwTextDescription =>
+      'Deskew + contrast + sharpen + binarize';
+
+  @override
+  String get scanPresetColorDocumentDescription =>
+      'Deskew + contrast + sharpen, preserves color';
+
+  @override
+  String get scanPresetPhotoDescription =>
+      'Light sharpen, preserves everything';
+
+  @override
+  String get scanStageReadingFile => 'Reading file';
+
+  @override
+  String get scanStageDetectingSkew => 'Detecting skew';
+
+  @override
+  String get scanStageDecoding => 'Decoding';
+
+  @override
+  String get scanStageResizing => 'Resizing';
+
+  @override
+  String get scanStageDeskewing => 'Deskewing';
+
+  @override
+  String get scanStageApplyingFilters => 'Applying filters';
+
+  @override
+  String get scanStageAdjustingContrast => 'Adjusting contrast';
+
+  @override
+  String get scanStageSharpening => 'Sharpening';
+
+  @override
+  String get scanStageRemovingShadows => 'Removing shadows';
+
+  @override
+  String get scanStageBinarizing => 'Binarizing';
+
+  @override
+  String get scanStageEncoding => 'Encoding';
+
+  @override
+  String get scanStageDone => 'Done';
+
+  @override
+  String scanPartialShare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shared files could not be read and were skipped.',
+      one: '1 shared file could not be read and was skipped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanUnreadableShare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Could not read the $count shared files. Try sharing them again from the app they came from.',
+      one:
+          'Could not read the shared file. Try sharing it again from the app it came from.',
+    );
+    return '$_temp0';
+  }
 }

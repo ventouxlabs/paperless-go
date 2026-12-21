@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paperless_go/features/upload/share_intent_handler.dart';
+import 'package:paperless_go/l10n/app_localizations.dart';
 
 SharedFile _shared(String path, {String filename = '', String? mimeType}) =>
     SharedFile(
@@ -10,7 +11,10 @@ SharedFile _shared(String path, {String filename = '', String? mimeType}) =>
       mimeType: mimeType,
     );
 
-Future<GlobalKey<NavigatorState>> _pumpTestRouter(WidgetTester tester) async {
+Future<GlobalKey<NavigatorState>> _pumpTestRouter(
+  WidgetTester tester, {
+  Locale locale = const Locale('en'),
+}) async {
   final navigatorKey = GlobalKey<NavigatorState>();
   final router = GoRouter(
     navigatorKey: navigatorKey,
@@ -30,7 +34,14 @@ Future<GlobalKey<NavigatorState>> _pumpTestRouter(WidgetTester tester) async {
       ),
     ],
   );
-  await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+  await tester.pumpWidget(
+    MaterialApp.router(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+    ),
+  );
   await tester.pumpAndSettle();
   // The test binding's lifecycleState defaults to null (not `resumed`),
   // which ShareIntentHandler._pushRoute now treats the same as `inactive`
@@ -75,10 +86,10 @@ void main() {
       ]);
 
       expect(route!.location, '/scan/upload');
-      expect(
-        route.extra,
-        {'filePath': '/tmp/share_123_invoice.pdf', 'filename': 'invoice.pdf'},
-      );
+      expect(route.extra, {
+        'filePath': '/tmp/share_123_invoice.pdf',
+        'filename': 'invoice.pdf',
+      });
     });
 
     test('mixed share with at least one image prefers the pipeline', () {
@@ -93,10 +104,7 @@ void main() {
 
     test('empty and path-less shares resolve to null', () {
       expect(resolveShareRoute([]), isNull);
-      expect(
-        resolveShareRoute([_shared('', mimeType: 'image/jpeg')]),
-        isNull,
-      );
+      expect(resolveShareRoute([_shared('', mimeType: 'image/jpeg')]), isNull);
     });
   });
 
@@ -104,30 +112,37 @@ void main() {
     // Regression (#24): a share/open-with arriving while logged out used to
     // push straight through onto /login. It must now wait for login and
     // resume automatically, never navigating while unauthenticated.
-    testWidgets('queues a share received while logged out, flushes after login', (
+    testWidgets(
+      'queues a share received while logged out, flushes after login',
+      (tester) async {
+        final navigatorKey = await _pumpTestRouter(tester);
+        var authenticated = false;
+        final handler = ShareIntentHandler(navigatorKey, () => authenticated);
+
+        handler.debugHandleSharedFiles([
+          _shared(
+            '/tmp/share_1_invoice.pdf',
+            filename: 'invoice.pdf',
+            mimeType: 'application/pdf',
+          ),
+        ]);
+        await tester.pumpAndSettle();
+
+        expect(find.text('upload screen'), findsNothing);
+        expect(handler.debugPendingRoute, isNotNull);
+
+        authenticated = true;
+        handler.flushPendingShare();
+        await tester.pumpAndSettle();
+
+        expect(find.text('upload screen'), findsOneWidget);
+        expect(handler.debugPendingRoute, isNull);
+      },
+    );
+
+    testWidgets('pushes immediately when already authenticated', (
       tester,
     ) async {
-      final navigatorKey = await _pumpTestRouter(tester);
-      var authenticated = false;
-      final handler = ShareIntentHandler(navigatorKey, () => authenticated);
-
-      handler.debugHandleSharedFiles([
-        _shared('/tmp/share_1_invoice.pdf', filename: 'invoice.pdf', mimeType: 'application/pdf'),
-      ]);
-      await tester.pumpAndSettle();
-
-      expect(find.text('upload screen'), findsNothing);
-      expect(handler.debugPendingRoute, isNotNull);
-
-      authenticated = true;
-      handler.flushPendingShare();
-      await tester.pumpAndSettle();
-
-      expect(find.text('upload screen'), findsOneWidget);
-      expect(handler.debugPendingRoute, isNull);
-    });
-
-    testWidgets('pushes immediately when already authenticated', (tester) async {
       final navigatorKey = await _pumpTestRouter(tester);
       final handler = ShareIntentHandler(navigatorKey, () => true);
 
@@ -141,62 +156,97 @@ void main() {
     });
 
     testWidgets(
-        'a share whose file could not be read tells the user instead of '
-        'silently opening the start screen', (tester) async {
-      final navigatorKey = await _pumpTestRouter(tester);
+      'a share whose file could not be read tells the user instead of '
+      'silently opening the start screen',
+      (tester) async {
+        final navigatorKey = await _pumpTestRouter(tester);
+        final handler = ShareIntentHandler(navigatorKey, () => true);
+
+        handler.debugHandleShare(const ShareBatch(files: [], requested: 1));
+        await tester.pumpAndSettle();
+
+        expect(find.text('home'), findsOneWidget, reason: 'nothing to open');
+        expect(
+          find.textContaining('Could not read the shared file'),
+          findsOneWidget,
+        );
+        expect(handler.debugPendingRoute, isNull);
+      },
+    );
+
+    testWidgets('French share reports only skipped files', (tester) async {
+      final navigatorKey = await _pumpTestRouter(
+        tester,
+        locale: const Locale('fr'),
+      );
       final handler = ShareIntentHandler(navigatorKey, () => true);
-
-      handler.debugHandleShare(const ShareBatch(files: [], requested: 1));
-      await tester.pumpAndSettle();
-
-      expect(find.text('home'), findsOneWidget, reason: 'nothing to open');
-      expect(find.textContaining('Could not read the shared file'),
-          findsOneWidget);
-      expect(handler.debugPendingRoute, isNull);
-    });
-
-    testWidgets(
-        'a partly readable share opens the readable files and reports the '
-        'rest as skipped', (tester) async {
-      final navigatorKey = await _pumpTestRouter(tester);
-      final handler = ShareIntentHandler(navigatorKey, () => true);
-
-      handler.debugHandleShare(ShareBatch(
-        files: [_shared('/tmp/a.pdf', mimeType: 'application/pdf')],
-        requested: 3,
-      ));
+      handler.debugHandleShare(
+        ShareBatch(
+          files: [_shared('/tmp/a.pdf', mimeType: 'application/pdf')],
+          requested: 3,
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('upload screen'), findsOneWidget);
       expect(
-        find.text('2 shared files could not be read and were skipped.'),
+        find.text('2 fichiers partagés illisibles ont été ignorés.'),
         findsOneWidget,
       );
     });
 
     testWidgets(
-        'a failed share queued behind a readable one does not displace it',
-        (tester) async {
-      final navigatorKey = await _pumpTestRouter(tester);
-      var authenticated = false;
-      final handler = ShareIntentHandler(navigatorKey, () => authenticated);
+      'a partly readable share opens the readable files and reports the '
+      'rest as skipped',
+      (tester) async {
+        final navigatorKey = await _pumpTestRouter(tester);
+        final handler = ShareIntentHandler(navigatorKey, () => true);
 
-      handler.debugHandleSharedFiles([
-        _shared('/tmp/ok.pdf', mimeType: 'application/pdf'),
-      ]);
-      handler.debugHandleShare(const ShareBatch(files: [], requested: 1));
-      expect(handler.debugPending.length, 2);
+        handler.debugHandleShare(
+          ShareBatch(
+            files: [_shared('/tmp/a.pdf', mimeType: 'application/pdf')],
+            requested: 3,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      authenticated = true;
-      handler.flushPendingShare();
-      await tester.pumpAndSettle();
+        expect(find.text('upload screen'), findsOneWidget);
+        expect(
+          find.text('2 shared files could not be read and were skipped.'),
+          findsOneWidget,
+        );
+      },
+    );
 
-      expect(find.text('upload screen'), findsOneWidget,
-          reason: 'the file that copied fine still opens');
-      expect(find.textContaining('Could not read the shared file'),
-          findsOneWidget);
-      expect(handler.debugPending, isEmpty);
-    });
+    testWidgets(
+      'a failed share queued behind a readable one does not displace it',
+      (tester) async {
+        final navigatorKey = await _pumpTestRouter(tester);
+        var authenticated = false;
+        final handler = ShareIntentHandler(navigatorKey, () => authenticated);
+
+        handler.debugHandleSharedFiles([
+          _shared('/tmp/ok.pdf', mimeType: 'application/pdf'),
+        ]);
+        handler.debugHandleShare(const ShareBatch(files: [], requested: 1));
+        expect(handler.debugPending.length, 2);
+
+        authenticated = true;
+        handler.flushPendingShare();
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('upload screen'),
+          findsOneWidget,
+          reason: 'the file that copied fine still opens',
+        );
+        expect(
+          find.textContaining('Could not read the shared file'),
+          findsOneWidget,
+        );
+        expect(handler.debugPending, isEmpty);
+      },
+    );
 
     test('parseShare reads the native payload and shrugs off garbage', () {
       final batch = parseShare(
@@ -219,27 +269,37 @@ void main() {
         isA<ShareUnreadable>().having((u) => u.count, 'count', 2),
       );
       expect(
-        resolveShare(ShareBatch(
-          files: [_shared('/tmp/a.pdf', mimeType: 'application/pdf')],
-          requested: 2,
-        )),
+        resolveShare(
+          ShareBatch(
+            files: [_shared('/tmp/a.pdf', mimeType: 'application/pdf')],
+            requested: 2,
+          ),
+        ),
         isA<ShareRoute>(),
         reason: 'anything readable is still routed',
       );
     });
 
-    test('a share arriving before there is a Navigator is queued, not dropped',
-        () {
-      // Frame one of a cold start: the key is not attached to anything yet.
-      final detachedKey = GlobalKey<NavigatorState>();
-      final handler = ShareIntentHandler(detachedKey, () => true);
-      handler.debugHandleSharedFiles([
-        const SharedFile(path: '/cache/a.pdf', filename: 'a.pdf',
-            mimeType: 'application/pdf'),
-      ]);
-      expect(handler.debugPendingRoute, isNotNull,
-          reason: 'the resume/auth flush must still have something to push');
-    });
+    test(
+      'a share arriving before there is a Navigator is queued, not dropped',
+      () {
+        // Frame one of a cold start: the key is not attached to anything yet.
+        final detachedKey = GlobalKey<NavigatorState>();
+        final handler = ShareIntentHandler(detachedKey, () => true);
+        handler.debugHandleSharedFiles([
+          const SharedFile(
+            path: '/cache/a.pdf',
+            filename: 'a.pdf',
+            mimeType: 'application/pdf',
+          ),
+        ]);
+        expect(
+          handler.debugPendingRoute,
+          isNotNull,
+          reason: 'the resume/auth flush must still have something to push',
+        );
+      },
+    );
 
     testWidgets('flushing with nothing pending is a no-op', (tester) async {
       final navigatorKey = await _pumpTestRouter(tester);
@@ -257,18 +317,19 @@ void main() {
     // context.push() reported success (mounted context, a frame even
     // fired) but the navigation was silently lost by the time the render
     // pipeline finished reattaching on resume.
-    testWidgets(
-        'queues a share received before the app lifecycle is resumed, '
+    testWidgets('queues a share received before the app lifecycle is resumed, '
         'flushes once resumed', (tester) async {
       final navigatorKey = await _pumpTestRouter(tester);
       addTearDown(
-        () => WidgetsBinding.instance
-            .handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+        () => WidgetsBinding.instance.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
       );
       final handler = ShareIntentHandler(navigatorKey, () => true);
 
-      WidgetsBinding.instance
-          .handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      WidgetsBinding.instance.handleAppLifecycleStateChanged(
+        AppLifecycleState.inactive,
+      );
       handler.debugHandleSharedFiles([
         _shared(
           '/tmp/share_1_invoice.pdf',
@@ -281,8 +342,9 @@ void main() {
       expect(find.text('upload screen'), findsNothing);
       expect(handler.debugPendingRoute, isNotNull);
 
-      WidgetsBinding.instance
-          .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      WidgetsBinding.instance.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      );
       handler.flushPendingShare();
       await tester.pumpAndSettle();
 

@@ -3333,5 +3333,532 @@
         "type": "String"
       }
     }
+  },
+  "scanAddDocument": "Add a document",
+  "@scanAddDocument": {
+    "description": "Title of the scanner home screen."
+  },
+  "scanSteps": "Capture, confirm, upload",
+  "@scanSteps": {
+    "description": "Summary of the three steps to upload a scan."
+  },
+  "scanEnhancement": "ENHANCEMENT",
+  "@scanEnhancement": {
+    "description": "Heading above the image enhancement choices."
+  },
+  "scanPresetSaveError": "Couldn't save that enhancement preset. Please try again.",
+  "@scanPresetSaveError": {
+    "description": "Failure to save the default scan enhancement."
+  },
+  "scanBatch": "Batch scan",
+  "@scanBatch": {
+    "description": "Button for scanning several pages together."
+  },
+  "scanUploadFile": "Upload file",
+  "@scanUploadFile": {
+    "description": "Button to pick an existing file for upload."
+  },
+  "scanCameraError": "Scanner error: {error}",
+  "@scanCameraError": {
+    "description": "Camera scanner failure.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "scanPickerError": "File picker error: {error}",
+  "@scanPickerError": {
+    "description": "File picker failure.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "scanMixedFiles": "Select one PDF or only image files at a time.",
+  "@scanMixedFiles": {
+    "description": "Warning when multiple PDFs or mixed file types are selected."
+  },
+  "scanDocument": "Scan document",
+  "@scanDocument": {
+    "description": "Main camera scan button and accessibility label."
+  },
+  "scanCamera": "Camera scan",
+  "@scanCamera": {
+    "description": "Subtitle under the primary scanning action."
+  },
+  "scanCaptured": "Scanned {count, plural, =0{0 pages} one{1 page} other{{count} pages}}",
+  "@scanCaptured": {
+    "description": "Confirmation after a batch scan.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanCrop": "Crop",
+  "@scanCrop": {
+    "description": "Crop screen heading and page action."
+  },
+  "scanReset": "Reset",
+  "@scanReset": {
+    "description": "Reset the crop rectangle."
+  },
+  "scanApplyCrop": "Apply crop",
+  "@scanApplyCrop": {
+    "description": "Confirm a new crop boundary."
+  },
+  "scanCropError": "Crop failed: {error}",
+  "@scanCropError": {
+    "description": "Unable to crop the current page.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "scanPages": "{count, plural, =0{0 pages} one{1 page} other{{count} pages}}",
+  "@scanPages": {
+    "description": "Number of pages in the scan.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanReview": "Review · {pages}",
+  "@scanReview": {
+    "description": "Scan review heading with localized page count.",
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "scanNoPages": "No pages",
+  "@scanNoPages": {
+    "description": "Empty review when there are no pages."
+  },
+  "scanPage": "Page {page}",
+  "@scanPage": {
+    "description": "Accessible label for a page thumbnail.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "scanContinue": "Continue",
+  "@scanContinue": {
+    "description": "Continue from scan review or enhancement."
+  },
+  "scanAdjust": "Adjust enhancement & quality",
+  "@scanAdjust": {
+    "description": "Optional scan enhancement and PDF quality controls."
+  },
+  "scanPrepareError": "Could not prepare document: {error}",
+  "@scanPrepareError": {
+    "description": "Cannot prepare the reviewed document for upload.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "scanRotateError": "Rotate failed: {error}",
+  "@scanRotateError": {
+    "description": "Unable to rotate a scanned page.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "scanLastPage": "Cannot remove the last page",
+  "@scanLastPage": {
+    "description": "Shown when only one page remains in a scan."
+  },
+  "scanRemovePage": "Remove page",
+  "@scanRemovePage": {
+    "description": "Page toolbar action. Remove page."
+  },
+  "scanRotateLeft": "Rotate left",
+  "@scanRotateLeft": {
+    "description": "Page toolbar action. Rotate left."
+  },
+  "scanRotateRight": "Rotate right",
+  "@scanRotateRight": {
+    "description": "Page toolbar action. Rotate right."
+  },
+  "scanMoveLeft": "Move left",
+  "@scanMoveLeft": {
+    "description": "Page toolbar action. Move left."
+  },
+  "scanMoveRight": "Move right",
+  "@scanMoveRight": {
+    "description": "Page toolbar action. Move right."
+  },
+  "scanUnreadablePage": "Page {page} could not be read, so it would be missing from the PDF. Re-scan that page and try again.",
+  "@scanUnreadablePage": {
+    "description": "One unreadable scan. Preserve the page number.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "scanUnreadablePages": "Pages {pages} could not be read, so they would be missing from the PDF. Re-scan those pages and try again.",
+  "@scanUnreadablePages": {
+    "description": "Several unreadable scans. Preserve the page numbers.",
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "scanEnhance": "Enhance ({page}/{total})",
+  "@scanEnhance": {
+    "description": "Enhancement screen title with current and total pages.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "scanOriginal": "Original",
+  "@scanOriginal": {
+    "description": "Original image shown before enhancement."
+  },
+  "scanShowOriginal": "Long press to see original",
+  "@scanShowOriginal": {
+    "description": "Touch gesture to compare the original and enhanced image."
+  },
+  "scanStage": "Page {page}: {stage}  {percent}%",
+  "@scanStage": {
+    "description": "Current processing step and percentage for a scanned page.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "stage": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "scanProgress": "Processing {current}/{total} pages...",
+  "@scanProgress": {
+    "description": "Number of pages processed so far and total.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "scanPdfError": "PDF generation failed: {error}",
+  "@scanPdfError": {
+    "description": "Failed to generate the PDF for preview.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "scanUpload": "Upload",
+  "@scanUpload": {
+    "description": "Submit a file to Paperless."
+  },
+  "scanGenerating": "Generating PDF...",
+  "@scanGenerating": {
+    "description": "PDF preview progress."
+  },
+  "scanPdfReady": "PDF ready — {size}",
+  "@scanPdfReady": {
+    "description": "Generated PDF with localized file size.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "scanQuality": "Quality",
+  "@scanQuality": {
+    "description": "PDF image quality slider."
+  },
+  "scanBytes": "{size} B",
+  "@scanBytes": {
+    "description": "Formatted PDF size in bytes.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "scanKilobytes": "{size} KB",
+  "@scanKilobytes": {
+    "description": "Formatted PDF size in kilobytes.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "scanMegabytes": "{size} MB",
+  "@scanMegabytes": {
+    "description": "Formatted PDF size in megabytes.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "scanUploadSuccess": "Document uploaded successfully!",
+  "@scanUploadSuccess": {
+    "description": "Successful upload confirmation."
+  },
+  "scanUploadQueued": "No connection — upload queued for later",
+  "@scanUploadQueued": {
+    "description": "Upload queued while offline."
+  },
+  "scanUploadScanTitle": "Upload Scan",
+  "@scanUploadScanTitle": {
+    "description": "Screen title for uploading scanned pages."
+  },
+  "scanUploadFileTitle": "Upload File",
+  "@scanUploadFileTitle": {
+    "description": "Screen title for uploading a file."
+  },
+  "scanUploadApplyTemplate": "Apply template",
+  "@scanUploadApplyTemplate": {
+    "description": "Tooltip for choosing an upload template."
+  },
+  "scanUploadTitle": "Title",
+  "@scanUploadTitle": {
+    "description": "Document title field."
+  },
+  "scanUploadTitleHint": "Leave empty for auto-detection",
+  "@scanUploadTitleHint": {
+    "description": "Optional document title field."
+  },
+  "scanUploadEdit": "Edit details",
+  "@scanUploadEdit": {
+    "description": "Open the metadata sheet."
+  },
+  "scanUploadSending": "Uploading...",
+  "@scanUploadSending": {
+    "description": "Document transfer in progress."
+  },
+  "scanUploadProcessing": "Processing document...",
+  "@scanUploadProcessing": {
+    "description": "Waiting for processing after upload."
+  },
+  "scanUploadSaveTemplate": "Save as template",
+  "@scanUploadSaveTemplate": {
+    "description": "Button to save the upload defaults."
+  },
+  "scanUploadNoMetadata": "No metadata yet — add details below",
+  "@scanUploadNoMetadata": {
+    "description": "Hint on an upload with no metadata."
+  },
+  "scanUploadNoTemplates": "No templates saved yet",
+  "@scanUploadNoTemplates": {
+    "description": "No upload templates available."
+  },
+  "scanUploadApplyHeading": "Apply Template",
+  "@scanUploadApplyHeading": {
+    "description": "Template picker title."
+  },
+  "scanUploadSaveHeading": "Save as Template",
+  "@scanUploadSaveHeading": {
+    "description": "Save template dialog title."
+  },
+  "scanUploadTemplateName": "Template name",
+  "@scanUploadTemplateName": {
+    "description": "Name for a new upload template."
+  },
+  "scanUploadTemplateExample": "e.g. Invoice, Bank Statement",
+  "@scanUploadTemplateExample": {
+    "description": "Example template names."
+  },
+  "scanUploadFailure": "Upload failed: {error}",
+  "@scanUploadFailure": {
+    "description": "Upload failure with the original server message.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "scanUnknownError": "Unknown error",
+  "@scanUnknownError": {
+    "description": "Fallback if an upload fails without a message."
+  },
+  "scanPreviewCount": "{count, plural, =0{0 scanned pages} one{1 scanned page} other{{count} scanned pages}}",
+  "@scanPreviewCount": {
+    "description": "Number of scanned pages in the upload preview.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanAddValue": "Add {value}",
+  "@scanAddValue": {
+    "description": "Restore a suggested correspondent, document type or formatted date.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "scanTemplateApplied": "Applied template \"{name}\"",
+  "@scanTemplateApplied": {
+    "description": "The named template has been applied.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scanTemplateSaved": "Saved template \"{name}\"",
+  "@scanTemplateSaved": {
+    "description": "Confirmation of the new template name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scanTemplateError": "Failed to save template: {error}",
+  "@scanTemplateError": {
+    "description": "Unable to save the current upload as a template.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "scanPresetNoneLabel": "None",
+  "@scanPresetNoneLabel": {
+    "description": "Scan enhancement label for the None preset."
+  },
+  "scanPresetAutoLabel": "Auto",
+  "@scanPresetAutoLabel": {
+    "description": "Scan enhancement label for the Auto preset."
+  },
+  "scanPresetReceiptLabel": "Receipt",
+  "@scanPresetReceiptLabel": {
+    "description": "Scan enhancement label for the Receipt preset."
+  },
+  "scanPresetBwTextLabel": "B&W Text",
+  "@scanPresetBwTextLabel": {
+    "description": "Scan enhancement label for the B&W Text preset."
+  },
+  "scanPresetColorDocumentLabel": "Color Doc",
+  "@scanPresetColorDocumentLabel": {
+    "description": "Scan enhancement label for the Color Doc preset."
+  },
+  "scanPresetPhotoLabel": "Photo",
+  "@scanPresetPhotoLabel": {
+    "description": "Scan enhancement label for the Photo preset."
+  },
+  "scanPresetNoneDescription": "No processing applied",
+  "@scanPresetNoneDescription": {
+    "description": "Scan enhancement description for the None preset."
+  },
+  "scanPresetAutoDescription": "Deskew + contrast + sharpen",
+  "@scanPresetAutoDescription": {
+    "description": "Scan enhancement description for the Auto preset."
+  },
+  "scanPresetReceiptDescription": "Deskew + high contrast + binarize for thermal paper",
+  "@scanPresetReceiptDescription": {
+    "description": "Scan enhancement description for the Receipt preset."
+  },
+  "scanPresetBwTextDescription": "Deskew + contrast + sharpen + binarize",
+  "@scanPresetBwTextDescription": {
+    "description": "Scan enhancement description for the B&W Text preset."
+  },
+  "scanPresetColorDocumentDescription": "Deskew + contrast + sharpen, preserves color",
+  "@scanPresetColorDocumentDescription": {
+    "description": "Scan enhancement description for the Color Doc preset."
+  },
+  "scanPresetPhotoDescription": "Light sharpen, preserves everything",
+  "@scanPresetPhotoDescription": {
+    "description": "Scan enhancement description for the Photo preset."
+  },
+  "scanStageReadingFile": "Reading file",
+  "@scanStageReadingFile": {
+    "description": "Image processing progress. Reading file."
+  },
+  "scanStageDetectingSkew": "Detecting skew",
+  "@scanStageDetectingSkew": {
+    "description": "Image processing progress. Detecting skew."
+  },
+  "scanStageDecoding": "Decoding",
+  "@scanStageDecoding": {
+    "description": "Image processing progress. Decoding."
+  },
+  "scanStageResizing": "Resizing",
+  "@scanStageResizing": {
+    "description": "Image processing progress. Resizing."
+  },
+  "scanStageDeskewing": "Deskewing",
+  "@scanStageDeskewing": {
+    "description": "Image processing progress. Deskewing."
+  },
+  "scanStageApplyingFilters": "Applying filters",
+  "@scanStageApplyingFilters": {
+    "description": "Image processing progress. Applying filters."
+  },
+  "scanStageAdjustingContrast": "Adjusting contrast",
+  "@scanStageAdjustingContrast": {
+    "description": "Image processing progress. Adjusting contrast."
+  },
+  "scanStageSharpening": "Sharpening",
+  "@scanStageSharpening": {
+    "description": "Image processing progress. Sharpening."
+  },
+  "scanStageRemovingShadows": "Removing shadows",
+  "@scanStageRemovingShadows": {
+    "description": "Image processing progress. Removing shadows."
+  },
+  "scanStageBinarizing": "Binarizing",
+  "@scanStageBinarizing": {
+    "description": "Image processing progress. Binarizing."
+  },
+  "scanStageEncoding": "Encoding",
+  "@scanStageEncoding": {
+    "description": "Image processing progress. Encoding."
+  },
+  "scanStageDone": "Done",
+  "@scanStageDone": {
+    "description": "Image processing progress. Done."
+  },
+  "scanPartialShare": "{count, plural, one{1 shared file could not be read and was skipped.} other{{count} shared files could not be read and were skipped.}}",
+  "@scanPartialShare": {
+    "description": "Some shared files were unreadable. Count only the skipped files.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanUnreadableShare": "{count, plural, one{Could not read the shared file. Try sharing it again from the app it came from.} other{Could not read the {count} shared files. Try sharing them again from the app they came from.}}",
+  "@scanUnreadableShare": {
+    "description": "No files from the source app could be read. Count all files shared.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

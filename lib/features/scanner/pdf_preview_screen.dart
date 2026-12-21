@@ -1,10 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 
 import 'pdf/pdf_generator.dart';
 import '../../core/api/api_error_mapper.dart';
+import '../../l10n/l10n.dart';
+import 'scan_strings.dart';
 
 /// Preview the generated PDF before uploading.
 /// Shows page count, file size estimate, and quality slider.
@@ -95,32 +98,48 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
       if (!mounted || generation != _generation) return;
       setState(() => _isGenerating = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
+        SnackBar(content: Text(scanDecodeFailure(context.l10n, e.pageNumbers))),
       );
     } catch (e) {
       if (!mounted || generation != _generation) return;
       setState(() => _isGenerating = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('PDF generation failed: ${friendlyApiMessage(e)}')),
+        SnackBar(
+          content: Text(
+            context.l10n.scanPdfError(
+              friendlyApiMessage(
+                e,
+                fallback: context.l10n.commonUnexpectedError,
+              ),
+            ),
+          ),
+        ),
       );
     }
   }
 
   String _formatFileSize(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    final l10n = context.l10n;
+    if (bytes < 1024) return l10n.scanBytes(bytes.toString());
+    final format = NumberFormat('0.0', l10n.localeName);
+    if (bytes < 1024 * 1024) {
+      return l10n.scanKilobytes(format.format(bytes / 1024));
+    }
+    return l10n.scanMegabytes(format.format(bytes / (1024 * 1024)));
   }
 
   void _onUpload() {
     if (_pdfPath == null) return;
-    context.push('/scan/upload', extra: {
-      'filePath': _pdfPath!,
-      'filename': 'scan_${DateTime.now().millisecondsSinceEpoch}.pdf',
-      // Signal that we own this temp file so upload_notifier won't delete the source
-      '_isTempPdf': true,
-      if (widget.ocrImagePath != null) 'ocrImagePath': widget.ocrImagePath,
-    });
+    context.push(
+      '/scan/upload',
+      extra: {
+        'filePath': _pdfPath!,
+        'filename': 'scan_${DateTime.now().millisecondsSinceEpoch}.pdf',
+        // Signal that we own this temp file so upload_notifier won't delete the source
+        '_isTempPdf': true,
+        if (widget.ocrImagePath != null) 'ocrImagePath': widget.ocrImagePath,
+      },
+    );
   }
 
   @override
@@ -129,18 +148,14 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          '${widget.imagePaths.length} ${widget.imagePaths.length == 1 ? 'page' : 'pages'}',
-        ),
+        title: Text(context.l10n.scanPages(widget.imagePaths.length)),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilledButton(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 36),
-              ),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 36)),
               onPressed: _pdfPath != null && !_isGenerating ? _onUpload : null,
-              child: const Text('Upload'),
+              child: Text(context.l10n.scanUpload),
             ),
           ),
         ],
@@ -180,24 +195,26 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: colorScheme.surfaceContainerLow,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(16),
+              ),
             ),
             child: Column(
               children: [
                 // File size info
                 if (_isGenerating)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 12),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SizedBox(
+                        const SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
-                        SizedBox(width: 8),
-                        Text('Generating PDF...'),
+                        const SizedBox(width: 8),
+                        Text(context.l10n.scanGenerating),
                       ],
                     ),
                   )
@@ -207,13 +224,18 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.picture_as_pdf, size: 20, color: colorScheme.primary),
+                        Icon(
+                          Icons.picture_as_pdf,
+                          size: 20,
+                          color: colorScheme.primary,
+                        ),
                         const SizedBox(width: 8),
                         Text(
-                          'PDF ready — ${_formatFileSize(_fileSizeBytes!)}',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w500,
-                              ),
+                          context.l10n.scanPdfReady(
+                            _formatFileSize(_fileSizeBytes!),
+                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w500),
                         ),
                       ],
                     ),
@@ -223,7 +245,7 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
                 Row(
                   children: [
                     Text(
-                      'Quality',
+                      context.l10n.scanQuality,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     Expanded(
@@ -236,7 +258,9 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
                         onChanged: _isGenerating
                             ? null
                             : (v) => setState(() => _quality = v),
-                        onChangeEnd: _isGenerating ? null : (_) => _generatePdf(),
+                        onChangeEnd: _isGenerating
+                            ? null
+                            : (_) => _generatePdf(),
                       ),
                     ),
                     SizedBox(
