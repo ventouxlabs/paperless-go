@@ -11,7 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Configure a public address for share links per server. The login address still handles API requests (#78).
 - Choose immediate biometric locking or allow 1, 5 or 15 minutes away. Cold starts and individually locked documents still require authentication (#76).
 - Sign in with a compatible OpenID Connect provider in the system browser. See the [setup guide](docs/sso.md) (#51).
-- Login, lock and settings screens follow the phone’s English or French locale. Other screens remain in English (#45).
+- English and French translations cover the interface, Android widget and upload notifications. See the [translation guide](docs/localization.md) (#45).
+
+### Fixed
+- Align Android and F-Droid dependencies with the pinned Flutter SDK. CI checks both F-Droid lockfile strategies (#77).
 
 ## [1.6.0] - 2026-12-20
 

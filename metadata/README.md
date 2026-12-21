@@ -38,7 +38,16 @@ at v1.1.8-v1.2.1). **Confirm the automatic mirror job succeeded after every rele
 
 On 21 December 2026 the catalog still served 1.1.7. The mirror had v1.5.2
 but lacked v1.6.0 after the push failed authentication. The earlier catalog
-lag predates this failure. Check both stages independently.
+lag predates this failure.
+
+The [update bot's merge request](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/46562)
+found v1.5.2 (codes 221–223). Its [build for code 221](https://gitlab.com/fdroid/fdroiddata/-/jobs/17870130429)
+failed during prebuild. Flutter 3.41.3 needed different versions of
+`matcher`, `meta`, `test_api` and `vector_math`. The proposed recipe strips
+Google-related packages from `pubspec.lock` directly. The published recipe
+copies `pubspec.lock.fdroid`. Both routes need to resolve without updates.
+The [mirror issue](https://gitlab.com/selector4560/paperless-go/-/issues/1)
+tracks the upstream report.
 
 1. Restore write access for the release job through the GitHub Actions
    secret `GITLAB_MIRROR_TOKEN`. Compare the remote tag objects with
@@ -51,6 +60,33 @@ lag predates this failure. Check both stages independently.
    detection. If updated, check build logs for each ABI and confirm the
    [public catalog](https://f-droid.org/api/v1/packages/com.ventouxlabs.paperlessgo.nogoogle)
    actually serves the new codes before closing #77.
+
+## Test a release candidate
+
+Run these commands on Linux with the Flutter version in `.flutter-version`.
+The script checks a clean archive of the specified commit or tag (default
+`HEAD`). Commit any dependency changes first. Local build products and
+signing files stay out of the archive.
+
+```sh
+scripts/check-fdroid.sh
+scripts/check-fdroid.sh --build HEAD
+```
+
+The fast check runs in CI on pushes to main and pull requests. It checks
+Flutter pin extraction, the package ID substitution, the scanner stubs and
+both lockfile strategies. Revisit the pending recipe check when !46562
+changes or closes. If resolution fails, regenerate the normal lockfile with
+the pinned SDK and regenerate the F-Droid lockfile from the stripped manifest.
+Review the resulting dependency changes before committing.
+
+The full check also needs an Android SDK with build-tools and Java 17.
+Alternatively, run **CI → Run workflow** with **Build and verify all three
+F-Droid APKs** selected. This builds each ABI separately and checks the
+package, version, code and native architecture. Flutter regenerates the
+release plugin list during each build. Leave dependency resolution enabled.
+The temporary APKs are discarded. An upstream build and catalog check are
+still needed.
 
 ## What in this directory IS live
 
