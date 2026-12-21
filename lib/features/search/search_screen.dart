@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/services/document_lock_service.dart';
 import '../../core/design_tokens.dart';
@@ -77,7 +78,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             focusNode: _focusNode,
             autofocus: true,
             decoration: InputDecoration(
-              hintText: 'Search documents…',
+              hintText: context.l10n.searchHint,
               isDense: true,
               filled: true,
               fillColor: tokens.card,
@@ -85,7 +86,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.clear, size: 20),
-                      tooltip: 'Clear',
+                      tooltip: context.l10n.commonClear,
                       onPressed: () {
                         _searchController.clear();
                         ref.read(searchNotifierProvider.notifier).clear();
@@ -134,11 +135,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         Icon(Icons.search_off, size: 64,
                             color: Theme.of(context).colorScheme.onSurfaceVariant),
                         const SizedBox(height: 16),
-                        Text('No results for "$query"',
+                        Text(context.l10n.searchEmpty(query),
                             style: Theme.of(context).textTheme.titleMedium),
                         const SizedBox(height: 8),
                         Text(
-                          'Check your spelling or try different keywords',
+                          context.l10n.searchTryAgain,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
@@ -154,7 +155,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(Spacing.lg, Spacing.md, Spacing.lg, Spacing.xs),
                         child: Text(
-                          '$totalCount result${totalCount == 1 ? '' : 's'} for "$query"',
+                          context.l10n.searchResults(totalCount, query),
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
@@ -187,7 +188,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     Icon(Icons.error_outline, size: 48,
                         color: Theme.of(context).colorScheme.error),
                     const SizedBox(height: 16),
-                    Text('Search failed: $message'),
+                    Text(context.l10n.searchFailed(message)),
                   ],
                 ),
               ),
@@ -224,14 +225,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
           const SizedBox(height: 16),
           Text(
-            'Search your documents',
+            context.l10n.searchTitle,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'Full-text search across all documents',
+            context.l10n.searchDescription,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),

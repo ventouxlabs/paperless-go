@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/models/saved_view.dart';
 import '../../core/api/api_error_mapper.dart';
@@ -21,16 +22,16 @@ Future<void> showSaveViewDialog({
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Save as view'),
+          title: Text(context.l10n.viewSave),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'View name',
-                  hintText: 'e.g. Invoices 2024',
+                decoration: InputDecoration(
+                  labelText: context.l10n.viewName,
+                  hintText: context.l10n.viewHint,
                 ),
                 textCapitalization:
                     TextCapitalization.sentences,
@@ -38,14 +39,14 @@ Future<void> showSaveViewDialog({
               const SizedBox(height: 16),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Show in sidebar'),
+                title: Text(context.l10n.viewSidebar),
                 value: showInSidebar,
                 onChanged: (v) =>
                     setDialogState(() => showInSidebar = v),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Show on dashboard'),
+                title: Text(context.l10n.viewDashboard),
                 value: showOnDashboard,
                 onChanged: (v) =>
                     setDialogState(() => showOnDashboard = v),
@@ -55,14 +56,14 @@ Future<void> showSaveViewDialog({
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () {
                 if (nameController.text.trim().isEmpty) return;
                 Navigator.pop(ctx, true);
               },
-              child: const Text('Save'),
+              child: Text(context.l10n.commonSave),
             ),
           ],
         ),
@@ -88,14 +89,14 @@ Future<void> showSaveViewDialog({
       ref.invalidate(savedViewsProvider);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('"$name" saved')),
+          SnackBar(content: Text(context.l10n.viewSaved(name))),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Failed to save view: ${friendlyApiMessage(e)}')),
+              content: Text(context.l10n.viewSaveFailed(friendlyApiMessage(e)))),
         );
       }
     }
@@ -118,14 +119,14 @@ Future<void> showChipManagementSheet({
         children: [
           ListTile(
             leading: const Icon(Icons.edit_outlined),
-            title: const Text('Rename'),
+            title: Text(context.l10n.viewRename),
             onTap: () => Navigator.pop(sheetCtx, 'rename'),
           ),
           ListTile(
             leading: Icon(Icons.delete_outline,
                 color:
                     Theme.of(sheetCtx).colorScheme.error),
-            title: Text('Delete',
+            title: Text(context.l10n.commonDelete,
                 style: TextStyle(
                     color: Theme.of(sheetCtx)
                         .colorScheme
@@ -155,13 +156,13 @@ Future<void> confirmDeleteSavedView({
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Delete view?'),
+      title: Text(context.l10n.viewDelete),
       content: Text(
-          'Delete "${view.name}"? This cannot be undone.'),
+          context.l10n.viewDeleteConfirm(view.name)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -169,7 +170,7 @@ Future<void> confirmDeleteSavedView({
                 Theme.of(ctx).colorScheme.error,
           ),
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Delete'),
+          child: Text(context.l10n.commonDelete),
         ),
       ],
     ),
@@ -186,13 +187,13 @@ Future<void> confirmDeleteSavedView({
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text('"${view.name}" deleted')),
+            content: Text(context.l10n.viewDeleted(view.name))),
       );
     }
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to delete: ${friendlyApiMessage(e)}')),
+        SnackBar(content: Text(context.l10n.commonFailedDelete(friendlyApiMessage(e)))),
       );
     }
   }
@@ -210,19 +211,19 @@ Future<void> showRenameSavedViewDialog({
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Rename view'),
+        title: Text(context.l10n.viewRenameTitle),
         content: TextField(
           controller: nameController,
           autofocus: true,
           decoration:
-              const InputDecoration(labelText: 'Name'),
+              InputDecoration(labelText: context.l10n.viewNewName),
           textCapitalization:
               TextCapitalization.sentences,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () {
@@ -231,7 +232,7 @@ Future<void> showRenameSavedViewDialog({
               }
               Navigator.pop(ctx, true);
             },
-            child: const Text('Rename'),
+            child: Text(context.l10n.viewRename),
           ),
         ],
       ),
@@ -248,14 +249,14 @@ Future<void> showRenameSavedViewDialog({
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Renamed to "$newName"')),
+              content: Text(context.l10n.viewRenamed(newName))),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Failed to rename: ${friendlyApiMessage(e)}')),
+              content: Text(context.l10n.viewRenameFailed(friendlyApiMessage(e)))),
         );
       }
     }

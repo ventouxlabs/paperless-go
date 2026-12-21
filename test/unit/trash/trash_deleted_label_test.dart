@@ -2,10 +2,14 @@
 // was deleted.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:paperless_go/core/models/document.dart';
 import 'package:paperless_go/features/trash/trash_screen.dart';
+import 'package:paperless_go/l10n/app_localizations_en.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting());
+
   test('parses deleted_at from the trash endpoint', () {
     final doc = Document.fromJson({
       'id': 1,
@@ -25,7 +29,7 @@ void main() {
       deletedAt: DateTime(2026, 9, 30),
     );
 
-    expect(trashDeletedLabel(doc), 'Deleted Sep 30, 2026');
+    expect(trashDeletedLabel(doc, AppLocalizationsEn()), 'Deleted Sep 30, 2026');
   });
 
   test('falls back to modified — set when the document was moved to trash', () {
@@ -36,13 +40,13 @@ void main() {
       modified: DateTime(2026, 9, 28),
     );
 
-    expect(trashDeletedLabel(doc), 'Deleted Sep 28, 2026');
+    expect(trashDeletedLabel(doc, AppLocalizationsEn()), 'Deleted Sep 28, 2026');
   });
 
   test('says just "Deleted" when both dates are missing, not the created date',
       () {
     final doc = Document(id: 1, title: 't', created: DateTime(2020, 1, 2));
 
-    expect(trashDeletedLabel(doc), 'Deleted');
+    expect(trashDeletedLabel(doc, AppLocalizationsEn()), 'Deleted');
   });
 }

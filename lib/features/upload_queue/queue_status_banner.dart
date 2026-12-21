@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/design_tokens.dart';
 import 'upload_queue_notifier.dart';
 
@@ -52,9 +53,7 @@ class _QueueStatusBannerState extends ConsumerState<QueueStatusBanner> {
             const SizedBox(width: Spacing.sm),
             Expanded(
               child: Text(
-                count == 1
-                    ? '1 upload never reached your server'
-                    : '$count uploads never reached your server',
+                context.l10n.queueNotDelivered(count),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onErrorContainer,
                     ),
@@ -65,12 +64,12 @@ class _QueueStatusBannerState extends ConsumerState<QueueStatusBanner> {
               style: TextButton.styleFrom(
                 foregroundColor: colorScheme.onErrorContainer,
               ),
-              child: const Text('Review'),
+              child: Text(context.l10n.queueReview),
             ),
             IconButton(
               icon: const Icon(Icons.close, size: 18),
               color: colorScheme.onErrorContainer,
-              tooltip: 'Dismiss',
+              tooltip: context.l10n.queueDismiss,
               onPressed: () => setState(() => _dismissed = true),
             ),
           ],
@@ -92,11 +91,10 @@ class _WaitingLine extends StatelessWidget {
     final tokens = AppTokens.of(context);
     // "Not sent yet" is true whether the row is queued, retrying, or being
     // uploaded this second; "waiting" would be wrong for the last one.
-    final label =
-        count == 1 ? '1 upload not sent yet' : '$count uploads not sent yet';
+    final label = context.l10n.queuePending(count);
     return Semantics(
       button: true,
-      label: '$label. View upload queue',
+      label: context.l10n.queueOpen(label),
       child: Material(
         color: tokens.card,
         child: InkWell(
@@ -122,7 +120,7 @@ class _WaitingLine extends StatelessWidget {
                     ),
                   ),
                   ExcludeSemantics(
-                    child: Text('View',
+                    child: Text(context.l10n.queueView,
                         style: Theme.of(context)
                             .textTheme
                             .labelLarge

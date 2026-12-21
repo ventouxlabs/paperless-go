@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../l10n/l10n.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/services/document_lock_service.dart';
 import '../../core/design_tokens.dart';
@@ -36,7 +37,7 @@ class SimilarScreen extends ConsumerWidget {
     final docTypesAsync = ref.watch(documentTypesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Similar Documents')),
+      appBar: AppBar(title: Text(context.l10n.searchSimilar)),
       body: similarAsync.when(
         loading: () => const DocumentListSkeleton(),
         error: (err, _) => Center(
@@ -48,13 +49,13 @@ class SimilarScreen extends ConsumerWidget {
                 Icon(Icons.error_outline, size: 48,
                     color: Theme.of(context).colorScheme.error),
                 const SizedBox(height: Spacing.lg),
-                Text('Failed to find similar documents',
+                Text(context.l10n.searchSimilarFailed,
                     style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: Spacing.lg),
                 FilledButton.tonal(
                   onPressed: () =>
                       ref.invalidate(similarDocumentsProvider(documentId)),
-                  child: const Text('Retry'),
+                  child: Text(context.l10n.commonRetry),
                 ),
               ],
             ),
@@ -66,10 +67,10 @@ class SimilarScreen extends ConsumerWidget {
           final docTypes = docTypesAsync.valueOrNull ?? {};
 
           if (documents.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.find_in_page_outlined,
-              title: 'No similar documents found',
-              description: 'Nothing in your library resembles this document yet.',
+              title: context.l10n.searchSimilarEmpty,
+              description: context.l10n.searchSimilarHint,
             );
           }
 

@@ -17,6 +17,7 @@ import 'package:paperless_go/features/documents/ai_suggestions/ai_suggestions_ac
 import 'package:paperless_go/features/documents/ai_suggestions/ai_suggestions_flow.dart';
 import 'package:paperless_go/shared/widgets/metadata_sheet.dart';
 
+import '../../helpers/localized_app.dart';
 import '../../helpers/ai_suggestions_fakes.dart';
 
 typedef _Save = (Document base, MetadataSheetResult result, String? title);
@@ -63,7 +64,7 @@ void main() {
   Future<void> pumpHost(WidgetTester tester, Document doc) async {
     await tester.pumpWidget(ProviderScope(
       overrides: aiLibraryOverrides(api),
-      child: MaterialApp(home: Scaffold(body: goButton(doc))),
+      child: localizedApp(home: Scaffold(body: goButton(doc))),
     ));
     await startFlow(tester);
   }
@@ -72,7 +73,7 @@ void main() {
   Future<void> pumpPushedHost(WidgetTester tester, Document doc) async {
     await tester.pumpWidget(ProviderScope(
       overrides: aiLibraryOverrides(api),
-      child: MaterialApp(
+      child: localizedApp(
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -98,7 +99,7 @@ void main() {
         effectiveServerCapabilitiesProvider
             .overrideWith((ref) => capsWith(ai: true)),
       ],
-      child: MaterialApp(
+      child: localizedApp(
         home: Scaffold(
           body: SuggestWithAiTile(document: adminDoc, onTap: () {}),
         ),

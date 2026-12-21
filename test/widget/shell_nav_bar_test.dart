@@ -4,18 +4,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/app.dart';
 import 'package:paperless_go/core/theme.dart';
 
+import '../helpers/localized_app.dart';
 import '../test_utils/golden_surface.dart';
 import '../test_utils/load_app_fonts.dart';
 
 void main() {
   setUpAll(loadAppFontsOnce);
 
+  testWidgets('French navigation fits with Chat on a narrow phone', (tester) async {
+    setGoldenSurfaceSize(tester, const Size(320, 640));
+    await tester.pumpWidget(localizedApp(
+      locale: const Locale('fr', 'CA'),
+      theme: AppTheme.light(),
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(1.25)),
+        child: const Scaffold(
+          bottomNavigationBar: ShellNavBar(location: '/documents', hasChat: true),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Bibliothèque'), findsOneWidget);
+    expect(find.text('Réception'), findsOneWidget);
+    expect(find.bySemanticsLabel('Numériser'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('shell tabs reserve the system navigation inset exactly once', (
     tester,
   ) async {
     Future<void> checkInset(double bottom, {bool keyboard = false}) async {
       await tester.pumpWidget(
-        MaterialApp(
+        localizedApp(
           home: MediaQuery(
             data: MediaQueryData(
               padding: EdgeInsets.only(bottom: keyboard ? 0 : bottom),
@@ -55,7 +75,7 @@ void main() {
           setGoldenSurfaceSize(tester, size);
           final inset = EdgeInsets.only(bottom: bottom);
           await tester.pumpWidget(
-            MaterialApp(
+            localizedApp(
               theme: AppTheme.light(),
               home: MediaQuery(
                 data: MediaQueryData(

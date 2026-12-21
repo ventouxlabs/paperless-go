@@ -430,4 +430,854 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get uploadStatusChannelDescription =>
       'Notifications about document upload status';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonShare => 'Share';
+
+  @override
+  String get commonSaveToFolder => 'Save to folder';
+
+  @override
+  String get commonClear => 'Clear';
+
+  @override
+  String get commonSearch => 'Search';
+
+  @override
+  String get commonDetails => 'Details';
+
+  @override
+  String get commonCorrespondent => 'Correspondent';
+
+  @override
+  String get commonDocumentType => 'Document Type';
+
+  @override
+  String get commonTags => 'Tags';
+
+  @override
+  String get commonLockedDocument => 'Locked document';
+
+  @override
+  String get commonSearchTags => 'Search tags...';
+
+  @override
+  String commonFailedUpdate(String error) {
+    return 'Failed to update: $error';
+  }
+
+  @override
+  String commonFailedDelete(String error) {
+    return 'Failed to delete: $error';
+  }
+
+  @override
+  String commonFailedSave(String error) {
+    return 'Failed to save: $error';
+  }
+
+  @override
+  String commonFailedDownload(String names) {
+    return 'Failed to download: $names';
+  }
+
+  @override
+  String commonFailedLoadMore(String error) {
+    return 'Failed to load more: $error';
+  }
+
+  @override
+  String commonSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navNotFound => 'Page not found';
+
+  @override
+  String get navHome => 'Go home';
+
+  @override
+  String get navWorkflowId => 'Invalid workflow ID';
+
+  @override
+  String get navNoData => 'No data';
+
+  @override
+  String get navInvalidId => 'Invalid ID';
+
+  @override
+  String get navNoImages => 'No images provided';
+
+  @override
+  String get navNoUpload => 'No upload data provided';
+
+  @override
+  String get navDocumentId => 'Invalid document ID';
+
+  @override
+  String navDocument(int id) {
+    return 'Document $id';
+  }
+
+  @override
+  String get navOffline => 'No internet connection';
+
+  @override
+  String get navLibrary => 'Library';
+
+  @override
+  String get navInbox => 'Inbox';
+
+  @override
+  String get navScan => 'Scan';
+
+  @override
+  String get navChat => 'Chat';
+
+  @override
+  String get libraryExportReason => 'Authenticate to export locked document';
+
+  @override
+  String get libraryMergeReason => 'Authenticate to merge locked document';
+
+  @override
+  String get libraryExportRequired =>
+      'Authentication required to export a locked document';
+
+  @override
+  String get libraryMergeRequired =>
+      'Authentication required to merge a locked document';
+
+  @override
+  String libraryShareFailed(String error) {
+    return 'Failed to share: $error';
+  }
+
+  @override
+  String get librarySelect => 'Select';
+
+  @override
+  String libraryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+      zero: 'No documents',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryCancelSelection => 'Cancel selection';
+
+  @override
+  String get libraryLoadFailed => 'Failed to load documents';
+
+  @override
+  String get libraryLoadError => 'Failed to load documents.';
+
+  @override
+  String get libraryShareTitle => 'Share documents?';
+
+  @override
+  String libraryShareConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Sharing $count documents requires downloading them all. Continue?',
+      one: 'Sharing this document requires downloading it. Continue?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get librarySaveTitle => 'Save documents?';
+
+  @override
+  String librarySaveConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saving $count documents requires downloading them all. Continue?',
+      one: 'Saving this document requires downloading it. Continue?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get librarySearch => 'Search documents';
+
+  @override
+  String get libraryFilter => 'Filter';
+
+  @override
+  String get libraryNoMatchesStamp => 'NO MATCHES';
+
+  @override
+  String get libraryEmptyStamp => 'EMPTY';
+
+  @override
+  String get libraryNoMatches => 'No documents found';
+
+  @override
+  String get libraryEmpty => 'Nothing here yet';
+
+  @override
+  String get libraryAdjustFilters => 'Try adjusting your filters';
+
+  @override
+  String get libraryUploadFirst => 'Upload a document to get started';
+
+  @override
+  String get libraryClearFilters => 'Clear filters';
+
+  @override
+  String get libraryUntitled => 'Untitled document';
+
+  @override
+  String get libraryOpen => 'Open document';
+
+  @override
+  String get libraryActions => 'Show actions';
+
+  @override
+  String get filterNewest => 'Newest first';
+
+  @override
+  String get filterOldest => 'Oldest first';
+
+  @override
+  String get filterAdded => 'Recently added';
+
+  @override
+  String get filterTitleAsc => 'Title A-Z';
+
+  @override
+  String get filterTitleDesc => 'Title Z-A';
+
+  @override
+  String get filterAsn => 'ASN';
+
+  @override
+  String get filterTitle => 'Filters';
+
+  @override
+  String get filterClear => 'Clear all';
+
+  @override
+  String get filterSort => 'Sort by';
+
+  @override
+  String get filterFailed => 'Failed to load';
+
+  @override
+  String get filterCreated => 'Created Date';
+
+  @override
+  String get filterFrom => 'From';
+
+  @override
+  String get filterTo => 'To';
+
+  @override
+  String get filterApply => 'Apply Filters';
+
+  @override
+  String get filterDate => 'Pick date';
+
+  @override
+  String get filterAny => 'Any';
+
+  @override
+  String get viewSave => 'Save as view';
+
+  @override
+  String get viewName => 'View name';
+
+  @override
+  String get viewHint => 'e.g. Invoices 2024';
+
+  @override
+  String get viewSidebar => 'Show in sidebar';
+
+  @override
+  String get viewDashboard => 'Show on dashboard';
+
+  @override
+  String viewSaved(String name) {
+    return '\"$name\" saved';
+  }
+
+  @override
+  String viewSaveFailed(String error) {
+    return 'Failed to save view: $error';
+  }
+
+  @override
+  String get viewRename => 'Rename';
+
+  @override
+  String get viewDelete => 'Delete view?';
+
+  @override
+  String viewDeleteConfirm(String name) {
+    return 'Delete \"$name\"? This cannot be undone.';
+  }
+
+  @override
+  String viewDeleted(String name) {
+    return '\"$name\" deleted';
+  }
+
+  @override
+  String get viewRenameTitle => 'Rename view';
+
+  @override
+  String get viewNewName => 'Name';
+
+  @override
+  String viewRenamed(String name) {
+    return 'Renamed to \"$name\"';
+  }
+
+  @override
+  String viewRenameFailed(String error) {
+    return 'Failed to rename: $error';
+  }
+
+  @override
+  String get inboxTitle => 'Inbox';
+
+  @override
+  String inboxCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count to sort',
+      one: '1 to sort',
+      zero: 'All caught up',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inboxLoadError => 'Failed to load inbox.';
+
+  @override
+  String get inboxUnlock => 'Authenticate to open locked document';
+
+  @override
+  String get inboxUnlockRequired =>
+      'Authentication required for locked documents';
+
+  @override
+  String inboxFiled(String title) {
+    return 'Filed \"$title\"';
+  }
+
+  @override
+  String get inboxUndo => 'Undo';
+
+  @override
+  String inboxFileFailed(String error) {
+    return 'Failed to file: $error';
+  }
+
+  @override
+  String get inboxEdit => 'Edit';
+
+  @override
+  String get inboxAccept => 'Accept';
+
+  @override
+  String get inboxReading => 'Reading document…';
+
+  @override
+  String get inboxNoSuggestions => 'No suggestions — accept just files it';
+
+  @override
+  String get inboxRemove => 'Remove from inbox without changes';
+
+  @override
+  String get inboxUpdated => 'Document updated';
+
+  @override
+  String inboxRemoveFailed(String error) {
+    return 'Failed to remove: $error';
+  }
+
+  @override
+  String get inboxStamp => 'ALL CAUGHT UP';
+
+  @override
+  String get inboxEmpty => 'Nothing to sort';
+
+  @override
+  String get inboxHint => 'New documents land here first.';
+
+  @override
+  String get inboxScan => 'Scan something';
+
+  @override
+  String get inboxLoadFailed => 'Failed to load inbox';
+
+  @override
+  String get searchHint => 'Search documents…';
+
+  @override
+  String searchEmpty(String query) {
+    return 'No results for \"$query\"';
+  }
+
+  @override
+  String get searchTryAgain => 'Check your spelling or try different keywords';
+
+  @override
+  String searchResults(int count, String query) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0 for \"$query\"';
+  }
+
+  @override
+  String searchFailed(String error) {
+    return 'Search failed: $error';
+  }
+
+  @override
+  String get searchTitle => 'Search your documents';
+
+  @override
+  String get searchDescription => 'Full-text search across all documents';
+
+  @override
+  String get searchSimilar => 'Similar Documents';
+
+  @override
+  String get searchSimilarFailed => 'Failed to find similar documents';
+
+  @override
+  String get searchSimilarEmpty => 'No similar documents found';
+
+  @override
+  String get searchSimilarHint =>
+      'Nothing in your library resembles this document yet.';
+
+  @override
+  String get trashDeleted => 'Deleted';
+
+  @override
+  String trashDeletedOn(String date) {
+    return 'Deleted $date';
+  }
+
+  @override
+  String get trashRestoreSelected => 'Restore selected';
+
+  @override
+  String get trashPermanent => 'Delete permanently';
+
+  @override
+  String get trashTitle => 'Trash';
+
+  @override
+  String get trashLoadFailed => 'Failed to load trash';
+
+  @override
+  String get trashEmptyTitle => 'Trash is empty';
+
+  @override
+  String get trashEmptyHint => 'Deleted documents will appear here';
+
+  @override
+  String get trashRestore => 'Restore';
+
+  @override
+  String trashRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents restored',
+      one: '1 document restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trashRestoreFailed(String error) {
+    return 'Failed to restore documents: $error';
+  }
+
+  @override
+  String get trashConfirmTitle => 'Delete permanently?';
+
+  @override
+  String trashConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Permanently delete $count documents?',
+      one: 'Permanently delete 1 document?',
+    );
+    return '$_temp0 This cannot be undone.';
+  }
+
+  @override
+  String trashRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents permanently deleted',
+      one: '1 document permanently deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trashFailed(String error) {
+    return 'Failed to delete documents: $error';
+  }
+
+  @override
+  String get metadataNone => 'None';
+
+  @override
+  String get metadataStorage => 'Storage Path';
+
+  @override
+  String get metadataDate => 'Date';
+
+  @override
+  String get metadataAuto => 'Auto-detect';
+
+  @override
+  String get metadataTagsError => 'Failed to load tags';
+
+  @override
+  String get metadataSearchTags => 'Search tags to add…';
+
+  @override
+  String get metadataNoTags => 'No tags selected';
+
+  @override
+  String get metadataSuggested => 'Suggested';
+
+  @override
+  String get bulkClear => 'Clear selection';
+
+  @override
+  String get bulkEdit => 'Edit metadata';
+
+  @override
+  String get bulkMore => 'More actions';
+
+  @override
+  String get bulkRemoveTags => 'Remove tags';
+
+  @override
+  String get bulkSetStorage => 'Set storage path';
+
+  @override
+  String get bulkMerge => 'Merge';
+
+  @override
+  String get bulkRotate => 'Rotate';
+
+  @override
+  String get bulkOcr => 'Re-run OCR';
+
+  @override
+  String bulkEditing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Editing $count documents',
+      one: 'Editing 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkCorrespondentError(String error) {
+    return 'correspondent ($error)';
+  }
+
+  @override
+  String bulkTypeError(String error) {
+    return 'document type ($error)';
+  }
+
+  @override
+  String bulkTagError(String error) {
+    return 'tags ($error)';
+  }
+
+  @override
+  String bulkUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents updated',
+      one: '1 document updated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bulkTagsTitle => 'Remove Tags';
+
+  @override
+  String bulkRemove(int count) {
+    return 'Remove ($count)';
+  }
+
+  @override
+  String bulkTagsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tags removed from $count documents',
+      one: 'Tags removed from 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkTagsFailed(String error) {
+    return 'Failed to remove tags: $error';
+  }
+
+  @override
+  String get bulkStorageTitle => 'Set Storage Path';
+
+  @override
+  String bulkStorageSet(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Storage path set on $count documents',
+      one: 'Storage path set on 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkStorageFailed(String error) {
+    return 'Failed to set storage path: $error';
+  }
+
+  @override
+  String get bulkMergeTitle => 'Merge documents?';
+
+  @override
+  String bulkMergeQuestion(int count) {
+    return 'Merge $count documents into one? The first selected document will be the primary.';
+  }
+
+  @override
+  String bulkMerged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents merged',
+      one: '1 document merged',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkMergeFailed(String error) {
+    return 'Failed to merge: $error';
+  }
+
+  @override
+  String get bulkRotateTitle => 'Rotate documents';
+
+  @override
+  String get bulkRotate90 => '90 degrees clockwise';
+
+  @override
+  String get bulkRotate180 => '180 degrees';
+
+  @override
+  String get bulkRotate270 => '270 degrees clockwise';
+
+  @override
+  String bulkRotated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents rotated',
+      one: '1 document rotated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkRotateFailed(String error) {
+    return 'Failed to rotate: $error';
+  }
+
+  @override
+  String get bulkOcrTitle => 'Re-run OCR?';
+
+  @override
+  String bulkOcrConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Re-run OCR on $count documents?',
+      one: 'Re-run OCR on 1 document?',
+    );
+    return '$_temp0 This may take a while.';
+  }
+
+  @override
+  String bulkOcrStarted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'OCR re-run started for $count documents',
+      one: 'OCR re-run started for 1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkOcrFailed(String error) {
+    return 'Failed to re-run OCR: $error';
+  }
+
+  @override
+  String get bulkTrashTitle => 'Move to trash?';
+
+  @override
+  String bulkTrashConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count documents to trash?',
+      one: 'Move 1 document to trash?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bulkTrash => 'Move to trash';
+
+  @override
+  String bulkTrashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents moved to trash',
+      one: '1 document moved to trash',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bulkSearch => 'Search...';
+
+  @override
+  String queueNotDelivered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uploads never reached your server',
+      one: '1 upload never reached your server',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get queueView => 'View';
+
+  @override
+  String get queueReview => 'Review';
+
+  @override
+  String get queueDismiss => 'Dismiss';
+
+  @override
+  String queuePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uploads not sent yet',
+      one: '1 upload not sent yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String queueOpen(String label) {
+    return '$label. View upload queue';
+  }
+
+  @override
+  String get exportChoose => 'Choose a download folder';
+
+  @override
+  String get exportUnavailable => 'Download folder unavailable';
+
+  @override
+  String get exportHint =>
+      'Pick a folder to save files into. It will be remembered for next time.';
+
+  @override
+  String exportLost(String folder) {
+    return 'Access to \"$folder\" was revoked or the folder was removed. Pick a folder again.';
+  }
+
+  @override
+  String get exportShare => 'Share instead';
+
+  @override
+  String get exportFolder => 'Choose folder';
+
+  @override
+  String exportFailed(String folder, String error) {
+    return 'Could not save to $folder: $error';
+  }
+
+  @override
+  String exportSavedOne(String name, String folder) {
+    return 'Saved $name to $folder';
+  }
+
+  @override
+  String exportSaved(int count, String folder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count files',
+      one: '1 file saved',
+    );
+    return '$_temp0 to $folder';
+  }
+
+  @override
+  String exportPartial(int count, String folder, int failed) {
+    return 'Saved $count to $folder, $failed failed';
+  }
 }

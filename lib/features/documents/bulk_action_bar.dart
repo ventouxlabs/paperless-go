@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../l10n/l10n.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/design_tokens.dart';
 import '../../core/models/storage_path.dart';
@@ -54,7 +56,7 @@ class BulkActionBar extends ConsumerWidget {
           children: [
             IconButton(
               icon: const Icon(Icons.close),
-              tooltip: 'Clear selection',
+              tooltip: context.l10n.bulkClear,
               onPressed: onClearSelection,
             ),
             Text(
@@ -66,28 +68,28 @@ class BulkActionBar extends ConsumerWidget {
             const SizedBox(width: Spacing.xs),
             _ActionButton(
               icon: Icons.edit_outlined,
-              tooltip: 'Edit metadata',
+              tooltip: context.l10n.bulkEdit,
               onPressed: () => _showEditSheet(context, ref),
             ),
             _ActionButton(
               icon: Icons.share_outlined,
-              tooltip: 'Share',
+              tooltip: context.l10n.commonShare,
               onPressed: onShare,
             ),
             _ActionButton(
               icon: Icons.folder_outlined,
-              tooltip: 'Save to folder',
+              tooltip: context.l10n.commonSaveToFolder,
               onPressed: onSave,
             ),
             _ActionButton(
               icon: Icons.delete_outline,
-              tooltip: 'Delete',
+              tooltip: context.l10n.commonDelete,
               onPressed: () => _showBulkDeleteDialog(context, ref),
               color: colorScheme.error,
             ),
             PopupMenuButton<String>(
               icon: Icon(Icons.more_vert, color: tokens.inkSoft),
-              tooltip: 'More actions',
+              tooltip: context.l10n.bulkMore,
               onSelected: (action) {
                 switch (action) {
                   case 'remove_tags':
@@ -103,44 +105,44 @@ class BulkActionBar extends ConsumerWidget {
                 }
               },
               itemBuilder: (_) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'remove_tags',
                   child: ListTile(
-                    leading: Icon(Icons.label_off_outlined),
-                    title: Text('Remove tags'),
+                    leading: const Icon(Icons.label_off_outlined),
+                    title: Text(context.l10n.bulkRemoveTags),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'storage_path',
                   child: ListTile(
-                    leading: Icon(Icons.folder_outlined),
-                    title: Text('Set storage path'),
+                    leading: const Icon(Icons.folder_outlined),
+                    title: Text(context.l10n.bulkSetStorage),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
                 if (selectedIds.length >= 2)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'merge',
                     child: ListTile(
-                      leading: Icon(Icons.merge),
-                      title: Text('Merge'),
+                      leading: const Icon(Icons.merge),
+                      title: Text(context.l10n.bulkMerge),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'rotate',
                   child: ListTile(
-                    leading: Icon(Icons.rotate_right),
-                    title: Text('Rotate'),
+                    leading: const Icon(Icons.rotate_right),
+                    title: Text(context.l10n.bulkRotate),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'redo_ocr',
                   child: ListTile(
-                    leading: Icon(Icons.document_scanner_outlined),
-                    title: Text('Re-run OCR'),
+                    leading: const Icon(Icons.document_scanner_outlined),
+                    title: Text(context.l10n.bulkOcr),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
@@ -164,7 +166,7 @@ class BulkActionBar extends ConsumerWidget {
       isScrollControlled: true,
       builder: (_) => MetadataSheet(
         topSlot: Text(
-          'Editing $count documents',
+          context.l10n.bulkEditing(count),
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         onSave: (result) => _applyBulkEdit(context, ref, result),
@@ -185,6 +187,7 @@ class BulkActionBar extends ConsumerWidget {
 
     final api = ref.read(paperlessApiProvider);
     final docIds = selectedIds.toList();
+    final l10n = context.l10n;
     final failures = <String>[];
 
     if (result.correspondentId != null) {
@@ -195,7 +198,7 @@ class BulkActionBar extends ConsumerWidget {
           parameters: {'correspondent': result.correspondentId},
         );
       } catch (e) {
-        failures.add('correspondent (${friendlyApiMessage(e)})');
+        failures.add(l10n.bulkCorrespondentError(friendlyApiMessage(e)));
       }
     }
     if (result.documentTypeId != null) {
@@ -206,7 +209,7 @@ class BulkActionBar extends ConsumerWidget {
           parameters: {'document_type': result.documentTypeId},
         );
       } catch (e) {
-        failures.add('document type (${friendlyApiMessage(e)})');
+        failures.add(l10n.bulkTypeError(friendlyApiMessage(e)));
       }
     }
     if (result.tagIds.isNotEmpty) {
@@ -217,7 +220,7 @@ class BulkActionBar extends ConsumerWidget {
           parameters: {'add_tags': result.tagIds, 'remove_tags': <int>[]},
         );
       } catch (e) {
-        failures.add('tags (${friendlyApiMessage(e)})');
+        failures.add(l10n.bulkTagError(friendlyApiMessage(e)));
       }
     }
 
@@ -228,8 +231,8 @@ class BulkActionBar extends ConsumerWidget {
       SnackBar(
         content: Text(
           failures.isEmpty
-              ? '${docIds.length} documents updated'
-              : 'Failed to update: ${failures.join(', ')}',
+              ? context.l10n.bulkUpdated(docIds.length)
+              : context.l10n.commonFailedUpdate(failures.join(', ')),
         ),
       ),
     );
@@ -247,8 +250,7 @@ class BulkActionBar extends ConsumerWidget {
       context: context,
       builder: (ctx) => _BulkTagPicker(
         tags: allTags,
-        title: 'Remove Tags',
-        actionLabel: 'Remove',
+        title: context.l10n.bulkTagsTitle,
       ),
     );
 
@@ -265,13 +267,13 @@ class BulkActionBar extends ConsumerWidget {
         onClearSelection();
         onRefresh();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Tags removed from $count documents')),
+          SnackBar(content: Text(context.l10n.bulkTagsRemoved(count))),
         );
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to remove tags: ${friendlyApiMessage(e)}'),
+              content: Text(context.l10n.bulkTagsFailed(friendlyApiMessage(e))),
             ),
           );
         }
@@ -290,7 +292,7 @@ class BulkActionBar extends ConsumerWidget {
     final selected = await showDialog<int?>(
       context: context,
       builder: (ctx) => _BulkSinglePicker<StoragePath>(
-        title: 'Set Storage Path',
+        title: context.l10n.bulkStorageTitle,
         items: allPaths,
         displayName: (sp) => sp.name,
         getId: (sp) => sp.id,
@@ -310,14 +312,14 @@ class BulkActionBar extends ConsumerWidget {
         onClearSelection();
         onRefresh();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Storage path set on $count documents')),
+          SnackBar(content: Text(context.l10n.bulkStorageSet(count))),
         );
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Failed to set storage path: ${friendlyApiMessage(e)}',
+                context.l10n.bulkStorageFailed(friendlyApiMessage(e)),
               ),
             ),
           );
@@ -330,19 +332,18 @@ class BulkActionBar extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Merge documents?'),
+        title: Text(context.l10n.bulkMergeTitle),
         content: Text(
-          'Merge ${selectedIds.length} documents into one? '
-          'The first selected document will be the primary.',
+          context.l10n.bulkMergeQuestion(selectedIds.length),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Merge'),
+            child: Text(context.l10n.bulkMerge),
           ),
         ],
       ),
@@ -363,13 +364,13 @@ class BulkActionBar extends ConsumerWidget {
         onClearSelection();
         onRefresh();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${docIds.length} documents merged')),
+          SnackBar(content: Text(context.l10n.bulkMerged(docIds.length))),
         );
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to merge: ${friendlyApiMessage(e)}'),
+              content: Text(context.l10n.bulkMergeFailed(friendlyApiMessage(e))),
             ),
           );
         }
@@ -384,19 +385,19 @@ class BulkActionBar extends ConsumerWidget {
     final degrees = await showDialog<int>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('Rotate documents'),
+        title: Text(context.l10n.bulkRotateTitle),
         children: [
           SimpleDialogOption(
             onPressed: () => Navigator.pop(ctx, 90),
-            child: const Text('90 degrees clockwise'),
+            child: Text(context.l10n.bulkRotate90),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.pop(ctx, 180),
-            child: const Text('180 degrees'),
+            child: Text(context.l10n.bulkRotate180),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.pop(ctx, 270),
-            child: const Text('270 degrees clockwise'),
+            child: Text(context.l10n.bulkRotate270),
           ),
         ],
       ),
@@ -416,12 +417,12 @@ class BulkActionBar extends ConsumerWidget {
         onRefresh();
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('$count documents rotated')));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.bulkRotated(count))));
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to rotate: ${friendlyApiMessage(e)}'),
+              content: Text(context.l10n.bulkRotateFailed(friendlyApiMessage(e))),
             ),
           );
         }
@@ -433,18 +434,18 @@ class BulkActionBar extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Re-run OCR?'),
+        title: Text(context.l10n.bulkOcrTitle),
         content: Text(
-          'Re-run OCR on ${selectedIds.length} documents? This may take a while.',
+          context.l10n.bulkOcrConfirm(selectedIds.length),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Re-run OCR'),
+            child: Text(context.l10n.bulkOcr),
           ),
         ],
       ),
@@ -458,13 +459,13 @@ class BulkActionBar extends ConsumerWidget {
         if (!context.mounted) return;
         onClearSelection();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('OCR re-run started for $count documents')),
+          SnackBar(content: Text(context.l10n.bulkOcrStarted(count))),
         );
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to re-run OCR: ${friendlyApiMessage(e)}'),
+              content: Text(context.l10n.bulkOcrFailed(friendlyApiMessage(e))),
             ),
           );
         }
@@ -479,19 +480,19 @@ class BulkActionBar extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Move to trash?'),
-        content: Text('Move ${selectedIds.length} documents to trash?'),
+        title: Text(context.l10n.bulkTrashTitle),
+        content: Text(context.l10n.bulkTrashConfirm(selectedIds.length)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(ctx).colorScheme.error,
             ),
-            child: const Text('Move to trash'),
+            child: Text(context.l10n.bulkTrash),
           ),
         ],
       ),
@@ -506,13 +507,13 @@ class BulkActionBar extends ConsumerWidget {
         onClearSelection();
         onRefresh();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$count documents moved to trash')),
+          SnackBar(content: Text(context.l10n.bulkTrashed(count))),
         );
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to delete: ${friendlyApiMessage(e)}'),
+              content: Text(context.l10n.commonFailedDelete(friendlyApiMessage(e))),
             ),
           );
         }
@@ -547,12 +548,10 @@ class _ActionButton extends StatelessWidget {
 class _BulkTagPicker extends StatefulWidget {
   final List<Tag> tags;
   final String title;
-  final String actionLabel;
 
   const _BulkTagPicker({
     required this.tags,
-    this.title = 'Add Tags',
-    this.actionLabel = 'Add',
+    required this.title,
   });
 
   @override
@@ -577,9 +576,9 @@ class _BulkTagPickerState extends State<_BulkTagPicker> {
         child: Column(
           children: [
             TextField(
-              decoration: const InputDecoration(
-                hintText: 'Search tags...',
-                prefixIcon: Icon(Icons.search),
+              decoration: InputDecoration(
+                hintText: context.l10n.commonSearchTags,
+                prefixIcon: const Icon(Icons.search),
                 isDense: true,
               ),
               onChanged: (v) => setState(() => _filter = v),
@@ -614,13 +613,13 @@ class _BulkTagPickerState extends State<_BulkTagPicker> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           onPressed: _selected.isEmpty
               ? null
               : () => Navigator.pop(context, _selected),
-          child: Text('${widget.actionLabel} (${_selected.length})'),
+          child: Text(context.l10n.bulkRemove(_selected.length)),
         ),
       ],
     );
@@ -666,9 +665,9 @@ class _BulkSinglePickerState<T> extends State<_BulkSinglePicker<T>> {
         child: Column(
           children: [
             TextField(
-              decoration: const InputDecoration(
-                hintText: 'Search...',
-                prefixIcon: Icon(Icons.search),
+              decoration: InputDecoration(
+                hintText: context.l10n.bulkSearch,
+                prefixIcon: const Icon(Icons.search),
                 isDense: true,
               ),
               onChanged: (v) => setState(() => _filter = v),
@@ -693,7 +692,7 @@ class _BulkSinglePickerState<T> extends State<_BulkSinglePicker<T>> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.commonCancel),
         ),
       ],
     );

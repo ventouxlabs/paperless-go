@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
+import '../../l10n/l10n.dart';
 import '../../core/models/document.dart';
 import '../../core/services/document_lock_service.dart';
-import '../../shared/widgets/document_card.dart' show lockedDocumentTitle;
 import 'trash_notifier.dart';
 import '../../shared/widgets/paginated_list_view.dart';
 
@@ -12,11 +13,11 @@ import '../../shared/widgets/paginated_list_view.dart';
 /// trashed documents can't be edited). Without either, show no date rather
 /// than passing the created date off as the deletion. Both are parsed as UTC
 /// instants, so convert to local time to show the user's calendar day.
-String trashDeletedLabel(Document doc) {
+String trashDeletedLabel(Document doc, AppLocalizations l10n) {
   final deleted = (doc.deletedAt ?? doc.modified)?.toLocal();
   return deleted == null
-      ? 'Deleted'
-      : 'Deleted ${DateFormat.yMMMd().format(deleted)}';
+      ? l10n.trashDeleted
+      : l10n.trashDeletedOn(DateFormat.yMMMd(l10n.localeName).format(deleted));
 }
 
 class TrashScreen extends ConsumerStatefulWidget {
@@ -52,7 +53,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
       if (error != null && error != prev?.valueOrNull?.loadMoreError) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(error)),
+            SnackBar(content: Text(context.l10n.commonFailedLoadMore(error))),
           );
         }
       }
@@ -65,22 +66,22 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                 icon: const Icon(Icons.close),
                 onPressed: _clearSelection,
               ),
-              title: Text('${_selectedIds.length} selected'),
+              title: Text(context.l10n.commonSelected(_selectedIds.length)),
               actions: [
                 IconButton(
                   icon: const Icon(Icons.restore),
-                  tooltip: 'Restore selected',
+                  tooltip: context.l10n.trashRestoreSelected,
                   onPressed: () => _restoreSelected(context),
                 ),
                 IconButton(
                   icon: Icon(Icons.delete_forever,
                       color: Theme.of(context).colorScheme.error),
-                  tooltip: 'Delete permanently',
+                  tooltip: context.l10n.trashPermanent,
                   onPressed: () => _deleteSelected(context),
                 ),
               ],
             )
-          : AppBar(title: const Text('Trash')),
+          : AppBar(title: Text(context.l10n.trashTitle)),
       body: trashState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(
@@ -90,12 +91,12 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
               Icon(Icons.error_outline, size: 48,
                   color: Theme.of(context).colorScheme.error),
               const SizedBox(height: 16),
-              Text('Failed to load trash',
+              Text(context.l10n.trashLoadFailed,
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 16),
               FilledButton.tonal(
                 onPressed: () => ref.invalidate(trashNotifierProvider),
-                child: const Text('Retry'),
+                child: Text(context.l10n.commonRetry),
               ),
             ],
           ),
@@ -109,10 +110,10 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                   Icon(Icons.delete_outline, size: 64,
                       color: Theme.of(context).colorScheme.onSurfaceVariant),
                   const SizedBox(height: 16),
-                  Text('Trash is empty',
+                  Text(context.l10n.trashEmptyTitle,
                       style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 4),
-                  Text('Deleted documents will appear here',
+                  Text(context.l10n.trashEmptyHint,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           )),
@@ -139,9 +140,9 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                         ? Icon(Icons.check_circle,
                             color: Theme.of(context).colorScheme.primary)
                         : const Icon(Icons.description_outlined),
-                    title: Text(locked ? lockedDocumentTitle : doc.title,
+                    title: Text(locked ? context.l10n.commonLockedDocument : doc.title,
                         maxLines: 1, overflow: TextOverflow.ellipsis),
-                    subtitle: Text(trashDeletedLabel(doc)),
+                    subtitle: Text(trashDeletedLabel(doc, context.l10n)),
                     selected: isSelected,
                     onTap: () => _toggleSelection(doc.id),
                     trailing: !_isSelecting
@@ -154,11 +155,11 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                               }
                             },
                             itemBuilder: (_) => [
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'restore',
                                 child: ListTile(
-                                  leading: Icon(Icons.restore),
-                                  title: Text('Restore'),
+                                  leading: const Icon(Icons.restore),
+                                  title: Text(context.l10n.trashRestore),
                                   contentPadding: EdgeInsets.zero,
                                 ),
                               ),
@@ -167,7 +168,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                                 child: ListTile(
                                   leading: Icon(Icons.delete_forever,
                                       color: Theme.of(context).colorScheme.error),
-                                  title: Text('Delete permanently',
+                                  title: Text(context.l10n.trashPermanent,
                                       style: TextStyle(
                                           color: Theme.of(context).colorScheme.error)),
                                   contentPadding: EdgeInsets.zero,
@@ -201,8 +202,8 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(error == null
-              ? '${ids.length} document(s) restored'
-              : 'Failed to restore documents: $error'),
+              ? context.l10n.trashRestored(ids.length)
+              : context.l10n.trashRestoreFailed(error)),
         ),
       );
     }
@@ -212,21 +213,21 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete permanently?'),
+        title: Text(context.l10n.trashConfirmTitle),
         content: Text(
-          'Permanently delete ${ids.length} document(s)? This cannot be undone.',
+          context.l10n.trashConfirm(ids.length),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(ctx).colorScheme.error,
             ),
-            child: const Text('Delete permanently'),
+            child: Text(context.l10n.trashPermanent),
           ),
         ],
       ),
@@ -240,8 +241,8 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(error == null
-                ? '${ids.length} document(s) permanently deleted'
-                : 'Failed to delete documents: $error'),
+                ? context.l10n.trashRemoved(ids.length)
+                : context.l10n.trashFailed(error)),
           ),
         );
       }

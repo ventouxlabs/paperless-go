@@ -38,7 +38,7 @@ import 'features/annotate/annotate_screen.dart';
 import 'features/search/similar_screen.dart';
 import 'features/trash/trash_screen.dart';
 import 'features/upload_queue/upload_queue_screen.dart';
-import 'l10n/app_localizations.dart';
+import 'l10n/l10n.dart';
 
 part 'app.g.dart';
 
@@ -64,7 +64,7 @@ GoRouter router(Ref ref) {
     initialLocation: '/',
     refreshListenable: refreshNotifier,
     errorBuilder: (context, state) => Scaffold(
-      appBar: AppBar(title: const Text('Page not found')),
+      appBar: AppBar(title: Text(context.l10n.navNotFound)),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -76,7 +76,7 @@ GoRouter router(Ref ref) {
             ),
             const SizedBox(height: Spacing.lg),
             Text(
-              'Page not found',
+              context.l10n.navNotFound,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: Spacing.sm),
@@ -87,7 +87,7 @@ GoRouter router(Ref ref) {
             const SizedBox(height: Spacing.xl),
             FilledButton.tonal(
               onPressed: () => GoRouter.of(context).go('/'),
-              child: const Text('Go home'),
+              child: Text(context.l10n.navHome),
             ),
           ],
         ),
@@ -168,11 +168,11 @@ GoRouter router(Ref ref) {
       GoRoute(path: '/templates', builder: (_, __) => const TemplatesScreen()),
       GoRoute(
         path: '/workflows/:id',
-        builder: (_, state) {
+        builder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
           if (id == null) {
-            return const Scaffold(
-              body: Center(child: Text('Invalid workflow ID')),
+            return Scaffold(
+              body: Center(child: Text(context.l10n.navWorkflowId)),
             );
           }
           return WorkflowDetailScreen(workflowId: id);
@@ -186,10 +186,10 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(
         path: '/annotate',
-        builder: (_, state) {
+        builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
           if (extra == null) {
-            return const Scaffold(body: Center(child: Text('No data')));
+            return Scaffold(body: Center(child: Text(context.l10n.navNoData)));
           }
           return AnnotateScreen(
             pdfPath: extra['pdfPath'] as String,
@@ -199,21 +199,21 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(
         path: '/search/similar/:id',
-        builder: (_, state) {
+        builder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
           if (id == null) {
-            return const Scaffold(body: Center(child: Text('Invalid ID')));
+            return Scaffold(body: Center(child: Text(context.l10n.navInvalidId)));
           }
           return SimilarScreen(documentId: id);
         },
       ),
       GoRoute(
         path: '/scan/review',
-        builder: (_, state) {
+        builder: (context, state) {
           final extra = state.extra;
           if (extra is! List) {
-            return const Scaffold(
-              body: Center(child: Text('No images provided')),
+            return Scaffold(
+              body: Center(child: Text(context.l10n.navNoImages)),
             );
           }
           return ScanReviewScreen(imagePaths: extra.cast<String>());
@@ -221,11 +221,11 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(
         path: '/scan/enhance',
-        builder: (_, state) {
+        builder: (context, state) {
           final extra = state.extra;
           if (extra is! List) {
-            return const Scaffold(
-              body: Center(child: Text('No images provided')),
+            return Scaffold(
+              body: Center(child: Text(context.l10n.navNoImages)),
             );
           }
           return EnhanceScreen(imagePaths: extra.cast<String>());
@@ -233,11 +233,11 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(
         path: '/scan/pdf-preview',
-        builder: (_, state) {
+        builder: (context, state) {
           final args = parsePdfPreviewArgs(state.extra);
           if (args == null) {
-            return const Scaffold(
-              body: Center(child: Text('No images provided')),
+            return Scaffold(
+              body: Center(child: Text(context.l10n.navNoImages)),
             );
           }
           return PdfPreviewScreen(
@@ -249,11 +249,11 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(
         path: '/scan/upload',
-        builder: (_, state) {
+        builder: (context, state) {
           final params = parseUploadArgs(state.extra);
           if (params == null) {
-            return const Scaffold(
-              body: Center(child: Text('No upload data provided')),
+            return Scaffold(
+              body: Center(child: Text(context.l10n.navNoUpload)),
             );
           }
           return UploadScreen(params: params);
@@ -261,11 +261,11 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(
         path: '/documents/:id',
-        builder: (_, state) {
+        builder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
           if (id == null) {
-            return const Scaffold(
-              body: Center(child: Text('Invalid document ID')),
+            return Scaffold(
+              body: Center(child: Text(context.l10n.navDocumentId)),
             );
           }
           return DocumentDetailScreen(documentId: id);
@@ -273,11 +273,11 @@ GoRouter router(Ref ref) {
         routes: [
           GoRoute(
             path: 'preview',
-            builder: (_, state) {
+            builder: (context, state) {
               final id = int.tryParse(state.pathParameters['id'] ?? '');
               if (id == null) {
-                return const Scaffold(
-                  body: Center(child: Text('Invalid document ID')),
+                return Scaffold(
+                  body: Center(child: Text(context.l10n.navDocumentId)),
                 );
               }
               return DocumentPreviewScreen(documentId: id);
@@ -285,15 +285,15 @@ GoRouter router(Ref ref) {
           ),
           GoRoute(
             path: 'chat',
-            builder: (_, state) {
+            builder: (context, state) {
               final id = int.tryParse(state.pathParameters['id'] ?? '');
               if (id == null) {
-                return const Scaffold(
-                  body: Center(child: Text('Invalid document ID')),
+                return Scaffold(
+                  body: Center(child: Text(context.l10n.navDocumentId)),
                 );
               }
               final title =
-                  state.uri.queryParameters['title'] ?? 'Document $id';
+                  state.uri.queryParameters['title'] ?? context.l10n.navDocument(id);
               return ChatScreen(documentId: id, documentTitle: title);
             },
           ),
@@ -497,7 +497,7 @@ class _AppShell extends ConsumerWidget {
         children: [
           if (!isOnline)
             MaterialBanner(
-              content: const Text('No internet connection'),
+              content: Text(context.l10n.navOffline),
               leading: const Icon(Icons.cloud_off),
               backgroundColor: Theme.of(context).colorScheme.errorContainer,
               actions: const [SizedBox.shrink()],
@@ -544,14 +544,14 @@ class ShellNavBar extends StatelessWidget {
               _NavItem(
                 icon: Icons.folder_outlined,
                 selectedIcon: Icons.folder,
-                label: 'Library',
+                label: context.l10n.navLibrary,
                 selected: location.startsWith('/documents'),
                 onTap: () => context.go('/documents'),
               ),
               _NavItem(
                 icon: Icons.inbox_outlined,
                 selectedIcon: Icons.inbox,
-                label: 'Inbox',
+                label: context.l10n.navInbox,
                 selected: location.startsWith('/inbox'),
                 onTap: () => context.go('/inbox'),
               ),
@@ -569,13 +569,13 @@ class ShellNavBar extends StatelessWidget {
                       child: InkWell(
                         onTap: () => context.go('/scan'),
                         customBorder: const CircleBorder(),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 56,
                           height: 56,
                           child: Icon(
                             Icons.document_scanner_outlined,
                             color: Colors.white,
-                            semanticLabel: 'Scan',
+                            semanticLabel: context.l10n.navScan,
                           ),
                         ),
                       ),
@@ -587,7 +587,7 @@ class ShellNavBar extends StatelessWidget {
                 _NavItem(
                   icon: Icons.chat_bubble_outline,
                   selectedIcon: Icons.chat_bubble,
-                  label: 'Chat',
+                  label: context.l10n.navChat,
                   selected: location.startsWith('/chat'),
                   onTap: () => context.go('/chat'),
                 ),
@@ -631,11 +631,12 @@ class _NavItem extends StatelessWidget {
             children: [
               Icon(selected ? selectedIcon : icon, color: color),
               const SizedBox(height: 2),
-              Text(
-                label,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium?.copyWith(color: color),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color),
+                ),
               ),
             ],
           ),

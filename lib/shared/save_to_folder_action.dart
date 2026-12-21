@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../l10n/l10n.dart';
 import '../core/api/download_file_type.dart';
 import '../core/services/export_destination_providers.dart';
 import '../core/services/export_destination_service.dart';
@@ -98,27 +99,25 @@ Future<_Destination> _ensureDestination(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(
-        neverChosen ? 'Choose a download folder' : 'Download folder unavailable',
+        neverChosen ? context.l10n.exportChoose : context.l10n.exportUnavailable,
       ),
       content: Text(
         neverChosen
-            ? 'Pick a folder to save files into. It will be remembered for '
-                'next time.'
-            : 'Access to "${current.displayName}" was revoked or the folder '
-                'was removed. Pick a folder again.',
+            ? context.l10n.exportHint
+            : context.l10n.exportLost(current.displayName),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, _MissingFolderChoice.cancel),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.commonCancel),
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, _MissingFolderChoice.share),
-          child: const Text('Share instead'),
+          child: Text(context.l10n.exportShare),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx, _MissingFolderChoice.choose),
-          child: const Text('Choose folder'),
+          child: Text(context.l10n.exportFolder),
         ),
       ],
     ),
@@ -160,6 +159,7 @@ Future<SaveToFolderResult> saveToFolderWithFallback({
   // Everything that needs the widget is bound here, before the first await:
   // the service outlives any screen, and each closure re-checks `mounted`
   // at the moment it runs, so the write itself never depends on the host.
+  final l10n = context.l10n;
   final service = ref.read(exportDestinationServiceProvider);
   void toast(String message) {
     if (!context.mounted) return;
@@ -189,6 +189,7 @@ Future<SaveToFolderResult> saveToFolderWithFallback({
       final files = await produceFiles();
       if (files.isEmpty) return SaveToFolderResult.cancelled;
       return _writeAll(
+        l10n: l10n,
         service: service,
         destination: destination,
         files: files,
@@ -200,6 +201,7 @@ Future<SaveToFolderResult> saveToFolderWithFallback({
 }
 
 Future<SaveToFolderResult> _writeAll({
+  required AppLocalizations l10n,
   required ExportDestinationService service,
   required ExportDestination destination,
   required List<ExportFile> files,
@@ -215,6 +217,7 @@ Future<SaveToFolderResult> _writeAll({
 
   void summarize() {
     final message = saveSummaryMessage(
+      l10n: l10n,
       saved: saved,
       failedCount: failed.length,
       lastError: lastError,
@@ -284,6 +287,7 @@ Future<SaveToFolderResult> _writeAll({
 /// The one-line outcome shown after a batch. Null when nothing happened.
 @visibleForTesting
 String? saveSummaryMessage({
+  required AppLocalizations l10n,
   required List<String> saved,
   required int failedCount,
   required String lastError,
@@ -291,8 +295,8 @@ String? saveSummaryMessage({
 }) =>
     switch ((saved.length, failedCount)) {
       (0, 0) => null,
-      (0, _) => 'Could not save to $folder: $lastError',
-      (1, 0) => 'Saved ${saved.first} to $folder',
-      (final n, 0) => 'Saved $n files to $folder',
-      (final n, final f) => 'Saved $n to $folder, $f failed',
+      (0, _) => l10n.exportFailed(folder, lastError),
+      (1, 0) => l10n.exportSavedOne(saved.first, folder),
+      (final n, 0) => l10n.exportSaved(n, folder),
+      (final n, final f) => l10n.exportPartial(n, folder, f),
     };

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
+
+import '../../l10n/l10n.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/models/correspondent.dart';
 import '../../core/models/document.dart';
@@ -78,19 +80,24 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     Iterable<int> docIds, {
     String action = 'export',
   }) async {
+    final l10n = context.l10n;
     final clearance = await clearForExport(
       documentIds: docIds,
       loadLockedIds: () =>
           ref.read(documentLockServiceProvider).getLockedIds(),
       authenticate: () => _biometricService.authenticate(
-        reason: 'Authenticate to $action locked document',
+        reason: action == 'merge'
+            ? l10n.libraryMergeReason
+            : l10n.libraryExportReason,
       ),
     );
     if (clearance.allowed) return clearance;
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Authentication required to $action a locked document'),
+          content: Text(action == 'merge'
+              ? l10n.libraryMergeRequired
+              : l10n.libraryExportRequired),
         ),
       );
     }
@@ -108,7 +115,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to share: ${friendlyApiMessage(e)}')),
+          SnackBar(content: Text(context.l10n.libraryShareFailed(friendlyApiMessage(e)))),
         );
       }
     }
@@ -145,7 +152,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     } on Exception catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save: ${friendlyApiMessage(e)}')),
+          SnackBar(content: Text(context.l10n.commonFailedSave(friendlyApiMessage(e)))),
         );
       }
     }
@@ -164,17 +171,17 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.share_outlined),
-              title: const Text('Share'),
+              title: Text(context.l10n.commonShare),
               onTap: () => Navigator.pop(context, 'share'),
             ),
             ListTile(
               leading: const Icon(Icons.folder_outlined),
-              title: const Text('Save to folder'),
+              title: Text(context.l10n.commonSaveToFolder),
               onTap: () => Navigator.pop(context, 'save'),
             ),
             ListTile(
               leading: const Icon(Icons.check_box_outline_blank),
-              title: const Text('Select'),
+              title: Text(context.l10n.librarySelect),
               onTap: () => Navigator.pop(context, 'select'),
             ),
           ],
@@ -231,7 +238,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       if (error != null && error != prev?.valueOrNull?.loadMoreError) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(error)),
+            SnackBar(content: Text(context.l10n.commonFailedLoadMore(error))),
           );
         }
       }
@@ -245,12 +252,10 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
         currentFilter.createdDateTo != null;
 
     final subtitle = _isSelecting
-        ? '${_selectedIds.length} selected'
+        ? context.l10n.commonSelected(_selectedIds.length)
         : switch (docsState.valueOrNull?.totalCount) {
             null => ' ',
-            0 => 'No documents',
-            1 => '1 document',
-            final n => '$n documents',
+            final n => context.l10n.libraryCount(n),
           };
 
     return Scaffold(
@@ -273,7 +278,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Library',
+                            Text(context.l10n.navLibrary,
                                 style: Theme.of(context).textTheme.headlineMedium),
                             Text(
                               subtitle,
@@ -288,13 +293,13 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                       _isSelecting
                           ? IconButton(
                               icon: const Icon(Icons.close),
-                              tooltip: 'Cancel selection',
+                              tooltip: context.l10n.libraryCancelSelection,
                               iconSize: 26,
                               onPressed: _clearSelection,
                             )
                           : IconButton(
                               icon: const Icon(Icons.settings_outlined),
-                              tooltip: 'Settings',
+                              tooltip: context.l10n.settingsTitle,
                               iconSize: 26,
                               onPressed: () => context.push('/settings'),
                             ),
@@ -343,7 +348,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                     loading: () => const DocumentListSkeleton(),
                     error: (err, _) => _ErrorView(
                       message: friendlyApiMessage(err,
-                          fallback: 'Failed to load documents.'),
+                          fallback: context.l10n.libraryLoadError),
                       onRetry: () =>
                           ref.read(documentsNotifierProvider.notifier).refresh(),
                     ),
@@ -517,18 +522,18 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Share documents?'),
+        title: Text(context.l10n.libraryShareTitle),
         content: Text(
-          'Sharing $count documents requires downloading them all. Continue?',
+          context.l10n.libraryShareConfirm(count),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Share'),
+            child: Text(context.l10n.commonShare),
           ),
         ],
       ),
@@ -539,18 +544,18 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Save documents?'),
+        title: Text(context.l10n.librarySaveTitle),
         content: Text(
-          'Saving $count documents requires downloading them all. Continue?',
+          context.l10n.librarySaveConfirm(count),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Save'),
+            child: Text(context.l10n.commonSave),
           ),
         ],
       ),
@@ -615,7 +620,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     } on Exception catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save: ${friendlyApiMessage(e)}')),
+          SnackBar(content: Text(context.l10n.commonFailedSave(friendlyApiMessage(e)))),
         );
       }
     }
@@ -624,7 +629,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     if (downloadFailures.isNotEmpty && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to download: ${downloadFailures.join(', ')}'),
+          content: Text(context.l10n.commonFailedDownload(downloadFailures.join(', '))),
         ),
       );
     }
@@ -670,7 +675,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     if (failures.isNotEmpty && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to download: ${failures.join(', ')}'),
+          content: Text(context.l10n.commonFailedDownload(failures.join(', '))),
         ),
       );
     }
@@ -713,12 +718,16 @@ class _Omnibox extends StatelessWidget {
             children: [
               Icon(Icons.search, size: 20, color: tokens.inkSoft),
               const SizedBox(width: Spacing.sm),
-              Text(
-                'Search documents',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: tokens.inkSoft),
+              Flexible(
+                child: Text(
+                  context.l10n.librarySearch,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(color: tokens.inkSoft),
+                ),
               ),
             ],
           ),
@@ -757,7 +766,7 @@ class _FilterPill extends StatelessWidget {
                   color: active ? tokens.accentEmphasis : tokens.inkSoft),
               const SizedBox(width: Spacing.xs),
               Text(
-                'Filter',
+                context.l10n.libraryFilter,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: active ? tokens.accentEmphasis : tokens.ink,
                     ),
@@ -829,19 +838,19 @@ class _EmptyLibrary extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           StampChip(
-            label: hasActiveFilters ? 'NO MATCHES' : 'EMPTY',
+            label: hasActiveFilters ? context.l10n.libraryNoMatchesStamp : context.l10n.libraryEmptyStamp,
             rotated: true,
           ),
           const SizedBox(height: Spacing.lg),
           Text(
-            hasActiveFilters ? 'No documents found' : 'Nothing here yet',
+            hasActiveFilters ? context.l10n.libraryNoMatches : context.l10n.libraryEmpty,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: Spacing.xs),
           Text(
             hasActiveFilters
-                ? 'Try adjusting your filters'
-                : 'Upload a document to get started',
+                ? context.l10n.libraryAdjustFilters
+                : context.l10n.libraryUploadFirst,
             textAlign: TextAlign.center,
             style: Theme.of(context)
                 .textTheme
@@ -852,7 +861,7 @@ class _EmptyLibrary extends StatelessWidget {
             const SizedBox(height: Spacing.lg),
             TextButton(
               onPressed: onClearFilters,
-              child: const Text('Clear filters'),
+              child: Text(context.l10n.libraryClearFilters),
             ),
           ],
         ],
@@ -878,14 +887,14 @@ class _ErrorView extends StatelessWidget {
             Icon(Icons.cloud_off,
                 size: 48, color: Theme.of(context).colorScheme.error),
             const SizedBox(height: Spacing.lg),
-            Text('Failed to load documents',
+            Text(context.l10n.libraryLoadFailed,
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: Spacing.sm),
             Text(message,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: Spacing.lg),
-            FilledButton.tonal(onPressed: onRetry, child: const Text('Retry')),
+            FilledButton.tonal(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
           ],
         ),
       ),

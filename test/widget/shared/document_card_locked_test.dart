@@ -5,7 +5,9 @@ import 'package:paperless_go/core/models/document.dart';
 import 'package:paperless_go/core/models/tag.dart';
 import 'package:paperless_go/shared/widgets/document_card.dart';
 
-Widget _card({required bool locked}) => MaterialApp(
+import '../../helpers/localized_app.dart';
+
+Widget _card({required bool locked}) => localizedApp(
       home: Scaffold(
         body: DocumentCard(
           document: const Document(id: 1, title: 'Secret', tags: [7]),
@@ -39,7 +41,7 @@ void main() {
       await tester.pumpWidget(_card(locked: true));
       expect(find.text('Secret'), findsNothing);
       expect(find.text('Medical'), findsNothing);
-      expect(find.text(lockedDocumentTitle), findsOneWidget);
+      expect(find.text('Locked document'), findsOneWidget);
     });
 
     testWidgets('shows title and tags for an unlocked document',
