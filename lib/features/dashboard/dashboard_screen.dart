@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/design_tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets/loading_skeleton.dart';
 import 'dashboard_statistics.dart';
 
@@ -15,19 +16,18 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        title: Text(context.l10n.dashboardHeading),
         actions: [
           IconButton(
             icon: const Icon(Icons.search_outlined),
-            tooltip: 'Search',
+            tooltip: context.l10n.dashboardSearch,
             onPressed: () => context.push('/search'),
           ),
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref
-            .read(dashboardStatisticsNotifierProvider.notifier)
-            .refresh(),
+        onRefresh: () =>
+            ref.read(dashboardStatisticsNotifierProvider.notifier).refresh(),
         child: statsAsync.when(
           loading: () => const DashboardSkeleton(),
           error: (e, _) => CustomScrollView(
@@ -40,7 +40,7 @@ class DashboardScreen extends ConsumerWidget {
                     children: [
                       const Icon(Icons.error_outline, size: 48),
                       const SizedBox(height: Spacing.lg),
-                      const Text('Failed to load statistics'),
+                      Text(context.l10n.dashboardFailed),
                       const SizedBox(height: Spacing.sm),
                       Text(
                         e.toString(),
@@ -51,7 +51,7 @@ class DashboardScreen extends ConsumerWidget {
                       FilledButton.tonal(
                         onPressed: () =>
                             ref.invalidate(dashboardStatisticsNotifierProvider),
-                        child: const Text('Retry'),
+                        child: Text(context.l10n.commonRetry),
                       ),
                     ],
                   ),
@@ -87,34 +87,34 @@ class _DashboardBody extends StatelessWidget {
           children: [
             _StatCard(
               icon: Icons.description_outlined,
-              label: 'Documents',
+              label: context.l10n.dashboardDocuments,
               value: stats.documentsTotal.toString(),
               onTap: (ctx) => ctx.go('/documents'),
             ),
             _StatCard(
               icon: Icons.inbox_outlined,
-              label: 'Inbox',
+              label: context.l10n.navInbox,
               value: stats.documentsInbox.toString(),
               onTap: (ctx) => ctx.push('/inbox'),
             ),
             _StatCard(
               icon: Icons.label_outline,
-              label: 'Tags',
+              label: context.l10n.dashboardTags,
               value: stats.tagCount.toString(),
             ),
             _StatCard(
               icon: Icons.person_outline,
-              label: 'Correspondents',
+              label: context.l10n.dashboardCorrespondents,
               value: stats.correspondentCount.toString(),
             ),
             _StatCard(
               icon: Icons.folder_outlined,
-              label: 'Document Types',
+              label: context.l10n.dashboardTypes,
               value: stats.documentTypeCount.toString(),
             ),
             _StatCard(
               icon: Icons.storage_outlined,
-              label: 'Storage Paths',
+              label: context.l10n.dashboardPaths,
               value: stats.storagePathCount.toString(),
             ),
           ],
@@ -155,41 +155,44 @@ class _StatCard extends StatelessWidget {
           onTap: hasAction ? () => onTap!(context) : null,
           borderRadius: BorderRadius.circular(Radii.md),
           child: Padding(
-          padding: const EdgeInsets.all(Spacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, color: colorScheme.primary, size: 20),
-                  if (hasAction) ...[
-                    const Spacer(),
-                    Icon(Icons.chevron_right,
-                        color: colorScheme.onSurfaceVariant, size: 16),
+            padding: const EdgeInsets.all(Spacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(icon, color: colorScheme.primary, size: 20),
+                    if (hasAction) ...[
+                      const Spacer(),
+                      Icon(
+                        Icons.chevron_right,
+                        color: colorScheme.onSurfaceVariant,
+                        size: 16,
+                      ),
+                    ],
                   ],
-                ],
-              ),
-              const Spacer(),
-              Text(
-                value,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+                ),
+                const Spacer(),
+                Text(
+                  value,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

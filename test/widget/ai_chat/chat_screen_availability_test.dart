@@ -8,6 +8,8 @@ import 'package:paperless_go/features/ai_chat/chat_notifier.dart';
 import 'package:paperless_go/features/ai_chat/chat_screen.dart';
 import 'package:paperless_go/features/ai_chat/native_chat_providers.dart';
 
+import 'package:paperless_go/l10n/l10n.dart';
+
 class _TestAiChatUrl extends AiChatUrl {
   _TestAiChatUrl(this.url);
 
@@ -15,6 +17,18 @@ class _TestAiChatUrl extends AiChatUrl {
 
   @override
   String? build() => url;
+}
+
+class _RecordingChat extends ChatNotifier {
+  String? sent;
+
+  @override
+  ChatState build() => const ChatState();
+
+  @override
+  Future<void> sendMessage(String text) async {
+    sent = text;
+  }
 }
 
 class _LoadingChatNotifier extends ChatNotifier {
@@ -37,9 +51,12 @@ void main() {
     WidgetTester tester, {
     required bool nativeAi,
     String? aiUrl,
+    Locale locale = const Locale('en'),
+    _RecordingChat? recorder,
   }) => tester.pumpWidget(
     ProviderScope(
       overrides: [
+        if (recorder != null) chatNotifierProvider.overrideWith(() => recorder),
         effectiveServerCapabilitiesProvider.overrideWith(
           (ref) => ServerCapabilities(
             aiEnabled: nativeAi,
@@ -52,9 +69,36 @@ void main() {
           _TestChatBackendPreference.new,
         ),
       ],
-      child: MaterialApp(theme: AppTheme.light(), home: const ChatScreen()),
+      child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.light(),
+        home: const ChatScreen(),
+      ),
     ),
   );
+
+  testWidgets('French chat explains setup and offers localized questions', (
+    tester,
+  ) async {
+    await pumpChat(tester, nativeAi: false, locale: const Locale('fr'));
+    expect(find.text('Ouvrir les paramètres'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    final recorder = _RecordingChat();
+    await pumpChat(
+      tester,
+      nativeAi: true,
+      locale: const Locale('fr'),
+      recorder: recorder,
+    );
+    expect(find.text('Résume les factures récentes'), findsOneWidget);
+    expect(find.text('Question sur vos documents…'), findsOneWidget);
+    final question = find.text('Quels contrats expirent bientôt ?');
+    await tester.ensureVisible(question);
+    await tester.tap(question);
+    expect(recorder.sent, 'Quels contrats expirent bientôt ?');
+  });
 
   testWidgets('native-only chat is usable without a Paperless-AI URL', (
     tester,
@@ -118,7 +162,12 @@ void main() {
             return notifier;
           }),
         ],
-        child: MaterialApp(theme: AppTheme.light(), home: const ChatScreen()),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.light(),
+          home: const ChatScreen(),
+        ),
       ),
     );
 
@@ -149,7 +198,12 @@ void main() {
           ),
           chatNotifierProvider.overrideWith(_LoadingChatNotifier.new),
         ],
-        child: MaterialApp(theme: AppTheme.light(), home: const ChatScreen()),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.light(),
+          home: const ChatScreen(),
+        ),
       ),
     );
 

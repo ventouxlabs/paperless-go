@@ -1307,4 +1307,112 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$count dans $folder, $_temp0';
   }
+
+  @override
+  String get chatDefaultDocument => 'Document';
+
+  @override
+  String get chatDocumentTitle => 'Discussion sur le document';
+
+  @override
+  String get chatAiTitle => 'Discussion avec l’IA';
+
+  @override
+  String get chatMore => 'Plus';
+
+  @override
+  String get chatClear => 'Effacer la discussion';
+
+  @override
+  String get chatNotConfigured => 'Discussion avec l’IA non configurée';
+
+  @override
+  String get chatConfigure =>
+      'Activez l’IA sur votre serveur Paperless ou saisissez l’adresse de Paperless-AI dans les paramètres pour discuter de vos documents.';
+
+  @override
+  String get chatOpenSettings => 'Ouvrir les paramètres';
+
+  @override
+  String get chatDocumentHeading => 'Posez des questions sur ce document';
+
+  @override
+  String get chatLibraryHeading => 'Posez des questions sur vos documents';
+
+  @override
+  String get chatDocumentIntro =>
+      'Demandez à l’IA de résumer ce document ou d’en expliquer le contenu.';
+
+  @override
+  String get chatLibraryIntro =>
+      'Demandez à l’IA de rechercher, de résumer ou d’expliquer vos documents.';
+
+  @override
+  String get chatIndependent =>
+      'Chaque question est traitée séparément. Précisez le contexte à chaque fois.';
+
+  @override
+  String get chatSummarizeDocument => 'Résume ce document';
+
+  @override
+  String get chatKeyPoints => 'Quels sont les points clés ?';
+
+  @override
+  String get chatDates => 'Relève les dates importantes';
+
+  @override
+  String get chatInvoices => 'Résume les factures récentes';
+
+  @override
+  String get chatTaxes => 'Quels documents fiscaux ai-je ?';
+
+  @override
+  String get chatContracts => 'Quels contrats expirent bientôt ?';
+
+  @override
+  String get chatThinking => 'Réflexion en cours…';
+
+  @override
+  String get chatDocumentHint => 'Question sur ce document…';
+
+  @override
+  String get chatLibraryHint => 'Question sur vos documents…';
+
+  @override
+  String get chatSend => 'Envoyer';
+
+  @override
+  String get chatStop => 'Arrêter';
+
+  @override
+  String get chatReferences => 'Documents cités :';
+
+  @override
+  String chatLimit(int limit) {
+    return 'Les questions du chat natif sont limitées à $limit caractères.';
+  }
+
+  @override
+  String get dashboardHeading => 'Tableau de bord';
+
+  @override
+  String get dashboardSearch => 'Rechercher';
+
+  @override
+  String get dashboardFailed => 'Impossible de charger les statistiques';
+
+  @override
+  String get dashboardDocuments => 'Documents';
+
+  @override
+  String get dashboardTags => 'Étiquettes';
+
+  @override
+  String get dashboardCorrespondents => 'Correspondants';
+
+  @override
+  String get dashboardTypes => 'Types de documents';
+
+  @override
+  String get dashboardPaths => 'Chemins de stockage';
 }

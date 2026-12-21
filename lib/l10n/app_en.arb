@@ -1639,5 +1639,146 @@
         "type": "int"
       }
     }
+  },
+  "chatDefaultDocument": "Document",
+  "@chatDefaultDocument": {
+    "description": "AI chat screen. Document"
+  },
+  "chatDocumentTitle": "Document Chat",
+  "@chatDocumentTitle": {
+    "description": "AI chat screen. Document Chat"
+  },
+  "chatAiTitle": "AI Chat",
+  "@chatAiTitle": {
+    "description": "AI chat screen. AI Chat"
+  },
+  "chatMore": "More",
+  "@chatMore": {
+    "description": "AI chat screen. More"
+  },
+  "chatClear": "Clear chat",
+  "@chatClear": {
+    "description": "AI chat screen. Clear chat"
+  },
+  "chatNotConfigured": "AI Chat not configured",
+  "@chatNotConfigured": {
+    "description": "AI chat screen. AI Chat not configured"
+  },
+  "chatConfigure": "Enable AI on your Paperless server, or set up a Paperless-AI URL in settings to start chatting about your documents.",
+  "@chatConfigure": {
+    "description": "AI chat screen. Enable AI on your Paperless server, or set up a Paperless-AI URL in settings to start chatting about your documents."
+  },
+  "chatOpenSettings": "Open Settings",
+  "@chatOpenSettings": {
+    "description": "AI chat screen. Open Settings"
+  },
+  "chatDocumentHeading": "Ask questions about this document",
+  "@chatDocumentHeading": {
+    "description": "AI chat screen. Ask questions about this document"
+  },
+  "chatLibraryHeading": "Ask about your documents",
+  "@chatLibraryHeading": {
+    "description": "AI chat screen. Ask about your documents"
+  },
+  "chatDocumentIntro": "Chat with AI to understand, summarize, and explore this document.",
+  "@chatDocumentIntro": {
+    "description": "AI chat screen. Chat with AI to understand, summarize, and explore this document."
+  },
+  "chatLibraryIntro": "Chat with AI to search, summarize, and understand your documents.",
+  "@chatLibraryIntro": {
+    "description": "AI chat screen. Chat with AI to search, summarize, and understand your documents."
+  },
+  "chatIndependent": "Each question is answered independently, so include any context you need.",
+  "@chatIndependent": {
+    "description": "AI chat screen. Each question is answered independently, so include any context you need."
+  },
+  "chatSummarizeDocument": "Summarize this document",
+  "@chatSummarizeDocument": {
+    "description": "AI chat screen. Summarize this document"
+  },
+  "chatKeyPoints": "What are the key points?",
+  "@chatKeyPoints": {
+    "description": "AI chat screen. What are the key points?"
+  },
+  "chatDates": "Extract important dates",
+  "@chatDates": {
+    "description": "AI chat screen. Extract important dates"
+  },
+  "chatInvoices": "Summarize recent invoices",
+  "@chatInvoices": {
+    "description": "AI chat screen. Summarize recent invoices"
+  },
+  "chatTaxes": "What tax documents do I have?",
+  "@chatTaxes": {
+    "description": "AI chat screen. What tax documents do I have?"
+  },
+  "chatContracts": "Find contracts expiring soon",
+  "@chatContracts": {
+    "description": "AI chat screen. Find contracts expiring soon"
+  },
+  "chatThinking": "Thinking...",
+  "@chatThinking": {
+    "description": "AI chat screen. Thinking..."
+  },
+  "chatDocumentHint": "Ask about this document...",
+  "@chatDocumentHint": {
+    "description": "AI chat screen. Ask about this document..."
+  },
+  "chatLibraryHint": "Ask about your documents...",
+  "@chatLibraryHint": {
+    "description": "AI chat screen. Ask about your documents..."
+  },
+  "chatSend": "Send",
+  "@chatSend": {
+    "description": "AI chat screen. Send"
+  },
+  "chatStop": "Stop",
+  "@chatStop": {
+    "description": "AI chat screen. Stop"
+  },
+  "chatReferences": "Referenced documents:",
+  "@chatReferences": {
+    "description": "AI chat screen. Referenced documents:"
+  },
+  "chatLimit": "Native chat questions can be at most {limit} characters.",
+  "@chatLimit": {
+    "description": "Maximum question length for the native Paperless chat service.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardHeading": "Dashboard",
+  "@dashboardHeading": {
+    "description": "Dashboard screen. Dashboard"
+  },
+  "dashboardSearch": "Search",
+  "@dashboardSearch": {
+    "description": "Dashboard screen. Search"
+  },
+  "dashboardFailed": "Failed to load statistics",
+  "@dashboardFailed": {
+    "description": "Dashboard screen. Failed to load statistics"
+  },
+  "dashboardDocuments": "Documents",
+  "@dashboardDocuments": {
+    "description": "Dashboard screen. Documents"
+  },
+  "dashboardTags": "Tags",
+  "@dashboardTags": {
+    "description": "Dashboard screen. Tags"
+  },
+  "dashboardCorrespondents": "Correspondents",
+  "@dashboardCorrespondents": {
+    "description": "Dashboard screen. Correspondents"
+  },
+  "dashboardTypes": "Document Types",
+  "@dashboardTypes": {
+    "description": "Dashboard screen. Document Types"
+  },
+  "dashboardPaths": "Storage Paths",
+  "@dashboardPaths": {
+    "description": "Dashboard screen. Storage Paths"
   }
 }

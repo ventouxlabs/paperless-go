@@ -2029,6 +2029,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved {count} to {folder}, {failed} failed'**
   String exportPartial(int count, String folder, int failed);
+
+  /// AI chat screen. Document
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get chatDefaultDocument;
+
+  /// AI chat screen. Document Chat
+  ///
+  /// In en, this message translates to:
+  /// **'Document Chat'**
+  String get chatDocumentTitle;
+
+  /// AI chat screen. AI Chat
+  ///
+  /// In en, this message translates to:
+  /// **'AI Chat'**
+  String get chatAiTitle;
+
+  /// AI chat screen. More
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get chatMore;
+
+  /// AI chat screen. Clear chat
+  ///
+  /// In en, this message translates to:
+  /// **'Clear chat'**
+  String get chatClear;
+
+  /// AI chat screen. AI Chat not configured
+  ///
+  /// In en, this message translates to:
+  /// **'AI Chat not configured'**
+  String get chatNotConfigured;
+
+  /// AI chat screen. Enable AI on your Paperless server, or set up a Paperless-AI URL in settings to start chatting about your documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable AI on your Paperless server, or set up a Paperless-AI URL in settings to start chatting about your documents.'**
+  String get chatConfigure;
+
+  /// AI chat screen. Open Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get chatOpenSettings;
+
+  /// AI chat screen. Ask questions about this document
+  ///
+  /// In en, this message translates to:
+  /// **'Ask questions about this document'**
+  String get chatDocumentHeading;
+
+  /// AI chat screen. Ask about your documents
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about your documents'**
+  String get chatLibraryHeading;
+
+  /// AI chat screen. Chat with AI to understand, summarize, and explore this document.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with AI to understand, summarize, and explore this document.'**
+  String get chatDocumentIntro;
+
+  /// AI chat screen. Chat with AI to search, summarize, and understand your documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with AI to search, summarize, and understand your documents.'**
+  String get chatLibraryIntro;
+
+  /// AI chat screen. Each question is answered independently, so include any context you need.
+  ///
+  /// In en, this message translates to:
+  /// **'Each question is answered independently, so include any context you need.'**
+  String get chatIndependent;
+
+  /// AI chat screen. Summarize this document
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize this document'**
+  String get chatSummarizeDocument;
+
+  /// AI chat screen. What are the key points?
+  ///
+  /// In en, this message translates to:
+  /// **'What are the key points?'**
+  String get chatKeyPoints;
+
+  /// AI chat screen. Extract important dates
+  ///
+  /// In en, this message translates to:
+  /// **'Extract important dates'**
+  String get chatDates;
+
+  /// AI chat screen. Summarize recent invoices
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize recent invoices'**
+  String get chatInvoices;
+
+  /// AI chat screen. What tax documents do I have?
+  ///
+  /// In en, this message translates to:
+  /// **'What tax documents do I have?'**
+  String get chatTaxes;
+
+  /// AI chat screen. Find contracts expiring soon
+  ///
+  /// In en, this message translates to:
+  /// **'Find contracts expiring soon'**
+  String get chatContracts;
+
+  /// AI chat screen. Thinking...
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking...'**
+  String get chatThinking;
+
+  /// AI chat screen. Ask about this document...
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this document...'**
+  String get chatDocumentHint;
+
+  /// AI chat screen. Ask about your documents...
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about your documents...'**
+  String get chatLibraryHint;
+
+  /// AI chat screen. Send
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// AI chat screen. Stop
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get chatStop;
+
+  /// AI chat screen. Referenced documents:
+  ///
+  /// In en, this message translates to:
+  /// **'Referenced documents:'**
+  String get chatReferences;
+
+  /// Maximum question length for the native Paperless chat service.
+  ///
+  /// In en, this message translates to:
+  /// **'Native chat questions can be at most {limit} characters.'**
+  String chatLimit(int limit);
+
+  /// Dashboard screen. Dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboardHeading;
+
+  /// Dashboard screen. Search
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get dashboardSearch;
+
+  /// Dashboard screen. Failed to load statistics
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load statistics'**
+  String get dashboardFailed;
+
+  /// Dashboard screen. Documents
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get dashboardDocuments;
+
+  /// Dashboard screen. Tags
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get dashboardTags;
+
+  /// Dashboard screen. Correspondents
+  ///
+  /// In en, this message translates to:
+  /// **'Correspondents'**
+  String get dashboardCorrespondents;
+
+  /// Dashboard screen. Document Types
+  ///
+  /// In en, this message translates to:
+  /// **'Document Types'**
+  String get dashboardTypes;
+
+  /// Dashboard screen. Storage Paths
+  ///
+  /// In en, this message translates to:
+  /// **'Storage Paths'**
+  String get dashboardPaths;
 }
 
 class _AppLocalizationsDelegate
