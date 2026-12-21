@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_providers.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../core/models/custom_field.dart';
 import '../../core/api/api_error_mapper.dart';
@@ -12,10 +13,11 @@ class CustomFieldsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final fieldsAsync = ref.watch(customFieldsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Custom Fields')),
+      appBar: AppBar(title: Text(l10n.settingsCustomFields)),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(customFieldsProvider),
         child: fieldsAsync.when(
@@ -26,11 +28,15 @@ class CustomFieldsScreen extends ConsumerWidget {
               children: [
                 const Icon(Icons.error_outline, size: 48),
                 const SizedBox(height: 16),
-                Text('Failed to load\n${friendlyApiMessage(err)}', textAlign: TextAlign.center),
+                Text(
+              l10n.commonLoadFailed(friendlyApiMessage(err,
+                  fallback: l10n.commonUnexpectedError)),
+              textAlign: TextAlign.center,
+            ),
                 const SizedBox(height: 16),
                 FilledButton.tonal(
                   onPressed: () => ref.invalidate(customFieldsProvider),
-                  child: const Text('Retry'),
+                  child: Text(l10n.commonRetry),
                 ),
               ],
             ),
@@ -40,10 +46,10 @@ class CustomFieldsScreen extends ConsumerWidget {
               ..sort((a, b) => a.name.compareTo(b.name));
 
             if (sorted.isEmpty) {
-              return const EmptyState(
+              return EmptyState(
                 icon: Icons.extension_outlined,
-                title: 'No custom fields defined',
-                description: 'Tap + to create one',
+                title: l10n.customFieldsEmpty,
+                description: l10n.customFieldsHint,
               );
             }
 
@@ -51,7 +57,7 @@ class CustomFieldsScreen extends ConsumerWidget {
               itemCount: sorted.length,
               itemBuilder: (_, i) {
                 final field = sorted[i];
-                final subtitle = _buildSubtitle(field);
+                final subtitle = _buildSubtitle(l10n, field);
                 return ListTile(
                   leading: CircleAvatar(
                     child: Icon(dataTypeIcon(field.dataType), size: 20),
@@ -64,7 +70,7 @@ class CustomFieldsScreen extends ConsumerWidget {
                       size: 20,
                       color: Theme.of(context).colorScheme.error,
                     ),
-                    tooltip: 'Delete field',
+                    tooltip: l10n.customFieldsDeleteTooltip,
                     onPressed: () => _showDeleteDialog(context, ref, field),
                   ),
                   onTap: () => _showRenameDialog(context, ref, field),
@@ -75,22 +81,19 @@ class CustomFieldsScreen extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: l10n.customFieldsCreate,
         onPressed: () => _showCreateDialog(context, ref),
         child: const Icon(Icons.add),
       ),
     );
   }
 
-  String _buildSubtitle(CustomField field) {
-    final label = dataTypeLabel(field.dataType);
+  String _buildSubtitle(AppLocalizations l10n, CustomField field) {
     if (field.dataType == 'select') {
       final options = field.extraData['select_options'];
-      if (options is List) {
-        return 'Select · ${options.length} options';
-      }
-      return 'Select · 0 options';
+      return l10n.customFieldsOptionsCount(options is List ? options.length : 0);
     }
-    return label;
+    return dataTypeLabel(l10n, field.dataType);
   }
 
   void _showCreateDialog(BuildContext context, WidgetRef ref) {
@@ -110,27 +113,29 @@ class CustomFieldsScreen extends ConsumerWidget {
       'select',
     ];
 
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: const Text('Create Custom Field'),
+          title: Text(l10n.customFieldsCreate),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: InputDecoration(labelText: l10n.commonName),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: selectedType,
-                decoration: const InputDecoration(labelText: 'Type'),
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.customFieldsType),
                 items: dataTypes
                     .map((t) => DropdownMenuItem(
                           value: t,
-                          child: Text(dataTypeLabel(t)),
+                          child: Text(dataTypeLabel(l10n, t)),
                         ))
                     .toList(),
                 onChanged: (v) {
@@ -141,9 +146,9 @@ class CustomFieldsScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 TextField(
                   controller: optionsController,
-                  decoration: const InputDecoration(
-                    labelText: 'Options (comma-separated)',
-                    hintText: 'e.g. Option A, Option B, Option C',
+                  decoration: InputDecoration(
+                    labelText: l10n.customFieldsOptions,
+                    hintText: l10n.customFieldsExample,
                   ),
                 ),
               ],
@@ -152,7 +157,7 @@ class CustomFieldsScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text(l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -183,18 +188,20 @@ class CustomFieldsScreen extends ConsumerWidget {
                   ref.invalidate(customFieldsProvider);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Custom field created')),
+                      SnackBar(content: Text(l10n.customFieldsCreated)),
                     );
                   }
                 } catch (e) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Failed to create: ${friendlyApiMessage(e)}')),
+                      SnackBar(content: Text(l10n.customFieldsCreateFailed(
+                        friendlyApiMessage(e, fallback: l10n.commonUnexpectedError),
+                      ))),
                     );
                   }
                 }
               },
-              child: const Text('Create'),
+              child: Text(l10n.commonCreate),
             ),
           ],
         ),
@@ -206,19 +213,20 @@ class CustomFieldsScreen extends ConsumerWidget {
       BuildContext context, WidgetRef ref, CustomField field) {
     final nameController = TextEditingController(text: field.name);
 
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Rename Field'),
+        title: Text(l10n.customFieldsRename),
         content: TextField(
           controller: nameController,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Name'),
+          decoration: InputDecoration(labelText: l10n.commonName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -235,18 +243,20 @@ class CustomFieldsScreen extends ConsumerWidget {
                 ref.invalidate(customFieldsProvider);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Field renamed')),
+                    SnackBar(content: Text(l10n.customFieldsRenamed)),
                   );
                 }
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Failed to rename: ${friendlyApiMessage(e)}')),
+                    SnackBar(content: Text(l10n.customFieldsRenameFailed(
+                        friendlyApiMessage(e, fallback: l10n.commonUnexpectedError),
+                      ))),
                   );
                 }
               }
             },
-            child: const Text('Save'),
+            child: Text(l10n.commonSave),
           ),
         ],
       ),
@@ -255,17 +265,18 @@ class CustomFieldsScreen extends ConsumerWidget {
 
   void _showDeleteDialog(
       BuildContext context, WidgetRef ref, CustomField field) {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Custom Field?'),
+        title: Text(l10n.customFieldsDelete),
         content: Text(
-          'Delete "${field.name}"? This will remove the field from all documents and cannot be undone.',
+          l10n.customFieldsDeleteConfirm(field.name),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -277,13 +288,15 @@ class CustomFieldsScreen extends ConsumerWidget {
                 ref.invalidate(customFieldsProvider);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Custom field deleted')),
+                    SnackBar(content: Text(l10n.customFieldsDeleted)),
                   );
                 }
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Failed to delete: ${friendlyApiMessage(e)}')),
+                    SnackBar(content: Text(l10n.commonFailedDelete(
+                        friendlyApiMessage(e, fallback: l10n.commonUnexpectedError),
+                      ))),
                   );
                 }
               }
@@ -291,7 +304,7 @@ class CustomFieldsScreen extends ConsumerWidget {
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('Delete'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),

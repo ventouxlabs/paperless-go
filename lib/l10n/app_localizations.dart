@@ -2233,6 +2233,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Storage Paths'**
   String get dashboardPaths;
+
+  /// Name field for a label or custom field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get commonName;
+
+  /// Confirm creating a label or custom field.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get commonCreate;
+
+  /// List loading failure followed by a server error on its own line.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load\n{error}'**
+  String commonLoadFailed(String error);
+
+  /// Fallback when the server error has no specific message.
+  ///
+  /// In en, this message translates to:
+  /// **'An unexpected error occurred.'**
+  String get commonUnexpectedError;
+
+  /// Title of the label management screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels'**
+  String get labelsTitle;
+
+  /// Correspondent management tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Correspondents'**
+  String get labelsCorrespondents;
+
+  /// Document type management tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Doc Types'**
+  String get labelsTypes;
+
+  /// Storage path management tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Paths'**
+  String get labelsPaths;
+
+  /// Number of documents assigned to a label.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 documents} one{1 document} other{{count} documents}}'**
+  String labelsCount(int count);
+
+  /// Localized document count followed by the server storage path.
+  ///
+  /// In en, this message translates to:
+  /// **'{documents} — {path}'**
+  String labelsPathSummary(String documents, String path);
+
+  /// Empty tag list heading.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags'**
+  String get labelsNoTags;
+
+  /// Empty tag list guidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags help you organize and find documents quickly'**
+  String get labelsTagsHint;
+
+  /// Empty correspondent list heading.
+  ///
+  /// In en, this message translates to:
+  /// **'No correspondents'**
+  String get labelsNoCorrespondents;
+
+  /// Empty correspondent list guidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Track who sent or received your documents'**
+  String get labelsCorrespondentsHint;
+
+  /// Empty document type list heading.
+  ///
+  /// In en, this message translates to:
+  /// **'No document types'**
+  String get labelsNoTypes;
+
+  /// Empty document type list guidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Categorize documents by type for easier filtering'**
+  String get labelsTypesHint;
+
+  /// Empty storage path list heading.
+  ///
+  /// In en, this message translates to:
+  /// **'No storage paths'**
+  String get labelsNoPaths;
+
+  /// Empty storage path list guidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Control where documents are stored on disk'**
+  String get labelsPathsHint;
+
+  /// New tag dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Tag'**
+  String get labelsCreateTag;
+
+  /// Edit tag dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Tag'**
+  String get labelsEditTag;
+
+  /// Delete tag dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Tag?'**
+  String get labelsDeleteTag;
+
+  /// Tag color field with a hexadecimal example.
+  ///
+  /// In en, this message translates to:
+  /// **'Color (hex, e.g. #ff0000)'**
+  String get labelsColor;
+
+  /// New correspondent dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Correspondent'**
+  String get labelsCreateCorrespondent;
+
+  /// Edit correspondent dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Correspondent'**
+  String get labelsEditCorrespondent;
+
+  /// Delete correspondent dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Correspondent?'**
+  String get labelsDeleteCorrespondent;
+
+  /// New document type dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Document Type'**
+  String get labelsCreateType;
+
+  /// Edit document type dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Document Type'**
+  String get labelsEditType;
+
+  /// Delete document type dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Document Type?'**
+  String get labelsDeleteType;
+
+  /// New storage path dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Storage Path'**
+  String get labelsCreatePath;
+
+  /// Edit storage path dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Storage Path'**
+  String get labelsEditPath;
+
+  /// Delete storage path dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Storage Path?'**
+  String get labelsDeletePath;
+
+  /// Storage path template input.
+  ///
+  /// In en, this message translates to:
+  /// **'Path'**
+  String get labelsPath;
+
+  /// Example with Paperless path tokens that must stay unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. {example}'**
+  String labelsPathExample(String example);
+
+  /// Irreversible removal of a named tag, correspondent, document type or path.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? This cannot be undone.'**
+  String labelsDeleteConfirm(String name);
+
+  /// Label creation or edit error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {error}'**
+  String labelsSaveFailed(String error);
+
+  /// Label deletion error.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete failed: {error}'**
+  String labelsDeleteFailed(String error);
+
+  /// Empty custom field list heading.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom fields defined'**
+  String get customFieldsEmpty;
+
+  /// Empty custom field list guidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to create one'**
+  String get customFieldsHint;
+
+  /// Delete button on a custom field row.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete field'**
+  String get customFieldsDeleteTooltip;
+
+  /// Number of choices available for a select field.
+  ///
+  /// In en, this message translates to:
+  /// **'Select · {count, plural, =0{0 options} one{1 option} other{{count} options}}'**
+  String customFieldsOptionsCount(int count);
+
+  /// New field dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Custom Field'**
+  String get customFieldsCreate;
+
+  /// Custom field type picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get customFieldsType;
+
+  /// Input for the choices in a select field.
+  ///
+  /// In en, this message translates to:
+  /// **'Options (comma-separated)'**
+  String get customFieldsOptions;
+
+  /// Example of comma-separated choices.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Option A, Option B, Option C'**
+  String get customFieldsExample;
+
+  /// Creation confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom field created'**
+  String get customFieldsCreated;
+
+  /// Custom field creation error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create: {error}'**
+  String customFieldsCreateFailed(String error);
+
+  /// Custom field rename dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename Field'**
+  String get customFieldsRename;
+
+  /// Rename confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Field renamed'**
+  String get customFieldsRenamed;
+
+  /// Custom field rename error.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to rename: {error}'**
+  String customFieldsRenameFailed(String error);
+
+  /// Custom field deletion dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Custom Field?'**
+  String get customFieldsDelete;
+
+  /// Permanent deletion warning for a named field.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? This will remove the field from all documents and cannot be undone.'**
+  String customFieldsDeleteConfirm(String name);
+
+  /// Deletion confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom field deleted'**
+  String get customFieldsDeleted;
+
+  /// Free text field type.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get customFieldsText;
+
+  /// Web address field type.
+  ///
+  /// In en, this message translates to:
+  /// **'URL'**
+  String get customFieldsUrl;
+
+  /// Date field type.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get customFieldsDate;
+
+  /// True or false field type.
+  ///
+  /// In en, this message translates to:
+  /// **'Boolean'**
+  String get customFieldsBoolean;
+
+  /// Integer field type.
+  ///
+  /// In en, this message translates to:
+  /// **'Integer'**
+  String get customFieldsInteger;
+
+  /// Floating-point field type.
+  ///
+  /// In en, this message translates to:
+  /// **'Float'**
+  String get customFieldsFloat;
+
+  /// Currency amount field type.
+  ///
+  /// In en, this message translates to:
+  /// **'Monetary'**
+  String get customFieldsMonetary;
+
+  /// Link to a document in Paperless.
+  ///
+  /// In en, this message translates to:
+  /// **'Document Link'**
+  String get customFieldsLink;
+
+  /// Field with predefined options.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get customFieldsSelect;
 }
 
 class _AppLocalizationsDelegate

@@ -6,8 +6,8 @@ part 'labels_notifier.g.dart';
 
 @riverpod
 class LabelsNotifier extends _$LabelsNotifier {
-  String? _lastError;
-  String? get lastError => _lastError;
+  Object? _lastError;
+  Object? get lastError => _lastError;
 
   @override
   void build() {
@@ -23,7 +23,7 @@ class LabelsNotifier extends _$LabelsNotifier {
       ref.invalidate(tagsProvider);
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _lastError = e;
       return false;
     }
   }
@@ -35,7 +35,7 @@ class LabelsNotifier extends _$LabelsNotifier {
       ref.invalidate(tagsProvider);
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _lastError = e;
       return false;
     }
   }
@@ -47,7 +47,7 @@ class LabelsNotifier extends _$LabelsNotifier {
       ref.invalidate(tagsProvider);
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _lastError = e;
       return false;
     }
   }
@@ -61,7 +61,7 @@ class LabelsNotifier extends _$LabelsNotifier {
       ref.invalidate(correspondentsProvider);
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _lastError = e;
       return false;
     }
   }
@@ -73,7 +73,7 @@ class LabelsNotifier extends _$LabelsNotifier {
       ref.invalidate(correspondentsProvider);
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _lastError = e;
       return false;
     }
   }
@@ -85,7 +85,7 @@ class LabelsNotifier extends _$LabelsNotifier {
       ref.invalidate(correspondentsProvider);
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _lastError = e;
       return false;
     }
   }
@@ -99,7 +99,7 @@ class LabelsNotifier extends _$LabelsNotifier {
       ref.invalidate(documentTypesProvider);
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _lastError = e;
       return false;
     }
   }
@@ -111,7 +111,7 @@ class LabelsNotifier extends _$LabelsNotifier {
       ref.invalidate(documentTypesProvider);
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _lastError = e;
       return false;
     }
   }
@@ -123,7 +123,7 @@ class LabelsNotifier extends _$LabelsNotifier {
       ref.invalidate(documentTypesProvider);
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _lastError = e;
       return false;
     }
   }
@@ -137,7 +137,7 @@ class LabelsNotifier extends _$LabelsNotifier {
       ref.invalidate(storagePathsProvider);
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _lastError = e;
       return false;
     }
   }
@@ -149,7 +149,7 @@ class LabelsNotifier extends _$LabelsNotifier {
       ref.invalidate(storagePathsProvider);
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _lastError = e;
       return false;
     }
   }
@@ -161,7 +161,7 @@ class LabelsNotifier extends _$LabelsNotifier {
       ref.invalidate(storagePathsProvider);
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _lastError = e;
       return false;
     }
   }
