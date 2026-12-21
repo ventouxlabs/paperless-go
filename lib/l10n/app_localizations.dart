@@ -4666,6 +4666,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{Could not read the shared file. Try sharing it again from the app it came from.} other{Could not read the {count} shared files. Try sharing them again from the app they came from.}}'**
   String scanUnreadableShare(int count);
+
+  /// User-facing API error. The server's security certificate isn't trusted by this device. If your server uses a private CA, install its root certificate under Android Settings → Security → Install a certificate (CA certificate), then restart Paperless Go.
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s security certificate isn\'t trusted by this device. If your server uses a private CA, install its root certificate under Android Settings → Security → Install a certificate (CA certificate), then restart Paperless Go.'**
+  String get apiCertificate;
+
+  /// User-facing API error. An unexpected error occurred.
+  ///
+  /// In en, this message translates to:
+  /// **'An unexpected error occurred.'**
+  String get apiUnexpected;
+
+  /// User-facing API error. Could not establish a secure connection to the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not establish a secure connection to the server.'**
+  String get apiSecureConnection;
+
+  /// User-facing API error. The server took too long to respond. Check your connection and try again.
+  ///
+  /// In en, this message translates to:
+  /// **'The server took too long to respond. Check your connection and try again.'**
+  String get apiTimeout;
+
+  /// User-facing API error. Could not reach the server. Check your connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your connection.'**
+  String get apiUnreachable;
+
+  /// User-facing API error. The request was cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was cancelled.'**
+  String get apiCancelled;
+
+  /// User-facing API error. The server rejected the request.
+  ///
+  /// In en, this message translates to:
+  /// **'The server rejected the request.'**
+  String get apiRejected;
+
+  /// User-facing API error. Your session has expired. Please sign in again.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get apiExpired;
+
+  /// User-facing API error. That item could not be found.
+  ///
+  /// In en, this message translates to:
+  /// **'That item could not be found.'**
+  String get apiMissing;
+
+  /// User-facing API error. This conflicts with the current state — it may have changed.
+  ///
+  /// In en, this message translates to:
+  /// **'This conflicts with the current state — it may have changed.'**
+  String get apiConflict;
+
+  /// User-facing API error. The file is too large for the server.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is too large for the server.'**
+  String get apiTooLarge;
+
+  /// User-facing API error. Too many requests. Please wait a moment and try again.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please wait a moment and try again.'**
+  String get apiRateLimit;
+
+  /// User-facing API error. The server had a problem. Please try again.
+  ///
+  /// In en, this message translates to:
+  /// **'The server had a problem. Please try again.'**
+  String get apiServer;
+
+  /// Error displayed during chat. Paperless-AI URL not configured. Go to Settings to set it up.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperless-AI URL not configured. Go to Settings to set it up.'**
+  String get chatServiceMissing;
+
+  /// Error displayed during chat. Sorry, something went wrong while generating a response.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, something went wrong while generating a response.'**
+  String get chatGenerationFailed;
+
+  /// Error displayed during chat. Sorry, I couldn't find any content to answer your question.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, I couldn\'t find any content to answer your question.'**
+  String get chatNoContent;
+
+  /// Error displayed during upload. The file is no longer available on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is no longer available on this device.'**
+  String get uploadLocalMissing;
+
+  /// Error displayed during upload. Could not save the upload for later.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the upload for later.'**
+  String get uploadCannotQueue;
+
+  /// Error displayed during upload. Processing timed out after 5 minutes. The document may still be processing on the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing timed out after 5 minutes. The document may still be processing on the server.'**
+  String get uploadTimeout;
+
+  /// Error displayed during upload. Upload processing failed
+  ///
+  /// In en, this message translates to:
+  /// **'Upload processing failed'**
+  String get uploadProcessFailed;
+
+  /// Error displayed during upload. Authentication error while checking status. Please re-login.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication error while checking status. Please re-login.'**
+  String get uploadPollAuth;
 }
 
 class _AppLocalizationsDelegate

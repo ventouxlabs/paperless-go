@@ -101,7 +101,7 @@ Open a document and scroll to **Content**. Long-press to select and copy text an
 ### Changes on main after v1.6.0
 
 - [Browser sign-in](docs/sso.md) works with compatible OpenID Connect providers. Password and token sign-in remain available.
-- The login, lock and settings screens follow the device language in English and French. Other screens still use English.
+- The app follows device language preferences for [English and French](docs/localization.md), including document management, scanning, uploads, chat and the Android widget. Other languages fall back to English.
 - In **Settings**, set **Public URL for share links** to the public base address, including any path prefix. Leave it blank to use your login address. Check the first copied link before sharing it.
 - With biometric lock enabled, **Require unlock after** lets you return within 1, 5 or 15 minutes. The default is immediate. Cold starts and individual document locks still require authentication.
 

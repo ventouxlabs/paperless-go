@@ -1,13 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-import '../../l10n/app_localizations.dart';
+import '../../l10n/l10n.dart';
 
 // The upload task can finish after the screen that started it is gone.
 AppLocalizations notificationStrings(List<Locale> locales) =>
-    lookupAppLocalizations(
-      basicLocaleListResolution(locales, AppLocalizations.supportedLocales),
-    );
+    deviceStrings(locales);
 
 class NotificationService {
   static final _plugin = FlutterLocalNotificationsPlugin();
@@ -17,7 +15,9 @@ class NotificationService {
   static Future<void> initialize() async {
     if (_initialized) return;
 
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const initSettings = InitializationSettings(android: androidSettings);
 
     await _plugin.initialize(initSettings);

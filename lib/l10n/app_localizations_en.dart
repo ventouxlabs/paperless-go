@@ -2911,4 +2911,79 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get apiCertificate =>
+      'The server\'s security certificate isn\'t trusted by this device. If your server uses a private CA, install its root certificate under Android Settings → Security → Install a certificate (CA certificate), then restart Paperless Go.';
+
+  @override
+  String get apiUnexpected => 'An unexpected error occurred.';
+
+  @override
+  String get apiSecureConnection =>
+      'Could not establish a secure connection to the server.';
+
+  @override
+  String get apiTimeout =>
+      'The server took too long to respond. Check your connection and try again.';
+
+  @override
+  String get apiUnreachable =>
+      'Could not reach the server. Check your connection.';
+
+  @override
+  String get apiCancelled => 'The request was cancelled.';
+
+  @override
+  String get apiRejected => 'The server rejected the request.';
+
+  @override
+  String get apiExpired => 'Your session has expired. Please sign in again.';
+
+  @override
+  String get apiMissing => 'That item could not be found.';
+
+  @override
+  String get apiConflict =>
+      'This conflicts with the current state — it may have changed.';
+
+  @override
+  String get apiTooLarge => 'The file is too large for the server.';
+
+  @override
+  String get apiRateLimit =>
+      'Too many requests. Please wait a moment and try again.';
+
+  @override
+  String get apiServer => 'The server had a problem. Please try again.';
+
+  @override
+  String get chatServiceMissing =>
+      'Paperless-AI URL not configured. Go to Settings to set it up.';
+
+  @override
+  String get chatGenerationFailed =>
+      'Sorry, something went wrong while generating a response.';
+
+  @override
+  String get chatNoContent =>
+      'Sorry, I couldn\'t find any content to answer your question.';
+
+  @override
+  String get uploadLocalMissing =>
+      'The file is no longer available on this device.';
+
+  @override
+  String get uploadCannotQueue => 'Could not save the upload for later.';
+
+  @override
+  String get uploadTimeout =>
+      'Processing timed out after 5 minutes. The document may still be processing on the server.';
+
+  @override
+  String get uploadProcessFailed => 'Upload processing failed';
+
+  @override
+  String get uploadPollAuth =>
+      'Authentication error while checking status. Please re-login.';
 }

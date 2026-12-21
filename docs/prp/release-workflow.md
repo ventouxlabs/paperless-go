@@ -15,24 +15,25 @@
 4. Tag only the verified commit. Pushing a v-prefixed tag triggers [Release](../../.github/workflows/release.yml), which checks the APK signing certificate before publishing. Monitor both jobs. Confirm the APK and AAB are attached and the tag reached GitLab.
 5. If publication or mirroring fails, inspect the failed step and already published assets before retrying. Keep the tag fixed. Check F-Droid indexing separately from mirroring.
 
-## Issue priorities for v1.6.0 follow-up
+## Follow-up after v1.6.0
 
-Snapshot of the 11 open issues on 21 December 2026. Verify release coverage first, then prioritize access to updates and privacy. The order below is a recommendation.
+The 21 December 2026 review covered eleven issues. Recheck the
+[open list](https://github.com/ventouxlabs/paperless-go/issues) before
+planning the next release.
 
-| Order | Issue | Next decision or completion check |
-|---|---|---|
-| Verify release | [#70](https://github.com/ventouxlabs/paperless-go/issues/70) Native chat | Confirm the signed APK is publicly downloadable with [#50](https://github.com/ventouxlabs/paperless-go/pull/50) included. |
-| Verify release | [#73](https://github.com/ventouxlabs/paperless-go/issues/73) Chat tab | Confirm v1.6.0 hides Chat without a backend. The provider test covers the unavailable state. |
-| Verify release | [#44](https://github.com/ventouxlabs/paperless-go/issues/44) Native AI | Confirm archive chat, document chat and editable suggestions in document details. Split optional upload and Inbox integration into follow-up work. |
-| 1 | [#77](https://github.com/ventouxlabs/paperless-go/issues/77) F-Droid | The public listing still serves 1.1.7. Check upstream update detection, then build logs for all three ABIs. A mirrored tag alone does not update users. |
-| 2 | [#78](https://github.com/ventouxlabs/paperless-go/issues/78) Public share URL | A reporter says private URL prefixes appear in shared links. Support a separate public base for links while retaining the login URL for API calls. Test both base paths and profiles. |
-| 3 | [#74](https://github.com/ventouxlabs/paperless-go/issues/74) Android navigation | Test three-button navigation on a physical device with and without the keyboard. The inset test alone cannot confirm the reported overlap is gone. |
-| 4 | [#51](https://github.com/ventouxlabs/paperless-go/issues/51) Browser SSO | Review [#52](https://github.com/ventouxlabs/paperless-go/pull/52) independently before running it. Verify account selection, cancellation and sign-out with a test provider. Keep password and token login working. |
-| 5 | [#13](https://github.com/ventouxlabs/paperless-go/issues/13) Play submission | Start organization verification in parallel. Follow the [submission checklist](../../play-store/SUBMISSION_CHECKLIST.md) through signing and review. |
-| 6 | [#45](https://github.com/ventouxlabs/paperless-go/issues/45) Localization | Resolve [#49](https://github.com/ventouxlabs/paperless-go/pull/49) conflicts after login changes settle. Verify French and English login, lock and settings screens before expanding coverage. |
-| 7 | [#76](https://github.com/ventouxlabs/paperless-go/issues/76) Biometric grace period | Keep immediate locking as the default. Cover cold start and separate document locks for every interval. |
-| Track | [#4](https://github.com/ventouxlabs/paperless-go/issues/4) Distribution | Parent of [#13](https://github.com/ventouxlabs/paperless-go/issues/13). Track Play progress here without duplicating implementation. |
+| Issues | Evidence and remaining work |
+|---|---|
+| #70, #73, #44 | The signed v1.6.0 release includes native chat and hides the Chat tab when no backend is available. |
+| #78, #76 | Main includes profile-specific share URLs and biometric grace periods from #81. Retest both on the next release build. |
+| #74 | [Android 14 navigation tests](https://github.com/ventouxlabs/paperless-go/actions/runs/50726802581) passed with three buttons and gestures, with and without Chat. |
+| #51 | Main includes browser sign-in. The [Android browser test](https://github.com/ventouxlabs/paperless-go/actions/runs/50729435087) used synthetic endpoints. Follow [the live test instructions](../sso.md) for a specific provider. |
+| #45 | English and French interface changes are on main. Follow the [translation guide](../localization.md) for changes and release checks. |
+| #77 | Restore mirror access, release a version containing the lockfile fix, and verify the [F-Droid catalog](../../metadata/README.md). |
+| #13, #4 | Follow the [Play checklist](../../play-store/SUBMISSION_CHECKLIST.md). The demo is intentionally offline. Provide ongoing access before submission. |
 
-## Pull requests
+## Pull request history
 
-The CI repair [#71](https://github.com/ventouxlabs/paperless-go/pull/71) and release [#79](https://github.com/ventouxlabs/paperless-go/pull/79) merged. Review [#52](https://github.com/ventouxlabs/paperless-go/pull/52) and [#49](https://github.com/ventouxlabs/paperless-go/pull/49) separately as described above. Recheck pinned Actions updates [#61](https://github.com/ventouxlabs/paperless-go/pull/61), [#64](https://github.com/ventouxlabs/paperless-go/pull/64) and [#72](https://github.com/ventouxlabs/paperless-go/pull/72) against green main before touching the next release pipeline. Decide whether Renovate [#38](https://github.com/ventouxlabs/paperless-go/pull/38) duplicates Dependabot.
+CI repair #71 and release #79 preceded the follow-up work. #82 integrated
+the external contributions from #49 and #52. #83 consolidated #61, #64
+and #72. #38 was closed because the proposed Renovate setup duplicated
+existing dependency updates. Check the release-only action on the next tag.

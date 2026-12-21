@@ -3860,5 +3860,89 @@
         "type": "int"
       }
     }
+  },
+  "apiCertificate": "The server's security certificate isn't trusted by this device. If your server uses a private CA, install its root certificate under Android Settings → Security → Install a certificate (CA certificate), then restart Paperless Go.",
+  "@apiCertificate": {
+    "description": "User-facing API error. The server's security certificate isn't trusted by this device. If your server uses a private CA, install its root certificate under Android Settings → Security → Install a certificate (CA certificate), then restart Paperless Go."
+  },
+  "apiUnexpected": "An unexpected error occurred.",
+  "@apiUnexpected": {
+    "description": "User-facing API error. An unexpected error occurred."
+  },
+  "apiSecureConnection": "Could not establish a secure connection to the server.",
+  "@apiSecureConnection": {
+    "description": "User-facing API error. Could not establish a secure connection to the server."
+  },
+  "apiTimeout": "The server took too long to respond. Check your connection and try again.",
+  "@apiTimeout": {
+    "description": "User-facing API error. The server took too long to respond. Check your connection and try again."
+  },
+  "apiUnreachable": "Could not reach the server. Check your connection.",
+  "@apiUnreachable": {
+    "description": "User-facing API error. Could not reach the server. Check your connection."
+  },
+  "apiCancelled": "The request was cancelled.",
+  "@apiCancelled": {
+    "description": "User-facing API error. The request was cancelled."
+  },
+  "apiRejected": "The server rejected the request.",
+  "@apiRejected": {
+    "description": "User-facing API error. The server rejected the request."
+  },
+  "apiExpired": "Your session has expired. Please sign in again.",
+  "@apiExpired": {
+    "description": "User-facing API error. Your session has expired. Please sign in again."
+  },
+  "apiMissing": "That item could not be found.",
+  "@apiMissing": {
+    "description": "User-facing API error. That item could not be found."
+  },
+  "apiConflict": "This conflicts with the current state — it may have changed.",
+  "@apiConflict": {
+    "description": "User-facing API error. This conflicts with the current state — it may have changed."
+  },
+  "apiTooLarge": "The file is too large for the server.",
+  "@apiTooLarge": {
+    "description": "User-facing API error. The file is too large for the server."
+  },
+  "apiRateLimit": "Too many requests. Please wait a moment and try again.",
+  "@apiRateLimit": {
+    "description": "User-facing API error. Too many requests. Please wait a moment and try again."
+  },
+  "apiServer": "The server had a problem. Please try again.",
+  "@apiServer": {
+    "description": "User-facing API error. The server had a problem. Please try again."
+  },
+  "chatServiceMissing": "Paperless-AI URL not configured. Go to Settings to set it up.",
+  "@chatServiceMissing": {
+    "description": "Error displayed during chat. Paperless-AI URL not configured. Go to Settings to set it up."
+  },
+  "chatGenerationFailed": "Sorry, something went wrong while generating a response.",
+  "@chatGenerationFailed": {
+    "description": "Error displayed during chat. Sorry, something went wrong while generating a response."
+  },
+  "chatNoContent": "Sorry, I couldn't find any content to answer your question.",
+  "@chatNoContent": {
+    "description": "Error displayed during chat. Sorry, I couldn't find any content to answer your question."
+  },
+  "uploadLocalMissing": "The file is no longer available on this device.",
+  "@uploadLocalMissing": {
+    "description": "Error displayed during upload. The file is no longer available on this device."
+  },
+  "uploadCannotQueue": "Could not save the upload for later.",
+  "@uploadCannotQueue": {
+    "description": "Error displayed during upload. Could not save the upload for later."
+  },
+  "uploadTimeout": "Processing timed out after 5 minutes. The document may still be processing on the server.",
+  "@uploadTimeout": {
+    "description": "Error displayed during upload. Processing timed out after 5 minutes. The document may still be processing on the server."
+  },
+  "uploadProcessFailed": "Upload processing failed",
+  "@uploadProcessFailed": {
+    "description": "Error displayed during upload. Upload processing failed"
+  },
+  "uploadPollAuth": "Authentication error while checking status. Please re-login.",
+  "@uploadPollAuth": {
+    "description": "Error displayed during upload. Authentication error while checking status. Please re-login."
   }
 }

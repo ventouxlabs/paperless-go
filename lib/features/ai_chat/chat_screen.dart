@@ -619,7 +619,7 @@ class _MessageBubble extends StatelessWidget {
             // Timestamp
             const SizedBox(height: Spacing.xs),
             Text(
-              DateFormat.Hm().format(message.timestamp),
+              DateFormat.Hm(context.l10n.localeName).format(message.timestamp),
               style: Theme.of(
                 context,
               ).textTheme.labelSmall?.copyWith(color: tokens.inkSoft),
