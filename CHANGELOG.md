@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-20
+
+### Added
+- Ask questions about a document or your archive with Paperless-ngx native chat. Choose a chat backend when both are available. The Chat tab stays hidden when neither is configured (#50, #70, #73).
+- Review native AI metadata suggestions, including storage paths, and see which suggestions you changed when saving (#44, #68, #69).
+
+### Fixed
+- Scroll through and select the full OCR text in document details, including content beyond the first 20 lines (#75).
+- Keep the bottom navigation inset when the keyboard opens (#74).
+- Refresh the document list without losing filters. The primary Scan button opens the camera again (#65, #48).
+- Start locked when biometric lock is enabled. Hide locked document previews and metadata in lists and apply lock checks to list exports (#53, #56, #66, #67).
+- Keep chat credentials on the original server during redirects and limit how much data the app copies from shared files (#54, #55, #57).
+
 ## [1.5.2] - 2026-10-03
 
 ### Fixed

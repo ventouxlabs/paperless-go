@@ -427,24 +427,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               // Share links
               _ShareLinksSection(documentId: documentId),
 
-              // Content preview
               if (doc.content != null && doc.content!.isNotEmpty) ...[
                 const Divider(height: 32),
-                Semantics(header: true, child: Text('Content', style: Theme.of(context).textTheme.titleSmall)),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    doc.content!,
-                    style: Theme.of(context).textTheme.bodySmall,
-                    maxLines: 20,
-                    overflow: TextOverflow.fade,
-                  ),
-                ),
+                DocumentContentSection(content: doc.content!),
               ],
             ],
           ),
@@ -1864,5 +1849,37 @@ class _AiEditRow extends ConsumerWidget {
                   : '${w[0].toUpperCase()}${w.substring(1)}')
               .join(' '),
     };
+  }
+}
+
+class DocumentContentSection extends StatelessWidget {
+  const DocumentContentSection({super.key, required this.content});
+
+  final String content;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text('Content', style: theme.textTheme.titleSmall),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          // Let the details ListView scroll the entire OCR transcript.
+          child: SelectionArea(
+            child: Text(content, style: theme.textTheme.bodySmall),
+          ),
+        ),
+      ],
+    );
   }
 }
