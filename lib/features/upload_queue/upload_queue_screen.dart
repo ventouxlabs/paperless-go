@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../core/auth/auth_provider.dart';
 import '../../core/database/app_database.dart';
 import '../../core/design_tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets/empty_state.dart';
 import 'queue_error_text.dart';
 import 'queue_row_status.dart';
@@ -21,35 +22,35 @@ class UploadQueueScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final queue = ref.watch(pendingUploadsProvider);
     final activeServer = ref.watch(authStateProvider).valueOrNull?.serverUrl;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Upload queue'),
+        title: Text(l10n.settingsUploadQueue),
         actions: [
           if ((queue.valueOrNull ?? const []).any((r) => r.isFailed))
             IconButton(
               icon: const Icon(Icons.delete_sweep_outlined),
-              tooltip: 'Delete all failed',
+              tooltip: l10n.queueDeleteAll,
               onPressed: () => _confirmClearFailed(context, ref),
             ),
         ],
       ),
       body: queue.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => const EmptyState(
+        error: (_, __) => EmptyState(
           icon: Icons.error_outline,
-          title: 'Could not read the queue',
-          description: 'Reopen this screen to try again.',
+          title: l10n.queueReadError,
+          description: l10n.queueReopen,
         ),
         data: (rows) {
           if (rows.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.cloud_done_outlined,
-              title: 'Nothing waiting',
-              description: 'Documents you share or scan while offline will '
-                  'appear here until they reach your server.',
+              title: l10n.queueEmpty,
+              description: l10n.queueEmptyHint,
             );
           }
           return ListView.separated(
@@ -70,6 +71,7 @@ class UploadQueueScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmClearFailed(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final failed = (ref.read(pendingUploadsProvider).valueOrNull ?? const [])
         .where((r) => r.isFailed)
         .toList();
@@ -90,35 +92,30 @@ class UploadQueueScreen extends ConsumerWidget {
 
     final warnings = <String>[
       if (elsewhere.isNotEmpty)
-        '${elsewhere.length} of ${elsewhere.length == 1 ? 'them was' : 'them were'} '
-            'queued for a different server '
-            '(${elsewhere.map((r) => r.serverUrl!).toSet().join(', ')}).',
-      if (unknownServer > 0)
-        '$unknownServer ${unknownServer == 1 ? 'was' : 'were'} queued before '
-            'server profiles existed, so there is no record of where '
-            '${unknownServer == 1 ? 'it belongs' : 'they belong'}.',
+        l10n.queueOtherWarning(
+          elsewhere.length,
+          elsewhere.map((r) => r.serverUrl!).toSet().join(', '),
+        ),
+      if (unknownServer > 0) l10n.queueLegacyWarning(unknownServer),
     ];
 
     final confirmed = await _confirmDestructive(
       context,
-      title: 'Delete ${failed.length} failed '
-          '${failed.length == 1 ? 'upload' : 'uploads'}?',
+      title: l10n.queueDeleteFailed(failed.length),
       // Names the consequence rather than asking "are you sure?" — for most of
       // these rows this app holds the only copy of the document.
       body: [
-        'Their files are deleted from this device. If a document was only '
-            'ever shared into Paperless Go, this is the last copy of it.',
+        l10n.queueBulkConsequence,
         ...warnings,
       ].join('\n\n'),
-      confirmLabel: 'Delete',
+      confirmLabel: l10n.commonDelete,
     );
     if (!confirmed || !context.mounted) return;
     final removed =
         await ref.read(uploadQueueActionsProvider.notifier).clearFailed();
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Deleted $removed failed '
-          '${removed == 1 ? 'upload' : 'uploads'}.')),
+      SnackBar(content: Text(l10n.queueDeleted(removed))),
     );
   }
 }
@@ -131,10 +128,11 @@ class _QueueRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final status = queueRowStatus(upload, activeServer: activeServer);
-    final summary = queueErrorSummary(upload.lastError);
+    final summary = queueErrorSummary(l10n, upload.lastError);
 
     return ExpansionTile(
       leading: Icon(_iconFor(status), color: _colorFor(status, colorScheme)),
@@ -145,8 +143,10 @@ class _QueueRow extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${_labelFor(status)} · queued '
-            '${DateFormat.yMMMd().format(upload.queuedAt)}',
+            l10n.queueStatusDate(
+              _labelFor(l10n, status),
+              DateFormat.yMMMd(l10n.localeName).format(upload.queuedAt),
+            ),
             style: textTheme.bodySmall?.copyWith(
               color: _colorFor(status, colorScheme),
             ),
@@ -162,41 +162,38 @@ class _QueueRow extends ConsumerWidget {
       children: [
         if (status == QueueRowStatus.otherServer)
           _DetailLine(
-            label: 'Queued for',
+            label: l10n.queueDestination,
             // The row's own server, not the active one — the whole point of
             // this line is that they differ.
-            value: upload.serverUrl ?? 'an unknown server',
+            value: upload.serverUrl ?? l10n.queueUnknownServer,
           ),
         if (status == QueueRowStatus.legacy)
-          const _DetailLine(
-            label: 'Note',
-            value: 'This upload predates server profiles, so Paperless Go '
-                'will not guess which server it belongs to. Delete it and '
-                'share the document again.',
+          _DetailLine(
+            label: l10n.queueNote,
+            value: l10n.queueLegacyNote,
           ),
         if (upload.retryCount > 0)
-          _DetailLine(label: 'Attempts', value: '${upload.retryCount}'),
+          _DetailLine(label: l10n.queueAttempts, value: '${upload.retryCount}'),
         if (queueErrorDetail(upload.lastError) case final detail?)
-          _DetailLine(label: 'Details', value: detail),
+          _DetailLine(label: l10n.commonDetails, value: detail),
         const SizedBox(height: Spacing.sm),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: Spacing.sm,
           children: [
             // No Retry for a legacy row: it has no server, so decideUpload
             // always skips it. The button would clear the recorded failure,
             // say "Retrying…", and change nothing — worse than absent.
-            if (status != QueueRowStatus.legacy) ...[
+            if (status != QueueRowStatus.legacy)
               TextButton.icon(
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
+                label: Text(l10n.commonRetry),
                 onPressed: () => _retry(context, ref),
               ),
-              const SizedBox(width: Spacing.sm),
-            ],
             TextButton.icon(
               icon: const Icon(Icons.delete_outline),
               style: TextButton.styleFrom(foregroundColor: colorScheme.error),
-              label: const Text('Delete'),
+              label: Text(l10n.commonDelete),
               onPressed: () => _delete(context, ref),
             ),
           ],
@@ -206,20 +203,21 @@ class _QueueRow extends ConsumerWidget {
   }
 
   Future<void> _retry(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     await ref.read(uploadQueueActionsProvider.notifier).retry(upload);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Retrying…')),
+      SnackBar(content: Text(l10n.queueRetryStarted)),
     );
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final confirmed = await _confirmDestructive(
       context,
-      title: 'Delete this upload?',
-      body: 'The file is deleted from this device. If this document was only '
-          'ever shared into Paperless Go, this is the last copy of it.',
-      confirmLabel: 'Delete',
+      title: l10n.queueDeleteOne,
+      body: l10n.queueSingleConsequence,
+      confirmLabel: l10n.commonDelete,
     );
     if (!confirmed || !context.mounted) return;
     await ref.read(uploadQueueActionsProvider.notifier).delete(upload);
@@ -240,18 +238,18 @@ class _QueueRow extends ConsumerWidget {
     }
   }
 
-  static String _labelFor(QueueRowStatus status) {
+  static String _labelFor(AppLocalizations l10n, QueueRowStatus status) {
     switch (status) {
       case QueueRowStatus.waiting:
-        return 'Waiting';
+        return l10n.queueWaiting;
       case QueueRowStatus.retrying:
-        return 'Retrying';
+        return l10n.queueRetrying;
       case QueueRowStatus.failed:
-        return 'Failed';
+        return l10n.queueFailed;
       case QueueRowStatus.otherServer:
-        return 'Queued for another server';
+        return l10n.queueOtherServer;
       case QueueRowStatus.legacy:
-        return 'Needs attention';
+        return l10n.queueNeedsAttention;
     }
   }
 
@@ -311,13 +309,7 @@ class _QueueFootnotes extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(
                 Spacing.lg, 0, Spacing.lg, Spacing.sm),
             child: Text(
-              unreadable == 1
-                  ? '1 queued item is damaged and cannot be read. Its file is '
-                      'still on this device. Clearing the app\'s storage is '
-                      'the only way to reclaim it.'
-                  : '$unreadable queued items are damaged and cannot be read. '
-                      'Their files are still on this device. Clearing the '
-                      'app\'s storage is the only way to reclaim them.',
+              context.l10n.queueUnreadable(unreadable),
               style: Theme.of(context)
                   .textTheme
                   .bodySmall
@@ -339,9 +331,7 @@ class _RetentionFootnote extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(
           Spacing.lg, Spacing.lg, Spacing.lg, Spacing.sm),
       child: Text(
-        'Paperless Go keeps the file for an upload it has given up on, rather '
-        'than deleting it — it may be the only copy of that document. Delete '
-        'them here once you no longer need them.',
+        context.l10n.queueRetention,
         style: Theme.of(context)
             .textTheme
             .bodySmall
@@ -362,12 +352,13 @@ Future<bool> _confirmDestructive(
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
+      scrollable: true,
       title: Text(title),
       content: Text(body),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.commonCancel),
         ),
         TextButton(
           style: TextButton.styleFrom(

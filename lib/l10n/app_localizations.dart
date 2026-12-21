@@ -3020,6 +3020,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to update workflow: {error}'**
   String workflowUpdateError(String error);
+
+  /// Toolbar action affecting failed uploads across all profiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all failed'**
+  String get queueDeleteAll;
+
+  /// Error loading the local upload queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the queue'**
+  String get queueReadError;
+
+  /// How to retry reading the queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen this screen to try again.'**
+  String get queueReopen;
+
+  /// Empty upload queue heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting'**
+  String get queueEmpty;
+
+  /// Empty queue guidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents you share or scan while offline will appear here until they reach your server.'**
+  String get queueEmptyHint;
+
+  /// Cross-profile deletion warning with the affected server addresses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} of them was queued for a different server} other{{count} of them were queued for a different server}} ({servers}).'**
+  String queueOtherWarning(int count, String servers);
+
+  /// Warn that failed rows created before server profiles have an unknown destination.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} was queued before server profiles existed, so there is no record of where it belongs.} other{{count} were queued before server profiles existed, so there is no record of where they belong.}}'**
+  String queueLegacyWarning(int count);
+
+  /// Bulk deletion dialog heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count, plural, one{{count} failed upload} other{{count} failed uploads}}?'**
+  String queueDeleteFailed(int count);
+
+  /// Explain potential loss of the last copy before bulk deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Their files are deleted from this device. If a document was only ever shared into Paperless Go, this is the last copy of it.'**
+  String get queueBulkConsequence;
+
+  /// Actual failed uploads removed after confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {count, plural, one{{count} failed upload} other{{count} failed uploads}}.'**
+  String queueDeleted(int count);
+
+  /// Current upload status and the localized date it entered the queue.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} · queued {date}'**
+  String queueStatusDate(String status, String date);
+
+  /// Original server for an upload belonging to another profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued for'**
+  String get queueDestination;
+
+  /// Fallback for a missing destination.
+  ///
+  /// In en, this message translates to:
+  /// **'an unknown server'**
+  String get queueUnknownServer;
+
+  /// Explanation on a legacy upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get queueNote;
+
+  /// Recovery instructions for an upload without a known destination.
+  ///
+  /// In en, this message translates to:
+  /// **'This upload predates server profiles, so Paperless Go will not guess which server it belongs to. Delete it and share the document again.'**
+  String get queueLegacyNote;
+
+  /// Number of attempts for one upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts'**
+  String get queueAttempts;
+
+  /// Confirmation after asking to retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrying…'**
+  String get queueRetryStarted;
+
+  /// Single upload deletion dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this upload?'**
+  String get queueDeleteOne;
+
+  /// Warn that deleting this upload may remove the last copy.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is deleted from this device. If this document was only ever shared into Paperless Go, this is the last copy of it.'**
+  String get queueSingleConsequence;
+
+  /// Upload waiting for its first attempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get queueWaiting;
+
+  /// Upload with retries remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrying'**
+  String get queueRetrying;
+
+  /// Upload with no automatic retries remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get queueFailed;
+
+  /// Upload waiting for a different server profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued for another server'**
+  String get queueOtherServer;
+
+  /// Legacy upload without a server profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get queueNeedsAttention;
+
+  /// Explain why storage is still used by unreadable queue rows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} queued item is damaged and cannot be read. Its file is still on this device. Clearing the app\'s storage is the only way to reclaim it.} other{{count} queued items are damaged and cannot be read. Their files are still on this device. Clearing the app\'s storage is the only way to reclaim them.}}'**
+  String queueUnreadable(int count);
+
+  /// Explain why abandoned uploads are retained on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperless Go keeps the file for an upload it has given up on, rather than deleting it — it may be the only copy of that document. Delete them here once you no longer need them.'**
+  String get queueRetention;
+
+  /// Historical retention event where the file was removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped trying after waiting too long to reach it, and the file was deleted from this device to free up storage.'**
+  String get queueErrorReleased;
+
+  /// Retention timeout without a file deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped trying after waiting too long to reach it.'**
+  String get queueErrorAbandoned;
+
+  /// Missing queued file.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is no longer on this device.'**
+  String get queueErrorMissing;
+
+  /// Unreadable tags.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved tags for this document could not be read.'**
+  String get queueErrorTags;
+
+  /// Network failure reaching the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server.'**
+  String get queueErrorUnreachable;
+
+  /// Host lookup failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find that server address.'**
+  String get queueErrorLookup;
+
+  /// Connection or response timeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server took too long to respond.'**
+  String get queueErrorTimeout;
+
+  /// Upload send timeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The upload timed out.'**
+  String get queueErrorSend;
+
+  /// Missing session during upload.
+  ///
+  /// In en, this message translates to:
+  /// **'You were not signed in.'**
+  String get queueErrorSignedOut;
+
+  /// Upload returned HTTP 401.
+  ///
+  /// In en, this message translates to:
+  /// **'Your server rejected the sign-in for this upload.'**
+  String get queueErrorUnauthorized;
+
+  /// Upload returned HTTP 403.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not allowed to upload this document.'**
+  String get queueErrorForbidden;
+
+  /// Upload returned HTTP 413.
+  ///
+  /// In en, this message translates to:
+  /// **'The server rejected this document as too large.'**
+  String get queueErrorTooLarge;
+
+  /// Upload returned HTTP 500.
+  ///
+  /// In en, this message translates to:
+  /// **'The server had a problem accepting this document.'**
+  String get queueErrorServer;
+
+  /// Fallback summary without raw diagnostic details.
+  ///
+  /// In en, this message translates to:
+  /// **'The upload did not complete.'**
+  String get queueErrorGeneric;
+
+  /// PDF export progress message.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving annotated PDF...'**
+  String get annotateSaving;
+
+  /// Could not share the annotated PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Share failed: {error}'**
+  String annotateShareFailed(String error);
+
+  /// Could not save the annotated PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Save failed: {error}'**
+  String annotateSaveFailed(String error);
+
+  /// Undo the last annotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get annotateUndo;
+
+  /// Redo the last undone annotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get annotateRedo;
+
+  /// PDF rendering failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load PDF'**
+  String get annotateLoadFailed;
+
+  /// No pages to annotate.
+  ///
+  /// In en, this message translates to:
+  /// **'No pages found'**
+  String get annotateNoPages;
+
+  /// Current page number and total PDF pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String annotatePage(int page, int total);
+
+  /// Freehand drawing tool.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen'**
+  String get annotatePen;
+
+  /// Highlight tool.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get annotateHighlight;
+
+  /// Cover part of the page with a black mark.
+  ///
+  /// In en, this message translates to:
+  /// **'Redact'**
+  String get annotateRedact;
+
+  /// Remove a drawn annotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Eraser'**
+  String get annotateEraser;
+
+  /// Accessible color swatch number starting at one.
+  ///
+  /// In en, this message translates to:
+  /// **'Color {index}'**
+  String annotateColor(int index);
+
+  /// Accessible stroke width choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Stroke width {width}'**
+  String annotateWidth(int width);
 }
 
 class _AppLocalizationsDelegate

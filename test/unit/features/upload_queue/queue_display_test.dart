@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/core/database/app_database.dart';
 import 'package:paperless_go/features/upload_queue/queue_error_text.dart';
 import 'package:paperless_go/features/upload_queue/queue_row_status.dart';
+import 'package:paperless_go/l10n/app_localizations_en.dart';
+import 'package:paperless_go/l10n/app_localizations_fr.dart';
 
 /// The two pure pieces behind the queue screen. Both are string/enum functions
 /// on purpose: the screen's real logic is "what do we say about this row", and
@@ -130,14 +132,34 @@ void main() {
   });
 
   group('queueErrorSummary', () {
+    final en = AppLocalizationsEn();
+
+    test('French summaries distinguish expired and deleted uploads', () {
+      final fr = AppLocalizationsFr();
+      const retained = 'Gave up after 30 days without reaching the server.';
+      const released = 'Gave up after 30 days and has been deleted from this device.';
+      expect(queueErrorSummary(fr, retained), isNot(contains('supprimé')));
+      expect(queueErrorSummary(fr, released), contains('supprimé'));
+      expect(queueErrorDetail(released), isNull);
+      expect(fr.queueDeleted(0), startsWith('0 envoi'));
+    });
+
+    test('French summaries preserve the original diagnostic for expansion', () {
+      const raw = 'SocketException: Failed host lookup: private.example';
+      expect(queueErrorSummary(AppLocalizationsFr(), raw),
+          'Impossible de joindre le serveur.');
+      expect(queueErrorDetail(raw), raw);
+    });
+
     test('nothing to say when there is no error', () {
-      expect(queueErrorSummary(null), isNull);
-      expect(queueErrorSummary('   '), isNull);
+      expect(queueErrorSummary(en, null), isNull);
+      expect(queueErrorSummary(en, '   '), isNull);
     });
 
     test('an unreachable server reads as unreachable', () {
       expect(
         queueErrorSummary(
+          en,
           "DioException [connectionError]: SocketException: Connection refused",
         ),
         'Could not reach the server.',
@@ -146,7 +168,7 @@ void main() {
 
     test('the retention message is recognised', () {
       expect(
-        queueErrorSummary('Gave up after 30 days without reaching the server.'),
+        queueErrorSummary(en, 'Gave up after 30 days without reaching the server.'),
         'Stopped trying after waiting too long to reach it.',
       );
     });
@@ -159,6 +181,7 @@ void main() {
         // is true.
         expect(
           queueErrorSummary(
+            en,
             'This file sat in the upload queue for over 30 days without '
             'reaching the server, and has been deleted from this device.',
           ),
@@ -171,6 +194,7 @@ void main() {
     test('a missing file reads as a missing file', () {
       expect(
         queueErrorSummary(
+          en,
           'The queued file is no longer available on this '
           'device.',
         ),
@@ -179,7 +203,7 @@ void main() {
     });
 
     test('an unrecognised error still says something useful', () {
-      expect(queueErrorSummary('kaboom'), 'The upload did not complete.');
+      expect(queueErrorSummary(en, 'kaboom'), 'The upload did not complete.');
     });
 
     test('never echoes the raw error, which carries the server URL', () {
@@ -188,7 +212,7 @@ void main() {
       const raw =
           'DioException [badResponse]: '
           'https://paperless.private.example.com/api/documents/post_document/';
-      final summary = queueErrorSummary(raw);
+      final summary = queueErrorSummary(en, raw);
       expect(summary, isNotNull);
       expect(summary, isNot(contains('paperless.private.example.com')));
     });

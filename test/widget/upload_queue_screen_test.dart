@@ -7,6 +7,8 @@ import 'package:paperless_go/core/theme.dart';
 import 'package:paperless_go/features/upload_queue/upload_queue_notifier.dart';
 import 'package:paperless_go/features/upload_queue/upload_queue_screen.dart';
 
+import '../helpers/localized_app.dart';
+
 class _FakeAuthenticated extends AuthState {
   @override
   Future<AuthStatus> build() async => const AuthStatus.authenticated(
@@ -39,7 +41,7 @@ PendingUpload _row({
 
 void main() {
   Future<void> pumpQueue(WidgetTester tester, List<PendingUpload> rows,
-      {int unreadable = 0}) async {
+      {int unreadable = 0, Locale locale = const Locale('en')}) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -47,7 +49,8 @@ void main() {
           unreadableUploadsProvider.overrideWith((ref) async => unreadable),
           authStateProvider.overrideWith(_FakeAuthenticated.new),
         ],
-        child: MaterialApp(
+        child: localizedApp(
+          locale: locale,
           theme: AppTheme.light(),
           home: const UploadQueueScreen(),
         ),
@@ -55,6 +58,36 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('French deletion warns about other profiles and legacy uploads',
+      (tester) async {
+    await pumpQueue(tester, [
+      _row(id: 1, filename: 'facture.pdf', isFailed: true, serverUrl: null),
+      _row(id: 2, isFailed: true, serverUrl: 'https://other.example.com'),
+    ], locale: const Locale('fr'));
+    await tester.tap(find.byTooltip('Supprimer tous les envois en échec'));
+    await tester.pumpAndSettle();
+    expect(find.text('Supprimer 2 envois en échec ?'), findsOneWidget);
+    expect(find.textContaining('dernière copie'), findsOneWidget);
+    expect(find.textContaining('https://other.example.com'), findsOneWidget);
+    expect(find.textContaining('destination est inconnue'), findsOneWidget);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(find.text('facture.pdf'), findsOneWidget);
+  });
+
+  testWidgets('French queue keeps the title and hides retry for a legacy row',
+      (tester) async {
+    await pumpQueue(tester, [
+      _row(serverUrl: null, title: 'Reçu 42'),
+    ], locale: const Locale('fr'));
+    expect(find.textContaining('À vérifier'), findsOneWidget);
+    expect(find.textContaining('1 août 2026'), findsOneWidget);
+    await tester.tap(find.text('Reçu 42'));
+    await tester.pumpAndSettle();
+    expect(find.text('Réessayer'), findsNothing);
+    expect(find.text('Supprimer'), findsOneWidget);
+  });
 
   testWidgets('an empty queue explains what would appear here', (tester) async {
     await pumpQueue(tester, const []);
