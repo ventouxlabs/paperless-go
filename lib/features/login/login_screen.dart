@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +8,7 @@ import '../../core/auth/auth_service.dart';
 import '../../core/design_tokens.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../core/services/user_trust_store.dart';
+import '../../l10n/l10n.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -20,28 +23,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _tokenController = TextEditingController();
+  final _appClientIdController = TextEditingController();
 
+  List<SsoProvider> _ssoProviders = const [];
   bool _useTokenLogin = false;
   bool _obscurePassword = true;
   bool _testing = false;
   bool? _connectionOk;
   String? _connectionReason;
+  Timer? _autoTest;
+  int _probeGeneration = 0;
+  bool _submitting = false;
 
   @override
   void dispose() {
+    _autoTest?.cancel();
     _serverUrlController.dispose();
     _usernameController.dispose();
     _passwordController.dispose();
     _tokenController.dispose();
+    _appClientIdController.dispose();
     super.dispose();
   }
 
   Future<void> _testConnection() async {
+    _autoTest?.cancel();
+    final generation = ++_probeGeneration;
+    bool current() => mounted && generation == _probeGeneration;
     final url = _normalizeUrl(_serverUrlController.text.trim());
     if (url.isEmpty || url.startsWith('http://')) {
       setState(() {
         _connectionOk = false;
         _connectionReason = null;
+        _ssoProviders = const [];
       });
       return;
     }
@@ -50,22 +64,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _testing = true;
       _connectionOk = null;
       _connectionReason = null;
+      _ssoProviders = const [];
     });
     try {
       await UserTrustStore.refresh();
+      if (!current()) return;
       final authService = ref.read(authServiceProvider);
       final probe = await authService.testConnection(url);
-      if (mounted) {
-        setState(() {
-          _connectionOk = probe.ok;
-          _connectionReason = probe.reason;
-        });
+      if (!current()) return;
+      setState(() {
+        _connectionOk = probe.ok;
+        _connectionReason = probe.reason;
+        _testing = false;
+      });
+      if (!probe.ok) return;
+      final providers = await authService.fetchSsoProviders(url);
+      if (current()) {
+        setState(() => _ssoProviders = providers);
       }
     } finally {
-      if (mounted) {
+      if (current()) {
         setState(() => _testing = false);
       }
     }
+  }
+
+  /// Checks the server once typing pauses, so the SSO button can appear
+  /// without the user finding the test icon.
+  void _scheduleAutoTest() {
+    _autoTest?.cancel();
+    _probeGeneration++;
+    final host = Uri.tryParse(
+      _normalizeUrl(_serverUrlController.text.trim()),
+    )?.host;
+    if (host == null || host.isEmpty) return;
+    _autoTest = Timer(const Duration(milliseconds: 800), _testConnection);
   }
 
   String _normalizeUrl(String url) {
@@ -76,25 +109,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return url.replaceAll(RegExp(r'/+$'), '');
   }
 
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _submit([SsoProvider? provider]) async {
+    // The auth notifier starts loading only after the CA refresh. Reserve
+    // the form synchronously so two login methods can't race during it.
+    if (_submitting || ref.read(authStateProvider).isLoading) return;
+    if (provider == null && !_formKey.currentState!.validate()) return;
 
     final serverUrl = _normalizeUrl(_serverUrlController.text.trim());
-    final authNotifier = ref.read(authStateProvider.notifier);
-
+    final appClientId = _appClientIdController.text.trim();
+    final token = _tokenController.text.trim();
+    final useToken = _useTokenLogin;
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text;
+    setState(() => _submitting = true);
     try {
       await UserTrustStore.refresh();
-      if (_useTokenLogin) {
-        await authNotifier.loginWithToken(
-          serverUrl,
-          _tokenController.text.trim(),
-        );
+      if (!mounted) return;
+      final auth = ref.read(authStateProvider.notifier);
+      if (provider != null) {
+        await auth.loginWithSso(serverUrl, provider, appClientId: appClientId);
+      } else if (useToken) {
+        await auth.loginWithToken(serverUrl, token);
       } else {
-        await authNotifier.loginWithCredentials(
-          serverUrl,
-          _usernameController.text.trim(),
-          _passwordController.text,
-        );
+        await auth.loginWithCredentials(serverUrl, username, password);
       }
     } on AuthException catch (e) {
       if (mounted) {
@@ -105,18 +142,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Connection error: ${friendlyApiMessage(e)}')),
+          SnackBar(
+            content: Text(
+              context.l10n.loginConnectionError(friendlyApiMessage(e)),
+            ),
+          ),
         );
       }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authStateProvider);
-    final isLoading = authState.isLoading;
+    final isLoading = _submitting || authState.isLoading;
     final tokens = AppTokens.of(context);
     final connectionReason = _connectionReason;
+    final l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -145,7 +189,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: Spacing.sm),
                       Text(
-                        'Connect to your Paperless-ngx server',
+                        l10n.loginSubtitle,
                         style: Theme.of(
                           context,
                         ).textTheme.bodyMedium?.copyWith(color: tokens.inkSoft),
@@ -155,9 +199,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                       // Server URL
                       TextFormField(
+                        readOnly: _submitting,
                         controller: _serverUrlController,
                         decoration: InputDecoration(
-                          labelText: 'Server URL',
+                          labelText: l10n.loginServerUrlLabel,
                           hintText: 'https://paperless.example.com',
                           prefixIcon: const Icon(Icons.dns_outlined),
                           suffixIcon: _testing
@@ -185,7 +230,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         : tokens.stamp,
                                   ),
                                   onPressed: _testConnection,
-                                  tooltip: 'Test connection',
+                                  tooltip: l10n.loginTestConnectionTooltip,
                                 ),
                         ),
                         autofillHints: const [AutofillHints.url],
@@ -195,30 +240,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           if (v == null ||
                               v.trim().isEmpty ||
                               v.trim() == 'https://') {
-                            return 'Enter your server URL';
+                            return l10n.loginServerUrlRequired;
                           }
                           final url = v.trim().toLowerCase();
                           if (!url.startsWith('http://') &&
                               !url.startsWith('https://')) {
-                            return 'URL must start with https:// or http://';
+                            return l10n.loginServerUrlSchemeRequired;
                           }
                           if (url.startsWith('http://')) {
-                            return 'This app requires https:// — plain http:// connections '
-                                'are blocked. Put your server behind a reverse proxy or '
-                                'Tailscale Serve for a valid HTTPS address.';
+                            return l10n.loginServerUrlHttpBlocked;
                           }
                           final parsed = Uri.tryParse(v.trim());
                           if (parsed == null || parsed.host.isEmpty) {
-                            return 'Enter a valid URL';
+                            return l10n.loginServerUrlInvalid;
                           }
                           return null;
                         },
-                        onChanged: (_) => setState(() {
-                          // Refresh for HTTP warning, and drop any stale
-                          // reason from testing a previously-typed URL.
-                          _connectionOk = null;
-                          _connectionReason = null;
-                        }),
+                        onFieldSubmitted: (_) => _testConnection(),
+                        onChanged: (_) {
+                          _appClientIdController.clear();
+                          _scheduleAutoTest();
+                          setState(() {
+                            // Refresh for HTTP warning, and drop any stale
+                            // reason from testing a previously-typed URL.
+                            _testing = false;
+                            _connectionOk = null;
+                            _connectionReason = null;
+                            _ssoProviders = const [];
+                          });
+                        },
                       ),
 
                       // HTTP warning
@@ -238,7 +288,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  'http:// is blocked by this app — use https:// instead',
+                                  l10n.loginHttpWarning,
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(color: tokens.stamp),
                                 ),
@@ -274,7 +324,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                       // Token/credentials toggle
                       SwitchListTile(
-                        title: const Text('Login with API token'),
+                        title: Text(l10n.loginUseApiToken),
                         value: _useTokenLogin,
                         onChanged: (v) => setState(() => _useTokenLogin = v),
                         contentPadding: EdgeInsets.zero,
@@ -284,14 +334,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       if (_useTokenLogin) ...[
                         TextFormField(
                           controller: _tokenController,
-                          decoration: const InputDecoration(
-                            labelText: 'API Token',
-                            prefixIcon: Icon(Icons.key_outlined),
+                          decoration: InputDecoration(
+                            labelText: l10n.loginApiTokenLabel,
+                            prefixIcon: const Icon(Icons.key_outlined),
                           ),
                           autocorrect: false,
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
-                              return 'Enter your API token';
+                              return l10n.loginApiTokenRequired;
                             }
                             return null;
                           },
@@ -299,15 +349,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ] else ...[
                         TextFormField(
                           controller: _usernameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Username',
-                            prefixIcon: Icon(Icons.person_outlined),
+                          decoration: InputDecoration(
+                            labelText: l10n.commonUsername,
+                            prefixIcon: const Icon(Icons.person_outlined),
                           ),
                           autofillHints: const [AutofillHints.username],
                           autocorrect: false,
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
-                              return 'Enter your username';
+                              return l10n.loginUsernameRequired;
                             }
                             return null;
                           },
@@ -316,7 +366,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         TextFormField(
                           controller: _passwordController,
                           decoration: InputDecoration(
-                            labelText: 'Password',
+                            labelText: l10n.commonPassword,
                             prefixIcon: const Icon(Icons.lock_outlined),
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -333,7 +383,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           obscureText: _obscurePassword,
                           validator: (v) {
                             if (v == null || v.isEmpty) {
-                              return 'Enter your password';
+                              return l10n.loginPasswordRequired;
                             }
                             return null;
                           },
@@ -357,8 +407,40 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   color: tokens.onAccent,
                                 ),
                               )
-                            : const Text('Login'),
+                            : Text(l10n.loginSubmit),
                       ),
+                      if (_ssoProviders.isNotEmpty) ...[
+                        const SizedBox(height: Spacing.lg),
+                        for (final provider in _ssoProviders)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: Spacing.sm),
+                            child: OutlinedButton.icon(
+                              onPressed: isLoading
+                                  ? null
+                                  : () => _submit(provider),
+                              icon: const Icon(Icons.open_in_browser),
+                              label: Text(l10n.loginWithProvider(provider.name)),
+                            ),
+                          ),
+                        ExpansionTile(
+                          title: Text(l10n.loginAdvanced),
+                          tilePadding: EdgeInsets.zero,
+                          childrenPadding: const EdgeInsets.only(
+                            bottom: Spacing.sm,
+                          ),
+                          children: [
+                            TextFormField(
+                              controller: _appClientIdController,
+                              decoration: InputDecoration(
+                                labelText: l10n.loginClientId,
+                                helperText: l10n.loginClientIdHint,
+                                helperMaxLines: 3,
+                              ),
+                              autocorrect: false,
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/core/services/biometric_service.dart';
 import 'package:paperless_go/features/login/lock_screen.dart';
 
+import '../helpers/localized_app.dart';
+
 class _FakeBiometrics implements BiometricService {
   _FakeBiometrics({this.available = true, this.result = BiometricResult.failed});
   final bool available;
@@ -24,7 +26,7 @@ class _FakeBiometrics implements BiometricService {
 }
 
 Future<void> _pump(WidgetTester tester, _FakeBiometrics bio) async {
-  await tester.pumpWidget(MaterialApp(
+  await tester.pumpWidget(localizedApp(
     home: LockScreen(
       biometrics: bio,
       onUnlocked: () {},
@@ -36,6 +38,21 @@ Future<void> _pump(WidgetTester tester, _FakeBiometrics bio) async {
 }
 
 void main() {
+  testWidgets('French lock screen offers localized recovery', (tester) async {
+    await tester.pumpWidget(localizedApp(
+      locale: const Locale('fr', 'FR'),
+      home: LockScreen(
+        biometrics: _FakeBiometrics(available: false),
+        onUnlocked: () {},
+        onSignOut: () {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Déverrouiller'), findsOneWidget);
+    expect(find.text('Se déconnecter'), findsOneWidget);
+    expect(find.textContaining('votre identité'), findsOneWidget);
+  });
+
   testWidgets('no Sign out while biometrics work and auth merely failed',
       (tester) async {
     await _pump(tester, _FakeBiometrics());
@@ -58,7 +75,7 @@ void main() {
       (tester) async {
     var signedOut = 0;
     var unlocked = 0;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(localizedApp(
       home: LockScreen(
         biometrics: _FakeBiometrics(available: false),
         onUnlocked: () => unlocked++,

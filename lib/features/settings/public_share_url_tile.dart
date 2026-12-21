@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/server_profiles.dart';
 import '../../core/settings/public_share_url.dart';
+import '../../l10n/l10n.dart';
 
 class PublicShareUrlTile extends ConsumerWidget {
   const PublicShareUrlTile({super.key});
@@ -12,13 +13,13 @@ class PublicShareUrlTile extends ConsumerWidget {
     final profiles = ref.watch(serverProfilesNotifierProvider);
     return ListTile(
       leading: const Icon(Icons.link),
-      title: const Text('Public URL for share links'),
+      title: Text(context.l10n.settingsShareUrlTitle),
       subtitle: Text(
         profiles.loadFailed
-            ? 'Could not read share settings'
+            ? context.l10n.settingsShareUrlLoadFailed
             : !profiles.loaded
-            ? 'Loading…'
-            : profiles.publicShareUrl ?? 'Use server URL',
+            ? context.l10n.settingsShareUrlLoading
+            : profiles.publicShareUrl ?? context.l10n.settingsShareUrlDefault,
       ),
       onTap: profiles.loaded ? () => _edit(context, ref, profiles) : null,
     );
@@ -34,21 +35,18 @@ class PublicShareUrlTile extends ConsumerWidget {
     final save = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Public URL for share links'),
+        title: Text(dialog.l10n.settingsShareUrlTitle),
         content: SingleChildScrollView(
           child: Form(
             key: form,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Use a trusted public address for this server. Only shared '
-                  'links use it. Leave blank to use the login URL.',
-                ),
+                Text(dialog.l10n.settingsShareUrlHint),
                 TextFormField(
                   initialValue: input,
-                  decoration: const InputDecoration(
-                    labelText: 'Public URL',
+                  decoration: InputDecoration(
+                    labelText: dialog.l10n.settingsShareUrlLabel,
                     hintText: 'https://example.org/paperless',
                   ),
                   keyboardType: TextInputType.url,
@@ -58,8 +56,8 @@ class PublicShareUrlTile extends ConsumerWidget {
                     try {
                       normalizePublicShareUrl(value ?? '');
                       return null;
-                    } on FormatException catch (e) {
-                      return e.message;
+                    } on FormatException {
+                      return dialog.l10n.settingsShareUrlInvalid;
                     }
                   },
                 ),
@@ -70,13 +68,13 @@ class PublicShareUrlTile extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog),
-            child: const Text('Cancel'),
+            child: Text(dialog.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () {
               if (form.currentState!.validate()) Navigator.pop(dialog, true);
             },
-            child: const Text('Save'),
+            child: Text(dialog.l10n.commonSave),
           ),
         ],
       ),
@@ -89,7 +87,7 @@ class PublicShareUrlTile extends ConsumerWidget {
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save public URL')),
+        SnackBar(content: Text(context.l10n.settingsShareUrlSaveFailed)),
       );
     }
   }

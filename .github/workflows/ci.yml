@@ -35,3 +35,7 @@ jobs:
           cp pubspec.lock.fdroid "$check_dir/pubspec.lock"
           cd "$check_dir"
           flutter pub get --enforce-lockfile
+
+      - name: Build Android debug APK
+        if: github.event_name == 'pull_request'
+        run: flutter build apk --debug --no-pub
