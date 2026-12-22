@@ -2187,6 +2187,44 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detailCompressSave => 'Compresser et enregistrer';
 
   @override
+  String get detailProtectShare => 'Protéger par mot de passe et partager';
+
+  @override
+  String get detailProtectNotice =>
+      'La copie partagée ne s’ouvre qu’avec ce mot de passe, et un mot de passe oublié est irrécupérable. Ses pages deviennent des images : le texte ne peut plus être sélectionné ni recherché et les liens ne fonctionnent plus.';
+
+  @override
+  String get detailProtectConfirm => 'Confirmer le mot de passe';
+
+  @override
+  String get detailProtectEmpty => 'Saisissez un mot de passe';
+
+  @override
+  String get detailProtectMismatch => 'Les mots de passe ne correspondent pas';
+
+  @override
+  String get detailProtectUnsupported =>
+      'Utilisez uniquement des lettres latines, accentuées ou non, des chiffres et des symboles courants';
+
+  @override
+  String get detailProtectShow => 'Afficher le mot de passe';
+
+  @override
+  String get detailProtectHide => 'Masquer le mot de passe';
+
+  @override
+  String get detailProtecting => 'Protection…';
+
+  @override
+  String get detailProtectNotPdf =>
+      'Ce document n’est pas un PDF et ne peut donc pas être protégé par mot de passe.';
+
+  @override
+  String detailProtectError(String error) {
+    return 'Échec de la protection par mot de passe : $error';
+  }
+
+  @override
   String get detailManage => 'Gérer';
 
   @override

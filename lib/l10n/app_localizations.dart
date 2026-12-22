@@ -3477,6 +3477,72 @@ abstract class AppLocalizations {
   /// **'Compress & Save'**
   String get detailCompressSave;
 
+  /// Actions sheet entry and dialog title. Shares a copy of the PDF that needs a password to open.
+  ///
+  /// In en, this message translates to:
+  /// **'Password Protect & Share'**
+  String get detailProtectShare;
+
+  /// Explanation in the Password Protect & Share dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'The shared copy only opens with this password, and a forgotten password cannot be recovered. Its pages become images, so text can no longer be selected or searched and links stop working.'**
+  String get detailProtectNotice;
+
+  /// Label of the second password field in the Password Protect & Share dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get detailProtectConfirm;
+
+  /// Validation error in the Password Protect & Share dialog when the password is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a password'**
+  String get detailProtectEmpty;
+
+  /// Validation error in the Password Protect & Share dialog when the two fields differ.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match'**
+  String get detailProtectMismatch;
+
+  /// Validation error in the Password Protect & Share dialog for characters that PDF viewers handle differently, such as emoji or Cyrillic.
+  ///
+  /// In en, this message translates to:
+  /// **'Use only Latin letters, digits and common symbols'**
+  String get detailProtectUnsupported;
+
+  /// Tooltip of the button that reveals the password.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get detailProtectShow;
+
+  /// Tooltip of the button that obscures the password.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get detailProtectHide;
+
+  /// Progress message while the encrypted copy is made.
+  ///
+  /// In en, this message translates to:
+  /// **'Protecting...'**
+  String get detailProtecting;
+
+  /// Error when the server sent a file that is not a PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'This document isn\'t a PDF, so it can\'t be password protected.'**
+  String get detailProtectNotPdf;
+
+  /// Error when the encrypted copy could not be made or shared.
+  ///
+  /// In en, this message translates to:
+  /// **'Password protection failed: {error}'**
+  String detailProtectError(String error);
+
   /// Document details. Manage
   ///
   /// In en, this message translates to:

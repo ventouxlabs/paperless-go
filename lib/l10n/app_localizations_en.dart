@@ -2158,6 +2158,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailCompressSave => 'Compress & Save';
 
   @override
+  String get detailProtectShare => 'Password Protect & Share';
+
+  @override
+  String get detailProtectNotice =>
+      'The shared copy only opens with this password, and a forgotten password cannot be recovered. Its pages become images, so text can no longer be selected or searched and links stop working.';
+
+  @override
+  String get detailProtectConfirm => 'Confirm password';
+
+  @override
+  String get detailProtectEmpty => 'Enter a password';
+
+  @override
+  String get detailProtectMismatch => 'The passwords do not match';
+
+  @override
+  String get detailProtectUnsupported =>
+      'Use only Latin letters, digits and common symbols';
+
+  @override
+  String get detailProtectShow => 'Show password';
+
+  @override
+  String get detailProtectHide => 'Hide password';
+
+  @override
+  String get detailProtecting => 'Protecting...';
+
+  @override
+  String get detailProtectNotPdf =>
+      'This document isn\'t a PDF, so it can\'t be password protected.';
+
+  @override
+  String detailProtectError(String error) {
+    return 'Password protection failed: $error';
+  }
+
+  @override
   String get detailManage => 'Manage';
 
   @override

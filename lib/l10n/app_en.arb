@@ -2781,6 +2781,55 @@
   "@detailCompressSave": {
     "description": "Document details. Compress & Save"
   },
+  "detailProtectShare": "Password Protect & Share",
+  "@detailProtectShare": {
+    "description": "Actions sheet entry and dialog title. Shares a copy of the PDF that needs a password to open."
+  },
+  "detailProtectNotice": "The shared copy only opens with this password, and a forgotten password cannot be recovered. Its pages become images, so text can no longer be selected or searched and links stop working.",
+  "@detailProtectNotice": {
+    "description": "Explanation in the Password Protect & Share dialog."
+  },
+  "detailProtectConfirm": "Confirm password",
+  "@detailProtectConfirm": {
+    "description": "Label of the second password field in the Password Protect & Share dialog."
+  },
+  "detailProtectEmpty": "Enter a password",
+  "@detailProtectEmpty": {
+    "description": "Validation error in the Password Protect & Share dialog when the password is empty."
+  },
+  "detailProtectMismatch": "The passwords do not match",
+  "@detailProtectMismatch": {
+    "description": "Validation error in the Password Protect & Share dialog when the two fields differ."
+  },
+  "detailProtectUnsupported": "Use only Latin letters, digits and common symbols",
+  "@detailProtectUnsupported": {
+    "description": "Validation error in the Password Protect & Share dialog for characters that PDF viewers handle differently, such as emoji or Cyrillic."
+  },
+  "detailProtectShow": "Show password",
+  "@detailProtectShow": {
+    "description": "Tooltip of the button that reveals the password."
+  },
+  "detailProtectHide": "Hide password",
+  "@detailProtectHide": {
+    "description": "Tooltip of the button that obscures the password."
+  },
+  "detailProtecting": "Protecting...",
+  "@detailProtecting": {
+    "description": "Progress message while the encrypted copy is made."
+  },
+  "detailProtectNotPdf": "This document isn't a PDF, so it can't be password protected.",
+  "@detailProtectNotPdf": {
+    "description": "Error when the server sent a file that is not a PDF."
+  },
+  "detailProtectError": "Password protection failed: {error}",
+  "@detailProtectError": {
+    "description": "Error when the encrypted copy could not be made or shared.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "detailManage": "Manage",
   "@detailManage": {
     "description": "Document details. Manage"

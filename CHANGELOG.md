@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Share a password-protected copy of a PDF from the document actions. The copy is encrypted with AES-256. Its pages become images, so its text can't be selected or searched.
+
 ## [1.7.0] - 2026-12-22
 
 ### Added
