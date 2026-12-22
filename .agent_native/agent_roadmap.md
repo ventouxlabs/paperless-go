@@ -134,8 +134,13 @@ target format and can self-validate it wrote the intake file correctly.
 **Acceptance criteria:** `debug/queue/` exists and contains a schema-valid
 example; the diagnostician agent's existing instructions apply unmodified.
 
-### 5. Add golden/widget coverage for the highest-traffic screens
+### 5. Add golden/widget coverage for the highest-traffic screens — ✅ DONE
 **Effort: ~1 day for 5-6 goldens. Saved: gives an agent a pixel-level self-verification signal for UI changes without a device/emulator — directly relevant since `AUDIT.md` already scopes a UI redesign that will touch every screen.**
+
+**Status (2026-12-22):** golden tests for all five targets are in
+`test/widget/goldens/`. #103 added widget tests for the upload, scan pipeline,
+workflow, similar-documents and settings screens. The text below is the
+original finding.
 
 Only 3 widget tests exist (`empty_state`, `metadata_dropdown`,
 `paginated_list_view`) against ~40 screens/widgets in `lib/features/` and
@@ -167,18 +172,22 @@ change does not alter any golden; a deliberate color-token change does.
   rule for "no manual `fromJson` when `json_serializable` is available" or
   "no new `StateNotifierProvider` when `@riverpod` is the house style,"
   both already stated as rules in `fixer.md` but not enforced by a test.
+  — ✅ DONE (#103): both rules are enforced, with an allowlist for existing
+  files. The `fromJson` rule is a text match, so unusual forms can slip past.
 - **Structural boundary observation:** `lib/core/api/paperless_api.dart` at
   528 lines is a single God-class covering documents, tags, correspondents,
   document types, storage paths, saved views, custom fields, tasks, and
   bulk-edit. It's under the 800-line ceiling from the user's own coding
   standards but is the natural next split point (one file per resource) —
   worth doing *after* item 2 lands, so the split has test coverage as a
-  safety net rather than being done blind.
+  safety net rather than being done blind. — ✅ DONE (#100): one part file per
+  resource under `lib/core/api/paperless_api/`.
 - **`upload_queue_service.dart` has no max-retry limit** (`debug/reports/full-codebase-audit.md`
   Finding 4.3) — a previously-run audit agent already found this; it's a
   real bug, not a docs/infra gap, and is a good candidate for the *first*
   bug an agent should pick up once item 2's fixture harness exists, since
-  it's reproducible purely with a mocked failing upload endpoint.
+  it's reproducible purely with a mocked failing upload endpoint. — ✅ DONE:
+  `UploadQueueService` stops after 5 retries.
 - **No `integration_test/` or `test/integration/` directory** despite both
   `CLAUDE.md` and `docs/CODEMAPS/INDEX.md` describing one. — ⚠️ PARTLY DONE
   **Status (2026-12-22):** `integration_test/` exists, and dispatching

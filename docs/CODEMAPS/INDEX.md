@@ -1,6 +1,6 @@
 # Paperless Go Codemaps — Index
 
-For [Paperless Go 1.6.0+23](../../pubspec.yaml).
+For [Paperless Go 1.7.0+24](../../pubspec.yaml) and later changes on main.
 
 Paperless Go is a modern Flutter client for Paperless-ngx with:
 - **State Management:** Riverpod + Notifiers
@@ -78,7 +78,9 @@ test/
 └── test_utils/                   # Shared test helpers (font loading, golden surface sizing)
 ```
 
-Device coverage lives in `integration_test/export_destination_device_test.dart`.
+Device tests live in `integration_test/`: Android navigation, export destination
+and browser sign-in. CI can run the navigation test on an emulator on request,
+see the [navigation check](../navigation-check.md).
 The optional native chat test lives in `test/live/native_chat_live_test.dart`.
 
 ## Development Commands
