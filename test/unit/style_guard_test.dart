@@ -13,6 +13,36 @@ const _colorAllowlist = {
   'tag_chip.dart',
 };
 
+/// Files allowed to parse JSON by hand instead of with json_serializable.
+const _handWrittenFromJsonAllowlist = {
+  // The share plugin's channel payload, not an API model; missing keys become
+  // empty strings so that one bad file cannot throw inside a channel callback.
+  'lib/features/upload/share_intent_handler.dart',
+  // Maps the loosely shaped /api/statistics/ reply, defaulting whatever a
+  // server version leaves out.
+  'lib/features/dashboard/dashboard_statistics.dart',
+  // AI replies vary by server: ids are filtered by runtime type and
+  // unparseable dates are dropped rather than failing the whole reply.
+  'lib/core/models/ai_suggestions.dart',
+  // Profiles persisted on the device by earlier releases; every missing field
+  // falls back instead of signing the user out.
+  'lib/core/auth/server_profiles.dart',
+};
+
+/// A `fromJson` factory or static method, with its body if that body only
+/// delegates to the generated `_$TypeFromJson`.
+final _fromJson = RegExp(
+  r'(?:\bfactory\s+[\w<>]+\.fromJson|\bstatic\s+[\w<>?]+\s+fromJson)\s*'
+  // The parameter list may hold one level of parentheses (generic factories).
+  r'\((?:[^()]|\([^()]*\))*\)\s*(=>\s*_\$\w+FromJson\s*\()?',
+);
+
+bool _parsesByHand(String source) =>
+    _fromJson.allMatches(source).any((m) => m.group(1) == null);
+
+/// `StateNotifier` classes and their providers; `@riverpod` is the house style.
+final _stateNotifier = RegExp(r'\bStateNotifier(Provider)?\b');
+
 Iterable<File> _dartFiles(String dir) sync* {
   for (final e in Directory(dir).listSync(recursive: true)) {
     if (e is File &&
@@ -65,6 +95,66 @@ void main() {
         reason: 'Sanitize with friendlyApiMessage(e) before storing in '
             'errorMessage. Offenders:\n${offenders.join('\n')}',
       );
+    });
+
+    test('no StateNotifier or StateNotifierProvider', () {
+      final offenders = <String>[];
+      for (final f in _dartFiles('lib')) {
+        final lines = f.readAsLinesSync();
+        for (var i = 0; i < lines.length; i++) {
+          if (_stateNotifier.hasMatch(lines[i])) {
+            offenders.add('${f.path}:${i + 1}');
+          }
+        }
+      }
+      expect(
+        offenders,
+        isEmpty,
+        reason: 'Use an @riverpod Notifier (or Notifier / AsyncNotifier). '
+            'Offenders:\n${offenders.join('\n')}',
+      );
+    });
+
+    test('fromJson is generated, outside the allowlist', () {
+      final handWritten = {
+        for (final f in _dartFiles('lib'))
+          if (_parsesByHand(f.readAsStringSync())) f.path,
+      };
+      expect(
+        handWritten.difference(_handWrittenFromJsonAllowlist),
+        isEmpty,
+        reason: 'Use @freezed / @JsonSerializable and delegate to the '
+            'generated _\$TypeFromJson.',
+      );
+      expect(
+        _handWrittenFromJsonAllowlist.difference(handWritten),
+        isEmpty,
+        reason: 'These no longer parse by hand; drop them from the allowlist.',
+      );
+    });
+
+    test('the fromJson rule tells hand-written parsing from delegation', () {
+      expect(
+        _parsesByHand(
+          'factory A.fromJson(Map<String, dynamic> json) =>\n'
+          '    _\$AFromJson(json);',
+        ),
+        isFalse,
+      );
+      expect(
+        _parsesByHand(
+          'factory A.fromJson(Map<String, dynamic> j, T Function(Object?) t) '
+          '=> _\$AFromJson(j, t);',
+        ),
+        isFalse,
+      );
+      for (final source in [
+        "factory A.fromJson(Map<String, dynamic> json) => A(json['id']);",
+        'factory A.fromJson(Map<String, dynamic> json) {\n return A(1);\n}',
+        'static A fromJson(Map<String, dynamic> json) => A(1);',
+      ]) {
+        expect(_parsesByHand(source), isTrue, reason: source);
+      }
     });
   });
 }
