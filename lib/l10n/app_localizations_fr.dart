@@ -2332,6 +2332,44 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detailAddLink => 'Ajouter un lien de partage';
 
   @override
+  String get detailLinkExpiry => 'Expiration';
+
+  @override
+  String detailLinkDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailLinkNever => 'Jamais';
+
+  @override
+  String get detailLinkFileVersion => 'Version du fichier';
+
+  @override
+  String get detailLinkArchive => 'Archive';
+
+  @override
+  String get detailLinkOriginal => 'Original';
+
+  @override
+  String get detailLinkNoArchive =>
+      'Ce document n’a pas de version archivée : le lien partage le fichier original.';
+
+  @override
+  String detailExpiredOn(String date) {
+    return 'A expiré le $date';
+  }
+
+  @override
+  String get detailExpiryUnknown => 'Date d’expiration inconnue';
+
+  @override
   String get detailNoLinks => 'Aucun lien de partage';
 
   @override

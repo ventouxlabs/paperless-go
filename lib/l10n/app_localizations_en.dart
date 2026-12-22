@@ -2299,6 +2299,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailAddLink => 'Add share link';
 
   @override
+  String get detailLinkExpiry => 'Expires';
+
+  @override
+  String detailLinkDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailLinkNever => 'Never';
+
+  @override
+  String get detailLinkFileVersion => 'File version';
+
+  @override
+  String get detailLinkArchive => 'Archive';
+
+  @override
+  String get detailLinkOriginal => 'Original';
+
+  @override
+  String get detailLinkNoArchive =>
+      'This document has no archived version, so the link shares the original file.';
+
+  @override
+  String detailExpiredOn(String date) {
+    return 'Expired on $date';
+  }
+
+  @override
+  String get detailExpiryUnknown => 'Expiry date unknown';
+
+  @override
   String get detailNoLinks => 'No share links';
 
   @override
