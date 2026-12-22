@@ -10,6 +10,10 @@ on:
         description: Build and verify all three F-Droid APKs
         type: boolean
         default: false
+      device_tests:
+        description: Run the Android integration tests on a hosted emulator
+        type: boolean
+        default: false
 
 jobs:
   analyze-and-test:
@@ -51,3 +55,69 @@ jobs:
       - name: Build Android debug APK
         if: github.event_name == 'pull_request'
         run: flutter build apk --debug --no-pub
+
+  # Opt-in only: booting an emulator is far slower than the job above.
+  # See docs/navigation-check.md.
+  android-device-tests:
+    if: github.event_name == 'workflow_dispatch' && inputs.device_tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.41.3'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Test three-button and gesture navigation on Android 14
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          image='system-images;android-34;google_apis;x86_64'
+          sdkmanager 'emulator' "$image" >/dev/null
+          # The runner user cannot open KVM until it is granted access.
+          if [[ ! -w /dev/kvm ]]; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          # Give avdmanager and emulator the same AVD directory.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force -n nav -k "$image" -d pixel_5
+          adb start-server
+          emulator -avd nav -port 5554 -no-window -no-audio -no-snapshot \
+            -no-boot-anim -gpu swiftshader_indirect -no-metrics -accel on \
+            >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'adb -s emulator-5554 emu kill || true; tail -30 "$RUNNER_TEMP/emulator.log"' EXIT
+          export ANDROID_SERIAL=emulator-5554
+          timeout 180 adb wait-for-device
+          timeout 240 bash -c 'until [[ $(adb shell getprop sys.boot_completed | tr -d "\r") == 1 ]]; do sleep 3; done'
+          adb shell wm dismiss-keyguard
+          # The test needs the software keyboard despite the AVD's hardware one.
+          adb shell settings put secure show_ime_with_hard_keyboard 1
+          # navigation_mode: 0 is three-button, 2 is gesture.
+          for mode in threebutton:0 gestural:2; do
+            name=${mode%:*}
+            adb shell cmd overlay enable-exclusive \
+              --category "com.android.internal.systemui.navbar.$name"
+            sleep 5
+            actual=$(adb shell settings get secure navigation_mode | tr -d '\r')
+            echo "$name: navigation_mode=$actual"
+            test "$actual" = "${mode#*:}"
+            flutter test --no-pub -r expanded -d emulator-5554 \
+              integration_test/navigation_device_test.dart
+          done

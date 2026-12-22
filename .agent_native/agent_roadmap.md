@@ -180,7 +180,12 @@ change does not alter any golden; a deliberate color-token change does.
   bug an agent should pick up once item 2's fixture harness exists, since
   it's reproducible purely with a mocked failing upload endpoint.
 - **No `integration_test/` or `test/integration/` directory** despite both
-  `CLAUDE.md` and `docs/CODEMAPS/INDEX.md` describing one. Multi-step flows
+  `CLAUDE.md` and `docs/CODEMAPS/INDEX.md` describing one. — ⚠️ PARTLY DONE
+  **Status (2026-12-22):** `integration_test/` exists, and dispatching
+  `ci.yml` with `device_tests` runs the navigation test on a hosted emulator
+  (see `docs/navigation-check.md`). The export destination and SSO browser
+  tests remain manual, and the flows below still have no device test.
+  Original finding: multi-step flows
   (login → scan → upload, share-intent → upload) currently have no
   automated reproduction path at all short of a physical device/emulator
   run. Lower priority than items 1-5 because it requires device/emulator

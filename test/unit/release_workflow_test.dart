@@ -22,6 +22,21 @@ void main() {
     }
   });
 
+  test('the Android device job only runs when a dispatch asks for it', () {
+    final parts = File('.github/workflows/ci.yml')
+        .readAsStringSync()
+        .split('\n  android-device-tests:\n');
+
+    expect(parts, hasLength(2), reason: 'android-device-tests job is missing');
+    expect(
+      parts.last,
+      contains(
+        "    if: github.event_name == 'workflow_dispatch' && "
+        'inputs.device_tests\n',
+      ),
+    );
+  });
+
   test('dependabot keeps pinned github-actions SHAs up to date', () {
     final config = File('.github/dependabot.yml');
     expect(config.existsSync(), isTrue, reason: '.github/dependabot.yml is missing');

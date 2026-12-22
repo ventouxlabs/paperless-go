@@ -4,6 +4,29 @@ The widget test simulates a 320 × 640 logical pixel screen at 125% text size.
 It checks 48 and 16 logical pixel insets with Chat shown and hidden. Actual
 Android insets and system touch handling vary by device.
 
+## Hosted emulator run
+
+CI can run `integration_test/navigation_device_test.dart` on an Android 14
+emulator, first with three-button and then with gesture navigation. It is off
+by default and never runs for a pull request or a push. Start it on a branch:
+
+```bash
+gh workflow run ci.yml --ref <branch> -f device_tests=true
+```
+
+The same option is in the Actions tab under **CI**, **Run workflow**. The
+`android-device-tests` job logs `navigation_mode` before each pass, then the
+measured insets and test names. The usual `analyze-and-test` job runs too.
+
+The job does not run the other two tests in `integration_test/`:
+
+- `export_destination_device_test.dart` needs a folder grant that a person
+  takes through the Android folder picker. Without it every test skips.
+- `sso_browser_device_test.dart` needs temporary certificate trust overrides
+  that must not be committed to `main`.
+
+An emulator does not replace the phone procedure below.
+
 ## Physical phone procedure
 
 1. Record the phone model, Android version, app version and build source. Use
