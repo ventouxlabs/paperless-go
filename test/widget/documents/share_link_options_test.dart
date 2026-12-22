@@ -27,6 +27,7 @@ import '../../helpers/localized_app.dart';
 import '../../helpers/screen_harness.dart';
 
 const _links = 'api/share_links/';
+const _documentLinks = 'api/documents/7/share_links/';
 
 class _Detail extends DocumentDetail {
   _Detail(this.doc);
@@ -67,7 +68,9 @@ void main() {
   late DateTime now;
 
   setUp(() {
-    server = FakeServer()..on('POST $_links', {'id': 1}, status: 201);
+    server = FakeServer()
+      ..on('POST $_links', {'id': 1}, status: 201)
+      ..on('GET $_documentLinks', <Object>[]);
     now = DateTime(2027, 3, 13, 14, 30, 15, 250);
   });
 
@@ -245,13 +248,72 @@ void main() {
 
   /// Serves one link per expiration, written as the server might: in UTC or
   /// with its own offset.
-  void serveLinks(List<String?> expirations) => server.on(
-    'GET $_links',
-    page([
-      for (final (i, expiration) in expirations.indexed)
-        {'id': i + 1, 'slug': 's$i', 'expiration': expiration},
-    ]),
-  );
+  void serveLinks(List<String?> expirations) =>
+      server.on('GET $_documentLinks', [
+        for (final (i, expiration) in expirations.indexed)
+          {'id': i + 1, 'slug': 's$i', 'expiration': expiration},
+      ]);
+
+  testWidgets("lists this document's links, not every link", (tester) async {
+    // What the server's unfiltered list holds: a link to another document.
+    server
+      ..on(
+        'GET $_links',
+        page([
+          {'id': 9, 'slug': 'other', 'document': 8, 'expiration': null},
+        ]),
+      )
+      ..on('GET $_documentLinks', [
+        {'id': 1, 'slug': 'mine', 'expiration': null},
+      ]);
+    await pumpDetail(tester, size: const Size(600, 3000));
+    expect(find.textContaining('/share/mine'), findsOneWidget);
+    expect(find.textContaining('/share/other'), findsNothing);
+    expect(server.sent('GET', _links), isEmpty);
+  });
+
+  testWidgets('a document without links says so', (tester) async {
+    await pumpDetail(tester, size: const Size(600, 3000));
+    expect(find.text('No share links'), findsOneWidget);
+  });
+
+  for (final (status, locale, message) in [
+    (
+      403,
+      const Locale('en'),
+      'You need permission to edit this document to see its share links.',
+    ),
+    (
+      403,
+      const Locale('fr'),
+      'Vous devez avoir le droit de modifier ce document pour voir ses liens '
+          'de partage.',
+    ),
+    (500, const Locale('en'), 'Could not load share links.'),
+    (500, const Locale('fr'), 'Impossible de charger les liens de partage.'),
+  ]) {
+    testWidgets('a $status is not shown as no links in $locale', (
+      tester,
+    ) async {
+      server.on('GET $_documentLinks', {'detail': 'no'}, status: status);
+      await pumpDetail(tester, locale: locale, size: const Size(600, 3000));
+      expect(find.text(message), findsOneWidget);
+      expect(find.text('No share links'), findsNothing);
+      expect(find.text('Aucun lien de partage'), findsNothing);
+    });
+  }
+
+  testWidgets('links appear once a reload after a failure works', (
+    tester,
+  ) async {
+    server.on('GET $_documentLinks', {'detail': 'no'}, status: 500);
+    await pumpDetail(tester);
+    await openDialog(tester);
+    serveLinks([null]);
+    await create(tester);
+    expect(find.text('Could not load share links.'), findsNothing);
+    expect(find.textContaining('/share/s0'), findsOneWidget);
+  });
 
   /// [instant] as a server [hours] from UTC writes it.
   String atOffset(DateTime instant, int hours) {

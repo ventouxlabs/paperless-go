@@ -3,19 +3,14 @@ part of '../paperless_api.dart';
 mixin _ShareLinksApi on _PaperlessApiBase {
   // Share Links
 
-  /// Get share links for a document.
+  /// Get the unexpired share links of a document.
+  ///
+  /// `api/share_links/` cannot filter by document: it returns every link the
+  /// user may see. This endpoint answers 403 without permission to change the
+  /// document.
   Future<List<Map<String, dynamic>>> getShareLinks(int documentId) async {
-    final response = await _dio.get('api/share_links/', queryParameters: {
-      'document': documentId,
-    });
-    final data = response.data;
-    if (data is Map<String, dynamic> && data.containsKey('results')) {
-      return (data['results'] as List<dynamic>).cast<Map<String, dynamic>>();
-    }
-    if (data is List) {
-      return data.cast<Map<String, dynamic>>();
-    }
-    return [];
+    final response = await _dio.get('api/documents/$documentId/share_links/');
+    return (response.data as List<dynamic>).cast<Map<String, dynamic>>();
   }
 
   /// Create a share link for a document.

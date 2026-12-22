@@ -3012,6 +3012,14 @@
   "@detailExpiryUnknown": {
     "description": "Document details. The server sent a share link expiry that cannot be read"
   },
+  "detailLinksForbidden": "You need permission to edit this document to see its share links.",
+  "@detailLinksForbidden": {
+    "description": "Shown instead of the share links when the server refuses to list them (documents/document_detail_screen.dart)."
+  },
+  "detailLinksLoadError": "Could not load share links.",
+  "@detailLinksLoadError": {
+    "description": "Shown instead of the share links when loading them fails (documents/document_detail_screen.dart)."
+  },
   "detailNoLinks": "No share links",
   "@detailNoLinks": {
     "description": "Document details. No share links"

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/thumbnail_cache.dart';
@@ -2048,6 +2049,7 @@ class _ShareLinksSection extends ConsumerStatefulWidget {
 
 class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
   List<Map<String, dynamic>>? _links;
+  Object? _loadError;
   bool _loading = true;
 
   @override
@@ -2063,13 +2065,16 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
       if (mounted) {
         setState(() {
           _links = links;
+          _loadError = null;
           _loading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Failed to load share links: $e');
       if (mounted) {
         setState(() {
-          _links = [];
+          _links = null;
+          _loadError = e;
           _loading = false;
         });
       }
@@ -2177,6 +2182,15 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
         const SizedBox(height: 8),
         if (_loading)
           const Center(child: CircularProgressIndicator())
+        else if (_loadError case final error?)
+          Text(
+            error is DioException && error.response?.statusCode == 403
+                ? context.l10n.detailLinksForbidden
+                : context.l10n.detailLinksLoadError,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.error,
+            ),
+          )
         else if (_links == null || _links!.isEmpty)
           Text(
             context.l10n.detailNoLinks,

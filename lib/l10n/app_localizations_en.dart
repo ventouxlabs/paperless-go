@@ -2337,6 +2337,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailExpiryUnknown => 'Expiry date unknown';
 
   @override
+  String get detailLinksForbidden =>
+      'You need permission to edit this document to see its share links.';
+
+  @override
+  String get detailLinksLoadError => 'Could not load share links.';
+
+  @override
   String get detailNoLinks => 'No share links';
 
   @override
