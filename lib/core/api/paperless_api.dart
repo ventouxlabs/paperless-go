@@ -12,6 +12,7 @@ import '../models/note.dart';
 import '../models/saved_view.dart';
 import '../models/workflow.dart';
 import '../models/storage_path.dart';
+import '../models/share_link_options.dart';
 import '../models/tag.dart';
 
 part 'paperless_api/ai_api.dart';

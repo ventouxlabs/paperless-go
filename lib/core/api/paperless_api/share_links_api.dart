@@ -19,13 +19,19 @@ mixin _ShareLinksApi on _PaperlessApiBase {
   }
 
   /// Create a share link for a document.
+  ///
+  /// [expiration] is sent in UTC: the server reads a time without an offset in
+  /// its own time zone. Null means the link does not expire.
   Future<Map<String, dynamic>> createShareLink({
     required int documentId,
+    required ShareLinkFileVersion fileVersion,
     DateTime? expiration,
   }) async {
     final response = await _dio.post('api/share_links/', data: {
       'document': documentId,
-      if (expiration != null) 'expiration': expiration.toIso8601String(),
+      'file_version': fileVersion.name,
+      if (expiration != null)
+        'expiration': expiration.toUtc().toIso8601String(),
     });
     return response.data as Map<String, dynamic>;
   }

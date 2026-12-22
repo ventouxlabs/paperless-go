@@ -39,6 +39,7 @@ import 'document_detail_notifier.dart';
 import 'documents_notifier.dart';
 import 'metadata_save.dart';
 import 'protect_pdf_dialog.dart';
+import 'share_link_dialog.dart';
 import 'ai_suggestions/ai_suggestions_prefill.dart';
 import '../inbox/inbox_notifier.dart';
 import '../../core/api/api_error_mapper.dart';
@@ -510,6 +511,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               _ShareLinksSection(
                 key: ObjectKey(ref.watch(paperlessApiProvider)),
                 documentId: documentId,
+                hasArchiveVersion: doc.archivedFileName != null,
               ),
 
               if (doc.content != null && doc.content!.isNotEmpty) ...[
@@ -2014,7 +2016,12 @@ class _NotesSection extends ConsumerWidget {
 
 class _ShareLinksSection extends ConsumerStatefulWidget {
   final int documentId;
-  const _ShareLinksSection({super.key, required this.documentId});
+  final bool hasArchiveVersion;
+  const _ShareLinksSection({
+    super.key,
+    required this.documentId,
+    required this.hasArchiveVersion,
+  });
 
   @override
   ConsumerState<_ShareLinksSection> createState() => _ShareLinksSectionState();
@@ -2051,9 +2058,20 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
   }
 
   Future<void> _createLink() async {
+    final choice = await showShareLinkDialog(
+      context,
+      hasArchiveVersion: widget.hasArchiveVersion,
+    );
+    if (choice == null || !mounted) return;
     try {
       final api = ref.read(paperlessApiProvider);
-      await api.createShareLink(documentId: widget.documentId);
+      await api.createShareLink(
+        documentId: widget.documentId,
+        fileVersion: choice.fileVersion,
+        expiration: choice.expiry.expirationFrom(
+          ref.read(shareLinkClockProvider)(),
+        ),
+      );
       await _loadLinks();
       if (mounted) {
         ScaffoldMessenger.of(
@@ -2114,6 +2132,8 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
     }
     if (!profiles.loaded) return const SizedBox.shrink();
     final api = ref.watch(paperlessApiProvider);
+    final now = ref.watch(shareLinkClockProvider)();
+    final toLocal = ref.watch(shareLinkLocalTimeProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2158,7 +2178,12 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
             } on FormatException {
               return Text(context.l10n.detailCheckUrl);
             }
-            final expiration = link['expiration'] as String?;
+            final expiry = describeShareLinkExpiry(
+              context.l10n,
+              link['expiration'] as String?,
+              now,
+              toLocal: toLocal,
+            );
             final linkId = link['id'] as int;
 
             return Card(
@@ -2170,15 +2195,15 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                subtitle: expiration != null
-                    ? Text(
-                        context.l10n.detailExpires(expiration),
-                        style: const TextStyle(fontSize: 11),
-                      )
-                    : Text(
-                        context.l10n.detailNoExpiration,
-                        style: TextStyle(fontSize: 11),
-                      ),
+                subtitle: Text(
+                  expiry.label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: expiry.expired
+                        ? Theme.of(context).colorScheme.error
+                        : null,
+                  ),
+                ),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline, size: 18),
                   tooltip: context.l10n.detailDeleteLink,

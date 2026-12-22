@@ -2966,6 +2966,52 @@
   "@detailAddLink": {
     "description": "Document details. Add share link"
   },
+  "detailLinkExpiry": "Expires",
+  "@detailLinkExpiry": {
+    "description": "Share link dialog. Label of the lifetime choice"
+  },
+  "detailLinkDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@detailLinkDays": {
+    "description": "Share link dialog. Lifetime choice in days",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailLinkNever": "Never",
+  "@detailLinkNever": {
+    "description": "Share link dialog. The link does not expire"
+  },
+  "detailLinkFileVersion": "File version",
+  "@detailLinkFileVersion": {
+    "description": "Share link dialog. Label of the choice between archive and original file"
+  },
+  "detailLinkArchive": "Archive",
+  "@detailLinkArchive": {
+    "description": "Share link dialog. The archived (processed) file of the document"
+  },
+  "detailLinkOriginal": "Original",
+  "@detailLinkOriginal": {
+    "description": "Share link dialog. The originally uploaded file of the document"
+  },
+  "detailLinkNoArchive": "This document has no archived version, so the link shares the original file.",
+  "@detailLinkNoArchive": {
+    "description": "Share link dialog. Why Archive cannot be chosen"
+  },
+  "detailExpiredOn": "Expired on {date}",
+  "@detailExpiredOn": {
+    "description": "Document details. A share link whose expiry has passed",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "detailExpiryUnknown": "Expiry date unknown",
+  "@detailExpiryUnknown": {
+    "description": "Document details. The server sent a share link expiry that cannot be read"
+  },
   "detailNoLinks": "No share links",
   "@detailNoLinks": {
     "description": "Document details. No share links"

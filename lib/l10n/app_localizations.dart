@@ -3747,6 +3747,60 @@ abstract class AppLocalizations {
   /// **'Add share link'**
   String get detailAddLink;
 
+  /// Share link dialog. Label of the lifetime choice
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get detailLinkExpiry;
+
+  /// Share link dialog. Lifetime choice in days
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String detailLinkDays(int count);
+
+  /// Share link dialog. The link does not expire
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get detailLinkNever;
+
+  /// Share link dialog. Label of the choice between archive and original file
+  ///
+  /// In en, this message translates to:
+  /// **'File version'**
+  String get detailLinkFileVersion;
+
+  /// Share link dialog. The archived (processed) file of the document
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get detailLinkArchive;
+
+  /// Share link dialog. The originally uploaded file of the document
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get detailLinkOriginal;
+
+  /// Share link dialog. Why Archive cannot be chosen
+  ///
+  /// In en, this message translates to:
+  /// **'This document has no archived version, so the link shares the original file.'**
+  String get detailLinkNoArchive;
+
+  /// Document details. A share link whose expiry has passed
+  ///
+  /// In en, this message translates to:
+  /// **'Expired on {date}'**
+  String detailExpiredOn(String date);
+
+  /// Document details. The server sent a share link expiry that cannot be read
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date unknown'**
+  String get detailExpiryUnknown;
+
   /// Document details. No share links
   ///
   /// In en, this message translates to:
