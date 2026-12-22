@@ -18,6 +18,7 @@ Future<void> _pump(
   Locale locale = const Locale('en'),
   ThemeData? theme,
   double above = 0,
+  Widget? header,
 }) async {
   await tester.pumpWidget(
     localizedApp(
@@ -29,6 +30,7 @@ Future<void> _pump(
           padding: const EdgeInsets.all(16),
           children: [
             if (above > 0) SizedBox(height: above),
+            ?header,
             DocumentContentSection(content: content),
           ],
         ),
@@ -92,6 +94,54 @@ void _expectVisible(WidgetTester tester, Rect match) {
   expect(bar.top, greaterThanOrEqualTo(page.top));
   expect(match.top, greaterThanOrEqualTo(bar.bottom));
   expect(match.bottom, lessThanOrEqualTo(page.bottom));
+}
+
+/// Resizes the page as the platform does while the keyboard moves.
+Future<void> _moveKeyboard(WidgetTester tester, List<double> insets) async {
+  for (final inset in insets) {
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: inset * tester.view.devicePixelRatio,
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await tester.pumpAndSettle();
+}
+
+/// The pixels of the layers as they are, without painting anything again.
+Future<Uint8List> _screen(WidgetTester tester) async {
+  final layer = tester.binding.renderViews.single.debugLayer! as OffsetLayer;
+  final bytes = await tester.runAsync(() async {
+    final image = await layer.toImage(Offset.zero & tester.view.physicalSize);
+    final data = await image.toByteData();
+    image.dispose();
+    return data!.buffer.asUint8List();
+  });
+  return bytes!;
+}
+
+/// Expects the screen to look the same once everything is painted again.
+///
+/// The `paints` matcher calls the painter itself, so it cannot tell that a
+/// layer on the screen is out of date.
+Future<void> _expectUpToDate(WidgetTester tester) async {
+  final shown = await _screen(tester);
+  void repaint(RenderObject object) {
+    object.markNeedsPaint();
+    object.visitChildren(repaint);
+  }
+
+  repaint(tester.binding.renderViews.single);
+  await tester.pump();
+  final expected = await _screen(tester);
+  var wrong = 0;
+  for (var i = 0; i < expected.length; i += 4) {
+    if (shown[i] != expected[i] ||
+        shown[i + 1] != expected[i + 1] ||
+        shown[i + 2] != expected[i + 2]) {
+      wrong++;
+    }
+  }
+  expect(wrong, 0, reason: 'pixels out of date');
 }
 
 double _contrast(Color a, Color b) {
@@ -402,24 +452,13 @@ void main() {
     tester,
   ) async {
     addTearDown(tester.view.reset);
-    // The insets that the platform reports while the keyboard moves.
-    Future<void> moveKeyboard(List<double> insets) async {
-      for (final inset in insets) {
-        tester.view.viewInsets = FakeViewPadding(
-          bottom: inset * tester.view.devicePixelRatio,
-        );
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      await tester.pumpAndSettle();
-    }
-
     final lines = List.generate(400, (i) => 'OCR line $i');
     lines[30] = 'needle';
     final content = lines.join('\n');
     await _pump(tester, content);
     await _open(tester);
     await _type(tester, 'needle');
-    await moveKeyboard([80, 160, 240, 300]);
+    await _moveKeyboard(tester, [80, 160, 240, 300]);
     final match = content.indexOf('needle');
     _expectVisible(tester, _onScreen(tester, content, match, 6));
 
@@ -439,7 +478,7 @@ void main() {
     );
 
     // The back gesture hides the keyboard but does not take the focus.
-    await moveKeyboard([240, 160, 80, 0]);
+    await _moveKeyboard(tester, [240, 160, 80, 0]);
     expect(
       tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
       isTrue,
@@ -447,8 +486,75 @@ void main() {
     expect(position.pixels, scrolledTo);
 
     // It can cover the match again when it comes back.
-    await moveKeyboard([80, 160, 240, 300]);
+    await _moveKeyboard(tester, [80, 160, 240, 300]);
     _expectVisible(tester, _onScreen(tester, content, match, 6));
+  });
+
+  testWidgets('highlights the text that hiding the keyboard uncovers', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    final content = List.generate(400, (i) => 'needle $i').join('\n');
+    await _pump(tester, content, theme: AppTheme.light());
+    await _open(tester);
+    await _moveKeyboard(tester, [80, 160, 300]);
+    await _type(tester, 'needle');
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    position.jumpTo(1000);
+    await tester.pumpAndSettle();
+    // Less than the margin that is looked up around the page.
+    for (var i = 0; i < 19; i++) {
+      position.jumpTo(position.pixels + 20);
+      await tester.pump();
+    }
+    await _moveKeyboard(tester, [160, 80, 0]);
+    expect(position.pixels, 1380);
+    await _expectUpToDate(tester);
+  });
+
+  testWidgets('highlights the text that moves up when content above shrinks', (
+    tester,
+  ) async {
+    final content = List.generate(400, (i) => 'needle $i').join('\n');
+    final height = ValueNotifier(550.0);
+    addTearDown(height.dispose);
+    await _pump(
+      tester,
+      content,
+      theme: AppTheme.light(),
+      header: ValueListenableBuilder(
+        valueListenable: height,
+        builder: (_, value, _) => SizedBox(height: value),
+      ),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -100));
+    await tester.pumpAndSettle();
+    await _open(tester);
+    await _type(tester, 'needle');
+    height.value = 50;
+    await tester.pumpAndSettle();
+    await _expectUpToDate(tester);
+  });
+
+  testWidgets('the bar stays on top when the keyboard hides at the end', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    final content = List.generate(400, (i) => 'needle $i').join('\n');
+    await _pump(tester, content, theme: AppTheme.light());
+    await _open(tester);
+    await _moveKeyboard(tester, [80, 160, 300]);
+    await _type(tester, 'needle');
+    await _tap(tester, 'Previous match');
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    await _moveKeyboard(tester, [160, 80, 0]);
+    await _expectUpToDate(tester);
   });
 
   testWidgets('an open search survives scrolling the section away', (

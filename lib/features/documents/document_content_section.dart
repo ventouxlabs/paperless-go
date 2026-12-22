@@ -60,6 +60,14 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
   final _result = ValueNotifier(const _FindResult());
   final _barKey = GlobalKey();
   final _textKey = GlobalKey();
+
+  /// Changes when the page is resized or its content grows or shrinks, which
+  /// a [ScrollPosition] does not report to its listeners.
+  final _metrics = ValueNotifier<ScrollMetrics?>(null);
+  ScrollNotificationObserverState? _observer;
+
+  /// Reports everything that can move the text within the page.
+  late Listenable _viewport;
   Timer? _pending;
   bool _open = false;
   double _keyboardInset = 0;
@@ -78,7 +86,18 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _keyboardInset = View.of(context).viewInsets.bottom;
+    _observer?.removeListener(_onScrollNotification);
+    // Provided by the Scaffold.
+    _observer = ScrollNotificationObserver.maybeOf(context)
+      ?..addListener(_onScrollNotification);
+    _viewport = Listenable.merge([
+      Scrollable.maybeOf(context)?.position,
+      _metrics,
+    ]);
   }
+
+  void _onScrollNotification(ScrollNotification notification) =>
+      _metrics.value = notification.metrics;
 
   @override
   void didUpdateWidget(DocumentContentSection oldWidget) {
@@ -103,10 +122,12 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _observer?.removeListener(_onScrollNotification);
     _pending?.cancel();
     _query.dispose();
     _focus.dispose();
     _result.dispose();
+    _metrics.dispose();
     super.dispose();
   }
 
@@ -231,7 +252,6 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
     super.build(context);
     final theme = Theme.of(context);
     final tokens = AppTokens.of(context);
-    final position = Scrollable.maybeOf(context)?.position;
     return Semantics(
       container: true,
       // Without this the heading, the text and the find field are one node.
@@ -280,7 +300,7 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
                           child: CustomPaint(
                             painter: _MatchPainter(
                               result: _result,
-                              position: position,
+                              viewport: _viewport,
                               paragraph: _paragraph,
                               fill: tokens.accentSoft,
                               mark: tokens.accentEmphasis,
@@ -310,7 +330,7 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
               if (_open)
                 _StickyTop(
                   key: _barKey,
-                  position: position,
+                  viewport: _viewport,
                   child: _FindBar(
                     controller: _query,
                     focusNode: _focus,
@@ -439,17 +459,17 @@ class _FindBar extends StatelessWidget {
 class _MatchPainter extends CustomPainter {
   _MatchPainter({
     required this.result,
-    required this.position,
+    required this.viewport,
     required this.paragraph,
     required this.fill,
     required this.mark,
-  }) : super(repaint: Listenable.merge([result, position]));
+  }) : super(repaint: Listenable.merge([result, viewport]));
 
   /// Extra height looked up around the viewport.
   static const _margin = 400.0;
 
   final ValueNotifier<_FindResult> result;
-  final ScrollPosition? position;
+  final Listenable viewport;
   final RenderParagraph? Function() paragraph;
   final Color fill;
   final Color mark;
@@ -470,11 +490,11 @@ class _MatchPainter extends CustomPainter {
 
     var top = 0.0;
     var bottom = size.height;
-    final viewport = RenderAbstractViewport.maybeOf(text);
-    if (viewport != null) {
-      final origin = text.localToGlobal(Offset.zero, ancestor: viewport).dy;
+    final page = RenderAbstractViewport.maybeOf(text);
+    if (page != null) {
+      final origin = text.localToGlobal(Offset.zero, ancestor: page).dy;
       top = math.max(top, -origin);
-      bottom = math.min(bottom, viewport.paintBounds.height - origin);
+      bottom = math.min(bottom, page.paintBounds.height - origin);
       if (top >= bottom) return;
     }
     if (!identical(matches, _boxesMatches) ||
@@ -559,7 +579,7 @@ class _MatchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MatchPainter oldDelegate) =>
-      oldDelegate.position != position ||
+      oldDelegate.viewport != viewport ||
       oldDelegate.fill != fill ||
       oldDelegate.mark != mark;
 }
@@ -570,34 +590,34 @@ class _MatchPainter extends CustomPainter {
 /// Must be at the top of its parent. It works from inside a list item, where a
 /// pinned sliver cannot be used.
 class _StickyTop extends SingleChildRenderObjectWidget {
-  const _StickyTop({super.key, required this.position, super.child});
+  const _StickyTop({super.key, required this.viewport, super.child});
 
-  final ScrollPosition? position;
+  final Listenable viewport;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderStickyTop(position);
+      _RenderStickyTop(viewport);
 
   @override
   void updateRenderObject(
     BuildContext context,
     _RenderStickyTop renderObject,
-  ) => renderObject.position = position;
+  ) => renderObject.viewport = viewport;
 }
 
 class _RenderStickyTop extends RenderProxyBox {
-  _RenderStickyTop(this._position);
+  _RenderStickyTop(this._viewport);
 
-  ScrollPosition? _position;
-  set position(ScrollPosition? value) {
-    if (value == _position) return;
-    if (attached) _position?.removeListener(_onScroll);
-    _position = value;
-    if (attached) _position?.addListener(_onScroll);
-    _onScroll();
+  Listenable _viewport;
+  set viewport(Listenable value) {
+    if (value == _viewport) return;
+    if (attached) _viewport.removeListener(_onMoved);
+    _viewport = value;
+    if (attached) _viewport.addListener(_onMoved);
+    _onMoved();
   }
 
-  void _onScroll() {
+  void _onMoved() {
     markNeedsPaint();
     markNeedsSemanticsUpdate();
   }
@@ -605,12 +625,12 @@ class _RenderStickyTop extends RenderProxyBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _position?.addListener(_onScroll);
+    _viewport.addListener(_onMoved);
   }
 
   @override
   void detach() {
-    _position?.removeListener(_onScroll);
+    _viewport.removeListener(_onMoved);
     super.detach();
   }
 
