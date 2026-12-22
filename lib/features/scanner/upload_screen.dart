@@ -46,6 +46,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   bool _suggestedDate = false;
   bool _suggestionsApplied = false;
   MetadataSuggestions? _suggestions;
+  bool _loadingTemplates = false;
   // Maps field name → applied value for AI edit trail recording
   final Map<String, ({String? oldValue, String? newValue})> _appliedAiEdits =
       {};
@@ -524,9 +525,36 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     });
   }
 
-  void _showTemplatePicker(BuildContext context) {
-    final templatesAsync = ref.read(templatesProvider);
-    final templates = templatesAsync.valueOrNull ?? [];
+  Future<void> _showTemplatePicker(BuildContext context) async {
+    if (_loadingTemplates) return;
+    _loadingTemplates = true;
+    // Nothing else here watches the auto-disposed list, so hold it until the
+    // load finishes.
+    final load = ref.listenManual(templatesProvider.future, (_, __) {});
+    final List<DocumentTemplate> templates;
+    try {
+      templates = await load.read();
+    } on Exception catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.l10n.workflowOrTemplateLoadError(
+                friendlyApiMessage(
+                  e,
+                  fallback: context.l10n.commonUnexpectedError,
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      return;
+    } finally {
+      load.close();
+      _loadingTemplates = false;
+    }
+    if (!context.mounted) return;
 
     if (templates.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

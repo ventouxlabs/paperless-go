@@ -1,11 +1,13 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:paperless_go/core/database/app_database.dart';
+import 'package:paperless_go/core/models/document_template.dart';
 import 'package:paperless_go/core/services/pending_upload_store.dart';
 import 'package:paperless_go/core/services/template_service.dart';
 import 'package:paperless_go/features/scanner/processing/metadata_matcher.dart';
@@ -15,6 +17,19 @@ import 'package:paperless_go/features/scanner/upload_screen.dart';
 import '../../helpers/screen_harness.dart';
 
 const _postPath = 'api/documents/post_document/';
+
+/// Holds every template load open until the test finishes it.
+class _GatedTemplates extends TemplateService {
+  _GatedTemplates(super.db);
+
+  final loads = <Completer<List<DocumentTemplate>>>[];
+
+  @override
+  Future<List<DocumentTemplate>> getAll() {
+    loads.add(Completer());
+    return loads.last.future;
+  }
+}
 
 void main() {
   late FakeServer server;
@@ -47,6 +62,7 @@ void main() {
     WidgetTester tester, {
     Map<String, dynamic> extra = const {},
     MetadataSuggestions? suggestions,
+    TemplateService? templates,
   }) async {
     dir = tempDir();
     queueDir = Directory('${dir.path}/queue');
@@ -73,6 +89,8 @@ void main() {
       ),
       overrides: [
         ...serverOverrides(server, database),
+        if (templates != null)
+          templateServiceProvider.overrideWithValue(templates),
         pendingUploadStoreProvider.overrideWith(
           (ref) async => PendingUploadStore(queueDir),
         ),
@@ -194,16 +212,11 @@ void main() {
       documentTypeId: 2,
       tagIds: [3, 4],
     );
+    // Nothing else watches the template list, so this first tap has to load it.
     await pumpUpload(tester);
-    // Hold the template list loaded, as the Templates screen does when it is
-    // further down the stack. The picker only reads what is already loaded.
-    final templates = ProviderScope.containerOf(
-      tester.element(find.byType(UploadScreen)),
-    ).listen(templatesProvider, (_, __) {});
-    addTearDown(templates.close);
-    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Apply template'));
     await tester.pumpAndSettle();
+    expect(find.text('No templates saved yet'), findsNothing);
     await tester.tap(find.text('Power bill'));
     await tester.pumpAndSettle();
     expect(find.text('Applied template "Power bill"'), findsOneWidget);
@@ -213,6 +226,84 @@ void main() {
     expect(request.field('document_type'), ['2']);
     expect(request.field('tags'), ['3', '4']);
   });
+
+  testWidgets('apply template says when none are saved', (tester) async {
+    await pumpUpload(tester);
+    await tester.tap(find.byTooltip('Apply template'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No templates saved yet'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
+  testWidgets('a template list that fails to load says so and can be retried', (
+    tester,
+  ) async {
+    final templates = _GatedTemplates(database);
+    await pumpUpload(tester, templates: templates);
+
+    await tester.tap(find.byTooltip('Apply template'));
+    templates.loads.single.completeError(Exception('database is locked'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Failed to load'), findsOneWidget);
+    expect(find.text('No templates saved yet'), findsNothing);
+    expect(find.byType(BottomSheet), findsNothing);
+
+    await tester.tap(find.byTooltip('Apply template'));
+    await tester.pump();
+    expect(templates.loads, hasLength(2));
+    templates.loads.last.complete(const [
+      DocumentTemplate(id: 1, name: 'Power bill'),
+    ]);
+    await tester.pumpAndSettle();
+    expect(find.text('Power bill'), findsOneWidget);
+  });
+
+  testWidgets('tapping again while templates load opens one picker', (
+    tester,
+  ) async {
+    final templates = _GatedTemplates(database);
+    await pumpUpload(tester, templates: templates);
+
+    await tester.tap(find.byTooltip('Apply template'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Apply template'));
+    await tester.pump();
+    for (final load in templates.loads) {
+      load.complete(const [DocumentTemplate(id: 1, name: 'Power bill')]);
+    }
+    await tester.pumpAndSettle();
+
+    expect(templates.loads, hasLength(1));
+    expect(find.byType(BottomSheet), findsOneWidget);
+  });
+
+  for (final fails in [false, true]) {
+    testWidgets('closing the screen while templates load '
+        '${fails ? 'and fail ' : ''}shows nothing', (tester) async {
+      final templates = _GatedTemplates(database);
+      await pumpUpload(tester, templates: templates);
+
+      await tester.tap(find.byTooltip('Apply template'));
+      await tester.pump();
+      GoRouter.of(tester.element(find.byType(UploadScreen))).go('/');
+      await tester.pumpAndSettle();
+      expect(find.byType(UploadScreen), findsNothing);
+
+      if (fails) {
+        templates.loads.single.completeError(Exception('database is locked'));
+      } else {
+        templates.loads.single.complete(const [
+          DocumentTemplate(id: 1, name: 'Power bill'),
+        ]);
+      }
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+  }
 
   testWidgets('the current details can be saved as a template', (tester) async {
     await pumpUpload(
