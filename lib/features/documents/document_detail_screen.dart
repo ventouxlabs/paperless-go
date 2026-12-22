@@ -2133,6 +2133,7 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
     if (!profiles.loaded) return const SizedBox.shrink();
     final api = ref.watch(paperlessApiProvider);
     final now = ref.watch(shareLinkClockProvider)();
+    final toLocal = ref.watch(shareLinkLocalTimeProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2181,6 +2182,7 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
               context.l10n,
               link['expiration'] as String?,
               now,
+              toLocal: toLocal,
             );
             final linkId = link['id'] as int;
 

@@ -13,6 +13,13 @@ part 'share_link_dialog.g.dart';
 @riverpod
 DateTime Function() shareLinkClock(Ref ref) => DateTime.now;
 
+/// Converts an instant to the device's local time, so that tests can stand in
+/// another time zone: the process's own zone is often UTC, where converting
+/// changes nothing.
+@riverpod
+DateTime Function(DateTime) shareLinkLocalTime(Ref ref) =>
+    (instant) => instant.toLocal();
+
 typedef ShareLinkChoice = ({
   ShareLinkExpiry expiry,
   ShareLinkFileVersion fileVersion,
@@ -35,8 +42,9 @@ Future<ShareLinkChoice?> showShareLinkDialog(
 ({String label, bool expired}) describeShareLinkExpiry(
   AppLocalizations l10n,
   String? expiration,
-  DateTime now,
-) {
+  DateTime now, {
+  required DateTime Function(DateTime) toLocal,
+}) {
   if (expiration == null) {
     return (label: l10n.detailNoExpiration, expired: false);
   }
@@ -44,7 +52,7 @@ Future<ShareLinkChoice?> showShareLinkDialog(
   if (parsed == null) {
     return (label: l10n.detailExpiryUnknown, expired: false);
   }
-  final date = DateFormat.yMMMd(l10n.localeName).format(parsed.toLocal());
+  final date = DateFormat.yMMMd(l10n.localeName).format(toLocal(parsed));
   return parsed.isBefore(now)
       ? (label: l10n.detailExpiredOn(date), expired: true)
       : (label: l10n.detailExpires(date), expired: false);

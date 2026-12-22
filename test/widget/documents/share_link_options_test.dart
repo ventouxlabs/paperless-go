@@ -76,6 +76,7 @@ void main() {
     String? archivedFileName = 'report.pdf',
     Locale locale = const Locale('en'),
     Size size = const Size(600, 1000),
+    DateTime Function(DateTime)? toLocal,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
@@ -90,6 +91,8 @@ void main() {
         overrides: [
           paperlessApiProvider.overrideWithValue(server.api),
           shareLinkClockProvider.overrideWithValue(() => now),
+          if (toLocal != null)
+            shareLinkLocalTimeProvider.overrideWithValue(toLocal),
           serverProfilesNotifierProvider.overrideWith(_Profiles.new),
           documentLockServiceProvider.overrideWithValue(_Unlocked()),
           documentDetailProvider(7).overrideWith(() => _Detail(doc)),
@@ -306,6 +309,39 @@ void main() {
       }
     });
   }
+
+  // The process's time zone is often UTC, where converting to local time
+  // changes nothing, so these devices are stand-ins with a fixed offset.
+  for (final (hours, locale, label) in [
+    (14, const Locale('en'), 'Expires: Apr 2, 2027'),
+    (-12, const Locale('en'), 'Expires: Apr 1, 2027'),
+    (14, const Locale('fr'), 'Expire le 2 avr. 2027'),
+    (-12, const Locale('fr'), 'Expire le 1 avr. 2027'),
+  ]) {
+    testWidgets('expiry is the date of a device at UTC$hours in $locale', (
+      tester,
+    ) async {
+      // Already April 2 at UTC+14, still April 1 at UTC-12.
+      serveLinks(['2027-04-01T23:00:00Z']);
+      await pumpDetail(
+        tester,
+        locale: locale,
+        size: const Size(600, 3000),
+        toLocal: (instant) => instant.toUtc().add(Duration(hours: hours)),
+      );
+      expect(find.text(label), findsOneWidget);
+    });
+  }
+
+  test('the app converts expiry dates to the device local time', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final instant = DateTime.utc(2027, 4, 1, 23);
+    final local = container.read(shareLinkLocalTimeProvider)(instant);
+    // Not UTC even where the device's zone is, so this fails without toLocal().
+    expect(local.isUtc, isFalse);
+    expect(local.isAtSameMomentAs(instant), isTrue);
+  });
 
   testWidgets('the French dialog fits a narrow screen', (tester) async {
     await pumpDetail(
