@@ -1,7 +1,8 @@
-// "Password Protect & Share" on the document detail screen: only the encrypted
-// copy may reach the share sheet, and nothing at all when anything fails.
+// "Password Protect & Share" and the two compress actions on the document detail
+// screen: only the new copy may leave the app, and nothing at all when anything
+// fails.
 //
-// The real protectPdf runs here; only the native renderer, the temp directory
+// The real protectPdf and compressPdf run here; only the native renderer, the temp directory
 // and the share sheet are faked, at their platform channels.
 //
 // Run: flutter test test/widget/documents/protect_pdf_share_test.dart
@@ -15,19 +16,24 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:paperless_go/core/api/api_providers.dart';
 import 'package:paperless_go/core/api/paperless_api.dart';
+import 'package:paperless_go/core/auth/secure_storage.dart';
 import 'package:paperless_go/core/database/app_database.dart';
 import 'package:paperless_go/core/database/database_provider.dart';
 import 'package:paperless_go/core/models/document.dart';
 import 'package:paperless_go/core/services/document_lock_service.dart';
+import 'package:paperless_go/core/services/export_destination_providers.dart';
+import 'package:paperless_go/core/services/export_destination_service.dart';
 import 'package:paperless_go/features/ai_chat/native_chat_providers.dart';
 import 'package:paperless_go/features/documents/ai_edit_trail_notifier.dart';
 import 'package:paperless_go/features/documents/document_detail_notifier.dart';
 import 'package:paperless_go/features/documents/document_detail_screen.dart';
 
+import '../../helpers/fake_saf.dart';
 import '../../helpers/localized_app.dart';
 
 const _doc = Document(id: 7, title: 'Medical report');
@@ -92,6 +98,12 @@ void main() {
   Future<void> Function()? onRender;
   late bool shareFails;
 
+  /// What the native renderer returns.
+  late List<Uint8List> pages;
+
+  /// The download folder that "Compress & Save" writes to.
+  late FakeSaf saf;
+
   setUp(() {
     temp = Directory.systemTemp.createTempSync('protect_share_');
     original = File('${temp.path}/7_Medical report.pdf')
@@ -104,11 +116,15 @@ void main() {
     shareFails = false;
 
     final page = img.encodePng(img.Image(width: 20, height: 30));
+    pages = [page];
+    FlutterSecureStorage.setMockInitialValues(
+        {'downloads_uri': pickedTreeUri, 'downloads_name': 'Download'});
+    saf = FakeSaf()..permissions = [grantFor(persistedTreeUri)];
     messenger.setMockMethodCallHandler(_renderer, (call) async {
       expect((call.arguments as Map)['filePath'], original.path);
       renders++;
       await onRender?.call();
-      return [page];
+      return pages;
     });
     messenger.setMockMethodCallHandler(_pathProvider, (_) async => temp.path);
     messenger.setMockMethodCallHandler(_share, (call) async {
@@ -165,6 +181,11 @@ void main() {
         }),
         aiEditTrailProvider(_doc.id).overrideWith(_NoTrail.new),
         chatAvailableProvider.overrideWithValue(false),
+        exportDestinationServiceProvider
+            .overrideWithValue(ExportDestinationService(
+          storage: SecureStorageService(storage: const FlutterSecureStorage()),
+          saf: saf,
+        )),
         tagsProvider.overrideWith((ref) async => const {}),
         correspondentsProvider.overrideWith((ref) async => const {}),
         documentTypesProvider.overrideWith((ref) async => const {}),
@@ -384,6 +405,45 @@ void main() {
     expect(find.text('This document is locked'), findsOneWidget);
     expect(find.byTooltip('More actions'), findsNothing);
   });
+
+  Future<void> compress(WidgetTester tester, String action) async {
+    await tester.tap(find.byTooltip('More actions'));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text(action), 100,
+        scrollable: find.byType(Scrollable).last);
+    await settle(tester);
+    await tester.tap(find.text(action));
+    await settle(tester);
+    await tester.tap(find.text('Medium'));
+    await tester.pump();
+  }
+
+  testWidgets('compress and share sends the compressed copy', (tester) async {
+    await pumpDetail(tester);
+    await compress(tester, 'Compress & Share');
+    await waitFor(tester, () => sharedPaths.isNotEmpty);
+    expect(sharedPaths.single, startsWith('${temp.path}/compressed_'));
+  });
+
+  for (final action in ['Compress & Share', 'Compress & Save']) {
+    testWidgets('$action with an unreadable page sends nothing and says so',
+        (tester) async {
+      // The empty page makes the decoder throw an Error if it gets that far.
+      pages = [pages.single, Uint8List(0), pages.single];
+      await pumpDetail(tester);
+      await compress(tester, action);
+      await waitFor(tester,
+          () => find.textContaining('Compress failed').evaluate().isNotEmpty);
+      expect(find.text('Compress failed: An unexpected error occurred.'),
+          findsOneWidget);
+      expect(find.text('Compressing...'), findsNothing);
+      expect(renders, 1);
+      expect(sharedPaths, isEmpty);
+      expect(saf.pasted, isEmpty);
+      expect(temp.listSync().map((f) => f.path),
+          isNot(contains(contains('/compressed_'))));
+    });
+  }
 
   testWidgets('the dialog is in French and fits a narrow screen',
       (tester) async {
