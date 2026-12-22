@@ -249,6 +249,48 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('shows a match found before the pages are laid out', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(600, 800);
+    addTearDown(tester.view.reset);
+    final dir = tempDir();
+    mockTempDirectory(tester, dir);
+    const tax = [
+      (x: 100.0, y: 220.0, text: 'tax'),
+      (x: 100.0, y: 180.0, text: 'tax'),
+    ];
+    final bytes = await _pdf(9, lines: {5: tax});
+    final file = File('${dir.path}/direct.pdf')..writeAsBytesSync(bytes);
+    final pdf = (await tester.runAsync(() => openPdfPreview(file.path)))!;
+    addTearDown(pdf.dispose);
+    await tester.runAsync(() => pdf.search!.search('tax'));
+    expect(pdf.search!.total, 2);
+    expect(pdf.position.value, isNull);
+
+    // Without the screen, whose own repaints would hide a missing one here.
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: boundary,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: pdf.buildView(errorBuilder: (error) => Text('$error')),
+        ),
+      ),
+    );
+    await settleHighlights(tester);
+    expect(pdf.position.value, (page: 5, count: 9));
+    final first = await bandsOf(tester, pdfCurrentMatchColor);
+    final second = await bandsOf(tester, pdfMatchColor);
+    expect(first.single.bottom, lessThan(second.single.top));
+
+    pdf.search!.next();
+    await settleHighlights(tester);
+    expect(await bandsOf(tester, pdfCurrentMatchColor), second);
+    await close(tester);
+  });
+
   testWidgets('highlights text in place on a rotated page', (tester) async {
     final bytes = await _pdf(
       1,
