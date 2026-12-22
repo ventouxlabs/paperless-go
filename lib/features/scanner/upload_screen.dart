@@ -528,6 +528,10 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   Future<void> _showTemplatePicker(BuildContext context) async {
     if (_loadingTemplates) return;
     _loadingTemplates = true;
+    // The screen stays mounted while Back animates it away, so also check that
+    // its route is still there before showing anything.
+    final route = ModalRoute.of(context);
+    bool closed() => !context.mounted || !(route?.isActive ?? true);
     // Nothing else here watches the auto-disposed list, so hold it until the
     // load finishes.
     final load = ref.listenManual(templatesProvider.future, (_, __) {});
@@ -535,7 +539,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     try {
       templates = await load.read();
     } on Exception catch (e) {
-      if (context.mounted) {
+      if (!closed()) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -554,7 +558,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       load.close();
       _loadingTemplates = false;
     }
-    if (!context.mounted) return;
+    if (closed()) return;
 
     if (templates.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

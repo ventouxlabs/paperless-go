@@ -278,31 +278,47 @@ void main() {
     expect(find.byType(BottomSheet), findsOneWidget);
   });
 
-  for (final fails in [false, true]) {
-    testWidgets('closing the screen while templates load '
-        '${fails ? 'and fail ' : ''}shows nothing', (tester) async {
-      final templates = _GatedTemplates(database);
-      await pumpUpload(tester, templates: templates);
+  for (final (fails, closing) in [
+    (false, false),
+    (true, false),
+    (false, true),
+    (true, true),
+  ]) {
+    testWidgets(
+      '${closing ? 'while the screen is closing' : 'once it has closed'}, '
+      'a template load that ${fails ? 'fails' : 'finishes'} shows nothing',
+      (tester) async {
+        final templates = _GatedTemplates(database);
+        await pumpUpload(tester, templates: templates);
 
-      await tester.tap(find.byTooltip('Apply template'));
-      await tester.pump();
-      GoRouter.of(tester.element(find.byType(UploadScreen))).go('/');
-      await tester.pumpAndSettle();
-      expect(find.byType(UploadScreen), findsNothing);
+        await tester.tap(find.byTooltip('Apply template'));
+        await tester.pump();
+        GoRouter.of(tester.element(find.byType(UploadScreen))).pop();
+        if (closing) {
+          // Part way through the transition the screen is still mounted.
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+          expect(find.byType(UploadScreen), findsOneWidget);
+        } else {
+          await tester.pumpAndSettle();
+          expect(find.byType(UploadScreen), findsNothing);
+        }
 
-      if (fails) {
-        templates.loads.single.completeError(Exception('database is locked'));
-      } else {
-        templates.loads.single.complete(const [
-          DocumentTemplate(id: 1, name: 'Power bill'),
-        ]);
-      }
-      await tester.pumpAndSettle();
+        if (fails) {
+          templates.loads.single.completeError(Exception('database is locked'));
+        } else {
+          templates.loads.single.complete(const [
+            DocumentTemplate(id: 1, name: 'Power bill'),
+          ]);
+        }
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(find.byType(BottomSheet), findsNothing);
-      expect(find.byType(SnackBar), findsNothing);
-    });
+        expect(find.byType(UploadScreen), findsNothing);
+        expect(tester.takeException(), isNull);
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.byType(SnackBar), findsNothing);
+      },
+    );
   }
 
   testWidgets('the current details can be saved as a template', (tester) async {
