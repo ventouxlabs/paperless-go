@@ -50,7 +50,7 @@ void main() {
     });
   });
 
-  group('protectPdf', () {
+  group('compressPdf and protectPdf', () {
     const renderer = MethodChannel('com.ventoux.paperlessgo/pdf_renderer');
     const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
     final messenger =
@@ -85,6 +85,61 @@ void main() {
       messenger.setMockMethodCallHandler(renderer, null);
       messenger.setMockMethodCallHandler(pathProvider, null);
       outputDir.deleteSync(recursive: true);
+    });
+
+    /// The JPEG streams of the images in [pdf], in the order they were written.
+    List<String> jpegStreams(List<int> pdf) => [
+          for (final match in RegExp('stream\n(\xFF\xD8.*?)\nendstream',
+                  dotAll: true)
+              .allMatches(latin1.decode(pdf)))
+            base64Encode(latin1.encode(match[1]!)),
+        ];
+
+    test('compressing keeps every page in order', () async {
+      pages.add(page(30, 30, 90));
+      final path = await compressPdf(
+          inputPath: '/input.pdf', quality: CompressionQuality.medium);
+      expect(path, startsWith('${outputDir.path}/compressed_'));
+      final pdf = File(path).readAsBytesSync();
+      expect(jpegStreams(pdf), [
+        for (final png in pages)
+          base64Encode(img.encodeJpg(img.decodePng(png)!,
+              quality: CompressionQuality.medium.jpegQuality)),
+      ]);
+      expect(
+        [
+          for (final box in RegExp(r'/MediaBox\s*\[([^\]]*)\]')
+              .allMatches(latin1.decode(pdf)))
+            box[1]!.trim().split(RegExp(r'\s+')).map(num.parse).toList(),
+        ],
+        [
+          [0, 0, 60, 80],
+          [0, 0, 90, 40],
+          [0, 0, 30, 30],
+        ],
+      );
+    });
+
+    test('compressing fails instead of dropping pages', () async {
+      final good = page(10, 10, 1);
+      for (final broken in [
+        <Uint8List>[],
+        for (final bad in [
+          Uint8List.fromList([1, 2, 3]),
+          // The decoder throws a RangeError, not an Exception, on these.
+          Uint8List(0),
+          good.sublist(0, 20),
+          good.sublist(0, good.length - 1),
+        ])
+          [good, bad, good],
+      ]) {
+        pages = broken;
+        await expectLater(
+            compressPdf(
+                inputPath: '/input.pdf', quality: CompressionQuality.medium),
+            throwsFormatException);
+      }
+      expect(outputDir.listSync(), isEmpty);
     });
 
     test('writes an encrypted file with no readable page images', () async {
