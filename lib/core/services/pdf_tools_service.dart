@@ -33,6 +33,9 @@ int estimateCompressedSize({
 
 /// Compresses a PDF by re-rendering pages as JPEG at the given quality.
 /// Returns the path to the new compressed PDF.
+///
+/// Throws [FormatException], and writes nothing, if there are no pages or one
+/// cannot be read.
 Future<String> compressPdf({
   required String inputPath,
   required CompressionQuality quality,
@@ -83,6 +86,17 @@ Future<String> protectPdf({
   }
 }
 
+/// Whether [bytes] end with the chunk that closes every PNG file.
+bool _isWholePng(Uint8List bytes) {
+  const end = [0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82];
+  final start = bytes.length - end.length;
+  if (start < 0) return false;
+  for (var i = 0; i < end.length; i++) {
+    if (bytes[start + i] != end[i]) return false;
+  }
+  return true;
+}
+
 /// Builds a PDF from page images, encrypted if [password] is given.
 Future<Uint8List> _buildPdf({
   required List<Uint8List> pageImages,
@@ -90,17 +104,16 @@ Future<Uint8List> _buildPdf({
   Uint8List? password,
 }) async {
   final doc = pw.Document();
-  if (password != null && pageImages.isEmpty) {
-    throw const FormatException('The PDF has no pages to protect');
+  if (pageImages.isEmpty) {
+    throw const FormatException('The PDF has no pages');
   }
 
   for (final pngBytes in pageImages) {
-    final decoded = img.decodePng(pngBytes);
+    // On some cut-off files the decoder throws a RangeError, which the screens
+    // do not catch, so those never reach it.
+    final decoded = _isWholePng(pngBytes) ? img.decodePng(pngBytes) : null;
     if (decoded == null) {
-      if (password != null) {
-        throw const FormatException('A page could not be read');
-      }
-      continue;
+      throw const FormatException('A page could not be read');
     }
 
     final jpeg =
