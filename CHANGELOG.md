@@ -9,8 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Share a password-protected copy of a PDF from the document actions. The copy is encrypted with AES-256. Its pages become images, so its text can't be selected or searched.
+- Search inside the PDF preview, with highlighted matches and next/previous (GitHub and Play builds) (#98).
+- Find in the content of a document: highlights every match in the OCR text, with next/previous and a match count (#97).
+- Choose the expiry (1, 7 or 30 days, or never) and file version (archive or original) when creating a share link. Existing links show their expiry as a local date (#101).
 
 ### Fixed
+- "Apply template" on the upload screen now loads your saved templates instead of saying none are saved.
+- Compressing a PDF now fails with a message if a page cannot be read, instead of producing a copy with pages missing.
 - The share links on a document now belong to that document. Before, share links of other documents were listed too. Expired links are left out if you can edit the document. If the links can't be loaded, the app says so instead of showing "No share links".
 
 ## [1.7.0] - 2026-12-22
