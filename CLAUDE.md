@@ -308,6 +308,7 @@ lib/
 ├── core/
 │   ├── api/
 │   │   ├── paperless_api.dart      # Paperless-ngx REST client
+│   │   ├── paperless_api/          # One `part` file per resource (*_api.dart), mixed into PaperlessApi
 │   │   ├── dio_client.dart         # Dio instance, interceptors (auth, CSRF), providers
 │   │   ├── api_error_mapper.dart   # DioException → friendly message mapping
 │   │   ├── api_providers.dart      # Riverpod providers for the API client + keepAlive lists
