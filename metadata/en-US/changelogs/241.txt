@@ -1,0 +1,4 @@
+* Sign in through your browser with a compatible OpenID Connect provider.
+* Use the app, widget and upload notifications in English or French.
+* Set a public address for share links.
+* Choose how long you can be away before biometric unlock is required again.

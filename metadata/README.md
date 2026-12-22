@@ -9,11 +9,11 @@ A stale copy of that recipe used to sit here as `com.ventoux.paperlessgo.yml`,
 pinned at 1.1.2 and filed under an id that was never published. It was mistaken
 for the real thing and edited; deleted so there is one source of truth.
 
-## v1.6.0 verification
+## v1.7.0 verification
 
-The Android version is `1.6.0+23`. Compare the [GitHub tag](https://github.com/ventouxlabs/paperless-go/releases/tag/v1.6.0) with the [GitLab mirror](https://gitlab.com/selector4560/paperless-go/-/tags/v1.6.0). The release workflow pushes the tag after the APK signature check. Verify the mirror job before investigating the upstream recipe.
+The Android version is `1.7.0+24`. [fdroiddata !63489](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63489) moves the recipe's source from the GitLab mirror to GitHub. Until it merges, the release workflow still pushes the tag to the [GitLab mirror](https://gitlab.com/selector4560/paperless-go/-/tags) after the APK signature check.
 
-Check [F-Droid](https://f-droid.org/packages/com.ventouxlabs.paperlessgo.nogoogle/) for codes 231, 232 and 233. If still behind, follow [#77](https://github.com/ventouxlabs/paperless-go/issues/77) and compare the upstream recipe’s current version with the tag before diagnosing build failures.
+After tagging, add codes 241, 242 and 243 to that merge request and set `CurrentVersion` to 1.7.0. Then check [F-Droid](https://f-droid.org/packages/com.ventouxlabs.paperlessgo.nogoogle/) for those codes before closing [#77](https://github.com/ventouxlabs/paperless-go/issues/77).
 
 ## Three application ids, none interchangeable
 
