@@ -174,7 +174,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           thumbnailUrl: api.thumbnailUrl(doc.id),
                           authToken: api.authToken,
                           locked: lockedAsync.isLocked(doc.id),
-                          onTap: () => context.push('/documents/${doc.id}'),
+                          onTap: () => context.push(
+                            Uri(
+                              path: '/documents/${doc.id}',
+                              queryParameters: {'query': query},
+                            ).toString(),
+                          ),
                         );
                       },
                     ),

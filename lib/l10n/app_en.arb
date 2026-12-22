@@ -3129,6 +3129,62 @@
       }
     }
   },
+  "previewSearch": "Search in document",
+  "@previewSearch": {
+    "description": "Document preview. Tooltip of the button that opens the search in the PDF, and hint of its text field."
+  },
+  "previewSearchClose": "Close search",
+  "@previewSearchClose": {
+    "description": "Document preview. Tooltip of the button that closes the search in the PDF."
+  },
+  "previewPreviousMatch": "Previous match",
+  "@previewPreviousMatch": {
+    "description": "Document preview. Tooltip of the button that goes to the previous match in the PDF."
+  },
+  "previewNextMatch": "Next match",
+  "@previewNextMatch": {
+    "description": "Document preview. Tooltip of the button that goes to the next match in the PDF."
+  },
+  "previewSearching": "Searching…",
+  "@previewSearching": {
+    "description": "Document preview. Shown while the pages of the PDF are searched and nothing was found yet."
+  },
+  "previewNoMatches": "No matches",
+  "@previewNoMatches": {
+    "description": "Document preview. Shown when the PDF does not contain the search term."
+  },
+  "previewNoText": "No searchable text in this file",
+  "@previewNoText": {
+    "description": "Document preview. Shown on search when the PDF has no text, such as a scan without text recognition."
+  },
+  "previewSearchFailed": "Could not search this file",
+  "@previewSearchFailed": {
+    "description": "Document preview. Shown when reading the text of the PDF failed."
+  },
+  "previewMatchCount": "{current} of {total}",
+  "@previewMatchCount": {
+    "description": "Document preview. Position of the current match among all matches in the PDF, such as 3 of 12.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "previewMatchCountLabel": "Match {current} of {total}",
+  "@previewMatchCountLabel": {
+    "description": "Document preview. Position of the current match, as spoken by a screen reader.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "previewFileType": "No preview for .{extension} files",
   "@previewFileType": {
     "description": "Document preview. No preview for .{extension} files",

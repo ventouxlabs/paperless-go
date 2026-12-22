@@ -45,6 +45,7 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 - **Saved views** — reusable filter and sort combinations
 - **Similar documents** — find related documents by content
 - **PDF viewer** with inline thumbnails and previews
+- **Search in the PDF** with highlighted matches (not in the F-Droid build)
 
 ### Capture
 - **Camera scanner** with six image presets (None, Auto, Receipt, B&W Text, Color Doc, Photo)
@@ -132,7 +133,7 @@ flutter build apk --release --obfuscate --split-debug-info=./debug-info/
 | Navigation | [GoRouter](https://pub.dev/packages/go_router) |
 | Database | [Drift](https://drift.simonbinder.eu) (SQLite) |
 | Auth Storage | [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage) |
-| PDF | [pdfx](https://pub.dev/packages/pdfx) |
+| PDF | [pdfrx](https://pub.dev/packages/pdfrx), [pdfx](https://pub.dev/packages/pdfx) in the F-Droid build |
 | Scanner | [cunning_document_scanner](https://pub.dev/packages/cunning_document_scanner) |
 | Biometrics | [local_auth](https://pub.dev/packages/local_auth) |
 | Widget | [home_widget](https://pub.dev/packages/home_widget) |

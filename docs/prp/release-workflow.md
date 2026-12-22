@@ -15,6 +15,35 @@
 4. Tag only the verified commit. Pushing a v-prefixed tag triggers [Release](../../.github/workflows/release.yml), which checks the APK signing certificate before publishing. Monitor both jobs. Confirm the APK and AAB are attached and the tag reached GitLab.
 5. If publication or mirroring fails, inspect the failed step and already published assets before retrying. Keep the tag fixed. Check F-Droid indexing separately from mirroring.
 
+## F-Droid recipe change for the PDF viewer
+
+From the first release after v1.7.0, the preview uses pdfrx, which brings a
+prebuilt PDFium library that F-Droid does not accept. The recipe in fdroiddata
+must remove it in the `prebuild` of every new build entry (one per ABI).
+Leave the entries for v1.7.0 and older as they are: they have no such files.
+
+Replace the line that strips `pubspec.yaml` with:
+
+```yaml
+      - sed -i -e '/google_mlkit/d' -e '/cunning_document_scanner/d' -e '/pdfrx/d' pubspec.yaml
+```
+
+Add this line after the three existing `cp lib/features/scanner/...` lines, and
+before `flutter pub get`:
+
+```yaml
+      - cp lib/features/documents/pdf_viewer_stub.dart lib/features/documents/pdf_viewer.dart
+```
+
+`cp pubspec.lock.fdroid pubspec.lock` stays. Without the first change, the
+enforced lockfile stops the build. Without the second, it stops compiling.
+`scripts/check-fdroid.sh` runs the same steps, and fails if pdfrx or PDFium is
+left. F-Droid adds new entries by copying the last one, so check them again
+after the first release with this change.
+
+When pdfrx changes, update the checksums in [pdfium.sh](../../scripts/pdfium.sh)
+from the release that the build hook of pdfium_dart names.
+
 ## Follow-up after v1.6.0
 
 The 21 December 2026 review covered eleven issues. Recheck the
