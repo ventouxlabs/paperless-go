@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-22
+
 ### Added
 - Configure a public address for share links per server. The login address still handles API requests (#78).
 - Choose immediate biometric locking or allow 1, 5 or 15 minutes away. Cold starts and individually locked documents still require authentication (#76).
