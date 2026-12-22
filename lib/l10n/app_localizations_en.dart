@@ -2413,6 +2413,40 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get previewSearch => 'Search in document';
+
+  @override
+  String get previewSearchClose => 'Close search';
+
+  @override
+  String get previewPreviousMatch => 'Previous match';
+
+  @override
+  String get previewNextMatch => 'Next match';
+
+  @override
+  String get previewSearching => 'Searching…';
+
+  @override
+  String get previewNoMatches => 'No matches';
+
+  @override
+  String get previewNoText => 'No searchable text in this file';
+
+  @override
+  String get previewSearchFailed => 'Could not search this file';
+
+  @override
+  String previewMatchCount(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String previewMatchCountLabel(int current, int total) {
+    return 'Match $current of $total';
+  }
+
+  @override
   String previewFileType(String extension) {
     return 'No preview for .$extension files';
   }

@@ -74,8 +74,8 @@ scripts/check-fdroid.sh --build HEAD
 ```
 
 The fast check runs in CI on pushes to main and pull requests. It checks
-Flutter pin extraction, the package ID substitution, the scanner stubs and
-both lockfile strategies. Revisit the pending recipe check when !46562
+Flutter pin extraction, the package ID substitution, the stubs, both
+lockfile strategies and that neither pdfrx nor PDFium is left. Revisit the pending recipe check when !46562
 changes or closes. If resolution fails, regenerate the normal lockfile with
 the pinned SDK and regenerate the F-Droid lockfile from the stripped manifest.
 Review the resulting dependency changes before committing.
@@ -83,7 +83,8 @@ Review the resulting dependency changes before committing.
 The full check also needs an Android SDK with build-tools and Java 17.
 Alternatively, run **CI → Run workflow** with **Build and verify all three
 F-Droid APKs** selected. This builds each ABI separately and checks the
-package, version, code and native architecture. Flutter regenerates the
+package, version, code and native architecture, and that no pdfrx or PDFium
+was packaged. Flutter regenerates the
 release plugin list during each build. Leave dependency resolution enabled.
 The temporary APKs are discarded. An upstream build and catalog check are
 still needed.
@@ -101,5 +102,5 @@ still needed.
 The upstream recipe does `cp pubspec.lock.fdroid pubspec.lock` before
 `flutter pub get --enforce-lockfile`. It is a lockfile pre-resolved against the
 stripped `pubspec.yaml` (no `google_mlkit_text_recognition`,
-no `cunning_document_scanner`, and their orphaned transitive deps). CI checks the
+no `cunning_document_scanner`, no `pdfrx`, and their orphaned transitive deps). CI checks the
 stripped manifest against this lockfile on every pull request.

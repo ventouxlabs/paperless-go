@@ -268,7 +268,10 @@ GoRouter router(Ref ref) {
               body: Center(child: Text(context.l10n.navDocumentId)),
             );
           }
-          return DocumentDetailScreen(documentId: id);
+          return DocumentDetailScreen(
+            documentId: id,
+            searchQuery: state.uri.queryParameters['query'],
+          );
         },
         routes: [
           GoRoute(
@@ -280,7 +283,10 @@ GoRouter router(Ref ref) {
                   body: Center(child: Text(context.l10n.navDocumentId)),
                 );
               }
-              return DocumentPreviewScreen(documentId: id);
+              return DocumentPreviewScreen(
+                documentId: id,
+                initialQuery: state.uri.queryParameters['query'],
+              );
             },
           ),
           GoRoute(

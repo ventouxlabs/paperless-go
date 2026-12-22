@@ -2446,6 +2446,42 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get previewSearch => 'Rechercher dans le document';
+
+  @override
+  String get previewSearchClose => 'Fermer la recherche';
+
+  @override
+  String get previewPreviousMatch => 'Occurrence précédente';
+
+  @override
+  String get previewNextMatch => 'Occurrence suivante';
+
+  @override
+  String get previewSearching => 'Recherche en cours…';
+
+  @override
+  String get previewNoMatches => 'Aucun résultat';
+
+  @override
+  String get previewNoText =>
+      'Ce fichier ne contient pas de texte à rechercher';
+
+  @override
+  String get previewSearchFailed =>
+      'Impossible d’effectuer la recherche dans ce fichier';
+
+  @override
+  String previewMatchCount(int current, int total) {
+    return '$current sur $total';
+  }
+
+  @override
+  String previewMatchCountLabel(int current, int total) {
+    return 'Occurrence $current sur $total';
+  }
+
+  @override
   String previewFileType(String extension) {
     return 'Aucun aperçu pour les fichiers .$extension';
   }
