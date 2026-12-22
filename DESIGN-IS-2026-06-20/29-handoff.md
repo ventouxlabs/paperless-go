@@ -20,10 +20,11 @@ and `external-pr-review-2026-12-21.md`.
 
 ## Next (each needs the owner)
 
-**Decided later on 22 December: F-Droid moves to GitHub.** The three-line recipe
-change is in `debug/reports/fdroiddata-github-source.patch` (local only), not yet
-submitted to fdroiddata. Keep mirroring until it is merged. If it merges before
-v1.7.0 is tagged, item 1 is unnecessary.
+**Decided later on 22 December: F-Droid moves to GitHub.** Submitted as
+fdroiddata !63489 (source address only). Its `checkupdates` job failed because
+the recipe does not list v1.6.0, which cannot be built. After v1.7.0 is tagged,
+add codes 241-243 and `CurrentVersion` to that merge request. Keep mirroring
+until it is merged. Item 1 below is only needed if the merge request stalls.
 
 1. Set a new `GITLAB_MIRROR_TOKEN` Actions secret (write access to the mirror).
    The release job's push failed authentication on v1.6.0.
