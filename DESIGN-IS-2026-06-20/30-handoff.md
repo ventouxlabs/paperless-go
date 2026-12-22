@@ -19,7 +19,7 @@ Supersedes `29-handoff.md`, which was written before v1.7.0 was tagged.
 - Main CI passed after each merge. #104 is the only change users will see and is
   under Unreleased in the changelog.
 - Every code item in `.agent_native/agent_roadmap.md` is done, except device tests
-  for the login, scan, share, export and SSO flows.
+  for login, scan and share. The export and SSO device tests exist but are manual.
 
 ## Next (needs the owner)
 
