@@ -7,6 +7,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_encryption/pdf_password.dart';
+import 'pdf_encryption/standard_security_handler.dart';
 import 'pdf_renderer_channel.dart';
 
 /// Compression quality presets.
@@ -48,16 +50,58 @@ Future<String> compressPdf({
   return outputPath;
 }
 
-/// Builds a PDF from page images.
+/// Writes a copy of a PDF that needs [password] to open, encrypted with
+/// AES-256. Returns the path to the new PDF.
+///
+/// The pages are re-rendered as JPEG images, as in [compressPdf], because the
+/// pdf package cannot rewrite an existing file. The copy therefore loses
+/// selectable and searchable text, links, form fields, bookmarks and metadata,
+/// and its pages have a fixed resolution. Any screen offering this must say so.
+///
+/// Throws [PdfPasswordException] if the password is empty or has characters
+/// that PDF viewers treat differently.
+Future<String> protectPdf({
+  required String inputPath,
+  required String password,
+}) async {
+  final passwordBytes = preparePdfPassword(password);
+  try {
+    final pageImages = await PdfRendererChannel.renderPages(inputPath);
+    final pdfBytes = await Isolate.run(() => _buildPdf(
+          pageImages: pageImages,
+          jpegQuality: CompressionQuality.high.jpegQuality,
+          password: passwordBytes,
+        ));
+
+    final dir = await getTemporaryDirectory();
+    final outputPath =
+        '${dir.path}/protected_${DateTime.now().millisecondsSinceEpoch}.pdf';
+    await File(outputPath).writeAsBytes(pdfBytes);
+    return outputPath;
+  } finally {
+    passwordBytes.fillRange(0, passwordBytes.length, 0);
+  }
+}
+
+/// Builds a PDF from page images, encrypted if [password] is given.
 Future<Uint8List> _buildPdf({
   required List<Uint8List> pageImages,
   required int jpegQuality,
+  Uint8List? password,
 }) async {
   final doc = pw.Document();
+  if (password != null && pageImages.isEmpty) {
+    throw const FormatException('The PDF has no pages to protect');
+  }
 
   for (final pngBytes in pageImages) {
     final decoded = img.decodePng(pngBytes);
-    if (decoded == null) continue;
+    if (decoded == null) {
+      if (password != null) {
+        throw const FormatException('A page could not be read');
+      }
+      continue;
+    }
 
     final jpeg =
         Uint8List.fromList(img.encodeJpg(decoded, quality: jpegQuality));
@@ -73,5 +117,15 @@ Future<Uint8List> _buildPdf({
     ));
   }
 
-  return doc.save();
+  if (password == null) return doc.save();
+
+  final encryption =
+      StandardSecurityHandler(doc.document, userPassword: password);
+  // This isolate has its own copy of the password.
+  password.fillRange(0, password.length, 0);
+  try {
+    return await doc.save();
+  } finally {
+    encryption.dispose();
+  }
 }
