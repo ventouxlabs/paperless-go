@@ -62,6 +62,7 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
   final _textKey = GlobalKey();
   Timer? _pending;
   bool _open = false;
+  double _keyboardInset = 0;
 
   /// The details list drops children that scroll away; keep an open search.
   @override
@@ -71,6 +72,12 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _keyboardInset = View.of(context).viewInsets.bottom;
   }
 
   @override
@@ -84,12 +91,13 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
     }
   }
 
-  /// The keyboard has taken part of the page, and may cover the match.
+  /// A growing keyboard may cover the match. One that slides away does not, and
+  /// must leave the reader where they have scrolled to.
   @override
   void didChangeMetrics() {
-    if (_focus.hasFocus && View.of(context).viewInsets.bottom > 0) {
-      _revealCurrent();
-    }
+    final previous = _keyboardInset;
+    _keyboardInset = View.of(context).viewInsets.bottom;
+    if (_focus.hasFocus && _keyboardInset > previous) _revealCurrent();
   }
 
   @override

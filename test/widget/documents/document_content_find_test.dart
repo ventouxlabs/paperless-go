@@ -398,6 +398,59 @@ void main() {
     _expectVisible(tester, _onScreen(tester, content, match, 6));
   });
 
+  testWidgets('hiding the keyboard leaves the page where it was scrolled to', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    // The insets that the platform reports while the keyboard moves.
+    Future<void> moveKeyboard(List<double> insets) async {
+      for (final inset in insets) {
+        tester.view.viewInsets = FakeViewPadding(
+          bottom: inset * tester.view.devicePixelRatio,
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    final lines = List.generate(400, (i) => 'OCR line $i');
+    lines[30] = 'needle';
+    final content = lines.join('\n');
+    await _pump(tester, content);
+    await _open(tester);
+    await _type(tester, 'needle');
+    await moveKeyboard([80, 160, 240, 300]);
+    final match = content.indexOf('needle');
+    _expectVisible(tester, _onScreen(tester, content, match, 6));
+
+    for (var i = 0; i < 2; i++) {
+      await tester.drag(find.byType(ListView), const Offset(0, -250));
+      await tester.pumpAndSettle();
+    }
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    final page = tester.getRect(find.byType(ListView));
+    final scrolledTo = position.pixels;
+    expect(
+      _onScreen(tester, content, match, 6).bottom,
+      lessThan(page.top),
+      reason: 'the reader has left the match',
+    );
+
+    // The back gesture hides the keyboard but does not take the focus.
+    await moveKeyboard([240, 160, 80, 0]);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isTrue,
+    );
+    expect(position.pixels, scrolledTo);
+
+    // It can cover the match again when it comes back.
+    await moveKeyboard([80, 160, 240, 300]);
+    _expectVisible(tester, _onScreen(tester, content, match, 6));
+  });
+
   testWidgets('an open search survives scrolling the section away', (
     tester,
   ) async {
