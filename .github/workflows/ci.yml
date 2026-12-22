@@ -36,6 +36,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Install qpdf for the PDF encryption tests
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qpdf
+
       - name: Analyze
         run: flutter analyze
 

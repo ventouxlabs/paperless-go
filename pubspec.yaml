@@ -62,6 +62,8 @@ dependencies:
 
   # PDF Generation
   pdf: ^3.11.1
+  # AES and SHA-2 for PDF password encryption
+  pointycastle: ^4.0.0
 
   # Home Screen Widget
   home_widget: ^0.7.0
