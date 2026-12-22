@@ -3801,6 +3801,18 @@ abstract class AppLocalizations {
   /// **'Expiry date unknown'**
   String get detailExpiryUnknown;
 
+  /// Shown above the share links when the server only lists the user's own (documents/document_detail_screen.dart).
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t edit this document, so share links created by others may not be listed.'**
+  String get detailLinksIncomplete;
+
+  /// Shown instead of the share links when loading them fails (documents/document_detail_screen.dart).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load share links.'**
+  String get detailLinksLoadError;
+
   /// Document details. No share links
   ///
   /// In en, this message translates to:

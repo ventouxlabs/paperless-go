@@ -2048,6 +2048,8 @@ class _ShareLinksSection extends ConsumerStatefulWidget {
 
 class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
   List<Map<String, dynamic>>? _links;
+  bool _complete = true;
+  bool _loadFailed = false;
   bool _loading = true;
 
   @override
@@ -2059,17 +2061,21 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
   Future<void> _loadLinks() async {
     try {
       final api = ref.read(paperlessApiProvider);
-      final links = await api.getShareLinks(widget.documentId);
+      final result = await api.getShareLinks(widget.documentId);
       if (mounted) {
         setState(() {
-          _links = links;
+          _links = result.links;
+          _complete = result.complete;
+          _loadFailed = false;
           _loading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Failed to load share links: $e');
       if (mounted) {
         setState(() {
-          _links = [];
+          _links = null;
+          _loadFailed = true;
           _loading = false;
         });
       }
@@ -2177,14 +2183,28 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
         const SizedBox(height: 8),
         if (_loading)
           const Center(child: CircularProgressIndicator())
+        else if (_loadFailed)
+          Text(
+            context.l10n.detailLinksLoadError,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.error,
+            ),
+          )
+        else if (!_complete)
+          Text(
+            context.l10n.detailLinksIncomplete,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          )
         else if (_links == null || _links!.isEmpty)
           Text(
             context.l10n.detailNoLinks,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
-          )
-        else
+          ),
+        if (!_loading && !_loadFailed)
           ...(_links!.map((link) {
             final slug = link['slug'] as String? ?? '';
             final String linkUrl;
