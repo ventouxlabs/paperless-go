@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -37,6 +38,7 @@ import 'ai_suggestions/ai_suggestions_flow.dart';
 import 'document_detail_notifier.dart';
 import 'documents_notifier.dart';
 import 'metadata_save.dart';
+import 'protect_pdf_dialog.dart';
 import 'ai_suggestions/ai_suggestions_prefill.dart';
 import '../inbox/inbox_notifier.dart';
 import '../../core/api/api_error_mapper.dart';
@@ -677,6 +679,11 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               title: Text(context.l10n.detailCompressSave),
               onTap: () => Navigator.pop(ctx, 'compress_save'),
             ),
+            ListTile(
+              leading: const Icon(Icons.password_outlined),
+              title: Text(context.l10n.detailProtectShare),
+              onTap: () => Navigator.pop(ctx, 'protect_share'),
+            ),
             const Divider(height: 1),
             sectionLabel(ctx, context.l10n.detailManage),
             ListTile(
@@ -789,6 +796,58 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           ),
         );
       }
+    }
+  }
+
+  /// Shares a password-protected copy of the document. Only the encrypted
+  /// file ever reaches the share sheet: any failure ends before it opens.
+  Future<void> _protectAndShare(
+    BuildContext context,
+    WidgetRef ref,
+    String title,
+  ) async {
+    final password = await showProtectPdfDialog(context);
+    if (password == null || !context.mounted) return;
+
+    // Kept past this screen, so the progress message never outlives the work.
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(context.l10n.detailProtecting),
+        duration: const Duration(days: 1),
+      ),
+    );
+    String? message;
+    String? protectedPath;
+    try {
+      final path = await ref.read(
+        documentDownloadProvider(documentId, title).future,
+      );
+      // An original Paperless never archived isn't a PDF (#43).
+      ensurePdfFile(path, action: 'protected');
+      protectedPath = await protectPdf(inputPath: path, password: password);
+      messenger.hideCurrentSnackBar();
+      // Don't open a share sheet over whatever the user moved on to, or for a
+      // document that was locked in the meantime.
+      if (!context.mounted || (_isLocked && !_authenticated)) return;
+      await Share.shareXFiles([
+        XFile(protectedPath, mimeType: 'application/pdf'),
+      ]);
+    } on NotPdfDocumentException {
+      if (context.mounted) message = context.l10n.detailProtectNotPdf;
+    } on Exception catch (e) {
+      if (context.mounted) {
+        message = context.l10n.detailProtectError(
+          friendlyApiMessage(e, fallback: context.l10n.commonUnexpectedError),
+        );
+      }
+    } finally {
+      messenger.hideCurrentSnackBar();
+      // The share plugin hands other apps its own copy.
+      if (protectedPath != null) File(protectedPath).delete().ignore();
+    }
+    if (message != null) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -1088,6 +1147,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
             );
           }
         }
+      case 'protect_share':
+        await _protectAndShare(context, ref, title);
       case 'delete':
         final confirmed = await showDialog<bool>(
           context: context,

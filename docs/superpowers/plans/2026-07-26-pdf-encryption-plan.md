@@ -9,7 +9,8 @@
 > Protect & Share" feature after discovering it silently shipped unencrypted
 > PDFs — the `password` parameter was accepted and never used).
 
-> **Status, 22 December 2026: the core is implemented, without any UI.**
+> **Status, 22 December 2026: the core and the document detail action are
+> implemented.**
 > `StandardSecurityHandler` writes revision 6 (AES-256) and `protectPdf` in
 > `pdf_tools_service.dart` uses it. Differences from the plan below:
 >
@@ -24,9 +25,8 @@
 > - The `pdf` package cannot rewrite an existing file, so `protectPdf` turns
 >   pages into images. Text selection, search and links are lost.
 >
-> Still open: the "Password Protect & Share" menu entry, which must tell the
-> user about the image-only result, and a check on real devices and viewers
-> other than qpdf.
+> The "Password Protect & Share" dialog tells the user about the image-only
+> result. Still open: a check on real devices and viewers other than qpdf.
 
 **Goal:** Scope a *real* ISO 32000 Standard Security Handler implementation so
 that when "Password Protect & Share" is re-added, the output PDF genuinely
