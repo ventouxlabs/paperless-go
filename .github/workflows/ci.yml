@@ -67,6 +67,15 @@ jobs:
         if: github.event_name == 'pull_request'
         run: scripts/pdfium.sh verify build/app/outputs/flutter-apk/app-debug.apk
 
+      - name: TEMPORARY - check the pins against unsigned release builds
+        if: github.event_name == 'pull_request'
+        run: |
+          flutter build apk --release --obfuscate --split-debug-info=./debug-info/
+          flutter build appbundle --release --obfuscate --split-debug-info=./debug-info-aab/
+          scripts/pdfium.sh verify build/app/outputs/flutter-apk/app-release.apk build/app/outputs/bundle/release/app-release.aab
+          sha256sum .dart_tool/hooks_runner/shared/pdfium_dart/build/chromium_7811/*/libpdfium.so
+          unzip -p build/app/outputs/flutter-apk/app-release.apk lib/arm64-v8a/libapp.so | grep -aoE 'package:(pdfrx|pdfium|pdfx)[a-z_]*/' | sort | uniq -c
+
   # Opt-in only: booting an emulator is far slower than the job above.
   # See docs/navigation-check.md.
   android-device-tests:
