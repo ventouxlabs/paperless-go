@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Share a password-protected copy of a PDF from the document actions. The copy is encrypted with AES-256. Its pages become images, so its text can't be selected or searched.
 
 ### Fixed
-- The share links on a document now belong to that document. Before, every share link you could see was listed under each document. If the links can't be loaded, the app says so instead of showing "No share links".
+- The share links on a document now belong to that document. Before, share links of other documents were listed too. Expired links are left out if you can edit the document. If the links can't be loaded, the app says so instead of showing "No share links".
 
 ## [1.7.0] - 2026-12-22
 

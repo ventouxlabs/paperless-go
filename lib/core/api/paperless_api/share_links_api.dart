@@ -3,14 +3,37 @@ part of '../paperless_api.dart';
 mixin _ShareLinksApi on _PaperlessApiBase {
   // Share Links
 
-  /// Get the unexpired share links of a document.
+  /// Get the share links of a document, newest first.
   ///
-  /// `api/share_links/` cannot filter by document: it returns every link the
-  /// user may see. This endpoint answers 403 without permission to change the
-  /// document.
-  Future<List<Map<String, dynamic>>> getShareLinks(int documentId) async {
-    final response = await _dio.get('api/documents/$documentId/share_links/');
-    return (response.data as List<dynamic>).cast<Map<String, dynamic>>();
+  /// The document's own endpoint lists all its unexpired links, but answers 403
+  /// without permission to change the document. Such a user can still create
+  /// links, so the ones they may see are then picked from `api/share_links/`,
+  /// which cannot filter by document, and `complete` is false.
+  Future<({List<Map<String, dynamic>> links, bool complete})> getShareLinks(
+    int documentId,
+  ) async {
+    try {
+      final response = await _dio.get('api/documents/$documentId/share_links/');
+      return (
+        links: (response.data as List<dynamic>).cast<Map<String, dynamic>>(),
+        complete: true,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 403) rethrow;
+    }
+    final response = await _dio.get('api/share_links/', queryParameters: {
+      'page_size': 10000,
+      'ordering': '-created',
+    });
+    final results = (response.data as Map<String, dynamic>)['results'];
+    return (
+      links: [
+        for (final link in (results as List<dynamic>)
+            .cast<Map<String, dynamic>>())
+          if (link['document'] == documentId) link,
+      ],
+      complete: false,
+    );
   }
 
   /// Create a share link for a document.

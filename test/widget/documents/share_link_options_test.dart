@@ -278,17 +278,6 @@ void main() {
   });
 
   for (final (status, locale, message) in [
-    (
-      403,
-      const Locale('en'),
-      'You need permission to edit this document to see its share links.',
-    ),
-    (
-      403,
-      const Locale('fr'),
-      'Vous devez avoir le droit de modifier ce document pour voir ses liens '
-          'de partage.',
-    ),
     (500, const Locale('en'), 'Could not load share links.'),
     (500, const Locale('fr'), 'Impossible de charger les liens de partage.'),
   ]) {
@@ -302,6 +291,66 @@ void main() {
       expect(find.text('Aucun lien de partage'), findsNothing);
     });
   }
+
+  // The server refuses the document's own list to someone who may only view
+  // the document, but still lets them create links.
+  for (final (locale, note) in [
+    (
+      const Locale('en'),
+      "You can't edit this document, so share links created by others may not "
+          'be listed.',
+    ),
+    (
+      const Locale('fr'),
+      'Vous ne pouvez pas modifier ce document : les liens de partage créés '
+          'par d’autres personnes peuvent ne pas être affichés.',
+    ),
+  ]) {
+    testWidgets('without edit permission your own links show in $locale', (
+      tester,
+    ) async {
+      server
+        ..on('GET $_documentLinks', {'detail': 'no'}, status: 403)
+        ..on(
+          'GET $_links',
+          page([
+            {'id': 9, 'slug': 'other', 'document': 8, 'expiration': null},
+            {'id': 1, 'slug': 'mine', 'document': 7, 'expiration': null},
+          ]),
+        )
+        ..on('DELETE ${_links}1/', null, status: 204);
+      await pumpDetail(tester, locale: locale, size: const Size(600, 3000));
+      expect(find.text(note), findsOneWidget);
+      expect(find.textContaining('/share/mine'), findsOneWidget);
+      expect(find.textContaining('/share/other'), findsNothing);
+      expect(server.sent('GET', _links).single.query['page_size'], 10000);
+
+      final card = find.ancestor(
+        of: find.textContaining('/share/mine'),
+        matching: find.byType(ListTile),
+      );
+      server.on('GET $_links', page([]));
+      await tester.tap(
+        find.descendant(of: card, matching: find.byType(IconButton)),
+      );
+      await tester.pumpAndSettle();
+      expect(server.sent('DELETE', '${_links}1/'), hasLength(1));
+      expect(find.textContaining('/share/mine'), findsNothing);
+      // Others may have made links, so this must not claim there are none.
+      expect(find.text(note), findsOneWidget);
+      expect(find.text('No share links'), findsNothing);
+      expect(find.text('Aucun lien de partage'), findsNothing);
+    });
+  }
+
+  testWidgets('a refusal of both lists is a load failure', (tester) async {
+    server
+      ..on('GET $_documentLinks', {'detail': 'no'}, status: 403)
+      ..on('GET $_links', {'detail': 'no'}, status: 403);
+    await pumpDetail(tester, size: const Size(600, 3000));
+    expect(find.text('Could not load share links.'), findsOneWidget);
+    expect(find.text('No share links'), findsNothing);
+  });
 
   testWidgets('links appear once a reload after a failure works', (
     tester,

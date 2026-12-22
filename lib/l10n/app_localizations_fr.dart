@@ -2370,8 +2370,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detailExpiryUnknown => 'Date d’expiration inconnue';
 
   @override
-  String get detailLinksForbidden =>
-      'Vous devez avoir le droit de modifier ce document pour voir ses liens de partage.';
+  String get detailLinksIncomplete =>
+      'Vous ne pouvez pas modifier ce document : les liens de partage créés par d’autres personnes peuvent ne pas être affichés.';
 
   @override
   String get detailLinksLoadError =>
