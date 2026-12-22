@@ -60,7 +60,7 @@ Paperless Go is a modern Flutter client for Paperless-ngx with:
 
 | Behavior | Implementation | Regression test |
 |---|---|---|
-| Full OCR text in document details | [DocumentContentSection](../../lib/features/documents/document_detail_screen.dart) | [Document text](../../test/widget/documents/document_content_section_test.dart) |
+| Full OCR text in document details, and find in it | [DocumentContentSection](../../lib/features/documents/document_content_section.dart) | [Document text](../../test/widget/documents/document_content_section_test.dart) |
 | Bottom navigation keeps the system inset | [ShellNavBar](../../lib/app.dart) | [Navigation padding](../../test/widget/shell_nav_bar_test.dart) |
 | Native AI storage paths and edit history | [Suggestion flow](../../lib/features/documents/ai_suggestions/) | [Document tests](../../test/unit/documents/) |
 

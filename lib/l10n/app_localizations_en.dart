@@ -2370,6 +2370,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailContent => 'Content';
 
   @override
+  String get detailContentFind => 'Find in content';
+
+  @override
+  String get detailContentPreviousMatch => 'Previous match';
+
+  @override
+  String get detailContentNextMatch => 'Next match';
+
+  @override
+  String get detailContentCloseFind => 'Close search';
+
+  @override
+  String get detailContentNoMatches => 'No matches';
+
+  @override
+  String detailContentMatchCount(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String detailContentMatchCountLabel(int current, int total) {
+    return 'Match $current of $total';
+  }
+
+  @override
   String get previewLoading => 'Loading...';
 
   @override

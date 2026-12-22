@@ -35,6 +35,7 @@ import 'ai_edit_diff.dart';
 import 'ai_edit_trail_notifier.dart';
 import 'ai_suggestions/ai_suggestions_action.dart';
 import 'ai_suggestions/ai_suggestions_flow.dart';
+import 'document_content_section.dart';
 import 'document_detail_notifier.dart';
 import 'documents_notifier.dart';
 import 'metadata_save.dart';
@@ -2341,40 +2342,5 @@ class _AiEditRow extends ConsumerWidget {
             )
             .join(' '),
     };
-  }
-}
-
-class DocumentContentSection extends StatelessWidget {
-  const DocumentContentSection({super.key, required this.content});
-
-  final String content;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            context.l10n.detailContent,
-            style: theme.textTheme.titleSmall,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          // Let the details ListView scroll the entire OCR transcript.
-          child: SelectionArea(
-            child: Text(content, style: theme.textTheme.bodySmall),
-          ),
-        ),
-      ],
-    );
   }
 }

@@ -3867,6 +3867,48 @@ abstract class AppLocalizations {
   /// **'Content'**
   String get detailContent;
 
+  /// Document details. Tooltip of the button that opens the search in the document's text, and hint of its text field.
+  ///
+  /// In en, this message translates to:
+  /// **'Find in content'**
+  String get detailContentFind;
+
+  /// Document details. Tooltip of the button that goes to the previous match in the document's text.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match'**
+  String get detailContentPreviousMatch;
+
+  /// Document details. Tooltip of the button that goes to the next match in the document's text.
+  ///
+  /// In en, this message translates to:
+  /// **'Next match'**
+  String get detailContentNextMatch;
+
+  /// Document details. Tooltip of the button that closes the search in the document's text.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get detailContentCloseFind;
+
+  /// Document details. Shown when the document's text does not contain the search term.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get detailContentNoMatches;
+
+  /// Document details. Position of the current match among all matches in the document's text, such as 3 of 12.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String detailContentMatchCount(int current, int total);
+
+  /// Document details. Position of the current match, as spoken by a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Match {current} of {total}'**
+  String detailContentMatchCountLabel(int current, int total);
+
   /// Document preview. Loading...
   ///
   /// In en, this message translates to:
