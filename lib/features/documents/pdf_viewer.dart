@@ -127,6 +127,7 @@ class _PdfrxPreview implements PdfPreviewDocument {
     final current = search.current;
     for (final match in search.matchesOn(page.pageNumber)) {
       final paint = Paint()
+        ..blendMode = BlendMode.multiply // Keeps black text black.
         ..color = identical(match, current)
             ? pdfCurrentMatchColor
             : pdfMatchColor;
