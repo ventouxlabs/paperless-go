@@ -24,8 +24,8 @@ Top-level routes:
 /trash                 → TrashScreen
 /settings              → SettingsScreen
 /annotate              → AnnotateScreen  [extra: pdfPath, title]
-/documents/:id         → DocumentDetailScreen
-/documents/:id/preview → DocumentPreviewScreen
+/documents/:id         → DocumentDetailScreen  [?query= from a full-text search]
+/documents/:id/preview → DocumentPreviewScreen [?query= opens with it searched]
 /documents/:id/chat    → ChatScreen
 
 Scan pipeline (pushed routes, outside shell):

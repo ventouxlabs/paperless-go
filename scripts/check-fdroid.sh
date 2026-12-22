@@ -27,7 +27,7 @@ if [[ -z "$pin" || "$pin" != "$sdk" || "$pin" != "$(cat .flutter-version)" ]]; t
   exit 1
 fi
 
-sed -i -e '/google_mlkit/d' -e '/cunning_document_scanner/d' pubspec.yaml
+sed -i -e '/google_mlkit/d' -e '/cunning_document_scanner/d' -e '/pdfrx/d' pubspec.yaml
 gradle=android/app/build.gradle.kts
 sed -i 's/applicationId = "com.ventouxlabs.paperlessgo"/applicationId = "com.ventouxlabs.paperlessgo.nogoogle"/' "$gradle"
 if ! grep -Fq 'applicationId = "com.ventouxlabs.paperlessgo.nogoogle"' "$gradle"; then
@@ -37,10 +37,13 @@ fi
 for feature in processing/mlkit_deskew processing/ocr_extractor document_scanner; do
   cp "lib/features/scanner/${feature}_stub.dart" "lib/features/scanner/$feature.dart"
 done
+cp lib/features/documents/pdf_viewer_stub.dart lib/features/documents/pdf_viewer.dart
 # Pending fdroiddata !46562 strips packages from the normal lockfile.
 # Check that route separately if its result differs from the published recipe.
 sed -i -e '/mlkit/,/version/d' -e '/cunning_document_scanner/,/version/d' \
-  -e '/permission_handler/,/version/d' pubspec.lock
+  -e '/permission_handler/,/version/d' -e '/pdfrx/,/version/d' \
+  -e '/pdfium/,/version/d' -e '/^  code_assets:/,/version/d' \
+  -e '/^  hooks:/,/version/d' -e '/^  record_use:/,/version/d' pubspec.lock
 if ! cmp -s pubspec.lock pubspec.lock.fdroid; then
   echo 'Checking dependency resolution for fdroiddata !46562'
   flutter pub get --enforce-lockfile
@@ -50,6 +53,15 @@ fi
 cp pubspec.lock.fdroid pubspec.lock
 echo 'Checking the published F-Droid recipe'
 flutter pub get --enforce-lockfile
+# F-Droid builds everything from source, and pdfrx brings a prebuilt PDFium.
+if grep -nE '^ *"?(name": *")?(pdfrx|pdfium)[a-z_]*"?[:,]' \
+      pubspec.yaml pubspec.lock .dart_tool/package_config.json ||
+    grep -rnE 'package:(pdfrx|pdfium)' lib; then
+  echo 'The F-Droid variant still uses pdfrx or PDFium' >&2
+  exit 1
+fi
+# Compile errors in the stubs would otherwise only show in a full build.
+flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib
 if ! "$build"; then exit 0; fi
 
 tools="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Set ANDROID_HOME or ANDROID_SDK_ROOT}}/build-tools"
@@ -68,6 +80,20 @@ check_abi() {
   if [[ "$badging" != "$expected"* ]] || ! grep -Fxq "native-code: '$abi'" <<<"$badging"; then
     echo "Unexpected package, version or architecture in $apk" >&2
     grep -E '^(package|native-code):' <<<"$badging" >&2 || true
+    exit 1
+  fi
+  if unzip -Z1 "$apk" | grep -iE 'pdfrx|pdfium'; then
+    echo "pdfrx or PDFium found in $apk" >&2
+    exit 1
+  fi
+  # Dart keeps the names of the packages it compiled in.
+  unzip -p "$apk" "lib/$abi/libapp.so" >"$work/libapp.so"
+  if ! grep -aq 'package:pdfx/' "$work/libapp.so"; then
+    echo "No pdfx viewer found in $apk" >&2
+    exit 1
+  fi
+  if grep -aoE -m1 'package:(pdfrx|pdfium)[a-z_]*/' "$work/libapp.so"; then
+    echo "pdfrx or PDFium code found in $apk" >&2
     exit 1
   fi
   echo "Verified $abi $expected"

@@ -1,12 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pdfx/pdfx.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/api/api_providers.dart';
 import '../../l10n/l10n.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../core/api/download_file_type.dart';
+import '../../core/design_tokens.dart';
+import 'pdf_preview_document.dart';
+import 'pdf_viewer.dart';
+
+/// Opens the PDF viewer of this build. Tests replace it, because the real one
+/// needs native code.
+final pdfPreviewOpenerProvider = Provider<PdfPreviewOpener>(
+  (ref) => openPdfPreview,
+);
 
 /// What the download turned out to be.
 sealed class _Preview {
@@ -14,8 +24,8 @@ sealed class _Preview {
 }
 
 final class _PdfPreview extends _Preview {
-  final PdfControllerPinch controller;
-  const _PdfPreview(this.controller);
+  final PdfPreviewDocument document;
+  const _PdfPreview(this.document);
 }
 
 /// An original Paperless never archived (text, an image, …): the PDF viewer
@@ -27,7 +37,15 @@ final class _OtherFile extends _Preview {
 
 class DocumentPreviewScreen extends ConsumerStatefulWidget {
   final int documentId;
-  const DocumentPreviewScreen({super.key, required this.documentId});
+
+  /// Searched for as soon as the PDF is open, where the viewer can search.
+  final String? initialQuery;
+
+  const DocumentPreviewScreen({
+    super.key,
+    required this.documentId,
+    this.initialQuery,
+  });
 
   @override
   ConsumerState<DocumentPreviewScreen> createState() =>
@@ -36,8 +54,12 @@ class DocumentPreviewScreen extends ConsumerStatefulWidget {
 
 class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
   late final Future<_Preview> _preview;
-  PdfControllerPinch? _pdfController;
+  PdfPreviewDocument? _document;
   bool _disposed = false;
+  bool _searchOpen = false;
+  final _query = TextEditingController();
+  final _queryFocus = FocusNode();
+  Timer? _pendingSearch;
 
   @override
   void initState() {
@@ -47,6 +69,7 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
 
   Future<_Preview> _load() async {
     final api = ref.read(paperlessApiProvider);
+    final openPdf = ref.read(pdfPreviewOpenerProvider);
     final dir = await getTemporaryDirectory();
     final file = await api.downloadDocumentTyped(
       widget.documentId,
@@ -54,18 +77,68 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
     );
     if (_disposed) throw Exception('Widget disposed during download');
     if (!isPdfFile(file.path)) return _OtherFile(file.path);
-    final controller = PdfControllerPinch(
-      document: PdfDocument.openFile(file.path),
-    );
-    _pdfController = controller;
-    return _PdfPreview(controller);
+    final document = await openPdf(file.path);
+    if (_disposed) {
+      document.dispose();
+      throw Exception('Widget disposed while opening the PDF');
+    }
+    _document = document;
+    // Quotes mark a phrase for the server; the page does not have them.
+    final query = widget.initialQuery?.replaceAll('"', ' ').trim() ?? '';
+    if (query.isNotEmpty && document.search != null) {
+      _query.text = query;
+      _searchOpen = true;
+      _search();
+    }
+    return _PdfPreview(document);
   }
 
   @override
   void dispose() {
     _disposed = true;
-    _pdfController?.dispose();
+    _pendingSearch?.cancel();
+    _query.dispose();
+    _queryFocus.dispose();
+    _document?.dispose();
     super.dispose();
+  }
+
+  void _search() {
+    _pendingSearch?.cancel();
+    unawaited(_document?.search?.search(_query.text));
+  }
+
+  void _onQueryChanged(String query) {
+    _pendingSearch?.cancel();
+    if (query.trim().isEmpty) {
+      _search();
+    } else {
+      _pendingSearch = Timer(const Duration(milliseconds: 300), _search);
+    }
+  }
+
+  /// Moves [delta] matches on, or searches first if the text has changed.
+  void _step(int delta) {
+    final search = _document?.search;
+    if (search == null) return;
+    if (_query.text.trim() != search.query) {
+      _search();
+    } else if (delta > 0) {
+      search.next();
+    } else {
+      search.previous();
+    }
+  }
+
+  void _toggleSearch() {
+    _pendingSearch?.cancel();
+    setState(() => _searchOpen = !_searchOpen);
+    if (_searchOpen) {
+      _queryFocus.requestFocus();
+    } else {
+      _query.clear();
+      _document?.search?.clear();
+    }
   }
 
   @override
@@ -74,14 +147,18 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
       future: _preview,
       builder: (context, snapshot) {
         final preview = snapshot.data;
+        final search = switch (preview) {
+          _PdfPreview(:final document) => document.search,
+          _ => null,
+        };
         return Scaffold(
           appBar: AppBar(
             title: switch (preview) {
-              _PdfPreview(:final controller) => PdfPageNumber(
-                controller: controller,
-                builder: (context, loadingState, page, pagesCount) => Text(
-                  pagesCount != null
-                      ? context.l10n.previewPages(page, pagesCount)
+              _PdfPreview(:final document) => ValueListenableBuilder(
+                valueListenable: document.position,
+                builder: (context, position, _) => Text(
+                  position != null
+                      ? context.l10n.previewPages(position.page, position.count)
                       : context.l10n.previewLoading,
                 ),
               ),
@@ -95,11 +172,33 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
             titleTextStyle: Theme.of(
               context,
             ).appBarTheme.titleTextStyle?.copyWith(color: Colors.white),
+            actions: [
+              if (search != null)
+                IconButton(
+                  icon: Icon(_searchOpen ? Icons.close : Icons.search),
+                  tooltip: _searchOpen
+                      ? context.l10n.previewSearchClose
+                      : context.l10n.previewSearch,
+                  onPressed: _toggleSearch,
+                ),
+            ],
+            bottom: search != null && _searchOpen
+                ? _SearchBar(
+                    height: _SearchBar.heightOf(context),
+                    search: search,
+                    controller: _query,
+                    focusNode: _queryFocus,
+                    onChanged: _onQueryChanged,
+                    onStep: _step,
+                  )
+                : null,
           ),
           backgroundColor:
               Colors.black, // Intentional: dark background for media viewing
           body: switch (preview) {
-            _PdfPreview(:final controller) => _pdfView(controller),
+            _PdfPreview(:final document) => document.buildView(
+              errorBuilder: _loadError,
+            ),
             _OtherFile(:final path) => _NoPreview(path: path),
             null =>
               snapshot.hasError
@@ -114,26 +213,6 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
       },
     );
   }
-
-  Widget _pdfView(PdfControllerPinch controller) => PdfViewPinch(
-    controller: controller,
-    padding: 8,
-    scrollDirection: Axis.vertical,
-    builders: PdfViewPinchBuilders<DefaultBuilderOptions>(
-      options: const DefaultBuilderOptions(),
-      documentLoaderBuilder: (_) => const Center(
-        child: CircularProgressIndicator(
-          color: Colors.white,
-        ), // On forced-dark background
-      ),
-      pageLoaderBuilder: (_) => const Center(
-        child: CircularProgressIndicator(
-          color: Colors.white,
-        ), // On forced-dark background
-      ),
-      errorBuilder: (_, error) => _loadError(error),
-    ),
-  );
 
   Widget _loadError(Object? error) => Center(
     child: Column(
@@ -160,6 +239,153 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
       ],
     ),
   );
+}
+
+/// The search field, the match count, and the previous and next buttons.
+class _SearchBar extends StatelessWidget implements PreferredSizeWidget {
+  const _SearchBar({
+    required this.height,
+    required this.search,
+    required this.controller,
+    required this.focusNode,
+    required this.onChanged,
+    required this.onStep,
+  });
+
+  static const _fieldStyle = TextStyle(
+    color: Colors.white, // On forced-dark background
+    fontSize: 16,
+    height: 1.25,
+  );
+  static final _statusStyle = TextStyle(
+    color: Colors.white.withValues(alpha: 0.70), // On forced-dark background
+    fontSize: 12,
+    height: 1.25,
+  );
+
+  /// An app bar needs the height up front, so it follows the text size here.
+  static double heightOf(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final field = scaler.scale(16) * 1.25 + Spacing.md * 2;
+    final status = scaler.scale(12) * 1.25;
+    // Rounding up of each line, then the gap and the padding below.
+    return field + status + 4 + Spacing.xs + Spacing.sm;
+  }
+
+  final double height;
+  final PdfTextSearch search;
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<int> onStep;
+
+  @override
+  Size get preferredSize => Size.fromHeight(height);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: Spacing.lg,
+        right: Spacing.xs,
+        bottom: Spacing.sm,
+      ),
+      child: ListenableBuilder(
+        listenable: search,
+        builder: (context, field) {
+          final (status, spoken) = switch (search.status) {
+            PdfSearchStatus.idle => ('', ''),
+            PdfSearchStatus.searching => (
+              l10n.previewSearching,
+              l10n.previewSearching,
+            ),
+            PdfSearchStatus.found => (
+              l10n.previewMatchCount(search.currentNumber, search.total),
+              l10n.previewMatchCountLabel(search.currentNumber, search.total),
+            ),
+            PdfSearchStatus.noMatches => (
+              l10n.previewNoMatches,
+              l10n.previewNoMatches,
+            ),
+            PdfSearchStatus.noText => (l10n.previewNoText, l10n.previewNoText),
+            PdfSearchStatus.failed => (
+              l10n.previewSearchFailed,
+              l10n.previewSearchFailed,
+            ),
+          };
+          final canStep = search.total > 0;
+          return Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    field!,
+                    const SizedBox(height: Spacing.xs),
+                    Semantics(
+                      liveRegion: true,
+                      label: spoken,
+                      excludeSemantics: true,
+                      child: Text(
+                        status,
+                        style: _statusStyle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.keyboard_arrow_up),
+                color: Colors.white, // On forced-dark background
+                disabledColor: Colors.white.withValues(alpha: 0.38),
+                tooltip: l10n.previewPreviousMatch,
+                onPressed: canStep ? () => onStep(-1) : null,
+              ),
+              IconButton(
+                icon: const Icon(Icons.keyboard_arrow_down),
+                color: Colors.white, // On forced-dark background
+                disabledColor: Colors.white.withValues(alpha: 0.38),
+                tooltip: l10n.previewNextMatch,
+                onPressed: canStep ? () => onStep(1) : null,
+              ),
+            ],
+          );
+        },
+        child: TextField(
+          controller: controller,
+          focusNode: focusNode,
+          onChanged: onChanged,
+          // Replaces the default, which would close the keyboard.
+          onEditingComplete: () => onStep(1),
+          textInputAction: TextInputAction.search,
+          autocorrect: false,
+          style: _fieldStyle,
+          cursorColor: Colors.white, // On forced-dark background
+          decoration: InputDecoration(
+            isDense: true,
+            filled: false,
+            contentPadding: const EdgeInsets.symmetric(vertical: Spacing.md),
+            hintText: l10n.previewSearch,
+            hintStyle: _fieldStyle.copyWith(
+              color: Colors.white.withValues(alpha: 0.54),
+            ),
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(
+                color: Colors.white.withValues(alpha: 0.38),
+              ),
+            ),
+            focusedBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: Colors.white),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _NoPreview extends StatelessWidget {

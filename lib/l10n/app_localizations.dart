@@ -3969,6 +3969,66 @@ abstract class AppLocalizations {
   /// **'Page {page} of {total}'**
   String previewPages(int page, int total);
 
+  /// Document preview. Tooltip of the button that opens the search in the PDF, and hint of its text field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in document'**
+  String get previewSearch;
+
+  /// Document preview. Tooltip of the button that closes the search in the PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get previewSearchClose;
+
+  /// Document preview. Tooltip of the button that goes to the previous match in the PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match'**
+  String get previewPreviousMatch;
+
+  /// Document preview. Tooltip of the button that goes to the next match in the PDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Next match'**
+  String get previewNextMatch;
+
+  /// Document preview. Shown while the pages of the PDF are searched and nothing was found yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get previewSearching;
+
+  /// Document preview. Shown when the PDF does not contain the search term.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get previewNoMatches;
+
+  /// Document preview. Shown on search when the PDF has no text, such as a scan without text recognition.
+  ///
+  /// In en, this message translates to:
+  /// **'No searchable text in this file'**
+  String get previewNoText;
+
+  /// Document preview. Shown when reading the text of the PDF failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not search this file'**
+  String get previewSearchFailed;
+
+  /// Document preview. Position of the current match among all matches in the PDF, such as 3 of 12.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String previewMatchCount(int current, int total);
+
+  /// Document preview. Position of the current match, as spoken by a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Match {current} of {total}'**
+  String previewMatchCountLabel(int current, int total);
+
   /// Document preview. No preview for .{extension} files
   ///
   /// In en, this message translates to:

@@ -33,7 +33,11 @@ dependencies:
   shimmer: ^3.0.0
 
   # PDF Viewing
+  # Shows the preview in the F-Droid build, see pdf_viewer_stub.dart
   pdfx: ^2.8.0
+  # Shows the preview and searches it everywhere else. Its PDFium binary is
+  # pinned in scripts/pdfium.sh, so change both together.
+  pdfrx: 2.4.5
 
   # Sharing & Files
   share_plus: ^10.1.4

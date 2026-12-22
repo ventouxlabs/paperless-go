@@ -42,11 +42,21 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # Before the builds, which would download it unchecked: see the script.
+      - name: Fetch the pinned PDFium
+        run: scripts/pdfium.sh fetch
+
       - name: Build release APK
         run: flutter build apk --release --obfuscate --split-debug-info=./debug-info/
 
       - name: Build release AAB
         run: flutter build appbundle --release --obfuscate --split-debug-info=./debug-info-aab/
+
+      - name: Verify the PDFium in the APK and AAB
+        run: >-
+          scripts/pdfium.sh verify
+          build/app/outputs/flutter-apk/app-release.apk
+          build/app/outputs/bundle/release/app-release.aab
 
       # A release APK signed with the wrong key cannot be fixed after the fact:
       # anyone who installs it can only move to a correctly signed build by

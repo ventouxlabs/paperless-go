@@ -37,7 +37,8 @@
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| pdfx | ^2.8.0 | PDF viewing |
+| pdfrx | 2.4.5 | PDF viewing and search (stripped for F-Droid) |
+| pdfx | ^2.8.0 | PDF viewing in the F-Droid build |
 | pdf | ^3.11.1 | PDF generation (scanner output) |
 | cunning_document_scanner | ^1.4.0 | Camera document scanning |
 | file_picker | ^8.1.7 | File selection for upload |
@@ -73,5 +74,8 @@ Inter and Space Grotesk ship in `assets/fonts/`. Incoming Android shares use `Sh
 |------------|--------------------|--------------------|
 | Document deskew | google_mlkit_text_recognition | pure-Dart deskew (filters/deskew.dart) |
 | OCR suggestions | ocr_extractor.dart | ocr_extractor_stub.dart (no-op) |
+| PDF preview | pdf_viewer.dart (pdfrx, with search) | pdf_viewer_stub.dart (pdfx, no search) |
 
-Swap files: `mlkit_deskew.dart` ↔ `mlkit_deskew_stub.dart`, `ocr_extractor.dart` ↔ `ocr_extractor_stub.dart`
+Swap files: `mlkit_deskew.dart` ↔ `mlkit_deskew_stub.dart`, `ocr_extractor.dart` ↔ `ocr_extractor_stub.dart`, `pdf_viewer.dart` ↔ `pdf_viewer_stub.dart`
+
+pdfrx brings a prebuilt PDFium library. `scripts/pdfium.sh` pins its checksums, places the verified files before a build and checks the packaged ones after it. Update the pins together with pdfrx.

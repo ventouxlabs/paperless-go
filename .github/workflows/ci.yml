@@ -36,6 +36,10 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # Before anything that builds or tests: see scripts/pdfium.sh.
+      - name: Fetch the pinned PDFium
+        run: scripts/pdfium.sh fetch
+
       - name: Install qpdf for the PDF encryption tests
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qpdf
 
@@ -58,6 +62,10 @@ jobs:
       - name: Build Android debug APK
         if: github.event_name == 'pull_request'
         run: flutter build apk --debug --no-pub
+
+      - name: Verify the PDFium in the APK
+        if: github.event_name == 'pull_request'
+        run: scripts/pdfium.sh verify build/app/outputs/flutter-apk/app-debug.apk
 
   # Opt-in only: booting an emulator is far slower than the job above.
   # See docs/navigation-check.md.
@@ -85,6 +93,9 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Fetch the pinned PDFium
+        run: scripts/pdfium.sh fetch
 
       - name: Test three-button and gesture navigation on Android 14
         shell: bash

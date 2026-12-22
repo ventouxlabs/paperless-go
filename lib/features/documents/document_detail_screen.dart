@@ -48,7 +48,15 @@ import '../ai_chat/native_chat_providers.dart';
 
 class DocumentDetailScreen extends ConsumerStatefulWidget {
   final int documentId;
-  const DocumentDetailScreen({super.key, required this.documentId});
+
+  /// The full-text search that led here. The preview opens with it searched.
+  final String? searchQuery;
+
+  const DocumentDetailScreen({
+    super.key,
+    required this.documentId,
+    this.searchQuery,
+  });
 
   @override
   ConsumerState<DocumentDetailScreen> createState() =>
@@ -90,6 +98,16 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
   }
 
   int get documentId => widget.documentId;
+
+  void _openPreview() {
+    final query = widget.searchQuery;
+    context.push(
+      Uri(
+        path: '/documents/$documentId/preview',
+        queryParameters: query == null ? null : {'query': query},
+      ).toString(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +231,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
                 label: context.l10n.detailPreview,
                 button: true,
                 child: GestureDetector(
-                  onTap: () => context.push('/documents/$documentId/preview'),
+                  onTap: _openPreview,
                   child: Container(
                     height: 200,
                     width: double.infinity,
@@ -719,7 +737,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
     if (action == null || !context.mounted) return;
     switch (action) {
       case 'preview':
-        context.push('/documents/$documentId/preview');
+        _openPreview();
       case 'chat':
         context.push(
           '/documents/$documentId/chat?title=${Uri.encodeComponent(title)}',
