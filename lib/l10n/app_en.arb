@@ -3056,6 +3056,50 @@
   "@detailContent": {
     "description": "Document details. Content"
   },
+  "detailContentFind": "Find in content",
+  "@detailContentFind": {
+    "description": "Document details. Tooltip of the button that opens the search in the document's text, and hint of its text field."
+  },
+  "detailContentPreviousMatch": "Previous match",
+  "@detailContentPreviousMatch": {
+    "description": "Document details. Tooltip of the button that goes to the previous match in the document's text."
+  },
+  "detailContentNextMatch": "Next match",
+  "@detailContentNextMatch": {
+    "description": "Document details. Tooltip of the button that goes to the next match in the document's text."
+  },
+  "detailContentCloseFind": "Close search",
+  "@detailContentCloseFind": {
+    "description": "Document details. Tooltip of the button that closes the search in the document's text."
+  },
+  "detailContentNoMatches": "No matches",
+  "@detailContentNoMatches": {
+    "description": "Document details. Shown when the document's text does not contain the search term."
+  },
+  "detailContentMatchCount": "{current} of {total}",
+  "@detailContentMatchCount": {
+    "description": "Document details. Position of the current match among all matches in the document's text, such as 3 of 12.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "detailContentMatchCountLabel": "Match {current} of {total}",
+  "@detailContentMatchCountLabel": {
+    "description": "Document details. Position of the current match, as spoken by a screen reader.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "previewLoading": "Loading...",
   "@previewLoading": {
     "description": "Document preview. Loading..."

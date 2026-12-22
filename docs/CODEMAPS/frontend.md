@@ -37,7 +37,7 @@ Scan pipeline (pushed routes, outside shell):
 Biometric lock renders as a full-screen overlay (Stack in app.dart), not a route.
 ```
 
-`ShellNavBar` keeps the bottom view padding when the keyboard consumes the normal inset. In document details, `DocumentContentSection` scrolls with the page so the entire OCR transcript remains accessible.
+`ShellNavBar` keeps the bottom view padding when the keyboard consumes the normal inset. In document details, `DocumentContentSection` scrolls with the page so the entire OCR transcript remains accessible. Its find bar stays pinned while the text scrolls, and matches are painted behind the text so that typing does not lay it out again.
 
 ## State Management (Riverpod Notifiers)
 

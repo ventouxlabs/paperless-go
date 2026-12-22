@@ -2403,6 +2403,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detailContent => 'Contenu';
 
   @override
+  String get detailContentFind => 'Rechercher dans le contenu';
+
+  @override
+  String get detailContentPreviousMatch => 'Occurrence précédente';
+
+  @override
+  String get detailContentNextMatch => 'Occurrence suivante';
+
+  @override
+  String get detailContentCloseFind => 'Fermer la recherche';
+
+  @override
+  String get detailContentNoMatches => 'Aucun résultat';
+
+  @override
+  String detailContentMatchCount(int current, int total) {
+    return '$current sur $total';
+  }
+
+  @override
+  String detailContentMatchCountLabel(int current, int total) {
+    return 'Occurrence $current sur $total';
+  }
+
+  @override
   String get previewLoading => 'Chargement…';
 
   @override

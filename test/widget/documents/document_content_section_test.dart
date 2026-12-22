@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paperless_go/features/documents/document_detail_screen.dart';
+import 'package:paperless_go/features/documents/document_content_section.dart';
 
 import '../../helpers/localized_app.dart';
 
