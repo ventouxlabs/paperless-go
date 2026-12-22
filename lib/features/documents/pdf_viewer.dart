@@ -25,6 +25,11 @@ Future<PdfPreviewDocument> openPdfPreview(String path) async {
     path,
     useProgressiveLoading: false,
   );
+  // PDFium opens some damaged files as a document without pages.
+  if (document.pages.isEmpty) {
+    await document.dispose();
+    throw const FormatException('The PDF has no pages');
+  }
   return _PdfrxPreview(path, document);
 }
 

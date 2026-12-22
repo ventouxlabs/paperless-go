@@ -74,6 +74,23 @@ Future<Uint8List> _pdf(
   return bytes;
 }
 
+/// A PDF with this document catalog and an empty page tree.
+Uint8List _bare(String catalog) {
+  final file = StringBuffer('%PDF-1.4\n');
+  final offsets = <int>[];
+  for (final object in [catalog, '/Type /Pages /Kids [] /Count 0']) {
+    offsets.add(file.length);
+    file.write('${offsets.length} 0 obj\n<< $object >>\nendobj\n');
+  }
+  final xref = file.length;
+  file.write('xref\n0 3\n0000000000 65535 f \n');
+  for (final offset in offsets) {
+    file.write('${'$offset'.padLeft(10, '0')} 00000 n \n');
+  }
+  file.write('trailer\n<< /Size 3 /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n');
+  return Uint8List.fromList(file.toString().codeUnits);
+}
+
 class _FileApi extends PaperlessApi {
   _FileApi(this.file) : super(Dio());
   final File file;
@@ -324,6 +341,9 @@ void main() {
     ),
     ('that is not a PDF inside', () async => Uint8List.fromList([1, 2, 3])),
     ('that is empty', () async => Uint8List(0)),
+    // PDFium opens these two, but finds no pages.
+    ('without pages', () async => _bare('/Type /Catalog /Pages 2 0 R')),
+    ('without a page tree', () async => _bare('/Type /Catalog')),
   ]) {
     testWidgets('shows an error for a file $name', (tester) async {
       await open(tester, await bytes(), query: 'tax');
