@@ -18,6 +18,19 @@ Most models use Freezed and json_serializable. `AiSuggestions` has a handwritten
 | DocumentTemplate | document_template.dart | id, name, correspondentId?, documentTypeId?, storagePathId?, tagIds[] |
 | PaginatedResponse | api_response.dart | count, next?, previous?, results[] |
 
+## API Client (core/api/)
+
+`PaperlessApi` is declared in `paperless_api.dart`. Each resource is a mixin in a `part` file under `paperless_api/`, so callers keep one import and test fakes can override any method.
+
+| File (`paperless_api/`) | Covers |
+|------|--------|
+| documents_api.dart | Documents, download, preview and thumbnail URLs, bulk edit, upload, reprocess |
+| notes_api.dart, tags_api.dart, correspondents_api.dart, document_types_api.dart, storage_paths_api.dart, saved_views_api.dart, custom_fields_api.dart, workflows_api.dart | CRUD calls for that resource |
+| trash_api.dart | Trash list, restore, empty, move to trash |
+| share_links_api.dart, search_api.dart, tasks_api.dart | Share links, autocomplete, task polling |
+| ai_api.dart | Native AI suggestions and chat |
+| server_api.dart | UI settings and statistics |
+
 ## SQLite Cache (Drift)
 
 Schema version 9 lives in `lib/core/database/app_database.dart`.
