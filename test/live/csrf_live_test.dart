@@ -1,8 +1,11 @@
 @Timeout(Duration(minutes: 5))
 library;
 
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paperless_go/core/api/dio_client.dart';
 import 'package:paperless_go/core/api/paperless_api.dart';
 
 import 'live_server.dart';
@@ -16,17 +19,44 @@ void main() {
     setUpAll(() => createUser('writer'));
     setUp(() async => dio = liveDio(await createToken('writer')));
 
-    /// Asks `api/` as the interceptor does, except for [accept].
+    /// What the interceptor asks before a write, caught by a local server.
+    Future<({String path, Map<String, String> headers})> caught() async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      final asked = <({String path, Map<String, String> headers})>[];
+      server.listen((request) async {
+        if (request.method == 'GET') {
+          asked.add((
+            path: request.uri.toString().substring(1),
+            headers: {
+              for (final name in ['accept', 'authorization'])
+                name: ?request.headers.value(name),
+            },
+          ));
+        }
+        await request.drain<void>();
+        await request.response.close();
+      });
+      final token = await createToken('writer');
+      final local = DioClient.create('http://127.0.0.1:${server.port}', token)
+        ..interceptors.removeWhere((i) => i is LogInterceptor);
+      addTearDown(() => local.close(force: true));
+      await local.post<Object?>('api/tags/');
+      return asked.single;
+    }
+
+    /// Sends the interceptor's request to the server, except for [accept].
     Future<({int? status, bool cookie})> ask({String? accept}) async {
+      final request = await caught();
       final plain = Dio(
         BaseOptions(
           baseUrl: dio.options.baseUrl,
           validateStatus: (_) => true,
-          headers: {...dio.options.headers, 'Accept': ?accept},
+          headers: {...request.headers, 'accept': ?accept},
         ),
       );
       addTearDown(plain.close);
-      final response = await plain.get<Object?>('api/');
+      final response = await plain.get<Object?>(request.path);
       return (
         status: response.statusCode,
         cookie: (response.headers['set-cookie'] ?? const []).any(
