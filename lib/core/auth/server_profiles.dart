@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../settings/public_share_url.dart';
 import 'auth_provider.dart';
+import 'auth_service.dart';
 
 part 'server_profiles.g.dart';
 
@@ -175,12 +176,14 @@ class ServerProfilesNotifier extends _$ServerProfilesNotifier {
 
   // Never publish a different profile's share URL while the old API is
   // active. The auth listener reloads the verified profile after login.
-  Future<void> _activate(ServerProfilesState next) async {
+  // Returns the message to show when the server is too old. The failed login
+  // leaves the settings screen, so the caller has to show it.
+  Future<String?> _activate(ServerProfilesState next) async {
     final pending = ServerProfilesState(loaded: false);
     state = pending;
     try {
       await _save(next);
-      if (!identical(state, pending)) return;
+      if (!identical(state, pending)) return null;
       final auth = ref.read(authStateProvider.notifier);
       final profile = next.activeProfile;
       if (profile == null) {
@@ -188,26 +191,28 @@ class ServerProfilesNotifier extends _$ServerProfilesNotifier {
       } else {
         await auth.loginWithToken(profile.serverUrl, profile.token);
       }
-    } catch (_) {
+    } catch (e) {
       // Storage may be partially updated. Block sharing until reloaded.
       if (identical(state, pending)) {
         state = const ServerProfilesState(loaded: false, loadFailed: true);
       }
+      if (e is ServerTooOldException) return e.message;
     }
+    return null;
   }
 
   /// Switch to a different profile and re-authenticate.
-  Future<void> switchToProfile(int index) async {
-    if (index < 0 || index >= state.profiles.length) return;
-    await _activate(ServerProfilesState(
+  Future<String?> switchToProfile(int index) async {
+    if (index < 0 || index >= state.profiles.length) return null;
+    return _activate(ServerProfilesState(
       profiles: state.profiles,
       activeIndex: index,
     ));
   }
 
   /// Remove a profile.
-  Future<void> removeProfile(int index) async {
-    if (index < 0 || index >= state.profiles.length) return;
+  Future<String?> removeProfile(int index) async {
+    if (index < 0 || index >= state.profiles.length) return null;
 
     final wasActive = index == state.activeIndex;
     final profiles = [...state.profiles]..removeAt(index);
@@ -221,12 +226,10 @@ class ServerProfilesNotifier extends _$ServerProfilesNotifier {
       profiles: profiles,
       activeIndex: activeIdx,
     );
-    if (wasActive) {
-      await _activate(next);
-    } else {
-      state = next;
-      await _save(next);
-    }
+    if (wasActive) return _activate(next);
+    state = next;
+    await _save(next);
+    return null;
   }
 
   /// Update a profile name.
