@@ -175,8 +175,9 @@ class InboxNotifier extends _$InboxNotifier {
   /// about to act on is not replaced under their finger.
   Future<void> refresh({bool keepFirst = false}) async {
     final before = state.valueOrNull;
-    // Still loading, or failed to: there is nothing on screen to keep.
-    if (before == null) {
+    // A load under way brings what is new, and [before] may be of the server
+    // just left. After a failed one there is nothing on screen to keep.
+    if (state.isLoading || before == null) {
       if (!state.isLoading) ref.invalidateSelf();
       await future;
       return;

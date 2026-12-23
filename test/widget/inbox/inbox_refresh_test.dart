@@ -216,6 +216,35 @@ void main() {
     expect(state.totalCount, 1);
   });
 
+  testWidgets('a return while the inbox is loading asks nothing more', (
+    tester,
+  ) async {
+    inbox = [1];
+    final container = await open(tester);
+    hold = Completer();
+    final before = asked();
+    container.invalidate(inboxNotifierProvider);
+    await pumpUntil(tester, () => asked() > before, reason: 'the reload');
+    leaveAndReturn(tester);
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    expect(asked(), before + 1);
+    await release(tester);
+    expect(find.text('Letter 1'), findsOneWidget);
+  });
+
+  testWidgets('a return after a failed load tries again', (tester) async {
+    inbox = [1];
+    offline = true;
+    await open(tester);
+    expect(find.text('Letter 1'), findsNothing);
+    offline = false;
+    leaveAndReturn(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Letter 1'), findsOneWidget);
+  });
+
   testWidgets('leaving the screen during a refresh is harmless', (
     tester,
   ) async {
