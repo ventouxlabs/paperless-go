@@ -6,7 +6,7 @@ part of 'upload_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$uploadNotifierHash() => r'8e3393ff0efca025ccec41a05dc2035c2db99ed3';
+String _$uploadNotifierHash() => r'd32e561dcea07875e07850453437bdad7589436e';
 
 /// See also [UploadNotifier].
 @ProviderFor(UploadNotifier)

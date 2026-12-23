@@ -17,6 +17,7 @@ class _ThrowingApi extends PaperlessApi {
     String? title,
     int? correspondent,
     int? documentType,
+    int? storagePath,
     List<int>? tags,
     DateTime? created,
     void Function(int sent, int total)? onSendProgress,

@@ -222,6 +222,7 @@ class CacheRepository {
     String? title,
     int? correspondent,
     int? documentType,
+    int? storagePath,
     List<int>? tags,
     DateTime? created,
   }) async {
@@ -235,6 +236,7 @@ class CacheRepository {
             title: Value(title),
             correspondent: Value(correspondent),
             documentType: Value(documentType),
+            storagePath: Value(storagePath),
             tagsJson: Value(tags != null ? jsonEncode(tags) : null),
             created: Value(created),
             queuedAt: DateTime.now(),

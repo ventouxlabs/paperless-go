@@ -26,6 +26,7 @@ class _FakeApi extends PaperlessApi {
   _FakeApi() : super(Dio());
 
   final uploaded = <String>[];
+  final storagePaths = <int?>[];
 
   /// Every row the pass got as far as sending, successful or not. Distinct
   /// from [uploaded] so a test can prove the pass REACHED a row even when the
@@ -40,6 +41,7 @@ class _FakeApi extends PaperlessApi {
     String? title,
     int? correspondent,
     int? documentType,
+    int? storagePath,
     List<int>? tags,
     DateTime? created,
     void Function(int sent, int total)? onSendProgress,
@@ -48,6 +50,7 @@ class _FakeApi extends PaperlessApi {
     final error = failure;
     if (error != null) throw error;
     uploaded.add(filePath);
+    storagePaths.add(storagePath);
     return 'task-${uploaded.length}';
   }
 }
@@ -194,7 +197,11 @@ void main() {
   });
 
   /// A file already living in the store, as `_enqueueForLater` would leave it.
-  Future<String> queuedFile(String name, {String contents = 'PDF'}) async {
+  Future<String> queuedFile(
+    String name, {
+    String contents = 'PDF',
+    int? storagePath,
+  }) async {
     final source = File(p.join(root.path, 'src', name))
       ..createSync(recursive: true)
       ..writeAsStringSync(contents);
@@ -203,6 +210,7 @@ void main() {
       filePath: persisted,
       filename: name,
       serverUrl: 'https://paperless.example.com',
+      storagePath: storagePath,
     );
     return persisted;
   }
@@ -237,6 +245,14 @@ void main() {
       );
     },
   );
+
+  test('a queued upload is sent with its storage path', () async {
+    await queuedFile('filed.pdf', storagePath: 5);
+
+    await drain();
+
+    expect(api.storagePaths, [5]);
+  });
 
   test(
     'a failed upload keeps both the row and the file for the next pass',

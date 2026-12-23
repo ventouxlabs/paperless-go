@@ -106,6 +106,9 @@ class PendingUploads extends Table {
   /// `UploadQueueService._giveUpIfExpired` for why — in short, a single bad
   /// `DateTime.now()` read must not be enough to destroy a document.
   DateTimeColumn get expiredAt => dateTime().nullable()();
+
+  /// Null for rows queued before this column existed, and when none was chosen.
+  IntColumn get storagePath => integer().nullable()();
 }
 
 class LockedDocuments extends Table {
@@ -163,7 +166,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -191,6 +194,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 9) {
         await migrator.addColumn(pendingUploads, pendingUploads.expiredAt);
+      }
+      if (from < 10) {
+        await migrator.addColumn(pendingUploads, pendingUploads.storagePath);
       }
     },
   );
