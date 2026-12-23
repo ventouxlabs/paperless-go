@@ -836,6 +836,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxStartNotSaved => 'This choice could not be saved';
 
   @override
+  String get inboxServerChanged =>
+      'Not changed: this document is on another server';
+
+  @override
   String get inboxOlderHidden => 'Older documents hidden';
 
   @override
