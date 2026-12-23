@@ -82,7 +82,9 @@ Device tests live in `integration_test/`: Android navigation, login, share and
 scan, export destination and browser sign-in. CI can run the
 [navigation](../navigation-check.md) and
 [login, share and scan](../device-flow-tests.md) tests on an emulator on request.
-The optional native chat test lives in `test/live/native_chat_live_test.dart`.
+Tests in `test/live/` need a server and are skipped without one. CI can run the
+[server tests](../server-tests.md) against Paperless-ngx containers on request.
+The native chat test needs a server with an AI model.
 
 ## Development Commands
 
