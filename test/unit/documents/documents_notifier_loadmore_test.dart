@@ -30,6 +30,7 @@ class _FakeApi extends PaperlessApi {
     bool truncateContent = true,
     DateTime? createdDateFrom,
     DateTime? createdDateTo,
+    DateTime? addedAfter,
   }) async {
     if (page == 2) {
       final gate = page2Gate;

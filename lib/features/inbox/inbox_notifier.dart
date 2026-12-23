@@ -1,8 +1,10 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../core/api/api_providers.dart';
+import '../../core/api/paperless_api.dart';
 import '../../core/models/document.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../scanner/processing/metadata_matcher.dart';
+import 'inbox_start.dart';
 
 part 'inbox_notifier.g.dart';
 
@@ -14,6 +16,17 @@ class InboxState {
   final int currentPage;
   final String? loadMoreError;
 
+  /// Which documents are listed, and for which server.
+  final InboxStart start;
+
+  /// How many documents [start] hides, or null if that is not known.
+  final int? olderCount;
+
+  bool get hidesOlder => start.since != null && olderCount != 0;
+
+  /// Whether to offer to start fresh before showing the documents.
+  final bool offerStartFresh;
+
   const InboxState({
     this.documents = const [],
     this.totalCount = 0,
@@ -21,6 +34,9 @@ class InboxState {
     this.hasMore = true,
     this.currentPage = 1,
     this.loadMoreError,
+    this.start = const InboxStart(),
+    this.olderCount,
+    this.offerStartFresh = false,
   });
 
   InboxState copyWith({
@@ -40,6 +56,9 @@ class InboxState {
       currentPage: currentPage ?? this.currentPage,
       loadMoreError:
           clearLoadMoreError ? null : (loadMoreError ?? this.loadMoreError),
+      start: start,
+      olderCount: olderCount,
+      offerStartFresh: offerStartFresh,
     );
   }
 }
@@ -48,20 +67,63 @@ class InboxState {
 class InboxNotifier extends _$InboxNotifier {
   static const _pageSize = 25;
 
+  /// More than this to sort, and the app offers to start fresh.
+  static const offerAbove = 50;
+
   @override
   Future<InboxState> build() async {
     final api = ref.watch(paperlessApiProvider);
+    final start = await ref.watch(inboxStartProvider.future);
+    final since = start.since;
+    final counting = since == null ? null : _countAll(api);
     final response = await api.getDocuments(
       isInInbox: true,
       pageSize: _pageSize,
-      ordering: '-created',
+      ordering: '-added',
+      addedAfter: since,
     );
+    final total = await counting;
     return InboxState(
       documents: response.results,
       totalCount: response.count,
       hasMore: response.next != null,
       currentPage: 1,
+      start: start,
+      olderCount:
+          total == null ? null : (total - response.count).clamp(0, total),
+      offerStartFresh: !start.answered && response.count > offerAbove,
     );
+  }
+
+  /// Only says how many are hidden, so it may not fail, nor hold up the
+  /// list for long.
+  Future<int?> _countAll(PaperlessApi api) async {
+    try {
+      final all = await api
+          .getDocuments(isInInbox: true, pageSize: 1)
+          .timeout(const Duration(seconds: 5));
+      return all.count;
+    } on Exception {
+      return null;
+    }
+  }
+
+  /// Hides the documents of [inbox] and shows only those added later.
+  /// Returns false if the choice could not be saved.
+  Future<bool> startFresh(InboxState inbox) async {
+    // The server's own time of the newest one: the phone's clock may be off,
+    // and a document that arrived since this list loaded stays visible.
+    DateTime? newest;
+    for (final added in inbox.documents.map((d) => d.added).nonNulls) {
+      if (newest == null || added.isAfter(newest)) newest = added;
+    }
+    return ref.read(inboxStartProvider.notifier).set(
+          InboxStart(
+            serverUrl: inbox.start.serverUrl,
+            since: newest ?? DateTime.now(),
+            answered: true,
+          ),
+        );
   }
 
   Future<void> loadMore() async {
@@ -78,7 +140,8 @@ class InboxNotifier extends _$InboxNotifier {
         isInInbox: true,
         pageSize: _pageSize,
         page: nextPage,
-        ordering: '-created',
+        ordering: '-added',
+        addedAfter: current.start.since,
       );
 
       // A concurrent refresh replaced the list while this page was in flight —

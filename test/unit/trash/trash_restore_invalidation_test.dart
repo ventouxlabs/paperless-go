@@ -41,6 +41,7 @@ class _FakeApi extends PaperlessApi {
     bool truncateContent = true,
     DateTime? createdDateFrom,
     DateTime? createdDateTo,
+    DateTime? addedAfter,
   }) async {
     documentQueries.add(query);
     return const PaginatedResponse(

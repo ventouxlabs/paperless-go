@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Start fresh in the inbox: tap its title or count to show only documents added from now on. The app offers this the first time an inbox has more than 50 documents. Older ones stay unchanged on the server and can be shown again at any time (#132).
+
+### Changed
+- The inbox shows the most recently added documents first. Before, it sorted by the date on the document, so an old letter scanned today came last (#132).
+
 ## [1.7.1] - 2026-12-23
 
 ### Added

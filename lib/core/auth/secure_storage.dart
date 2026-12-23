@@ -64,6 +64,13 @@ class SecureStorageService {
   Future<String?> getStartScreen() =>
       _storage.read(key: StorageKeys.startScreen);
 
+  // Where the inbox starts, as a JSON map by server URL.
+  Future<void> saveInboxStarts(String json) =>
+      _storage.write(key: StorageKeys.inboxStarts, value: json);
+
+  Future<String?> getInboxStarts() =>
+      _storage.read(key: StorageKeys.inboxStarts);
+
   Future<void> saveScannerPreset(String name) =>
       _storage.write(key: StorageKeys.scannerPreset, value: name);
 

@@ -16,6 +16,7 @@ import '../../shared/widgets/metadata_dropdown.dart';
 import '../../shared/widgets/stamp_chip.dart';
 import '../scanner/processing/metadata_matcher.dart';
 import 'inbox_notifier.dart';
+import 'inbox_start.dart';
 import 'inbox_suggestions_provider.dart';
 import '../upload_queue/queue_status_banner.dart';
 
@@ -30,7 +31,6 @@ class InboxScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final inboxState = ref.watch(inboxNotifierProvider);
-    final tokens = AppTokens.of(context);
 
     ref.listen(inboxNotifierProvider, (prev, next) {
       final error = next.valueOrNull?.loadMoreError;
@@ -54,25 +54,7 @@ class InboxScreen extends ConsumerWidget {
                   Spacing.xl, Spacing.lg, Spacing.md, Spacing.sm),
               child: Row(
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(context.l10n.inboxTitle,
-                            style: Theme.of(context).textTheme.headlineMedium),
-                        Text(
-                          switch (inboxState.valueOrNull?.totalCount) {
-                            null => ' ',
-                            final n => context.l10n.inboxCount(n),
-                          },
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: tokens.inkSoft),
-                        ),
-                      ],
-                    ),
-                  ),
+                  Expanded(child: _InboxHeading(inbox: inboxState.valueOrNull)),
                   IconButton(
                     icon: const Icon(Icons.search),
                     tooltip: context.l10n.commonSearch,
@@ -96,10 +78,190 @@ class InboxScreen extends ConsumerWidget {
                       friendlyApiMessage(err, fallback: context.l10n.inboxLoadError),
                   onRetry: () => ref.invalidate(inboxNotifierProvider),
                 ),
-                data: (inbox) => inbox.documents.isEmpty
-                    ? const _EmptyInbox()
-                    : _CardStack(documents: inbox.documents),
+                data: (inbox) => switch (inbox) {
+                  InboxState(documents: []) => _EmptyInbox(inbox: inbox),
+                  InboxState(offerStartFresh: true) =>
+                    _StartFreshOffer(inbox: inbox),
+                  _ => _CardStack(documents: inbox.documents),
+                },
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Hides the current documents. The choice is only about what this app shows,
+/// so it needs no confirmation, but it can be undone.
+Future<void> _startFresh(BuildContext context, WidgetRef ref, InboxState inbox) =>
+    _changeStart(
+      context,
+      ref,
+      inbox,
+      () => ref.read(inboxNotifierProvider.notifier).startFresh(inbox),
+      done: context.l10n.inboxStartedFresh,
+    );
+
+Future<void> _showAll(BuildContext context, WidgetRef ref, InboxState inbox) =>
+    _changeStart(
+      context,
+      ref,
+      inbox,
+      () => ref.read(inboxStartProvider.notifier).set(
+            InboxStart(serverUrl: inbox.start.serverUrl, answered: true),
+          ),
+      done: context.l10n.inboxShowingAll,
+    );
+
+Future<void> _changeStart(
+  BuildContext context,
+  WidgetRef ref,
+  InboxState inbox,
+  Future<bool> Function() change, {
+  required String done,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  // Undo may come after this screen is gone and the session has changed, so it
+  // must look the notifier up again.
+  final container = ProviderScope.containerOf(context, listen: false);
+  // Replaces the message about an earlier choice, which is no longer true.
+  void show(String message, [SnackBarAction? action]) => messenger
+    ..clearSnackBars()
+    ..showSnackBar(SnackBar(
+      content: Text(message),
+      persist: false,
+      action: action,
+    ));
+
+  if (!await change()) return show(l10n.inboxStartNotSaved);
+  show(
+    done,
+    SnackBarAction(
+      label: l10n.inboxUndo,
+      onPressed: () async {
+        final start = container.read(inboxStartProvider.notifier);
+        if (!await start.set(inbox.start)) show(l10n.inboxStartNotSaved);
+      },
+    ),
+  );
+}
+
+/// The title and count, which also open the menu for what the inbox shows. A
+/// button of its own would push the title onto a second line on most phones.
+class _InboxHeading extends ConsumerWidget {
+  const _InboxHeading({required this.inbox});
+
+  final InboxState? inbox;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final inbox = this.inbox;
+    final countStyle = Theme.of(context)
+        .textTheme
+        .bodySmall
+        ?.copyWith(color: AppTokens.of(context).inkSoft);
+    final title = Text(l10n.inboxTitle,
+        style: Theme.of(context).textTheme.headlineMedium);
+
+    // After a switch, [inbox] is the last server's until the new one loads.
+    final server = ref.watch(inboxStartProvider).valueOrNull?.serverUrl;
+    final current = inbox != null && inbox.start.serverUrl == server;
+    final items = [
+      if (current && inbox.documents.isNotEmpty)
+        PopupMenuItem(
+          value: () => _startFresh(context, ref, inbox),
+          child: Text(l10n.inboxStartFresh),
+        ),
+      if (current && inbox.start.since != null)
+        PopupMenuItem(
+          value: () => _showAll(context, ref, inbox),
+          child: Text(l10n.inboxShowAll),
+        ),
+    ];
+    if (inbox == null || items.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          title,
+          Text(inbox == null ? ' ' : l10n.inboxCount(inbox.totalCount),
+              style: countStyle),
+        ],
+      );
+    }
+    final older = inbox.hidesOlder ? _olderText(l10n, inbox) : null;
+    return Semantics(
+      button: true,
+      child: PopupMenuButton<VoidCallback>(
+        position: PopupMenuPosition.under,
+        onSelected: (action) => action(),
+        itemBuilder: (_) => items,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            title,
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    [l10n.inboxCount(inbox.totalCount), if (older != null) older]
+                        .join(' · '),
+                    // The cards need the height; the empty inbox shows it whole.
+                    maxLines: older == null ? null : 1,
+                    overflow: older == null ? null : TextOverflow.ellipsis,
+                    style: countStyle,
+                  ),
+                ),
+                Icon(Icons.arrow_drop_down,
+                    size: 16, color: AppTokens.of(context).inkSoft),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _olderText(AppLocalizations l10n, InboxState inbox) =>
+    switch (inbox.olderCount) {
+      null => l10n.inboxOlderHidden,
+      final n => l10n.inboxOlderCount(n),
+    };
+
+/// Shown once per server instead of a very long queue.
+class _StartFreshOffer extends ConsumerWidget {
+  const _StartFreshOffer({required this.inbox});
+
+  final InboxState inbox;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(Spacing.xl),
+        child: Column(
+          children: [
+            Text(l10n.inboxOfferTitle,
+                textAlign: TextAlign.center, style: textTheme.titleMedium),
+            const SizedBox(height: Spacing.sm),
+            Text(l10n.inboxOfferBody,
+                textAlign: TextAlign.center,
+                style: textTheme.bodyMedium
+                    ?.copyWith(color: AppTokens.of(context).inkSoft)),
+            const SizedBox(height: Spacing.lg),
+            FilledButton(
+              onPressed: () => _startFresh(context, ref, inbox),
+              child: Text(l10n.inboxStartFresh),
+            ),
+            TextButton(
+              onPressed: () => _showAll(context, ref, inbox),
+              child: Text(l10n.inboxShowAll),
             ),
           ],
         ),
@@ -652,33 +814,44 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
   }
 }
 
-class _EmptyInbox extends StatelessWidget {
-  const _EmptyInbox();
+class _EmptyInbox extends ConsumerWidget {
+  const _EmptyInbox({required this.inbox});
+
+  final InboxState inbox;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = AppTokens.of(context);
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final hint = textTheme.bodyMedium?.copyWith(color: tokens.inkSoft);
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          StampChip(label: context.l10n.inboxStamp, rotated: true),
-          const SizedBox(height: Spacing.lg),
-          Text(context.l10n.inboxEmpty,
-              style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: Spacing.xs),
-          Text(context.l10n.inboxHint,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: tokens.inkSoft)),
-          const SizedBox(height: Spacing.lg),
-          TextButton.icon(
-            onPressed: () => GoRouter.of(context).go('/scan'),
-            icon: const Icon(Icons.document_scanner_outlined, size: 18),
-            label: Text(context.l10n.inboxScan),
-          ),
-        ],
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.xl),
+        child: Column(
+          children: [
+            StampChip(label: l10n.inboxStamp, rotated: true),
+            const SizedBox(height: Spacing.lg),
+            Text(l10n.inboxEmpty, style: textTheme.titleMedium),
+            const SizedBox(height: Spacing.xs),
+            Text(l10n.inboxHint, textAlign: TextAlign.center, style: hint),
+            const SizedBox(height: Spacing.lg),
+            TextButton.icon(
+              onPressed: () => GoRouter.of(context).go('/scan'),
+              icon: const Icon(Icons.document_scanner_outlined, size: 18),
+              label: Text(l10n.inboxScan),
+            ),
+            if (inbox.hidesOlder) ...[
+              const SizedBox(height: Spacing.lg),
+              Text(_olderText(l10n, inbox),
+                  textAlign: TextAlign.center, style: hint),
+              TextButton(
+                onPressed: () => _showAll(context, ref, inbox),
+                child: Text(l10n.inboxShowAll),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

@@ -24,9 +24,12 @@ MaterialApp localizedApp({
 }
 
 /// [localizedApp] for tests that drive the real router.
-MaterialApp localizedRouterApp({required RouterConfig<Object> routerConfig}) {
+MaterialApp localizedRouterApp({
+  required RouterConfig<Object> routerConfig,
+  Locale locale = const Locale('en'),
+}) {
   return MaterialApp.router(
-    locale: const Locale('en'),
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     routerConfig: routerConfig,

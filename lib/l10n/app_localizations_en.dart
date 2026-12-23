@@ -814,6 +814,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get inboxStartFresh => 'Start fresh';
+
+  @override
+  String get inboxShowAll => 'Show all documents';
+
+  @override
+  String get inboxOfferTitle => 'A lot to sort?';
+
+  @override
+  String get inboxOfferBody =>
+      'Start fresh to see only documents added from now on. Nothing changes in Paperless, and you can bring the others back at any time.';
+
+  @override
+  String get inboxStartedFresh => 'Showing only documents added from now on';
+
+  @override
+  String get inboxShowingAll => 'Showing all documents';
+
+  @override
+  String get inboxStartNotSaved => 'This choice could not be saved';
+
+  @override
+  String get inboxOlderHidden => 'Older documents hidden';
+
+  @override
+  String inboxOlderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count older documents hidden',
+      one: '1 older document hidden',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get inboxLoadError => 'Failed to load inbox.';
 
   @override

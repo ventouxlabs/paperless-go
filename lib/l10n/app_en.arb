@@ -1047,6 +1047,47 @@
       }
     }
   },
+  "inboxStartFresh": "Start fresh",
+  "@inboxStartFresh": {
+    "description": "Hides the documents now in the inbox and shows only new ones."
+  },
+  "inboxShowAll": "Show all documents",
+  "@inboxShowAll": {
+    "description": "Brings back the documents hidden by Start fresh."
+  },
+  "inboxOfferTitle": "A lot to sort?",
+  "@inboxOfferTitle": {
+    "description": "Title of the offer to start fresh, shown when the inbox is very full."
+  },
+  "inboxOfferBody": "Start fresh to see only documents added from now on. Nothing changes in Paperless, and you can bring the others back at any time.",
+  "@inboxOfferBody": {
+    "description": "Explains the offer to start fresh."
+  },
+  "inboxStartedFresh": "Showing only documents added from now on",
+  "@inboxStartedFresh": {
+    "description": "Confirms Start fresh."
+  },
+  "inboxShowingAll": "Showing all documents",
+  "@inboxShowingAll": {
+    "description": "Confirms Show all documents."
+  },
+  "inboxStartNotSaved": "This choice could not be saved",
+  "@inboxStartNotSaved": {
+    "description": "Start fresh or Show all documents failed."
+  },
+  "inboxOlderHidden": "Older documents hidden",
+  "@inboxOlderHidden": {
+    "description": "Shown under the inbox title when the number of hidden documents is not known."
+  },
+  "inboxOlderCount": "{count, plural, one{1 older document hidden} other{{count} older documents hidden}}",
+  "@inboxOlderCount": {
+    "description": "Shown under the inbox title: how many documents Start fresh hides.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "inboxLoadError": "Failed to load inbox.",
   "@inboxLoadError": {
     "description": "Fallback inbox error."

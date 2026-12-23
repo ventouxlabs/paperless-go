@@ -830,6 +830,43 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get inboxStartFresh => 'Repartir de zéro';
+
+  @override
+  String get inboxShowAll => 'Afficher tous les documents';
+
+  @override
+  String get inboxOfferTitle => 'Beaucoup à classer ?';
+
+  @override
+  String get inboxOfferBody =>
+      'Repartez de zéro pour ne voir que les documents ajoutés à partir de maintenant. Rien ne change dans Paperless, et vous pouvez réafficher les autres à tout moment.';
+
+  @override
+  String get inboxStartedFresh =>
+      'Seuls les documents ajoutés à partir de maintenant sont affichés';
+
+  @override
+  String get inboxShowingAll => 'Tous les documents sont affichés';
+
+  @override
+  String get inboxStartNotSaved => 'Ce choix n’a pas pu être enregistré';
+
+  @override
+  String get inboxOlderHidden => 'Anciens documents masqués';
+
+  @override
+  String inboxOlderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anciens masqués',
+      one: '1 ancien masqué',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get inboxLoadError => 'Impossible de charger la boîte de réception.';
 
   @override
