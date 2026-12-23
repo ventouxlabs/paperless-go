@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -284,19 +285,33 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(context.l10n.navLibrary,
-                                style: Theme.of(context).textTheme.headlineMedium),
-                            Text(
-                              subtitle,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: tokens.inkSoft),
+                        // A screen reader cannot pull down to refresh.
+                        child: MergeSemantics(
+                          child: Semantics(
+                            customSemanticsActions: {
+                              CustomSemanticsAction(
+                                label: context.l10n.a11yRefresh,
+                              ): () => ref
+                                  .read(documentsNotifierProvider.notifier)
+                                  .refresh(),
+                            },
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(context.l10n.navLibrary,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineMedium),
+                                Text(
+                                  subtitle,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(color: tokens.inkSoft),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                       _isSelecting
@@ -825,15 +840,14 @@ class _SavedViewChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppTokens.of(context);
-    return GestureDetector(
+    return StampChip(
+      label: view.name,
+      icon: selected ? Icons.check : Icons.bookmark_border,
+      rotated: false,
+      tint: selected ? null : tokens.inkSoft,
+      selected: selected,
+      onTap: onTap,
       onLongPress: onManage,
-      child: StampChip(
-        label: view.name,
-        icon: selected ? Icons.check : Icons.bookmark_border,
-        rotated: false,
-        tint: selected ? null : tokens.inkSoft,
-        onTap: onTap,
-      ),
     );
   }
 }

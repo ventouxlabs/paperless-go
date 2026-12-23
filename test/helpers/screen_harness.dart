@@ -142,6 +142,7 @@ Future<Visits> pumpScreen(
   List<String> destinations = const [],
   Size size = const Size(600, 1000),
   Locale locale = const Locale('en'),
+  ThemeData? theme,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -179,7 +180,11 @@ Future<Visits> pumpScreen(
           ref.watch(authStateProvider);
           return child!;
         },
-        child: localizedRouterApp(routerConfig: router, locale: locale),
+        child: localizedRouterApp(
+          routerConfig: router,
+          locale: locale,
+          theme: theme,
+        ),
       ),
     ),
   );

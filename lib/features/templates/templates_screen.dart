@@ -6,6 +6,7 @@ import '../../core/models/document_template.dart';
 import '../../core/services/template_service.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../core/api/api_error_mapper.dart';
+import '../../shared/widgets/destructive_button_style.dart';
 
 class TemplatesScreen extends ConsumerWidget {
   const TemplatesScreen({super.key});
@@ -253,9 +254,7 @@ class TemplatesScreen extends ConsumerWidget {
                 }
               }
             },
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
+            style: destructiveButtonStyle(context),
             child: Text(ctx.l10n.commonDelete),
           ),
         ],

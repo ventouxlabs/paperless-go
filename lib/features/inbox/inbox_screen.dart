@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -96,7 +97,12 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                   Spacing.xl, Spacing.lg, Spacing.md, Spacing.sm),
               child: Row(
                 children: [
-                  Expanded(child: _InboxHeading(inbox: inboxState.valueOrNull)),
+                  Expanded(
+                    child: _InboxHeading(
+                      inbox: inboxState.valueOrNull,
+                      onRefresh: _refresh,
+                    ),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.search),
                     tooltip: context.l10n.commonSearch,
@@ -211,9 +217,12 @@ Future<void> _changeStart(
 /// The title and count, which also open the menu for what the inbox shows. A
 /// button of its own would push the title onto a second line on most phones.
 class _InboxHeading extends ConsumerWidget {
-  const _InboxHeading({required this.inbox});
+  const _InboxHeading({required this.inbox, required this.onRefresh});
 
   final InboxState? inbox;
+
+  /// Offered to screen readers, which cannot pull down.
+  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -241,19 +250,28 @@ class _InboxHeading extends ConsumerWidget {
           child: Text(l10n.inboxShowAll),
         ),
     ];
+    final actions = {
+      CustomSemanticsAction(label: l10n.a11yRefresh): () => onRefresh(),
+    };
     if (inbox == null || items.isEmpty) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          title,
-          Text(inbox == null ? ' ' : l10n.inboxCount(inbox.totalCount),
-              style: countStyle),
-        ],
+      return MergeSemantics(
+        child: Semantics(
+          customSemanticsActions: actions,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              title,
+              Text(inbox == null ? ' ' : l10n.inboxCount(inbox.totalCount),
+                  style: countStyle),
+            ],
+          ),
+        ),
       );
     }
     final older = inbox.hidesOlder ? _olderText(l10n, inbox) : null;
     return Semantics(
       button: true,
+      customSemanticsActions: actions,
       child: PopupMenuButton<VoidCallback>(
         position: PopupMenuPosition.under,
         onSelected: (action) => action(),
@@ -411,7 +429,10 @@ class _CardStackState extends ConsumerState<_CardStack>
                 offset: Offset(0, -10.0 * i + 10.0 * progress.abs()),
                 child: Transform.scale(
                   scale: 1 - 0.04 * i + 0.04 * progress.abs().clamp(0, 1 / i),
-                  child: _InboxCard(document: docs[i], dimmed: true),
+                  // Decoration: only the front card is read out.
+                  child: ExcludeSemantics(
+                    child: _InboxCard(document: docs[i], dimmed: true),
+                  ),
                 ),
               ),
             ),

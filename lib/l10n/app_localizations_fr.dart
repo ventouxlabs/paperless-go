@@ -3278,4 +3278,67 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get uploadPollAuth =>
       'Erreur d’authentification lors de la vérification de l’état. Veuillez vous reconnecter.';
+
+  @override
+  String get a11yRefresh => 'Actualiser';
+
+  @override
+  String a11yTag(String name) {
+    return 'Étiquette $name';
+  }
+
+  @override
+  String a11yMoreTags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres étiquettes',
+      one: '1 autre étiquette',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String a11yRemoveValue(String value) {
+    return 'Retirer $value';
+  }
+
+  @override
+  String get loginShowPassword => 'Afficher le mot de passe';
+
+  @override
+  String get loginHidePassword => 'Masquer le mot de passe';
+
+  @override
+  String get a11yShowOriginal => 'Afficher la page originale';
+
+  @override
+  String get a11yCropTopLeft => 'Coin supérieur gauche du recadrage';
+
+  @override
+  String get a11yCropTopRight => 'Coin supérieur droit du recadrage';
+
+  @override
+  String get a11yCropBottomLeft => 'Coin inférieur gauche du recadrage';
+
+  @override
+  String get a11yCropBottomRight => 'Coin inférieur droit du recadrage';
+
+  @override
+  String get a11yCropTop => 'Bord supérieur du recadrage';
+
+  @override
+  String get a11yCropBottom => 'Bord inférieur du recadrage';
+
+  @override
+  String get a11yCropLeft => 'Bord gauche du recadrage';
+
+  @override
+  String get a11yCropRight => 'Bord droit du recadrage';
+
+  @override
+  String get a11yMoveUp => 'Déplacer vers le haut';
+
+  @override
+  String get a11yMoveDown => 'Déplacer vers le bas';
 }

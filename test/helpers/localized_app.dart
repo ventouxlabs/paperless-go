@@ -27,8 +27,10 @@ MaterialApp localizedApp({
 MaterialApp localizedRouterApp({
   required RouterConfig<Object> routerConfig,
   Locale locale = const Locale('en'),
+  ThemeData? theme,
 }) {
   return MaterialApp.router(
+    theme: theme,
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,

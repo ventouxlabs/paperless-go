@@ -120,6 +120,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                           itemBuilder: (_, i) => Semantics(
                             label: context.l10n.scanPage(i + 1),
                             button: true,
+                            selected: i == _currentPage,
                             child: GestureDetector(
                               onTap: () => _pageController.animateToPage(
                                 i,

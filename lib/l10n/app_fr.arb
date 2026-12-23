@@ -844,5 +844,22 @@
   "uploadCannotQueue": "Impossible de conserver le fichier pour un envoi ultérieur.",
   "uploadTimeout": "Le délai de 5 minutes a expiré. Le serveur traite peut-être encore le document.",
   "uploadProcessFailed": "Échec du traitement du fichier envoyé",
-  "uploadPollAuth": "Erreur d’authentification lors de la vérification de l’état. Veuillez vous reconnecter."
+  "uploadPollAuth": "Erreur d’authentification lors de la vérification de l’état. Veuillez vous reconnecter.",
+  "a11yRefresh": "Actualiser",
+  "a11yTag": "Étiquette {name}",
+  "a11yMoreTags": "{count, plural, =1{1 autre étiquette} other{{count} autres étiquettes}}",
+  "a11yRemoveValue": "Retirer {value}",
+  "loginShowPassword": "Afficher le mot de passe",
+  "loginHidePassword": "Masquer le mot de passe",
+  "a11yShowOriginal": "Afficher la page originale",
+  "a11yCropTopLeft": "Coin supérieur gauche du recadrage",
+  "a11yCropTopRight": "Coin supérieur droit du recadrage",
+  "a11yCropBottomLeft": "Coin inférieur gauche du recadrage",
+  "a11yCropBottomRight": "Coin inférieur droit du recadrage",
+  "a11yCropTop": "Bord supérieur du recadrage",
+  "a11yCropBottom": "Bord inférieur du recadrage",
+  "a11yCropLeft": "Bord gauche du recadrage",
+  "a11yCropRight": "Bord droit du recadrage",
+  "a11yMoveUp": "Déplacer vers le haut",
+  "a11yMoveDown": "Déplacer vers le bas"
 }

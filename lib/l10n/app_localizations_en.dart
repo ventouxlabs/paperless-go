@@ -3230,4 +3230,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get uploadPollAuth =>
       'Authentication error while checking status. Please re-login.';
+
+  @override
+  String get a11yRefresh => 'Refresh';
+
+  @override
+  String a11yTag(String name) {
+    return '$name tag';
+  }
+
+  @override
+  String a11yMoreTags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more tags',
+      one: '1 more tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String a11yRemoveValue(String value) {
+    return 'Remove $value';
+  }
+
+  @override
+  String get loginShowPassword => 'Show password';
+
+  @override
+  String get loginHidePassword => 'Hide password';
+
+  @override
+  String get a11yShowOriginal => 'Show original page';
+
+  @override
+  String get a11yCropTopLeft => 'Top left crop corner';
+
+  @override
+  String get a11yCropTopRight => 'Top right crop corner';
+
+  @override
+  String get a11yCropBottomLeft => 'Bottom left crop corner';
+
+  @override
+  String get a11yCropBottomRight => 'Bottom right crop corner';
+
+  @override
+  String get a11yCropTop => 'Top crop edge';
+
+  @override
+  String get a11yCropBottom => 'Bottom crop edge';
+
+  @override
+  String get a11yCropLeft => 'Left crop edge';
+
+  @override
+  String get a11yCropRight => 'Right crop edge';
+
+  @override
+  String get a11yMoveUp => 'Move up';
+
+  @override
+  String get a11yMoveDown => 'Move down';
 }

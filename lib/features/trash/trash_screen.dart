@@ -7,6 +7,7 @@ import '../../core/models/document.dart';
 import '../../core/services/document_lock_service.dart';
 import 'trash_notifier.dart';
 import '../../shared/widgets/paginated_list_view.dart';
+import '../../shared/widgets/destructive_button_style.dart';
 
 /// Subtitle for a trashed document. Uses the server's `deleted_at`, falling
 /// back to `modified` (also set when the document is moved to the trash, and
@@ -227,9 +228,7 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
-            ),
+            style: destructiveButtonStyle(ctx),
             child: Text(context.l10n.trashPermanent),
           ),
         ],

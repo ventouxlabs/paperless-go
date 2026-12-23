@@ -5170,6 +5170,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Authentication error while checking status. Please re-login.'**
   String get uploadPollAuth;
+
+  /// Screen reader action that reloads the list, in place of pulling down.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get a11yRefresh;
+
+  /// Screen reader label of a tag chip.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} tag'**
+  String a11yTag(String name);
+
+  /// Screen reader label of the chip that counts hidden tags.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more tag} other{{count} more tags}}'**
+  String a11yMoreTags(int count);
+
+  /// Screen reader label of a chip that is removed when activated.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {value}'**
+  String a11yRemoveValue(String value);
+
+  /// Sign-in password field button.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get loginShowPassword;
+
+  /// Sign-in password field button.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get loginHidePassword;
+
+  /// Screen reader switch on the enhancement preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Show original page'**
+  String get a11yShowOriginal;
+
+  /// Screen reader label of a crop handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top left crop corner'**
+  String get a11yCropTopLeft;
+
+  /// Screen reader label of a crop handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top right crop corner'**
+  String get a11yCropTopRight;
+
+  /// Screen reader label of a crop handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom left crop corner'**
+  String get a11yCropBottomLeft;
+
+  /// Screen reader label of a crop handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom right crop corner'**
+  String get a11yCropBottomRight;
+
+  /// Screen reader label of a crop handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top crop edge'**
+  String get a11yCropTop;
+
+  /// Screen reader label of a crop handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom crop edge'**
+  String get a11yCropBottom;
+
+  /// Screen reader label of a crop handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Left crop edge'**
+  String get a11yCropLeft;
+
+  /// Screen reader label of a crop handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right crop edge'**
+  String get a11yCropRight;
+
+  /// Screen reader action on a crop handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get a11yMoveUp;
+
+  /// Screen reader action on a crop handle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get a11yMoveDown;
 }
 
 class _AppLocalizationsDelegate

@@ -8,6 +8,7 @@ import '../../core/models/storage_path.dart';
 import '../../core/models/tag.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../shared/widgets/metadata_sheet.dart';
+import '../../shared/widgets/destructive_button_style.dart';
 
 /// Floating action bar shown during multi-select mode.
 class BulkActionBar extends ConsumerWidget {
@@ -489,9 +490,7 @@ class BulkActionBar extends ConsumerWidget {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
-            ),
+            style: destructiveButtonStyle(ctx),
             child: Text(context.l10n.bulkTrash),
           ),
         ],
