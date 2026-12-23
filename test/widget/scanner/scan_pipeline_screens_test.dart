@@ -1,6 +1,7 @@
 // Page review, enhancement and PDF preview, run on real image files with the
 // real processing isolates and PDF generator.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:paperless_go/features/scanner/enhance_screen.dart';
 import 'package:paperless_go/features/scanner/pdf_preview_screen.dart';
+import 'package:paperless_go/features/scanner/processing/image_enhancer.dart';
 import 'package:paperless_go/features/scanner/processing/presets.dart';
 import 'package:paperless_go/features/scanner/providers/selected_preset_provider.dart';
 import 'package:paperless_go/features/scanner/scan_review_screen.dart';
@@ -34,6 +36,25 @@ List<Override> _preset(ProcessingPreset preset) => [
 
 String _header(String path) =>
     String.fromCharCodes(File(path).readAsBytesSync().take(5));
+
+/// The JPEG streams of the images in the PDF at [path], in page order.
+List<String> _jpegStreams(String path) => [
+  for (final match in RegExp(
+    'stream\n(\xFF\xD8.*?)\nendstream',
+    dotAll: true,
+  ).allMatches(latin1.decode(File(path).readAsBytesSync())))
+    base64Encode(latin1.encode(match[1]!)),
+];
+
+/// Writes a page with detail in it, so processing and JPEG quality show.
+String _writeDetailedJpeg(Directory dir, String name) {
+  final image = img.Image(width: 40, height: 60);
+  for (final pixel in image) {
+    pixel.setRgb(pixel.x * 6, pixel.y * 4, (pixel.x * pixel.y) % 256);
+  }
+  return (File('${dir.path}/$name')..writeAsBytesSync(img.encodeJpg(image)))
+      .path;
+}
 
 void main() {
   late Directory dir;
@@ -124,23 +145,44 @@ void main() {
       expect(await adjust(tester, visits), [pages[1]]);
     });
 
-    testWidgets('rotating replaces the page with a turned image', (
-      tester,
-    ) async {
-      final visits = await pump(tester, images: [pages[0]]);
+    // A red block in the top left corner shows which way the page turned.
+    for (final (button, corner) in [
+      ('Rotate right', (45, 10)), // top right
+      ('Rotate left', (15, 30)), // bottom left
+    ]) {
+      testWidgets('$button turns the page that way', (tester) async {
+        final image = img.Image(width: 40, height: 60);
+        img.fill(image, color: img.ColorRgb8(255, 255, 255));
+        img.fillRect(
+          image,
+          x1: 0,
+          y1: 0,
+          x2: 19,
+          y2: 29,
+          color: img.ColorRgb8(255, 0, 0),
+        );
+        File(pages[0]).writeAsBytesSync(img.encodeJpg(image));
+        final visits = await pump(tester, images: [pages[0]]);
 
-      await tester.tap(find.byTooltip('Rotate right'));
-      await pumpUntil(
-        tester,
-        () => !File(pages[0]).existsSync(),
-        reason: 'the replaced page to be removed',
-      );
-      await tester.pump();
+        await tester.tap(find.byTooltip(button));
+        await pumpUntil(
+          tester,
+          () => !File(pages[0]).existsSync(),
+          reason: 'the replaced page to be removed',
+        );
+        await tester.pump();
 
-      final result = (await adjust(tester, visits)).single;
-      expect(result, isNot(pages[0]));
-      expect(_size(result), (60, 40));
-    });
+        final result = (await adjust(tester, visits)).single;
+        expect(result, isNot(pages[0]));
+        expect(_size(result), (60, 40));
+        final turned = img.decodeImage(File(result).readAsBytesSync())!;
+        final red = [
+          for (final (x, y) in [(15, 10), (45, 10), (15, 30), (45, 30)])
+            if (turned.getPixel(x, y).g < 128) (x, y),
+        ];
+        expect(red, [corner]);
+      });
+    }
 
     testWidgets('Continue builds a PDF and hands it to upload', (tester) async {
       final visits = await pump(tester);
@@ -156,6 +198,34 @@ void main() {
       expect(_header(extra['filePath'] as String), '%PDF-');
       expect(extra['filename'], endsWith('.pdf'));
       expect(extra['ocrImagePath'], pages[0]);
+    });
+
+    testWidgets('Continue applies the chosen preset to the uploaded page', (
+      tester,
+    ) async {
+      final original = _writeDetailedJpeg(dir, 'detailed.jpg');
+      final visits = await pump(
+        tester,
+        images: [original],
+        preset: ProcessingPreset.photo,
+      );
+
+      await tester.tap(find.text('Continue'));
+      await pumpUntil(tester, () => visits.all.isNotEmpty);
+      final extra = visits.all.single.extra! as Map<String, dynamic>;
+      final processed = extra['ocrImagePath'] as String;
+      expect(processed, isNot(original));
+      final bytes = File(processed).readAsBytesSync();
+
+      final expected = await tester.runAsync(() async {
+        final path = await ImageEnhancer.enhanceImage(
+          inputPath: original,
+          preset: ProcessingPreset.photo,
+        );
+        return File(path).readAsBytes();
+      });
+      expect(bytes, expected);
+      expect(_jpegStreams(extra['filePath'] as String), [base64Encode(bytes)]);
     });
 
     testWidgets('Continue reports a failure and can be tried again', (
@@ -314,6 +384,29 @@ void main() {
       await pumpUntilFound(tester, find.textContaining('PDF ready — '));
 
       expect(pdfs().single.path, isNot(before));
+    });
+
+    testWidgets('the PDF is encoded at the quality on the slider', (
+      tester,
+    ) async {
+      final original = _writeDetailedJpeg(dir, 'detailed.jpg');
+      String encodedAt(int quality) => base64Encode(
+        img.encodeJpg(
+          img.bakeOrientation(
+            img.decodeImage(File(original).readAsBytesSync())!,
+          ),
+          quality: quality,
+        ),
+      );
+
+      await pump(tester, images: [original]);
+      await pumpUntilFound(tester, find.textContaining('PDF ready — '));
+      expect(_jpegStreams(pdfs().single.path), [encodedAt(85)]);
+
+      await tester.drag(find.byType(Slider), const Offset(-600, 0));
+      await tester.pump();
+      await pumpUntilFound(tester, find.textContaining('PDF ready — '));
+      expect(_jpegStreams(pdfs().single.path), [encodedAt(30)]);
     });
 
     testWidgets('names the page that cannot be read', (tester) async {
