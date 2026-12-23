@@ -29,6 +29,18 @@ bool isUntrustedCertificateError(DioException error) {
   return detail.contains('CERTIFICATE_VERIFY_FAILED');
 }
 
+/// Whether [response] is Paperless-ngx refusing the API version the app asks
+/// for (`ApiConstants.apiVersion`), which every server older than 2.16 does.
+///
+/// The `detail` object is what Django REST framework sends. A bare 406 can
+/// also come from a proxy or firewall, where upgrading would not help. The
+/// text is not compared because the server can translate it.
+bool isServerTooOld(Response<dynamic>? response) {
+  if (response?.statusCode != 406) return false;
+  final data = response?.data;
+  return data is Map && data['detail'] is String;
+}
+
 /// Maps an error (typically a [DioException]) to a short, user-friendly message.
 ///
 /// Never exposes internals: no server URL, no request/response body, no stack
@@ -55,6 +67,7 @@ String friendlyApiMessage(
     return true;
   }());
   if (error is DioException) {
+    if (isServerTooOld(error.response)) return l10n.apiServerTooOld;
     if (isUntrustedCertificateError(error)) return l10n.apiCertificate;
     // A HandshakeException that isn't a trust failure (e.g. the port speaks
     // plain HTTP and returns WRONG_VERSION_NUMBER) still needs its own

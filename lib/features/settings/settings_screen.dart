@@ -85,15 +85,21 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     onTap: isActive
                         ? null
-                        : () => ref
-                              .read(serverProfilesNotifierProvider.notifier)
-                              .switchToProfile(idx),
+                        : () => _showProfileError(
+                            context,
+                            ref
+                                .read(serverProfilesNotifierProvider.notifier)
+                                .switchToProfile(idx),
+                          ),
                     trailing: IconButton(
                       icon: const Icon(Icons.close, size: 18),
                       tooltip: l10n.settingsRemoveProfileTooltip,
-                      onPressed: () => ref
-                          .read(serverProfilesNotifierProvider.notifier)
-                          .removeProfile(idx),
+                      onPressed: () => _showProfileError(
+                        context,
+                        ref
+                            .read(serverProfilesNotifierProvider.notifier)
+                            .removeProfile(idx),
+                      ),
                     ),
                   );
                 }),
@@ -409,6 +415,18 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (confirm == true) {
       await ref.read(authStateProvider.notifier).logout();
+    }
+  }
+
+  Future<void> _showProfileError(
+    BuildContext context,
+    Future<String?> change,
+  ) async {
+    // Taken now: a failed login navigates away and disposes this screen.
+    final messenger = ScaffoldMessenger.of(context);
+    final error = await change;
+    if (error != null && messenger.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(error)));
     }
   }
 
