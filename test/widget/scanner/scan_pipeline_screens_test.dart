@@ -339,11 +339,16 @@ void main() {
       WidgetTester tester, {
       List<String>? images,
       bool temporaryStorage = true,
+      bool preProcessed = false,
     }) async {
       mockTempDirectory(tester, temporaryStorage ? dir : null);
       return pumpScreen(
         tester,
-        PdfPreviewScreen(imagePaths: images ?? pages, ocrImagePath: pages[0]),
+        PdfPreviewScreen(
+          imagePaths: images ?? pages,
+          preProcessed: preProcessed,
+          ocrImagePath: pages[0],
+        ),
         destinations: ['/scan/upload'],
       );
     }
@@ -407,6 +412,36 @@ void main() {
       await tester.pump();
       await pumpUntilFound(tester, find.textContaining('PDF ready — '));
       expect(_jpegStreams(pdfs().single.path), [encodedAt(30)]);
+    });
+
+    testWidgets('the slider lowers the quality of enhanced pages', (
+      tester,
+    ) async {
+      final page = _writeDetailedJpeg(dir, 'enhanced.jpg');
+      final enhanced = File(page).readAsBytesSync();
+      await pump(tester, images: [page], preProcessed: true);
+      await pumpUntilFound(tester, find.textContaining('PDF ready — '));
+      // Untouched, the enhancement's own file goes into the PDF.
+      expect(find.text('92%'), findsOneWidget);
+      expect(_jpegStreams(pdfs().single.path), [base64Encode(enhanced)]);
+      final size = pdfs().single.lengthSync();
+
+      await tester.drag(find.byType(Slider), const Offset(-600, 0));
+      await tester.pump();
+      expect(find.text('32%'), findsOneWidget);
+      await pumpUntilFound(tester, find.textContaining('PDF ready — '));
+      expect(_jpegStreams(pdfs().single.path), [
+        base64Encode(
+          img.encodeJpg(img.decodeImage(enhanced)!, quality: 32),
+        ),
+      ]);
+      expect(pdfs().single.lengthSync(), lessThan(size));
+
+      // Back at the top, the original file is used again.
+      await tester.drag(find.byType(Slider), const Offset(600, 0));
+      await tester.pump();
+      await pumpUntilFound(tester, find.textContaining('PDF ready — '));
+      expect(_jpegStreams(pdfs().single.path), [base64Encode(enhanced)]);
     });
 
     testWidgets('names the page that cannot be read', (tester) async {
