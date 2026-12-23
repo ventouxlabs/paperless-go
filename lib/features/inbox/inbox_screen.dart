@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../l10n/l10n.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../core/api/api_providers.dart';
+import '../../core/api/paperless_api.dart';
 import '../../core/design_tokens.dart';
 import '../../core/models/correspondent.dart';
 import '../../core/models/document.dart';
@@ -75,7 +76,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final inboxState = ref.watch(inboxNotifierProvider);
 
     ref.listen(inboxNotifierProvider, (prev, next) {
-      final error = next.valueOrNull?.loadMoreError;
+      final inbox = next.valueOrNull;
+      final error = inbox?.loadMoreError;
+      // With no cards left the error takes their place.
+      if (inbox == null || inbox.isUnsettled) return;
       if (error != null && error != prev?.valueOrNull?.loadMoreError) {
         if (context.mounted) {
           ScaffoldMessenger.of(context)
@@ -83,6 +87,14 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         }
       }
     });
+
+    // Keep the queue topped up while sorting.
+    final inbox = inboxState.valueOrNull;
+    if (inbox != null && inbox.runsLow) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(inboxNotifierProvider.notifier).loadMore();
+      });
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -96,7 +108,12 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                   Spacing.xl, Spacing.lg, Spacing.md, Spacing.sm),
               child: Row(
                 children: [
-                  Expanded(child: _InboxHeading(inbox: inboxState.valueOrNull)),
+                  Expanded(
+                    // "All caught up" only once the server says so.
+                    child: _InboxHeading(
+                      inbox: inbox != null && inbox.isUnsettled ? null : inbox,
+                    ),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.search),
                     tooltip: context.l10n.commonSearch,
@@ -127,6 +144,18 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [
                       switch (inbox) {
+                        InboxState(isUnsettled: true, :final loadMoreError?) =>
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _ErrorPanel(
+                              message: loadMoreError,
+                              onRetry: () => ref
+                                  .read(inboxNotifierProvider.notifier)
+                                  .loadMore(),
+                            ),
+                          ),
+                        InboxState(isUnsettled: true) =>
+                          const SliverFillRemaining(child: _StackSkeleton()),
                         InboxState(documents: []) => SliverFillRemaining(
                             hasScrollBody: false,
                             child: _EmptyInbox(inbox: inbox),
@@ -388,13 +417,6 @@ class _CardStackState extends ConsumerState<_CardStack>
     final docs = widget.documents;
     final active = docs.first;
 
-    // Keep the queue topped up while sorting.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (docs.length < 5 && mounted) {
-        ref.read(inboxNotifierProvider.notifier).loadMore();
-      }
-    });
-
     final width = MediaQuery.sizeOf(context).width;
     final progress = (_drag.dx / width).clamp(-1.0, 1.0);
 
@@ -492,6 +514,8 @@ class _CardStackState extends ConsumerState<_CardStack>
 
   Future<void> _accept(Document doc) async {
     if (_busy) return;
+    // The server this card is from: another may open while this waits.
+    final server = ref.read(paperlessApiProvider);
     setState(() => _busy = true);
     final locked = _isLocked(doc);
     if (locked && !await _authorize(doc)) {
@@ -506,13 +530,15 @@ class _CardStackState extends ConsumerState<_CardStack>
 
     final notifier = ref.read(inboxNotifierProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final l10n = context.l10n;
     final shownTitle = locked ? context.l10n.commonLockedDocument : doc.title;
     try {
       final suggestions = locked
           ? await _loadSuggestions(doc)
           : ref.read(inboxSuggestionsProvider(doc)).valueOrNull ??
               const MetadataSuggestions();
-      final previous = await notifier.acceptSuggestions(doc, suggestions);
+      final previous = await notifier.acceptSuggestions(doc, suggestions, server);
       if (!mounted) return;
       setState(() {
         _resetDrag();
@@ -528,7 +554,15 @@ class _CardStackState extends ConsumerState<_CardStack>
           persist: false,
           action: SnackBarAction(
             label: context.l10n.inboxUndo,
-            onPressed: () => notifier.undoAccept(doc.id, previous),
+            onPressed: () async {
+              try {
+                await undoAccept(container, server, doc.id, previous);
+              } on Exception catch (e) {
+                messenger.showSnackBar(SnackBar(
+                  content: Text(_updateFailedText(l10n, e)),
+                ));
+              }
+            },
           ),
         ));
       }
@@ -558,15 +592,21 @@ class _CardStackState extends ConsumerState<_CardStack>
   }
 
   Future<void> _openEditSheet(Document doc) async {
+    final server = ref.read(paperlessApiProvider);
     if (!await _authorize(doc)) return;
     if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _EditSheet(document: doc),
+      builder: (_) => _EditSheet(document: doc, server: server),
     );
   }
 }
+
+String _updateFailedText(AppLocalizations l10n, Object error) =>
+    error is InboxServerChanged
+        ? l10n.inboxServerChanged
+        : l10n.commonFailedUpdate(friendlyApiMessage(error));
 
 class _InboxCard extends ConsumerWidget {
   const _InboxCard({
@@ -772,9 +812,12 @@ class _SuggestionChips extends ConsumerWidget {
 /// Edit sheet: quick assign plus remove-from-inbox — the swipe-left target
 /// and the accessible alternative to gestures.
 class _EditSheet extends ConsumerStatefulWidget {
-  const _EditSheet({required this.document});
+  const _EditSheet({required this.document, required this.server});
 
   final Document document;
+
+  /// Where [document] is.
+  final PaperlessApi server;
 
   @override
   ConsumerState<_EditSheet> createState() => _EditSheetState();
@@ -855,7 +898,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
-      final api = ref.read(paperlessApiProvider);
+      final api = stillOn(widget.server, ref.read);
       await api.updateDocument(widget.document.id, {
         'correspondent': _correspondentId,
         'document_type': _documentTypeId,
@@ -870,7 +913,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.commonFailedUpdate(friendlyApiMessage(e)))),
+          SnackBar(content: Text(_updateFailedText(context.l10n, e))),
         );
         setState(() => _saving = false);
       }
@@ -882,12 +925,18 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
     try {
       await ref
           .read(inboxNotifierProvider.notifier)
-          .removeFromInbox(widget.document);
+          .removeFromInbox(widget.document, widget.server);
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.inboxRemoveFailed(friendlyApiMessage(e)))),
+          SnackBar(
+            content: Text(
+              e is InboxServerChanged
+                  ? context.l10n.inboxServerChanged
+                  : context.l10n.inboxRemoveFailed(friendlyApiMessage(e)),
+            ),
+          ),
         );
         setState(() => _saving = false);
       }

@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/api/paperless_api.dart';
+import '../../core/auth/auth_provider.dart';
 import '../../core/models/document.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../scanner/processing/metadata_matcher.dart';
@@ -13,7 +15,6 @@ class InboxState {
   final int totalCount;
   final bool isLoadingMore;
   final bool hasMore;
-  final int currentPage;
   final String? loadMoreError;
 
   /// Which documents are listed, and for which server.
@@ -27,12 +28,19 @@ class InboxState {
   /// Whether to offer to start fresh before showing the documents.
   final bool offerStartFresh;
 
+  /// Whether nothing is listed although the server may have more.
+  bool get isUnsettled => documents.isEmpty && hasMore;
+
+  /// Whether to load more now. Not after a failure: the next filing, a refresh
+  /// or Retry tries again.
+  bool get runsLow =>
+      hasMore && !isLoadingMore && loadMoreError == null && documents.length < 5;
+
   const InboxState({
     this.documents = const [],
     this.totalCount = 0,
     this.isLoadingMore = false,
     this.hasMore = true,
-    this.currentPage = 1,
     this.loadMoreError,
     this.start = const InboxStart(),
     this.olderCount,
@@ -44,7 +52,6 @@ class InboxState {
     int? totalCount,
     bool? isLoadingMore,
     bool? hasMore,
-    int? currentPage,
     String? loadMoreError,
     bool clearLoadMoreError = false,
   }) {
@@ -53,7 +60,6 @@ class InboxState {
       totalCount: totalCount ?? this.totalCount,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       hasMore: hasMore ?? this.hasMore,
-      currentPage: currentPage ?? this.currentPage,
       loadMoreError:
           clearLoadMoreError ? null : (loadMoreError ?? this.loadMoreError),
       start: start,
@@ -61,6 +67,41 @@ class InboxState {
       offerStartFresh: offerStartFresh,
     );
   }
+}
+
+/// The user has moved to another server, where the same document id is another
+/// document, or has signed out.
+class InboxServerChanged implements Exception {
+  const InboxServerChanged();
+}
+
+/// The client to write with to a document that was on [server]. Throws
+/// [InboxServerChanged] if that is not the server open now.
+PaperlessApi stillOn(
+  PaperlessApi server,
+  T Function<T>(ProviderListenable<T> provider) read,
+) {
+  try {
+    final open = read(paperlessApiProvider);
+    if (open.baseUrl == server.baseUrl) return open;
+  } on NotAuthenticatedException {
+    // Signed out.
+  }
+  throw const InboxServerChanged();
+}
+
+/// Reverts a document filed on [server] to [previous] (from
+/// [InboxNotifier.acceptSuggestions]) and reloads the inbox so it reappears.
+///
+/// Not a method of the notifier, which is gone once the user leaves the inbox.
+Future<void> undoAccept(
+  ProviderContainer container,
+  PaperlessApi server,
+  int documentId,
+  Map<String, dynamic> previous,
+) async {
+  await stillOn(server, container.read).updateDocument(documentId, previous);
+  container.invalidate(inboxNotifierProvider);
 }
 
 @riverpod
@@ -72,12 +113,14 @@ class InboxNotifier extends _$InboxNotifier {
 
   @override
   Future<InboxState> build() async {
+    _page = null;
     final api = ref.watch(paperlessApiProvider);
     return _load(api, await ref.watch(inboxStartProvider.future));
   }
 
   Future<InboxState> _load(PaperlessApi api, InboxStart start) async {
     final since = start.since;
+    final filedBefore = _filed.length;
     final counting = since == null ? null : _countAll(api);
     final response = await api.getDocuments(
       isInInbox: true,
@@ -86,11 +129,11 @@ class InboxNotifier extends _$InboxNotifier {
       addedAfter: since,
     );
     final total = await counting;
+    final documents = _unfiled(response.results, filedBefore);
     return InboxState(
-      documents: response.results,
-      totalCount: response.count,
+      documents: documents,
+      totalCount: response.count - (response.results.length - documents.length),
       hasMore: response.next != null,
-      currentPage: 1,
       start: start,
       olderCount:
           total == null ? null : (total - response.count).clamp(0, total),
@@ -129,39 +172,98 @@ class InboxNotifier extends _$InboxNotifier {
         );
   }
 
-  Future<void> loadMore() async {
-    final current = state.valueOrNull;
-    if (current == null || current.isLoadingMore || !current.hasMore) return;
+  /// The page being loaded; replacing the whole list calls it off.
+  Object? _page;
 
-    final loadingState = current.copyWith(isLoadingMore: true);
-    state = AsyncData(loadingState);
+  /// Every document filed so far, oldest first.
+  final List<int> _filed = [];
+
+  /// [found] without what was filed since [_filed] had [filedBefore] entries:
+  /// the server may have answered before it filed them.
+  List<Document> _unfiled(List<Document> found, int filedBefore) {
+    final filed = _filed.skip(filedBefore).toSet();
+    return found.where((d) => !filed.contains(d.id)).toList();
+  }
+
+  /// Adds the next documents behind those listed.
+  ///
+  /// Always asks from the top, for one page more than is listed. What was filed
+  /// has left the server's list, so that holds those still listed here and the
+  /// ones after them, while a second page would skip as many as were filed.
+  Future<void> loadMore() async {
+    final before = state.valueOrNull;
+    if (state.isLoading ||
+        state.hasError ||
+        before == null ||
+        before.isLoadingMore ||
+        !before.hasMore) {
+      return;
+    }
+
+    final page = _page = Object();
+    final filedBefore = _filed.length;
+    state = AsyncData(
+      before.copyWith(isLoadingMore: true, clearLoadMoreError: true),
+    );
+
+    // The list as it is when the answer comes: documents may have been filed
+    // meanwhile. Null if it was replaced, or is about to be.
+    InboxState? listed() {
+      final now = state;
+      if (now.isLoading || now.hasError || !identical(_page, page)) return null;
+      final inbox = now.valueOrNull;
+      return inbox != null && inbox.isLoadingMore ? inbox : null;
+    }
 
     try {
-      final api = ref.read(paperlessApiProvider);
-      final nextPage = current.currentPage + 1;
-      final response = await api.getDocuments(
-        isInInbox: true,
-        pageSize: _pageSize,
-        page: nextPage,
-        ordering: '-added',
-        addedAfter: current.start.since,
-      );
+      final response = await ref.read(paperlessApiProvider).getDocuments(
+            isInInbox: true,
+            pageSize: before.documents.length + _pageSize,
+            ordering: '-added',
+            addedAfter: before.start.since,
+          );
+      final inbox = listed();
+      if (inbox == null) return;
 
-      // A concurrent refresh replaced the list while this page was in flight —
-      // discard the stale page instead of appending to a fresh list.
-      // identical() relies on AsyncData(x).valueOrNull returning the same
-      // instance; do NOT weaken to == (a refresh yields an equal-by-value state
-      // and the guard would stop firing).
-      if (_changedSince(loadingState)) return;
-      state = AsyncData(loadingState.copyWith(
-        documents: [...loadingState.documents, ...response.results],
+      final results = response.results;
+      final onPage = {for (final d in results) d.id};
+      // One that belongs on this page but is not there was sorted elsewhere,
+      // unless it is being filed from here: then the filing takes it off.
+      bool goneFromServer(Document d) {
+        if (onPage.contains(d.id) || _removing.contains(d.id)) return false;
+        final added = d.added;
+        final last = results.lastOrNull?.added;
+        return response.next == null ||
+            (added != null && last != null && added.isAfter(last));
+      }
+
+      final kept = [
+        for (final d in inbox.documents)
+          if (!goneFromServer(d)) d,
+      ];
+      final unfiled = _unfiled(results, filedBefore);
+      final known = {for (final d in kept) d.id};
+      final added = [
+        for (final d in unfiled)
+          if (known.add(d.id)) d,
+      ];
+      // Filed on the server but still listed; the end of the filing counts it.
+      final beingFiled = kept
+          .where((d) => _removing.contains(d.id) && !onPage.contains(d.id))
+          .length;
+      state = AsyncData(inbox.copyWith(
+        documents: [...kept, ...added],
+        totalCount:
+            response.count - (results.length - unfiled.length) + beingFiled,
         isLoadingMore: false,
-        hasMore: response.next != null,
-        currentPage: nextPage,
+        // An answer with nothing new must not be asked for again and again.
+        hasMore: response.next != null &&
+            (added.isNotEmpty || unfiled.length < results.length),
       ));
     } catch (e) {
-      if (_changedSince(loadingState)) return;
-      state = AsyncData(loadingState.copyWith(
+      final inbox = listed();
+      if (inbox == null) return;
+      state = AsyncData(inbox.copyWith(
         isLoadingMore: false,
         loadMoreError: friendlyApiMessage(e),
       ));
@@ -192,7 +294,9 @@ class InboxNotifier extends _$InboxNotifier {
     }
     var loaded = await _load(ref.read(paperlessApiProvider), before.start);
     // Something was filed, loaded or switched meanwhile, so this answer may be
-    // out of date. See the note in [loadMore] on identical().
+    // out of date. identical() relies on
+    // AsyncData(x).valueOrNull returning the same instance; do NOT weaken to
+    // == (a refresh may yield an equal state and the guard would not fire).
     if (_changedSince(before)) return;
     final first = before.documents.firstOrNull?.id;
     final index = loaded.documents.indexWhere((d) => d.id == first);
@@ -215,16 +319,18 @@ class InboxNotifier extends _$InboxNotifier {
   /// being replaced by another server's.
   void _drop(int documentId, PaperlessApi api) {
     final current = state.valueOrNull;
-    if (current == null ||
-        !identical(api, ref.read(paperlessApiProvider)) ||
-        !current.documents.any((d) => d.id == documentId)) {
+    if (!identical(api, ref.read(paperlessApiProvider))) return;
+    _filed.add(documentId);
+    if (current == null || !current.documents.any((d) => d.id == documentId)) {
       return;
     }
+    final rest = current.documents.where((d) => d.id != documentId).toList();
     state = AsyncData(current.copyWith(
-      documents: current.documents.where((d) => d.id != documentId).toList(),
+      documents: rest,
       totalCount: (current.totalCount - 1).clamp(0, current.totalCount),
-      // A page on its way no longer fits this list and will be ignored.
-      isLoadingMore: false,
+      // Others may have arrived: only the server knows that nothing is left.
+      hasMore: rest.isEmpty || current.hasMore,
+      clearLoadMoreError: true,
     ));
   }
 
@@ -232,17 +338,21 @@ class InboxNotifier extends _$InboxNotifier {
   /// correspondent, and document type in a single update that also strips the
   /// inbox tags (so accepting files the document out of the inbox).
   ///
+  /// [server] is the one [doc] was shown from; if the user has left it, this
+  /// throws [InboxServerChanged] and writes nothing.
+  ///
   /// Returns the document's previous values for those fields so the caller
   /// can offer Undo via [undoAccept]. Throws on API failure. A concurrent
   /// accept/remove in flight for the same document is a no-op returning null.
   Future<Map<String, dynamic>?> acceptSuggestions(
     Document doc,
     MetadataSuggestions suggestions,
+    PaperlessApi server,
   ) async {
     if (!_removing.add(doc.id)) return null;
     try {
-      final api = ref.read(paperlessApiProvider);
       final tagsMap = await ref.read(tagsProvider.future);
+      final api = stillOn(server, ref.read);
       final inboxTagIds =
           tagsMap.values.where((t) => t.isInboxTag).map((t) => t.id).toSet();
 
@@ -274,22 +384,15 @@ class InboxNotifier extends _$InboxNotifier {
     }
   }
 
-  /// Revert a previously accepted document to [previous] (from
-  /// [acceptSuggestions]) and reload the inbox so it reappears.
-  Future<void> undoAccept(int documentId, Map<String, dynamic> previous) async {
-    final api = ref.read(paperlessApiProvider);
-    await api.updateDocument(documentId, previous);
-    ref.invalidateSelf();
-  }
-
   /// Remove a document from inbox by removing inbox tags.
   /// Throws on API failure so the caller can handle rollback. A concurrent
-  /// remove already in flight for the same document is a no-op.
-  Future<void> removeFromInbox(Document doc) async {
+  /// remove already in flight for the same document is a no-op. For [server]
+  /// see [acceptSuggestions].
+  Future<void> removeFromInbox(Document doc, PaperlessApi server) async {
     if (!_removing.add(doc.id)) return;
     try {
-      final api = ref.read(paperlessApiProvider);
       final tagsMap = await ref.read(tagsProvider.future);
+      final api = stillOn(server, ref.read);
       final inboxTagIds = tagsMap.values
           .where((t) => t.isInboxTag)
           .map((t) => t.id)
