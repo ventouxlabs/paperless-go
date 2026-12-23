@@ -28,6 +28,12 @@ print(Document.objects.filter(tags__is_inbox_tag=True).count())
 
 void main() {
   group('start fresh in the inbox', () {
+    // The server gives every later upload the inbox tag.
+    tearDown(() => django(
+      'from documents.models import Tag; '
+      'Tag.objects.filter(name="Inbox").delete()',
+    ));
+
     test('hides the older documents and changes nothing on the server',
         () async {
       await createUser('sorter');
