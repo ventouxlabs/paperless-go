@@ -58,7 +58,7 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 - **Metadata editing** with custom fields
 - **PDF annotation** — draw, highlight, redact, export back to server
 - **Bulk operations** — tag, re-tag, delete, batch OCR, merge
-- **Inbox quick-assign** with swipe gestures
+- **Inbox quick-assign** with swipe gestures, and a fresh start if your archive was never sorted
 - **Document notes** and **share links** with expiration
 
 ### Intelligence
