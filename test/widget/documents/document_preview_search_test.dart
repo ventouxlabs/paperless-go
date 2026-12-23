@@ -34,7 +34,11 @@ class _PdfApi extends PaperlessApi {
 }
 
 class _FakePdf implements PdfPreviewDocument {
-  _FakePdf(List<String> pages, {bool canSearch = true})
+  _FakePdf(
+    List<String> pages, {
+    bool canSearch = true,
+    this.missingPageCount = 0,
+  })
     : position = ValueNotifier((page: 1, count: pages.length)) {
     if (!canSearch) return;
     search = PdfTextSearch(
@@ -46,6 +50,9 @@ class _FakePdf implements PdfPreviewDocument {
   }
 
   bool disposed = false;
+
+  @override
+  final int missingPageCount;
 
   @override
   final ValueNotifier<PdfPagePosition?> position;
@@ -184,6 +191,60 @@ void main() {
     expect(find.text('1 of 1'), findsOneWidget);
     expect(find.text('Page 2 of 2'), findsOneWidget);
   });
+
+  testWidgets('opens with separate words marked when they are no phrase', (
+    tester,
+  ) async {
+    await pumpPreview(
+      tester,
+      (_) async => _FakePdf(['nothing', 'Rate of the tax']),
+      query: 'type:invoice tax rate',
+    );
+    expect(tester.widget<TextField>(inAppBar).controller!.text, 'tax rate');
+    expect(find.text('1 of 2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Next match'));
+    await tester.pump();
+    expect(find.text('2 of 2'), findsOneWidget);
+
+    // Typed here, it is a phrase.
+    await type(tester, 'the tax');
+    expect(find.text('1 of 1'), findsOneWidget);
+    await type(tester, 'tax rate');
+    expect(find.text('No matches'), findsOneWidget);
+  });
+
+  testWidgets('does not open the search without words to look for', (
+    tester,
+  ) async {
+    await pumpPreview(
+      tester,
+      (_) async => _FakePdf(_pages),
+      query: 'tag:unpaid',
+    );
+    expect(find.text('pages'), findsOneWidget);
+    expect(inAppBar, findsNothing);
+  });
+
+  for (final (language, message) in [
+    ('en', '2 pages could not be loaded. Search may be incomplete.'),
+    (
+      'fr',
+      '2 pages n’ont pas pu être chargées. '
+          'La recherche peut être incomplète.',
+    ),
+  ]) {
+    testWidgets('says that pages are missing ($language)', (tester) async {
+      await pumpPreview(
+        tester,
+        (_) async => _FakePdf(_pages, missingPageCount: 2),
+        locale: Locale(language),
+        size: const Size(320, 640),
+        textScale: 2,
+      );
+      expect(find.text(message), findsOneWidget);
+      expect(find.text('pages'), findsOneWidget);
+    });
+  }
 
   testWidgets('shows no search control when the viewer cannot search', (
     tester,

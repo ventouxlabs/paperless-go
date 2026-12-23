@@ -1,7 +1,15 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:ffi';
 
 import 'package:flutter/material.dart';
 import 'package:pdfrx/pdfrx.dart';
+// Only for _openLoadablePages: pdfrx has no public way to open such a file. The
+// exact pdfrx version is pinned in pubspec.yaml.
+// ignore: implementation_imports, depend_on_referenced_packages
+import 'package:pdfrx_engine/src/native/pdfium.dart';
+// ignore: implementation_imports, depend_on_referenced_packages
+import 'package:pdfrx_engine/src/native/worker.dart';
 
 import 'pdf_preview_document.dart';
 
@@ -19,18 +27,88 @@ const pdfCurrentMatchColor = Color(0x80FF6D00);
 
 Future<PdfPreviewDocument> openPdfPreview(String path) async {
   await pdfrxFlutterInitialize();
-  // Progressive loading leaves later pages without text until they are shown,
-  // so a search would skip them without saying so.
-  final document = await PdfDocument.openFile(
-    path,
-    useProgressiveLoading: false,
-  );
+  final PdfDocument document;
+  try {
+    // Progressive loading leaves later pages without text until they are shown,
+    // so a search would skip them without saying so.
+    document = await PdfDocument.openFile(path, useProgressiveLoading: false);
+  } on RangeError {
+    // How pdfrx reports a page that PDFium cannot load: it looks up the page's
+    // rotation, which is -1 then, in a list.
+    return _openLoadablePages(path);
+  }
   // PDFium opens some damaged files as a document without pages.
   if (document.pages.isEmpty) {
     await document.dispose();
     throw const FormatException('The PDF has no pages');
   }
   return _PdfrxPreview(path, document);
+}
+
+/// Opens a copy of the PDF at [path] with only the pages that can be loaded.
+Future<PdfPreviewDocument> _openLoadablePages(String path) async {
+  final copy = await PdfDocument.createNew(sourceName: 'loadable%$path');
+  try {
+    final target = await copy.useNativeDocumentHandle((handle) => handle);
+    final (:count, :loadable) = await BackgroundWorker.computeWithArena(
+      _copyLoadablePages,
+      (path: path, target: target),
+    );
+    if (loadable.isEmpty) {
+      throw const FormatException('No page of the PDF can be loaded');
+    }
+    await copy.reloadPages();
+    return _PdfrxPreview(
+      path,
+      copy,
+      pageNumbers: [for (final index in loadable) index + 1],
+      pageCount: count,
+    );
+  } catch (_) {
+    await copy.dispose();
+    rethrow;
+  }
+}
+
+/// Copies the pages that exist into the document at the address `target`, and
+/// returns their indices, or none on failure. Runs in pdfrx's worker, where all
+/// PDFium calls belong. Must not throw: the worker would never answer.
+({int count, List<int> loadable}) _copyLoadablePages(
+  Allocator arena,
+  ({String path, int target}) file,
+) {
+  final name = utf8.encode(file.path);
+  final nativeName = arena<Uint8>(name.length + 1);
+  nativeName.asTypedList(name.length + 1)
+    ..setAll(0, name)
+    ..last = 0;
+  final source = pdfium.FPDF_LoadDocument(nativeName.cast(), nullptr);
+  if (source == nullptr) return (count: 0, loadable: const []);
+  try {
+    final count = pdfium.FPDF_GetPageCount(source);
+    final width = arena<Double>();
+    final height = arena<Double>();
+    final loadable = [
+      for (var i = 0; i < count; i++)
+        // Fails for the pages that cannot be loaded, without reading the rest.
+        if (pdfium.FPDF_GetPageSizeByIndex(source, i, width, height) != 0) i,
+    ];
+    if (loadable.isEmpty) return (count: count, loadable: loadable);
+    final indices = arena<Int>(loadable.length);
+    for (final (i, index) in loadable.indexed) {
+      indices[i] = index;
+    }
+    final copied = pdfium.FPDF_ImportPagesByIndex(
+      Pointer.fromAddress(file.target),
+      source,
+      indices,
+      loadable.length,
+      0,
+    );
+    return (count: count, loadable: copied == 0 ? const [] : loadable);
+  } finally {
+    pdfium.FPDF_CloseDocument(source);
+  }
 }
 
 /// Where the characters from [start] to [end] are on the page: one rectangle
@@ -47,9 +125,14 @@ List<PdfRect> pdfLineRects(PdfPageText text, int start, int end) => [
 ];
 
 class _PdfrxPreview implements PdfPreviewDocument {
-  _PdfrxPreview(String path, this._document)
-    // A key of its own: the next preview of this path is another download.
-    : _ref = PdfDocumentRefDirect(
+  _PdfrxPreview(
+    String path,
+    this._document, {
+    this.pageNumbers,
+    int? pageCount,
+  }) : _pageCount = pageCount ?? _document.pages.length,
+       // A key of its own: the next preview of this path is another download.
+       _ref = PdfDocumentRefDirect(
         _document,
         autoDispose: false,
         key: PdfDocumentRefKey(path, [_document]),
@@ -58,6 +141,13 @@ class _PdfrxPreview implements PdfPreviewDocument {
   }
 
   final PdfDocument _document;
+
+  /// The number in the file of each page of [_document], or null when they are
+  /// the same because every page could be loaded.
+  final List<int>? pageNumbers;
+
+  /// The number of pages in the file.
+  final int _pageCount;
   final PdfDocumentRef _ref;
   final _controller = PdfViewerController();
   final _texts = <int, PdfPageText>{};
@@ -72,6 +162,9 @@ class _PdfrxPreview implements PdfPreviewDocument {
 
   @override
   final ValueNotifier<PdfPagePosition?> position = ValueNotifier(null);
+
+  @override
+  int get missingPageCount => _pageCount - _document.pages.length;
 
   @override
   late final PdfTextSearch search = PdfTextSearch(
@@ -125,7 +218,11 @@ class _PdfrxPreview implements PdfPreviewDocument {
 
   void _onPageChanged(int? page) {
     if (_disposed) return;
-    position.value = (page: page ?? 1, count: _document.pages.length);
+    final number = page ?? 1;
+    position.value = (
+      page: pageNumbers?[number - 1] ?? number,
+      count: _pageCount,
+    );
   }
 
   void _paintMatches(Canvas canvas, Rect pageRect, PdfPage page) {

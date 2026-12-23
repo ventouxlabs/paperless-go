@@ -10,6 +10,7 @@ import '../../core/api/api_error_mapper.dart';
 import '../../core/api/download_file_type.dart';
 import '../../core/design_tokens.dart';
 import 'pdf_preview_document.dart';
+import 'pdf_server_query.dart';
 import 'pdf_viewer.dart';
 
 /// Opens the PDF viewer of this build. Tests replace it, because the real one
@@ -83,12 +84,12 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
       throw Exception('Widget disposed while opening the PDF');
     }
     _document = document;
-    // Quotes mark a phrase for the server; the page does not have them.
-    final query = widget.initialQuery?.replaceAll('"', ' ').trim() ?? '';
-    if (query.isNotEmpty && document.search != null) {
-      _query.text = query;
+    final search = document.search;
+    final query = PdfServerQuery.parse(widget.initialQuery ?? '');
+    if (search != null && query != null) {
+      _query.text = query.text;
       _searchOpen = true;
-      _search();
+      unawaited(search.search(query.text, patterns: query.patterns));
     }
     return _PdfPreview(document);
   }
@@ -196,8 +197,12 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
           backgroundColor:
               Colors.black, // Intentional: dark background for media viewing
           body: switch (preview) {
-            _PdfPreview(:final document) => document.buildView(
-              errorBuilder: _loadError,
+            _PdfPreview(:final document) => Column(
+              children: [
+                if (document.missingPageCount > 0)
+                  _MissingPages(count: document.missingPageCount),
+                Expanded(child: document.buildView(errorBuilder: _loadError)),
+              ],
             ),
             _OtherFile(:final path) => _NoPreview(path: path),
             null =>
@@ -386,6 +391,40 @@ class _SearchBar extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
   }
+}
+
+/// Says that the preview, and so the search, leaves out some pages.
+class _MissingPages extends StatelessWidget {
+  const _MissingPages({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(
+      horizontal: Spacing.lg,
+      vertical: Spacing.sm,
+    ),
+    child: Row(
+      children: [
+        Icon(
+          Icons.warning_amber,
+          size: 20,
+          color: Colors.white.withValues(alpha: 0.70),
+        ), // On forced-dark background
+        const SizedBox(width: Spacing.sm),
+        Expanded(
+          child: Text(
+            context.l10n.previewMissingPages(count),
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.70),
+              fontSize: 12,
+            ),
+          ),
+        ), // On forced-dark background
+      ],
+    ),
+  );
 }
 
 class _NoPreview extends StatelessWidget {
