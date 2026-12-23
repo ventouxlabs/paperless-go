@@ -1,5 +1,5 @@
 // Android draws the app behind the system navigation bar: 48 px at the bottom
-// in portrait, or at the side in landscape with 3-button navigation. On screens
+// in portrait, or at either side in landscape with 3-button navigation. On screens
 // without the bottom tabs, nothing the user can scroll or tap may end up there.
 
 import 'dart:io';
@@ -131,16 +131,13 @@ void main() {
 
   tearDown(() => database.close());
 
-  /// Shows [screen] with the navigation bar at the bottom, or at the right.
+  /// Shows [screen] with the navigation bar in the place [bar] gives.
   Future<void> pump(
     WidgetTester tester,
     Widget screen, {
-    bool landscape = false,
+    FakeViewPadding bar = const FakeViewPadding(bottom: _bar),
     double width = 400,
   }) async {
-    final bar = landscape
-        ? const FakeViewPadding(right: _bar)
-        : const FakeViewPadding(bottom: _bar);
     tester.view
       ..padding = bar
       ..viewPadding = bar;
@@ -148,7 +145,7 @@ void main() {
     await pumpScreen(
       tester,
       screen,
-      size: landscape ? const Size(900, 700) : Size(width, 800),
+      size: bar.bottom == 0 ? const Size(900, 700) : Size(width, 800),
       overrides: [
         ...serverOverrides(server, database),
         documentDetailProvider(7).overrideWith(_Detail.new),
@@ -204,7 +201,12 @@ void main() {
       expect(
         rect.right,
         lessThanOrEqualTo(screen.width - inset.right),
-        reason: '${element.widget} is under the side navigation bar',
+        reason: '${element.widget} is under the bar on the right',
+      );
+      expect(
+        rect.left,
+        greaterThanOrEqualTo(inset.left),
+        reason: '${element.widget} is under the bar on the left',
       );
     }
   }
@@ -243,8 +245,12 @@ void main() {
   };
 
   for (final MapEntry(key: name, value: build) in screens.entries) {
-    for (final landscape in [false, true]) {
-      testWidgets('$name, bar at the ${landscape ? 'side' : 'bottom'}', (
+    for (final (place, bar) in const [
+      ('bottom', FakeViewPadding(bottom: _bar)),
+      ('right', FakeViewPadding(right: _bar)),
+      ('left', FakeViewPadding(left: _bar)),
+    ]) {
+      testWidgets('$name, bar at the $place', (
         tester,
       ) async {
         final screen = build();
@@ -253,7 +259,7 @@ void main() {
             await TemplateService(database).create(name: 'Template $i');
           }
         }
-        await pump(tester, screen, landscape: landscape);
+        await pump(tester, screen, bar: bar);
         if (name == 'search') {
           await tester.enterText(find.byType(TextField), 'document');
           await tester.testTextInput.receiveAction(TextInputAction.search);
@@ -329,19 +335,32 @@ void main() {
     });
   }
 
-  testWidgets('the template picker keeps its last row clear of the bar', (
-    tester,
-  ) async {
-    await TemplateService(database).create(name: 'Power bill');
-    await pump(
+  for (final count in [1, 20]) {
+    testWidgets('the template picker keeps the last of $count clear of the bar', (
       tester,
-      UploadScreen(params: {'filePath': pages.first, 'filename': 'a.jpg'}),
-    );
-    await tester.tap(find.byTooltip('Apply template'));
-    await tester.pumpAndSettle();
-    final row = find.widgetWithText(ListTile, 'Power bill');
-    expect(tester.getRect(row).bottom, lessThanOrEqualTo(800 - _bar));
-  });
+    ) async {
+      for (var i = 0; i < count; i++) {
+        await TemplateService(database).create(name: 'Bill ${10 + i}');
+      }
+      await pump(
+        tester,
+        UploadScreen(params: {'filePath': pages.first, 'filename': 'a.jpg'}),
+      );
+      await tester.tap(find.byTooltip('Apply template'));
+      await tester.pumpAndSettle();
+      final row = find.widgetWithText(ListTile, 'Bill ${9 + count}');
+      final list = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(Scrollable),
+      );
+      await tester.scrollUntilVisible(row, 100, scrollable: list);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(row).bottom, lessThanOrEqualTo(800 - _bar));
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+    });
+  }
 
   testWidgets('the inbox edit sheet keeps its last button clear of the bar', (
     tester,

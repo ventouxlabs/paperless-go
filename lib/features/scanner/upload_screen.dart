@@ -657,14 +657,20 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                 style: Theme.of(ctx).textTheme.titleMedium,
               ),
             ),
-            ...sorted.map(
-              (t) => ListTile(
-                leading: const Icon(Icons.bookmark_outline),
-                title: Text(t.name),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _useTemplate(t);
-                },
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final t in sorted)
+                    ListTile(
+                      leading: const Icon(Icons.bookmark_outline),
+                      title: Text(t.name),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        _useTemplate(t);
+                      },
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: Spacing.sm),
