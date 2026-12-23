@@ -61,7 +61,7 @@ final dioProvider = Provider<Dio>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef DioRef = ProviderRef<Dio>;
-String _$authStateHash() => r'fa827aa5858bed37d32c6d1f5bec7cf8fb6d90be';
+String _$authStateHash() => r'207dc199905b5ca2c108ad2f73402a51d32a6ea4';
 
 /// See also [AuthState].
 @ProviderFor(AuthState)
@@ -140,7 +140,7 @@ final themeModeNotifierProvider =
     );
 
 typedef _$ThemeModeNotifier = Notifier<ThemeMode>;
-String _$biometricLockHash() => r'5823c17bba2547d1b4a3f13bbfffaf86b07495bb';
+String _$biometricLockHash() => r'22bfa818eb64a90063d3209837e600c0d19ac69a';
 
 /// See also [BiometricLock].
 @ProviderFor(BiometricLock)

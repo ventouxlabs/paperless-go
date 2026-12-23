@@ -78,9 +78,10 @@ test/
 └── test_utils/                   # Shared test helpers (font loading, golden surface sizing)
 ```
 
-Device tests live in `integration_test/`: Android navigation, export destination
-and browser sign-in. CI can run the navigation test on an emulator on request,
-see the [navigation check](../navigation-check.md).
+Device tests live in `integration_test/`: Android navigation, login, share and
+scan, export destination and browser sign-in. CI can run the
+[navigation](../navigation-check.md) and
+[login, share and scan](../device-flow-tests.md) tests on an emulator on request.
 The optional native chat test lives in `test/live/native_chat_live_test.dart`.
 
 ## Development Commands

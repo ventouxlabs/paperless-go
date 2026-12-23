@@ -189,11 +189,12 @@ change does not alter any golden; a deliberate color-token change does.
   it's reproducible purely with a mocked failing upload endpoint. — ✅ DONE:
   `UploadQueueService` stops after 5 retries.
 - **No `integration_test/` or `test/integration/` directory** despite both
-  `CLAUDE.md` and `docs/CODEMAPS/INDEX.md` describing one. — ⚠️ PARTLY DONE
-  **Status (2026-12-22):** `integration_test/` exists, and dispatching
-  `ci.yml` with `device_tests` runs the navigation test on a hosted emulator
-  (see `docs/navigation-check.md`). The export destination and SSO browser
-  tests remain manual, and the flows below still have no device test.
+  `CLAUDE.md` and `docs/CODEMAPS/INDEX.md` describing one. — ✅ DONE
+  **Status (2026-12-23):** dispatching `ci.yml` with `device_tests` runs the
+  navigation test and the login, share and scan flows on a hosted emulator,
+  without a live server (see `docs/navigation-check.md` and
+  `docs/device-flow-tests.md`, which lists what is stubbed and not covered).
+  The export destination and SSO browser tests remain manual.
   Original finding: multi-step flows
   (login → scan → upload, share-intent → upload) currently have no
   automated reproduction path at all short of a physical device/emulator

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +9,38 @@ import 'package:paperless_go/core/services/pdf_encryption/pdf_password.dart';
 import 'package:paperless_go/core/services/pdf_tools_service.dart';
 
 import 'pdf_encryption/qpdf.dart';
+
+/// A file on a full disk: half of what is written arrives, then it fails.
+class _FullDiskFile implements File {
+  _FullDiskFile(this._real);
+  final File _real;
+
+  @override
+  String get path => _real.path;
+
+  @override
+  Directory get parent => _real.parent;
+
+  @override
+  bool existsSync() => _real.existsSync();
+
+  @override
+  void deleteSync({bool recursive = false}) => _real.deleteSync();
+
+  @override
+  Future<File> writeAsBytes(
+    List<int> bytes, {
+    FileMode mode = FileMode.write,
+    bool flush = false,
+  }) async {
+    _real.writeAsBytesSync(bytes.sublist(0, bytes.length ~/ 2));
+    throw FileSystemException('No space left on device', path);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -58,6 +91,7 @@ void main() {
     late Directory outputDir;
     late List<Uint8List> pages;
     late int renderCalls;
+    late double renderScale;
 
     Uint8List page(int width, int height, int seed) {
       final image = img.Image(width: width, height: height);
@@ -75,6 +109,7 @@ void main() {
         expect(call.method, 'renderPages');
         expect((call.arguments as Map)['filePath'], '/input.pdf');
         renderCalls++;
+        renderScale = (call.arguments as Map)['scale'] as double;
         return pages;
       });
       messenger.setMockMethodCallHandler(
@@ -95,6 +130,12 @@ void main() {
             base64Encode(latin1.encode(match[1]!)),
         ];
 
+    List<List<num>> mediaBoxes(List<int> pdf) => [
+          for (final box in RegExp(r'/MediaBox\s*\[([^\]]*)\]')
+              .allMatches(latin1.decode(pdf)))
+            box[1]!.trim().split(RegExp(r'\s+')).map(num.parse).toList(),
+        ];
+
     test('compressing keeps every page in order', () async {
       pages.add(page(30, 30, 90));
       final path = await compressPdf(
@@ -106,19 +147,78 @@ void main() {
           base64Encode(img.encodeJpg(img.decodePng(png)!,
               quality: CompressionQuality.medium.jpegQuality)),
       ]);
-      expect(
-        [
-          for (final box in RegExp(r'/MediaBox\s*\[([^\]]*)\]')
-              .allMatches(latin1.decode(pdf)))
-            box[1]!.trim().split(RegExp(r'\s+')).map(num.parse).toList(),
-        ],
-        [
-          [0, 0, 60, 80],
-          [0, 0, 90, 40],
-          [0, 0, 30, 30],
-        ],
-      );
+      // In points: the renderer makes 1.5 pixels of each.
+      expect(mediaBoxes(pdf), [
+        [0, 0, 40, 54],
+        [0, 0, 60, 27],
+        [0, 0, 20, 20],
+      ]);
     });
+
+    // What PdfRendererPlugin.kt does: whole points, with the page's rotation
+    // applied, times the scale, rounded down.
+    const pageSizes = [(595, 842), (842, 595), (612, 1009), (71, 33)];
+
+    for (final (name, make) in [
+      (
+        'compressing',
+        () => compressPdf(
+            inputPath: '/input.pdf', quality: CompressionQuality.low),
+      ),
+      (
+        'protecting',
+        () => protectPdf(inputPath: '/input.pdf', password: 'pass'),
+      ),
+    ]) {
+      test('$name keeps the size of each page and its pixels', () async {
+        messenger.setMockMethodCallHandler(renderer, (call) async {
+          final scale = (call.arguments as Map)['scale'] as double;
+          renderScale = scale;
+          return [
+            for (final (w, h) in pageSizes)
+              page((w * scale).toInt(), (h * scale).toInt(), 5),
+          ];
+        });
+        final pdf = File(await make()).readAsBytesSync();
+        expect(mediaBoxes(pdf), [
+          for (final (w, h) in pageSizes) [0, 0, w, h],
+        ]);
+        expect(renderScale, 1.5);
+        final text = latin1.decode(pdf);
+        for (final (w, h) in pageSizes) {
+          expect(text, contains('/Width ${(w * 1.5).toInt()}'));
+          expect(text, contains('/Height ${(h * 1.5).toInt()}'));
+        }
+      });
+
+      test('$name twice at once gives two files', () async {
+        final paths = await Future.wait([make(), make()]);
+        expect(paths.toSet(), hasLength(2));
+        for (final path in paths) {
+          expect(path, matches(RegExp(r'_[0-9a-f]{16}\.pdf$')));
+          expect(File(path).existsSync(), isTrue);
+        }
+      });
+
+      test('$name leaves no partial file when the disk is full', () async {
+        final realFile = File.new;
+        final written = <String>[];
+        await expectLater(
+          IOOverrides.runZoned(
+            make,
+            createFile: (path) {
+              final file = Zone.root.run(() => realFile(path));
+              if (!path.startsWith(outputDir.path)) return file;
+              written.add(path);
+              return _FullDiskFile(file);
+            },
+          ),
+          throwsA(isA<FileSystemException>()),
+        );
+        expect(written, isNotEmpty);
+        expect(outputDir.listSync(), isEmpty);
+      });
+    }
 
     test('compressing fails instead of dropping pages', () async {
       final good = page(10, 10, 1);

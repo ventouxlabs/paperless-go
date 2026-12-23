@@ -4077,6 +4077,10 @@
   "@apiCertificate": {
     "description": "User-facing API error. The server's security certificate isn't trusted by this device. If your server uses a private CA, install its root certificate under Android Settings → Security → Install a certificate (CA certificate), then restart Paperless Go."
   },
+  "apiServerTooOld": "This server is too old. Paperless Go needs Paperless-ngx 2.16 or newer.",
+  "@apiServerTooOld": {
+    "description": "Shown when signing in to, testing or using a Paperless-ngx server older than 2.16."
+  },
   "apiUnexpected": "An unexpected error occurred.",
   "@apiUnexpected": {
     "description": "User-facing API error. An unexpected error occurred."

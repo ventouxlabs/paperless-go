@@ -23,7 +23,7 @@ final chatServiceProvider = Provider<ChatService?>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef ChatServiceRef = ProviderRef<ChatService?>;
-String _$chatNotifierHash() => r'51b5df9a686c5c7973b48863116852d40e56cbd8';
+String _$chatNotifierHash() => r'1eef97bba60747fdbf901693cba25a30db21020c';
 
 /// See also [ChatNotifier].
 @ProviderFor(ChatNotifier)

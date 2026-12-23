@@ -802,6 +802,7 @@
   "scanPartialShare": "{count, plural, one{1 fichier partagé illisible a été ignoré.} other{{count} fichiers partagés illisibles ont été ignorés.}}",
   "scanUnreadableShare": "{count, plural, one{Impossible de lire le fichier partagé. Partagez-le à nouveau depuis l’application d’origine.} other{Impossible de lire les {count} fichiers partagés. Partagez-les à nouveau depuis l’application d’origine.}}",
   "apiCertificate": "Cet appareil ne reconnaît pas le certificat de sécurité du serveur. Si votre serveur utilise une autorité de certification privée, installez son certificat racine dans les paramètres Android → Sécurité → Installer un certificat (certificat CA), puis redémarrez Paperless Go.",
+  "apiServerTooOld": "Ce serveur est trop ancien. Paperless Go nécessite Paperless-ngx 2.16 ou une version plus récente.",
   "apiUnexpected": "Une erreur inattendue est survenue.",
   "apiSecureConnection": "Impossible d’établir une connexion sécurisée au serveur.",
   "apiTimeout": "Le serveur a mis trop de temps à répondre. Vérifiez votre connexion et réessayez.",
