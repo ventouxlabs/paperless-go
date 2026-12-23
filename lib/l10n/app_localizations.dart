@@ -4041,6 +4041,12 @@ abstract class AppLocalizations {
   /// **'Match {current} of {total}'**
   String previewMatchCountLabel(int current, int total);
 
+  /// Document preview. Shown above the PDF when some of its pages are damaged. The other pages are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 page could not be loaded. Search may be incomplete.} other{{count} pages could not be loaded. Search may be incomplete.}}'**
+  String previewMissingPages(int count);
+
   /// Document preview. No preview for .{extension} files
   ///
   /// In en, this message translates to:

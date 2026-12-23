@@ -63,6 +63,28 @@ void main() {
     expect(revealed, [search.matchesOn(2).first]);
   });
 
+  test('uses the first pattern that matches on any page', () async {
+    final search = searchIn(['tax', 'rate and tax']);
+    await search.search(
+      'tax rate',
+      patterns: [RegExp('tax rate'), RegExp('rate|tax'), RegExp('and')],
+    );
+    expect((search.query, search.total), ('tax rate', 3));
+    expect(revealed, [search.matchesOn(1).single]);
+
+    await search.search('x', patterns: [RegExp('rate'), RegExp('tax')]);
+    expect(search.total, 1);
+
+    await search.search('x', patterns: [RegExp('y'), RegExp('z')]);
+    expect(search.status, PdfSearchStatus.noMatches);
+  });
+
+  test('searches for a phrase only without patterns', () async {
+    final search = searchIn(['tax and rate']);
+    await search.search('tax rate');
+    expect(search.status, PdfSearchStatus.noMatches);
+  });
+
   test('next and previous cross pages and wrap around', () async {
     final search = searchIn(['tax', 'none', 'tax tax']);
     await search.search('tax');

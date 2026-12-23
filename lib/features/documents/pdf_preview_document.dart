@@ -12,6 +12,10 @@ abstract interface class PdfPreviewDocument {
   /// Null until the viewer has laid out the pages.
   ValueListenable<PdfPagePosition?> get position;
 
+  /// How many pages of the file could not be loaded, and so are neither shown
+  /// nor searched.
+  int get missingPageCount;
+
   /// Null when this build's viewer cannot search.
   PdfTextSearch? get search;
 
@@ -92,54 +96,56 @@ class PdfTextSearch extends ChangeNotifier {
   List<PdfTextMatch> matchesOn(int page) => _matchesByPage[page] ?? const [];
 
   /// Finds every match and reveals the first. A blank query clears the search.
-  Future<void> search(String query) async {
+  ///
+  /// Searches for [query] as a phrase. If [patterns] are given, uses the first
+  /// of them that matches anything instead.
+  Future<void> search(String query, {List<RegExp>? patterns}) async {
     final run = ++_run;
     _query = query.trim();
     _matches.clear();
     _matchesByPage.clear();
     _index = 0;
-    final pattern = pdfSearchPattern(_query);
-    _status = pattern == null
-        ? PdfSearchStatus.idle
-        : PdfSearchStatus.searching;
+    final phrase = pdfSearchPattern(_query);
+    _status = phrase == null ? PdfSearchStatus.idle : PdfSearchStatus.searching;
     notifyListeners();
-    if (pattern == null) return;
+    if (phrase == null) return;
 
     var hasText = false;
-    for (var page = 1; page <= pageCount; page++) {
-      final String text;
-      try {
-        text = _texts[page] ??= await loadText(page);
-      } on Exception catch (e) {
+    for (final pattern in patterns ?? [phrase]) {
+      for (var page = 1; page <= pageCount; page++) {
+        final String text;
+        try {
+          text = _texts[page] ??= await loadText(page);
+        } on Exception catch (e) {
+          if (run != _run) return;
+          debugPrint('PDF search failed on page $page: $e');
+          // Not the matches so far: the count would look complete.
+          _matches.clear();
+          _matchesByPage.clear();
+          _index = 0;
+          _status = PdfSearchStatus.failed;
+          notifyListeners();
+          return;
+        }
+        // A newer search, or dispose, took over during the wait.
         if (run != _run) return;
-        debugPrint('PDF search failed on page $page: $e');
-        // Not the matches so far: the count would look complete.
-        _matches.clear();
-        _matchesByPage.clear();
-        _index = 0;
-        _status = PdfSearchStatus.failed;
+        hasText = hasText || text.trim().isNotEmpty;
+        final found = [
+          for (final match in pattern.allMatches(text))
+            PdfTextMatch(page, match.start, match.end),
+        ];
+        if (found.isEmpty) continue;
+        final isFirst = _matches.isEmpty;
+        _matches.addAll(found);
+        _matchesByPage[page] = found;
+        _status = PdfSearchStatus.found;
         notifyListeners();
-        return;
+        if (isFirst) reveal(_matches.first);
       }
-      // A newer search, or dispose, took over during the wait.
-      if (run != _run) return;
-      hasText = hasText || text.trim().isNotEmpty;
-      final found = [
-        for (final match in pattern.allMatches(text))
-          PdfTextMatch(page, match.start, match.end),
-      ];
-      if (found.isEmpty) continue;
-      final isFirst = _matches.isEmpty;
-      _matches.addAll(found);
-      _matchesByPage[page] = found;
-      _status = PdfSearchStatus.found;
-      notifyListeners();
-      if (isFirst) reveal(_matches.first);
+      if (_matches.isNotEmpty) return;
     }
-    if (_matches.isEmpty) {
-      _status = hasText ? PdfSearchStatus.noMatches : PdfSearchStatus.noText;
-      notifyListeners();
-    }
+    _status = hasText ? PdfSearchStatus.noMatches : PdfSearchStatus.noText;
+    notifyListeners();
   }
 
   void clear() => search('');

@@ -3237,6 +3237,15 @@
       }
     }
   },
+  "previewMissingPages": "{count, plural, one{1 page could not be loaded. Search may be incomplete.} other{{count} pages could not be loaded. Search may be incomplete.}}",
+  "@previewMissingPages": {
+    "description": "Document preview. Shown above the PDF when some of its pages are damaged. The other pages are shown.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "previewFileType": "No preview for .{extension} files",
   "@previewFileType": {
     "description": "Document preview. No preview for .{extension} files",

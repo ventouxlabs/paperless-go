@@ -2479,6 +2479,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String previewMissingPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages could not be loaded. Search may be incomplete.',
+      one: '1 page could not be loaded. Search may be incomplete.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String previewFileType(String extension) {
     return 'No preview for .$extension files';
   }
