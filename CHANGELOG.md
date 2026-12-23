@@ -12,11 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search inside the PDF preview, with highlighted matches and next/previous (GitHub and Play builds) (#98).
 - Find in the content of a document: highlights every match in the OCR text, with next/previous and a match count (#97).
 - Choose the expiry (1, 7 or 30 days, or never) and file version (archive or original) when creating a share link. Existing links show their expiry as a local date (#101).
+- Applying a document template on upload now sets its storage path too, including for scanned pages and uploads queued offline. You can change or remove it before uploading (#121).
 
 ### Fixed
 - "Apply template" on the upload screen now loads your saved templates instead of saying none are saved.
 - Compressing a PDF now fails with a message if a page cannot be read, instead of producing a copy with pages missing.
 - The share links on a document now belong to that document. Before, share links of other documents were listed too. Expired links are left out if you can edit the document. If the links can't be loaded, the app says so instead of showing "No share links".
+- Signing in, testing the connection or switching to a server older than Paperless-ngx 2.16 now says that 2.16 or newer is needed, and the documented minimum version is corrected (#115).
+- The share links list no longer shows outdated results when reloads overlap, and a failed load can be retried (#119).
+- Compressed and password-protected PDFs keep their original page size, to within a point (#117).
+- The app deletes its temporary copies of documents after sharing or saving them from the document screen or the Library (#117).
+- Scanned pages that finish processing at the same moment no longer overwrite each other (#118).
+- The PDF preview shows the remaining pages when some cannot be loaded, and a preview opened from a search marks the separate words when the exact phrase is not in the document (GitHub and Play builds) (#122).
 
 ## [1.7.0] - 2026-12-22
 
