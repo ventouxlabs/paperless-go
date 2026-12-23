@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:paperless_go/core/auth/auth_provider.dart';
 import 'package:paperless_go/core/auth/secure_storage.dart';
+import 'package:paperless_go/core/auth/server_profiles.dart';
 import 'package:paperless_go/core/database/app_database.dart';
 import 'package:paperless_go/core/database/cache_repository.dart';
 import 'package:paperless_go/core/services/export_destination_providers.dart';
@@ -32,6 +33,19 @@ class _ReadOnlyStorage extends SecureStorageService {
   @override
   Future<void> saveStartScreen(String name) async =>
       throw PlatformException(code: 'keystore');
+}
+
+class _TooOldProfiles extends ServerProfilesNotifier {
+  @override
+  ServerProfilesState build() => const ServerProfilesState(
+        profiles: [
+          ServerProfile(name: 'A', serverUrl: 'https://a.test', token: 'a'),
+          ServerProfile(name: 'B', serverUrl: 'https://b.test', token: 'b'),
+        ],
+      );
+
+  @override
+  Future<String?> switchToProfile(int index) async => 'Too old: $index';
 }
 
 /// A grant check that never answers.
@@ -97,6 +111,18 @@ void main() {
     await tester.pumpAndSettle();
     return visits;
   }
+
+  testWidgets('shows why a profile switch failed', (tester) async {
+    await pump(
+      tester,
+      overrides: [
+        serverProfilesNotifierProvider.overrideWith(_TooOldProfiles.new),
+      ],
+    );
+    await tester.tap(find.text('B'));
+    await tester.pumpAndSettle();
+    expect(find.text('Too old: 1'), findsOneWidget);
+  });
 
   testWidgets('shows the server, the version and an empty queue', (
     tester,

@@ -3059,6 +3059,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server\'s security certificate isn\'t trusted by this device. If your server uses a private CA, install its root certificate under Android Settings → Security → Install a certificate (CA certificate), then restart Paperless Go.';
 
   @override
+  String get apiServerTooOld =>
+      'This server is too old. Paperless Go needs Paperless-ngx 2.16 or newer.';
+
+  @override
   String get apiUnexpected => 'An unexpected error occurred.';
 
   @override

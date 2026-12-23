@@ -56,6 +56,20 @@ void main() {
     },
   );
 
+  // A session saved against a server that is too old reaches the screens.
+  test('a refused API version names the version needed, in both languages', () {
+    final error = _dio(DioExceptionType.badResponse, status: 406);
+    expect(
+      friendlyApiMessage(error, strings: deviceStrings(const [Locale('en')])),
+      'This server is too old. Paperless Go needs Paperless-ngx 2.16 or newer.',
+    );
+    expect(
+      friendlyApiMessage(error, strings: deviceStrings(const [Locale('fr')])),
+      'Ce serveur est trop ancien. Paperless Go nécessite Paperless-ngx 2.16 '
+      'ou une version plus récente.',
+    );
+  });
+
   group('friendlyApiMessage', () {
     test('never leaks server URL, body, or DioException internals', () {
       for (final type in DioExceptionType.values) {

@@ -4,6 +4,7 @@ import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../api/api_error_mapper.dart';
 import '../api/dio_client.dart';
+import '../../l10n/l10n.dart';
 import 'secure_storage.dart';
 
 /// Outcome of an unauthenticated reachability probe.
@@ -96,7 +97,7 @@ class AuthService {
       if (e.response?.statusCode == 400 || e.response?.statusCode == 401) {
         throw AuthException('Invalid username or password');
       }
-      throw AuthException(_describeConnectionError(e));
+      throw _connectionFailure(e);
     }
   }
 
@@ -267,9 +268,14 @@ class AuthService {
       if (e.response?.statusCode == 401 || e.response?.statusCode == 403) {
         throw AuthException('Invalid or expired token');
       }
-      throw AuthException(_describeConnectionError(e));
+      throw _connectionFailure(e);
     }
   }
+
+  static AuthException _connectionFailure(DioException e) =>
+      isServerTooOld(e.response)
+          ? ServerTooOldException()
+          : AuthException(_describeConnectionError(e));
 
   static String _describeConnectionError(DioException e) {
     final status = e.response?.statusCode;
@@ -297,13 +303,16 @@ class AuthService {
     }
     try {
       final dio = _dioFactory(serverUrl);
-      await dio.get(
+      final response = await dio.get(
         'api/',
         options: Options(
           followRedirects: false,
           validateStatus: (_) => true,
         ),
       );
+      if (isServerTooOld(response)) {
+        return (ok: false, reason: deviceStrings().apiServerTooOld);
+      }
       return (ok: true, reason: null);
     } on DioException catch (e) {
       return (ok: false, reason: _describeConnectionError(e));
@@ -335,4 +344,9 @@ class AuthException implements Exception {
 
   @override
   String toString() => message;
+}
+
+/// The server refuses the app's API version. See [isServerTooOld].
+class ServerTooOldException extends AuthException {
+  ServerTooOldException() : super(deviceStrings().apiServerTooOld);
 }
