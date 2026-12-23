@@ -186,69 +186,72 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(Spacing.lg),
-        children: [
-          _buildPreview(tokens),
-          const SizedBox(height: Spacing.lg),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.all(Spacing.lg),
+          children: [
+            _buildPreview(tokens),
+            const SizedBox(height: Spacing.lg),
 
-          // Title
-          TextField(
-            controller: _titleController,
-            decoration: InputDecoration(
-              labelText: context.l10n.scanUploadTitle,
-              hintText: context.l10n.scanUploadTitleHint,
+            // Title
+            TextField(
+              controller: _titleController,
+              decoration: InputDecoration(
+                labelText: context.l10n.scanUploadTitle,
+                hintText: context.l10n.scanUploadTitleHint,
+              ),
             ),
-          ),
-          const SizedBox(height: Spacing.lg),
+            const SizedBox(height: Spacing.lg),
 
-          // OCR suggestions + applied metadata as stamp chips.
-          _buildMetadataChips(tokens),
-          const SizedBox(height: Spacing.md),
-
-          // Quiet entry to the full editor.
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: isBusy ? null : _openDetailsSheet,
-              icon: const Icon(Icons.tune, size: 18),
-              label: Text(context.l10n.scanUploadEdit),
-            ),
-          ),
-
-          const SizedBox(height: Spacing.xl),
-
-          // Single primary action.
-          if (isUploading) ...[
-            const Center(child: CircularProgressIndicator()),
+            // OCR suggestions + applied metadata as stamp chips.
+            _buildMetadataChips(tokens),
             const SizedBox(height: Spacing.md),
-            Text(
-              uploadState.status == UploadStatus.uploading
-                  ? context.l10n.scanUploadSending
-                  : context.l10n.scanUploadProcessing,
-              textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: tokens.inkSoft),
+
+            // Quiet entry to the full editor.
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: isBusy ? null : _openDetailsSheet,
+                icon: const Icon(Icons.tune, size: 18),
+                label: Text(context.l10n.scanUploadEdit),
+              ),
             ),
-          ] else ...[
-            if (_checkingTemplate) ...[
-              const LinearProgressIndicator(),
+
+            const SizedBox(height: Spacing.xl),
+
+            // Single primary action.
+            if (isUploading) ...[
+              const Center(child: CircularProgressIndicator()),
+              const SizedBox(height: Spacing.md),
+              Text(
+                uploadState.status == UploadStatus.uploading
+                    ? context.l10n.scanUploadSending
+                    : context.l10n.scanUploadProcessing,
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: tokens.inkSoft),
+              ),
+            ] else ...[
+              if (_checkingTemplate) ...[
+                const LinearProgressIndicator(),
+                const SizedBox(height: Spacing.sm),
+              ],
+              FilledButton.icon(
+                onPressed: isBusy ? null : _submit,
+                icon: const Icon(Icons.cloud_upload_outlined, size: 18),
+                label: Text(context.l10n.scanUpload),
+              ),
               const SizedBox(height: Spacing.sm),
+              TextButton.icon(
+                onPressed: isBusy ? null : () => _saveAsTemplate(context),
+                icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                label: Text(context.l10n.scanUploadSaveTemplate),
+              ),
             ],
-            FilledButton.icon(
-              onPressed: isBusy ? null : _submit,
-              icon: const Icon(Icons.cloud_upload_outlined, size: 18),
-              label: Text(context.l10n.scanUpload),
-            ),
-            const SizedBox(height: Spacing.sm),
-            TextButton.icon(
-              onPressed: isBusy ? null : () => _saveAsTemplate(context),
-              icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-              label: Text(context.l10n.scanUploadSaveTemplate),
-            ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -636,7 +639,8 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
 
     showModalBottomSheet(
       context: context,
-      builder: (ctx) => SizedBox(
+      builder: (ctx) => SafeArea(
+        top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -653,14 +657,20 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                 style: Theme.of(ctx).textTheme.titleMedium,
               ),
             ),
-            ...sorted.map(
-              (t) => ListTile(
-                leading: const Icon(Icons.bookmark_outline),
-                title: Text(t.name),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _useTemplate(t);
-                },
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final t in sorted)
+                    ListTile(
+                      leading: const Icon(Icons.bookmark_outline),
+                      title: Text(t.name),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        _useTemplate(t);
+                      },
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: Spacing.sm),

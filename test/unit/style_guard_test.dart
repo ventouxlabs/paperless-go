@@ -115,6 +115,25 @@ void main() {
       );
     });
 
+    test('screens keep their body clear of the system navigation bar', () {
+      // Android draws the app behind the bar, and an explicit list padding
+      // drops the inset a scroll view would add. One SafeArea per file is
+      // enough here; system_navigation_inset_test.dart checks the layout.
+      const centred = {'lib/features/login/lock_screen.dart'};
+      final safeBody = RegExp(r'body:\s*(const )?SafeArea\(');
+      final offenders = [
+        for (final f in _dartFiles('lib/features'))
+          if (f.path.endsWith('_screen.dart') && !centred.contains(f.path))
+            if (!safeBody.hasMatch(f.readAsStringSync())) f.path,
+      ];
+      expect(
+        offenders,
+        isEmpty,
+        reason: 'Wrap the Scaffold body in SafeArea(top: false). '
+            'Offenders:\n${offenders.join('\n')}',
+      );
+    });
+
     test('no StateNotifier or StateNotifierProvider', () {
       final offenders = <String>[];
       for (final f in _dartFiles('lib')) {

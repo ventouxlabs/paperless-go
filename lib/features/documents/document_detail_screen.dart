@@ -223,321 +223,324 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               ),
             ],
           ),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              // Thumbnail header
-              Semantics(
-                label: context.l10n.detailPreview,
-                button: true,
-                child: GestureDetector(
-                  onTap: _openPreview,
-                  child: Container(
-                    height: 200,
-                    width: double.infinity,
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.surfaceContainerHighest,
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: CachedNetworkImage(
-                      imageUrl: cacheBustedThumbnailUrl(
-                        ref
-                            .watch(paperlessApiProvider)
-                            .thumbnailUrl(documentId),
-                        doc.modified,
+          body: SafeArea(
+            top: false,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                // Thumbnail header
+                Semantics(
+                  label: context.l10n.detailPreview,
+                  button: true,
+                  child: GestureDetector(
+                    onTap: _openPreview,
+                    child: Container(
+                      height: 200,
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 16),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest,
                       ),
-                      httpHeaders: {
-                        'Authorization': ref
-                            .watch(paperlessApiProvider)
-                            .authToken,
-                      },
-                      cacheManager: ThumbnailCacheManager.instance,
-                      fit: BoxFit.contain,
-                      placeholder: (_, __) => Center(
-                        child: Icon(
-                          Icons.description_outlined,
-                          size: 48,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      clipBehavior: Clip.antiAlias,
+                      child: CachedNetworkImage(
+                        imageUrl: cacheBustedThumbnailUrl(
+                          ref
+                              .watch(paperlessApiProvider)
+                              .thumbnailUrl(documentId),
+                          doc.modified,
                         ),
-                      ),
-                      errorWidget: (_, __, ___) => Center(
-                        child: Icon(
-                          Icons.broken_image_outlined,
-                          size: 48,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        httpHeaders: {
+                          'Authorization': ref
+                              .watch(paperlessApiProvider)
+                              .authToken,
+                        },
+                        cacheManager: ThumbnailCacheManager.instance,
+                        fit: BoxFit.contain,
+                        placeholder: (_, __) => Center(
+                          child: Icon(
+                            Icons.description_outlined,
+                            size: 48,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        errorWidget: (_, __, ___) => Center(
+                          child: Icon(
+                            Icons.broken_image_outlined,
+                            size: 48,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
 
-              // Title (editable)
-              _EditableTile(
-                label: context.l10n.detailTitle,
-                value: doc.title,
-                onSave: (v) async {
-                  try {
-                    await ref
-                        .read(documentDetailProvider(documentId).notifier)
-                        .updateField({'title': v});
-                  } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            context.l10n.detailTitleError(
-                              friendlyApiMessage(
-                                e,
-                                fallback: context.l10n.commonUnexpectedError,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }
-                  }
-                },
-              ),
-
-              const Divider(height: 32),
-
-              // Metadata summary — correspondent, type, date and tags in one
-              // card; edited together via the shared MetadataSheet.
-              _MetadataSummaryCard(
-                correspondentName: correspondent?.name,
-                documentTypeName: docType?.name,
-                created: doc.created,
-                tags: docTags,
-                onEdit: () => _openMetadataSheet(doc),
-              ),
-              const SizedBox(height: 12),
-
-              // Storage Path
-              MetadataDropdown<StoragePath>(
-                label: context.l10n.metadataStorage,
-                value: storagePath,
-                items: storagePaths.values.toList(),
-                displayName: (sp) => sp.name,
-                onChanged: (sp) async {
-                  try {
-                    await ref
-                        .read(documentDetailProvider(documentId).notifier)
-                        .updateField({'storage_path': sp?.id});
-                  } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            context.l10n.commonFailedUpdate(
-                              friendlyApiMessage(
-                                e,
-                                fallback: context.l10n.commonUnexpectedError,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }
-                  }
-                },
-              ),
-              const SizedBox(height: 12),
-
-              // Scan date shortcut — shown below the metadata summary
-              if (doc.added != null) ...[
-                const SizedBox(height: 2),
-                Padding(
-                  padding: const EdgeInsets.only(left: 40),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.upload_file_outlined,
-                        size: 14,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          context.l10n.detailScanned(
-                            DateFormat.yMMMd(
-                              context.l10n.localeName,
-                            ).format(doc.added!),
-                          ),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                        ),
-                      ),
-                      if (doc.added!.toIso8601String().split('T').first !=
-                          (doc.created?.toIso8601String().split('T').first ??
-                              ''))
-                        Flexible(
-                          child: TextButton(
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                              textStyle: Theme.of(context).textTheme.labelSmall,
-                            ),
-                            onPressed: () async {
-                              final scanDate = doc.added!
-                                  .toIso8601String()
-                                  .split('T')
-                                  .first;
-                              try {
-                                await ref
-                                    .read(
-                                      documentDetailProvider(
-                                        documentId,
-                                      ).notifier,
-                                    )
-                                    .updateField({'created': scanDate});
-                              } catch (e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        context.l10n.detailDateError(
-                                          friendlyApiMessage(
-                                            e,
-                                            fallback: context
-                                                .l10n
-                                                .commonUnexpectedError,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }
-                              }
-                            },
-                            child: Text(context.l10n.detailUseCreated),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-
-              // ASN (editable)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.tag),
-                title: Text(
-                  context.l10n.detailAsn,
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-                subtitle: Text(
-                  doc.archiveSerialNumber?.toString() ??
-                      context.l10n.detailNotSet,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                onTap: () async {
-                  final controller = TextEditingController(
-                    text: doc.archiveSerialNumber?.toString() ?? '',
-                  );
-                  try {
-                    final result = await showDialog<String>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: Text(context.l10n.detailEditAsn),
-                        content: TextField(
-                          controller: controller,
-                          autofocus: true,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            hintText: context.l10n.detailAsnHint,
-                            helperText: context.l10n.detailAsnClear,
-                          ),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            child: Text(context.l10n.commonCancel),
-                          ),
-                          FilledButton(
-                            onPressed: () =>
-                                Navigator.pop(ctx, controller.text),
-                            child: Text(context.l10n.commonSave),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (result != null && context.mounted) {
-                      final asn = result.isEmpty ? null : int.tryParse(result);
-                      if (result.isNotEmpty && asn == null) {
+                // Title (editable)
+                _EditableTile(
+                  label: context.l10n.detailTitle,
+                  value: doc.title,
+                  onSave: (v) async {
+                    try {
+                      await ref
+                          .read(documentDetailProvider(documentId).notifier)
+                          .updateField({'title': v});
+                    } catch (e) {
+                      if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(context.l10n.detailInvalidNumber),
-                          ),
-                        );
-                        return;
-                      }
-                      try {
-                        await ref
-                            .read(documentDetailProvider(documentId).notifier)
-                            .updateField({'archive_serial_number': asn});
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                context.l10n.detailAsnError(
-                                  friendlyApiMessage(
-                                    e,
-                                    fallback:
-                                        context.l10n.commonUnexpectedError,
-                                  ),
+                            content: Text(
+                              context.l10n.detailTitleError(
+                                friendlyApiMessage(
+                                  e,
+                                  fallback: context.l10n.commonUnexpectedError,
                                 ),
                               ),
                             ),
-                          );
-                        }
+                          ),
+                        );
                       }
                     }
-                  } catch (_) {
-                    // Dialog cancelled — no action needed
-                  }
-                },
-              ),
+                  },
+                ),
 
-              // Custom fields
-              const Divider(height: 32),
-              _CustomFieldsSection(
-                documentId: documentId,
-                fieldInstances: doc.customFields,
-              ),
-
-              const Divider(height: 32),
-
-              // Notes
-              _NotesSection(documentId: documentId),
-
-              // AI edit trail
-              AiEditTrailSection(documentId: documentId),
-
-              const Divider(height: 32),
-
-              // Share links
-              _ShareLinksSection(
-                key: ObjectKey(ref.watch(paperlessApiProvider)),
-                documentId: documentId,
-                hasArchiveVersion: doc.archivedFileName != null,
-              ),
-
-              if (doc.content != null && doc.content!.isNotEmpty) ...[
                 const Divider(height: 32),
-                DocumentContentSection(content: doc.content!),
+
+                // Metadata summary — correspondent, type, date and tags in one
+                // card; edited together via the shared MetadataSheet.
+                _MetadataSummaryCard(
+                  correspondentName: correspondent?.name,
+                  documentTypeName: docType?.name,
+                  created: doc.created,
+                  tags: docTags,
+                  onEdit: () => _openMetadataSheet(doc),
+                ),
+                const SizedBox(height: 12),
+
+                // Storage Path
+                MetadataDropdown<StoragePath>(
+                  label: context.l10n.metadataStorage,
+                  value: storagePath,
+                  items: storagePaths.values.toList(),
+                  displayName: (sp) => sp.name,
+                  onChanged: (sp) async {
+                    try {
+                      await ref
+                          .read(documentDetailProvider(documentId).notifier)
+                          .updateField({'storage_path': sp?.id});
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              context.l10n.commonFailedUpdate(
+                                friendlyApiMessage(
+                                  e,
+                                  fallback: context.l10n.commonUnexpectedError,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+
+                // Scan date shortcut — shown below the metadata summary
+                if (doc.added != null) ...[
+                  const SizedBox(height: 2),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 40),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.upload_file_outlined,
+                          size: 14,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            context.l10n.detailScanned(
+                              DateFormat.yMMMd(
+                                context.l10n.localeName,
+                              ).format(doc.added!),
+                            ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ),
+                        if (doc.added!.toIso8601String().split('T').first !=
+                            (doc.created?.toIso8601String().split('T').first ??
+                                ''))
+                          Flexible(
+                            child: TextButton(
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                textStyle: Theme.of(context).textTheme.labelSmall,
+                              ),
+                              onPressed: () async {
+                                final scanDate = doc.added!
+                                    .toIso8601String()
+                                    .split('T')
+                                    .first;
+                                try {
+                                  await ref
+                                      .read(
+                                        documentDetailProvider(
+                                          documentId,
+                                        ).notifier,
+                                      )
+                                      .updateField({'created': scanDate});
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          context.l10n.detailDateError(
+                                            friendlyApiMessage(
+                                              e,
+                                              fallback: context
+                                                  .l10n
+                                                  .commonUnexpectedError,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
+                              child: Text(context.l10n.detailUseCreated),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                // ASN (editable)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.tag),
+                  title: Text(
+                    context.l10n.detailAsn,
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                  subtitle: Text(
+                    doc.archiveSerialNumber?.toString() ??
+                        context.l10n.detailNotSet,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  onTap: () async {
+                    final controller = TextEditingController(
+                      text: doc.archiveSerialNumber?.toString() ?? '',
+                    );
+                    try {
+                      final result = await showDialog<String>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: Text(context.l10n.detailEditAsn),
+                          content: TextField(
+                            controller: controller,
+                            autofocus: true,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              hintText: context.l10n.detailAsnHint,
+                              helperText: context.l10n.detailAsnClear,
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx),
+                              child: Text(context.l10n.commonCancel),
+                            ),
+                            FilledButton(
+                              onPressed: () =>
+                                  Navigator.pop(ctx, controller.text),
+                              child: Text(context.l10n.commonSave),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (result != null && context.mounted) {
+                        final asn = result.isEmpty ? null : int.tryParse(result);
+                        if (result.isNotEmpty && asn == null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(context.l10n.detailInvalidNumber),
+                            ),
+                          );
+                          return;
+                        }
+                        try {
+                          await ref
+                              .read(documentDetailProvider(documentId).notifier)
+                              .updateField({'archive_serial_number': asn});
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  context.l10n.detailAsnError(
+                                    friendlyApiMessage(
+                                      e,
+                                      fallback:
+                                          context.l10n.commonUnexpectedError,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+                        }
+                      }
+                    } catch (_) {
+                      // Dialog cancelled — no action needed
+                    }
+                  },
+                ),
+
+                // Custom fields
+                const Divider(height: 32),
+                _CustomFieldsSection(
+                  documentId: documentId,
+                  fieldInstances: doc.customFields,
+                ),
+
+                const Divider(height: 32),
+
+                // Notes
+                _NotesSection(documentId: documentId),
+
+                // AI edit trail
+                AiEditTrailSection(documentId: documentId),
+
+                const Divider(height: 32),
+
+                // Share links
+                _ShareLinksSection(
+                  key: ObjectKey(ref.watch(paperlessApiProvider)),
+                  documentId: documentId,
+                  hasArchiveVersion: doc.archivedFileName != null,
+                ),
+
+                if (doc.content != null && doc.content!.isNotEmpty) ...[
+                  const Divider(height: 32),
+                  DocumentContentSection(content: doc.content!),
+                ],
               ],
-            ],
+            ),
           ),
         );
       },

@@ -167,124 +167,127 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Page preview
-          Expanded(
-            child: PageView.builder(
-              controller: _pageController,
-              itemCount: widget.imagePaths.length,
-              onPageChanged: (i) => setState(() => _currentPage = i),
-              itemBuilder: (_, i) => Padding(
-                padding: const EdgeInsets.all(16),
-                child: InteractiveViewer(
-                  child: Image.file(
-                    File(widget.imagePaths[i]),
-                    fit: BoxFit.contain,
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            // Page preview
+            Expanded(
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: widget.imagePaths.length,
+                onPageChanged: (i) => setState(() => _currentPage = i),
+                itemBuilder: (_, i) => Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: InteractiveViewer(
+                    child: Image.file(
+                      File(widget.imagePaths[i]),
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
 
-          // Page indicator
-          if (widget.imagePaths.length > 1)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                '${_currentPage + 1} / ${widget.imagePaths.length}',
-                style: Theme.of(context).textTheme.bodyMedium,
+            // Page indicator
+            if (widget.imagePaths.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  '${_currentPage + 1} / ${widget.imagePaths.length}',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
               ),
-            ),
 
-          // File size and quality controls
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerLow,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(16),
+            // File size and quality controls
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerLow,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(16),
+                ),
               ),
-            ),
-            child: Column(
-              children: [
-                // File size info
-                if (_isGenerating)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(context.l10n.scanGenerating),
-                      ],
-                    ),
-                  )
-                else if (_fileSizeBytes != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.picture_as_pdf,
-                          size: 20,
-                          color: colorScheme.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          context.l10n.scanPdfReady(
-                            _formatFileSize(_fileSizeBytes!),
+              child: Column(
+                children: [
+                  // File size info
+                  if (_isGenerating)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           ),
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(fontWeight: FontWeight.w500),
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Text(context.l10n.scanGenerating),
+                        ],
+                      ),
+                    )
+                  else if (_fileSizeBytes != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.picture_as_pdf,
+                            size: 20,
+                            color: colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            context.l10n.scanPdfReady(
+                              _formatFileSize(_fileSizeBytes!),
+                            ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
 
-                // Quality slider
-                Row(
-                  children: [
-                    Text(
-                      context.l10n.scanQuality,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    Expanded(
-                      child: Slider(
-                        value: _quality,
-                        // Steps of 5 that end at the maximum.
-                        min: widget.preProcessed ? 32 : 30,
-                        max: _maxQuality.toDouble(),
-                        divisions: widget.preProcessed ? 12 : 14,
-                        label: '${_quality.round()}%',
-                        onChanged: _isGenerating
-                            ? null
-                            : (v) => setState(() => _quality = v),
-                        onChangeEnd: _isGenerating
-                            ? null
-                            : (_) => _generatePdf(),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 40,
-                      child: Text(
-                        '${_quality.round()}%',
+                  // Quality slider
+                  Row(
+                    children: [
+                      Text(
+                        context.l10n.scanQuality,
                         style: Theme.of(context).textTheme.bodySmall,
-                        textAlign: TextAlign.end,
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      Expanded(
+                        child: Slider(
+                          value: _quality,
+                          // Steps of 5 that end at the maximum.
+                          min: widget.preProcessed ? 32 : 30,
+                          max: _maxQuality.toDouble(),
+                          divisions: widget.preProcessed ? 12 : 14,
+                          label: '${_quality.round()}%',
+                          onChanged: _isGenerating
+                              ? null
+                              : (v) => setState(() => _quality = v),
+                          onChangeEnd: _isGenerating
+                              ? null
+                              : (_) => _generatePdf(),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 40,
+                        child: Text(
+                          '${_quality.round()}%',
+                          style: Theme.of(context).textTheme.bodySmall,
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

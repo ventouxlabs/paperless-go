@@ -84,87 +84,90 @@ class WorkflowDetailScreen extends ConsumerWidget {
               ),
             ],
           ),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              // Status card
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Text(
-                        context.l10n.workflowStatus,
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      Chip(
-                        label: Text(
-                          workflow.enabled
-                              ? context.l10n.workflowEnabled
-                              : context.l10n.workflowDisabled,
+          body: SafeArea(
+            top: false,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                // Status card
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Text(
+                          context.l10n.workflowStatus,
+                          style: TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        backgroundColor: workflow.enabled
-                            ? Colors.green.withAlpha(40)
-                            : Colors.grey.withAlpha(40),
-                      ),
-                    ],
+                        Chip(
+                          label: Text(
+                            workflow.enabled
+                                ? context.l10n.workflowEnabled
+                                : context.l10n.workflowDisabled,
+                          ),
+                          backgroundColor: workflow.enabled
+                              ? Colors.green.withAlpha(40)
+                              : Colors.grey.withAlpha(40),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-              // Triggers section
-              Text(
-                context.l10n.workflowTriggers,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              if (workflow.triggers.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text(context.l10n.workflowNoTriggers),
-                  ),
-                )
-              else
-                ...workflow.triggers.map(
-                  (trigger) => _TriggerCard(
-                    trigger: trigger,
-                    tags: tags,
-                    correspondents: correspondents,
-                    documentTypes: documentTypes,
-                  ),
+                // Triggers section
+                Text(
+                  context.l10n.workflowTriggers,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 8),
+                if (workflow.triggers.isEmpty)
+                  Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text(context.l10n.workflowNoTriggers),
+                    ),
+                  )
+                else
+                  ...workflow.triggers.map(
+                    (trigger) => _TriggerCard(
+                      trigger: trigger,
+                      tags: tags,
+                      correspondents: correspondents,
+                      documentTypes: documentTypes,
+                    ),
+                  ),
+                const SizedBox(height: 16),
 
-              // Actions section
-              Text(
-                context.l10n.workflowActions,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              if (workflow.actions.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text(context.l10n.workflowNoActions),
-                  ),
-                )
-              else
-                ...workflow.actions.map(
-                  (action) => _ActionCard(
-                    action: action,
-                    tags: tags,
-                    correspondents: correspondents,
-                    documentTypes: documentTypes,
-                    storagePaths: storagePaths,
-                  ),
+                // Actions section
+                Text(
+                  context.l10n.workflowActions,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
-            ],
+                const SizedBox(height: 8),
+                if (workflow.actions.isEmpty)
+                  Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text(context.l10n.workflowNoActions),
+                    ),
+                  )
+                else
+                  ...workflow.actions.map(
+                    (action) => _ActionCard(
+                      action: action,
+                      tags: tags,
+                      correspondents: correspondents,
+                      documentTypes: documentTypes,
+                      storagePaths: storagePaths,
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
       },

@@ -107,147 +107,150 @@ class _MetadataSheetState extends ConsumerState<MetadataSheet> {
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  Spacing.lg, Spacing.lg, Spacing.lg, Spacing.sm),
-              child: Text(context.l10n.commonDetails,
-                  style: Theme.of(context).textTheme.titleLarge),
-            ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
-                children: [
-                  if (widget.topSlot != null) ...[
-                    widget.topSlot!,
-                    const SizedBox(height: Spacing.lg),
-                  ],
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Spacing.lg, Spacing.lg, Spacing.lg, Spacing.sm),
+                child: Text(context.l10n.commonDetails,
+                    style: Theme.of(context).textTheme.titleLarge),
+              ),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
+                  children: [
+                    if (widget.topSlot != null) ...[
+                      widget.topSlot!,
+                      const SizedBox(height: Spacing.lg),
+                    ],
 
-                  // Correspondent
-                  correspondentsAsync.when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (_, __) => const SizedBox.shrink(),
-                    data: (correspondents) => MetadataDropdown<Correspondent>(
-                      label: context.l10n.commonCorrespondent,
-                      value: correspondents[_correspondentId],
-                      items: correspondents.values.toList(),
-                      displayName: (c) => c.name,
-                      suffix: widget.suggestedCorrespondent &&
-                              _correspondentId == widget.correspondentId
-                          ? const _SuggestedDot()
-                          : null,
-                      onChanged: (c) =>
-                          setState(() => _correspondentId = c?.id),
-                    ),
-                  ),
-                  const SizedBox(height: Spacing.lg),
-
-                  // Document type
-                  docTypesAsync.when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (_, __) => const SizedBox.shrink(),
-                    data: (docTypes) => MetadataDropdown<DocumentType>(
-                      label: context.l10n.commonDocumentType,
-                      value: docTypes[_documentTypeId],
-                      items: docTypes.values.toList(),
-                      displayName: (dt) => dt.name,
-                      suffix: widget.suggestedDocumentType &&
-                              _documentTypeId == widget.documentTypeId
-                          ? const _SuggestedDot()
-                          : null,
-                      onChanged: (dt) =>
-                          setState(() => _documentTypeId = dt?.id),
-                    ),
-                  ),
-                  if (storagePathsAsync != null) ...[
-                    const SizedBox(height: Spacing.lg),
-                    storagePathsAsync.when(
+                    // Correspondent
+                    correspondentsAsync.when(
                       loading: () => const LinearProgressIndicator(),
                       error: (_, __) => const SizedBox.shrink(),
-                      data: (paths) => MetadataDropdown<StoragePath>(
-                        label: context.l10n.metadataStorage,
-                        value: paths[_storagePathId],
-                        items: paths.values.toList(),
-                        displayName: (s) => s.name,
-                        suffix: widget.suggestedStoragePath &&
-                                _storagePathId == widget.storagePathId
+                      data: (correspondents) => MetadataDropdown<Correspondent>(
+                        label: context.l10n.commonCorrespondent,
+                        value: correspondents[_correspondentId],
+                        items: correspondents.values.toList(),
+                        displayName: (c) => c.name,
+                        suffix: widget.suggestedCorrespondent &&
+                                _correspondentId == widget.correspondentId
                             ? const _SuggestedDot()
                             : null,
-                        onChanged: (s) =>
-                            setState(() => _storagePathId = s?.id),
+                        onChanged: (c) =>
+                            setState(() => _correspondentId = c?.id),
                       ),
                     ),
-                  ],
-                  const SizedBox(height: Spacing.sm),
+                    const SizedBox(height: Spacing.lg),
 
-                  // Created date
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.calendar_today_outlined,
-                        color: tokens.inkSoft),
-                    title: Row(
-                      children: [
-                        Text(context.l10n.metadataDate),
-                        if (widget.suggestedDate &&
-                            _created == widget.created) ...[
-                          const SizedBox(width: Spacing.sm),
-                          const _SuggestedDot(),
-                        ],
-                      ],
+                    // Document type
+                    docTypesAsync.when(
+                      loading: () => const LinearProgressIndicator(),
+                      error: (_, __) => const SizedBox.shrink(),
+                      data: (docTypes) => MetadataDropdown<DocumentType>(
+                        label: context.l10n.commonDocumentType,
+                        value: docTypes[_documentTypeId],
+                        items: docTypes.values.toList(),
+                        displayName: (dt) => dt.name,
+                        suffix: widget.suggestedDocumentType &&
+                                _documentTypeId == widget.documentTypeId
+                            ? const _SuggestedDot()
+                            : null,
+                        onChanged: (dt) =>
+                            setState(() => _documentTypeId = dt?.id),
+                      ),
                     ),
-                    subtitle: Text(_created != null
-                        ? DateFormat.yMMMd(context.l10n.localeName).format(_created!)
-                        : context.l10n.metadataAuto),
-                    onTap: _pickDate,
-                    trailing: _created != null
-                        ? IconButton(
-                            icon: const Icon(Icons.clear, size: 18),
-                            onPressed: () => setState(() => _created = null),
-                          )
-                        : null,
-                  ),
+                    if (storagePathsAsync != null) ...[
+                      const SizedBox(height: Spacing.lg),
+                      storagePathsAsync.when(
+                        loading: () => const LinearProgressIndicator(),
+                        error: (_, __) => const SizedBox.shrink(),
+                        data: (paths) => MetadataDropdown<StoragePath>(
+                          label: context.l10n.metadataStorage,
+                          value: paths[_storagePathId],
+                          items: paths.values.toList(),
+                          displayName: (s) => s.name,
+                          suffix: widget.suggestedStoragePath &&
+                                  _storagePathId == widget.storagePathId
+                              ? const _SuggestedDot()
+                              : null,
+                          onChanged: (s) =>
+                              setState(() => _storagePathId = s?.id),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: Spacing.sm),
 
-                  const Divider(height: Spacing.xl),
+                    // Created date
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.calendar_today_outlined,
+                          color: tokens.inkSoft),
+                      title: Row(
+                        children: [
+                          Text(context.l10n.metadataDate),
+                          if (widget.suggestedDate &&
+                              _created == widget.created) ...[
+                            const SizedBox(width: Spacing.sm),
+                            const _SuggestedDot(),
+                          ],
+                        ],
+                      ),
+                      subtitle: Text(_created != null
+                          ? DateFormat.yMMMd(context.l10n.localeName).format(_created!)
+                          : context.l10n.metadataAuto),
+                      onTap: _pickDate,
+                      trailing: _created != null
+                          ? IconButton(
+                              icon: const Icon(Icons.clear, size: 18),
+                              onPressed: () => setState(() => _created = null),
+                            )
+                          : null,
+                    ),
 
-                  // Tags
-                  Text(context.l10n.commonTags, style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: Spacing.sm),
-                  tagsAsync.when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (_, __) => Text(context.l10n.metadataTagsError),
-                    data: (allTags) => _buildTags(allTags, tokens),
-                  ),
-                  const SizedBox(height: Spacing.lg),
-                ],
+                    const Divider(height: Spacing.xl),
+
+                    // Tags
+                    Text(context.l10n.commonTags, style: Theme.of(context).textTheme.titleSmall),
+                    const SizedBox(height: Spacing.sm),
+                    tagsAsync.when(
+                      loading: () => const LinearProgressIndicator(),
+                      error: (_, __) => Text(context.l10n.metadataTagsError),
+                      data: (allTags) => _buildTags(allTags, tokens),
+                    ),
+                    const SizedBox(height: Spacing.lg),
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  Spacing.lg, Spacing.sm, Spacing.lg, Spacing.lg),
-              child: FilledButton(
-                onPressed: () {
-                  widget.onSave(MetadataSheetResult(
-                    correspondentId: _correspondentId,
-                    documentTypeId: _documentTypeId,
-                    storagePathId: _storagePathId,
-                    storagePathEditable: storagePathEditable,
-                    tagIds: List.of(_tagIds),
-                    created: _created,
-                  ));
-                  Navigator.pop(context);
-                },
-                child: Text(context.l10n.commonSave),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Spacing.lg, Spacing.sm, Spacing.lg, Spacing.lg),
+                child: FilledButton(
+                  onPressed: () {
+                    widget.onSave(MetadataSheetResult(
+                      correspondentId: _correspondentId,
+                      documentTypeId: _documentTypeId,
+                      storagePathId: _storagePathId,
+                      storagePathEditable: storagePathEditable,
+                      tagIds: List.of(_tagIds),
+                      created: _created,
+                    ));
+                    Navigator.pop(context);
+                  },
+                  child: Text(context.l10n.commonSave),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

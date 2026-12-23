@@ -223,120 +223,123 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Image preview with before/after
-          Expanded(
-            child: GestureDetector(
-              onLongPressStart: (_) => setState(() => _showOriginal = true),
-              onLongPressEnd: (_) => setState(() => _showOriginal = false),
-              child: _buildImagePreview(),
-            ),
-          ),
-
-          // Processing indicator
-          if (_isProcessing)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                children: [
-                  LinearProgressIndicator(
-                    value: _processingPercent > 0 ? _processingPercent : null,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _processingStage.isNotEmpty
-                        ? context.l10n.scanStage(
-                            _currentPage + 1,
-                            scanStageLabel(context.l10n, _processingStage),
-                            (_processingPercent * 100).round(),
-                          )
-                        : context.l10n.scanProgress(
-                            _enhancedPaths.where((p) => p != null).length,
-                            _originalPaths.length,
-                          ),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            // Image preview with before/after
+            Expanded(
+              child: GestureDetector(
+                onLongPressStart: (_) => setState(() => _showOriginal = true),
+                onLongPressEnd: (_) => setState(() => _showOriginal = false),
+                child: _buildImagePreview(),
               ),
             ),
 
-          const SizedBox(height: 8),
-
-          // Hint
-          Text(
-            context.l10n.scanShowOriginal,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          // Page thumbnails (if multi-page)
-          if (_originalPaths.length > 1)
-            SizedBox(
-              height: 60,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                itemCount: _originalPaths.length,
-                itemBuilder: (_, i) => Semantics(
-                  label: context.l10n.scanPage(i + 1),
-                  button: true,
-                  child: GestureDetector(
-                    onTap: () => _onPageChanged(i),
-                    child: Container(
-                      width: 48,
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: i == _currentPage
-                              ? AppTokens.of(context).accentEmphasis
-                              : AppTokens.of(context).line,
-                          width: i == _currentPage ? 2 : 1,
-                        ),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Stack(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: Image.file(
-                              File(_enhancedPaths[i] ?? _originalPaths[i]),
-                              fit: BoxFit.cover,
-                              width: 48,
-                              height: 60,
+            // Processing indicator
+            if (_isProcessing)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    LinearProgressIndicator(
+                      value: _processingPercent > 0 ? _processingPercent : null,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _processingStage.isNotEmpty
+                          ? context.l10n.scanStage(
+                              _currentPage + 1,
+                              scanStageLabel(context.l10n, _processingStage),
+                              (_processingPercent * 100).round(),
+                            )
+                          : context.l10n.scanProgress(
+                              _enhancedPaths.where((p) => p != null).length,
+                              _originalPaths.length,
                             ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+
+            const SizedBox(height: 8),
+
+            // Hint
+            Text(
+              context.l10n.scanShowOriginal,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            // Page thumbnails (if multi-page)
+            if (_originalPaths.length > 1)
+              SizedBox(
+                height: 60,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  itemCount: _originalPaths.length,
+                  itemBuilder: (_, i) => Semantics(
+                    label: context.l10n.scanPage(i + 1),
+                    button: true,
+                    child: GestureDetector(
+                      onTap: () => _onPageChanged(i),
+                      child: Container(
+                        width: 48,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: i == _currentPage
+                                ? AppTokens.of(context).accentEmphasis
+                                : AppTokens.of(context).line,
+                            width: i == _currentPage ? 2 : 1,
                           ),
-                          if (_enhancedPaths[i] == null &&
-                              _selectedPreset != ProcessingPreset.none)
-                            const Positioned.fill(
-                              child: Center(
-                                child: SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Stack(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: Image.file(
+                                File(_enhancedPaths[i] ?? _originalPaths[i]),
+                                fit: BoxFit.cover,
+                                width: 48,
+                                height: 60,
+                              ),
+                            ),
+                            if (_enhancedPaths[i] == null &&
+                                _selectedPreset != ProcessingPreset.none)
+                              const Positioned.fill(
+                                child: Center(
+                                  child: SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
 
-          const SizedBox(height: 12),
+            const SizedBox(height: 12),
 
-          // Preset selector
-          _buildPresetSelector(colorScheme),
+            // Preset selector
+            _buildPresetSelector(colorScheme),
 
-          const SizedBox(height: 16),
-        ],
+            const SizedBox(height: 16),
+          ],
+        ),
       ),
     );
   }

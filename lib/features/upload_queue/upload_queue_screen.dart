@@ -38,34 +38,37 @@ class UploadQueueScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: queue.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => EmptyState(
-          icon: Icons.error_outline,
-          title: l10n.queueReadError,
-          description: l10n.queueReopen,
-        ),
-        data: (rows) {
-          if (rows.isEmpty) {
-            return EmptyState(
-              icon: Icons.cloud_done_outlined,
-              title: l10n.queueEmpty,
-              description: l10n.queueEmptyHint,
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.only(bottom: Spacing.xxl),
-            itemCount: rows.length + 1,
-            separatorBuilder: (_, __) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              if (index == rows.length) return const _QueueFootnotes();
-              return _QueueRow(
-                upload: rows[index],
-                activeServer: activeServer,
+      body: SafeArea(
+        top: false,
+        child: queue.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, __) => EmptyState(
+            icon: Icons.error_outline,
+            title: l10n.queueReadError,
+            description: l10n.queueReopen,
+          ),
+          data: (rows) {
+            if (rows.isEmpty) {
+              return EmptyState(
+                icon: Icons.cloud_done_outlined,
+                title: l10n.queueEmpty,
+                description: l10n.queueEmptyHint,
               );
-            },
-          );
-        },
+            }
+            return ListView.separated(
+              padding: const EdgeInsets.only(bottom: Spacing.xxl),
+              itemCount: rows.length + 1,
+              separatorBuilder: (_, __) => const Divider(height: 1),
+              itemBuilder: (context, index) {
+                if (index == rows.length) return const _QueueFootnotes();
+                return _QueueRow(
+                  upload: rows[index],
+                  activeServer: activeServer,
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

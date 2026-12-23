@@ -232,27 +232,30 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
           ),
           backgroundColor:
               Colors.black, // Intentional: dark background for media viewing
-          body: switch (preview) {
-            _PdfPreview(:final document) => Column(
-              children: [
-                if (document.missingPageCount > 0)
-                  _MissingPages(count: document.missingPageCount),
-                Expanded(child: document.buildView(errorBuilder: _loadError)),
-              ],
-            ),
-            _OtherFile(:final path) => _NoPreview(
-              path: path,
-              onShare: () => _share(path),
-            ),
-            null =>
-              snapshot.hasError
-                  ? _loadError(snapshot.error)
-                  : const Center(
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                      ), // On forced-dark background
-                    ),
-          },
+          body: SafeArea(
+            top: false,
+            child: switch (preview) {
+              _PdfPreview(:final document) => Column(
+                children: [
+                  if (document.missingPageCount > 0)
+                    _MissingPages(count: document.missingPageCount),
+                  Expanded(child: document.buildView(errorBuilder: _loadError)),
+                ],
+              ),
+              _OtherFile(:final path) => _NoPreview(
+                path: path,
+                onShare: () => _share(path),
+              ),
+              null =>
+                snapshot.hasError
+                    ? _loadError(snapshot.error)
+                    : const Center(
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                        ), // On forced-dark background
+                      ),
+            },
+          ),
         );
       },
     );

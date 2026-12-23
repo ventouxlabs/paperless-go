@@ -17,75 +17,78 @@ class WorkflowsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.settingsWorkflows)),
-      body: workflowsAsync.when(
-        loading: () => const WorkflowsSkeleton(),
-        error: (err, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline, size: 48),
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.workflowOrTemplateLoadError(
-                  friendlyApiMessage(err),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              FilledButton.tonal(
-                onPressed: () => ref.invalidate(workflowsProvider),
-                child: Text(context.l10n.commonRetry),
-              ),
-            ],
-          ),
-        ),
-        data: (workflows) {
-          if (workflows.isEmpty) {
-            return EmptyState(
-              icon: Icons.route_outlined,
-              title: context.l10n.workflowNoWorkflowsConfigured,
-              description: context.l10n.workflowEmptyHint,
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: () async => ref.invalidate(workflowsProvider),
-            child: ListView.builder(
-              itemCount: workflows.length,
-              itemBuilder: (context, i) {
-                final workflow = workflows[i];
-                return ListTile(
-                  title: Text(workflow.name),
-                  subtitle: Text(
-                    '${context.l10n.workflowTriggersCount(workflow.triggers.length)} · ${context.l10n.workflowActionsCount(workflow.actions.length)}',
+      body: SafeArea(
+        top: false,
+        child: workflowsAsync.when(
+          loading: () => const WorkflowsSkeleton(),
+          error: (err, _) => Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.error_outline, size: 48),
+                const SizedBox(height: 16),
+                Text(
+                  context.l10n.workflowOrTemplateLoadError(
+                    friendlyApiMessage(err),
                   ),
-                  trailing: Switch(
-                    value: workflow.enabled,
-                    onChanged: (value) async {
-                      try {
-                        final api = ref.read(paperlessApiProvider);
-                        await api.toggleWorkflow(workflow.id, enabled: value);
-                        ref.invalidate(workflowsProvider);
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                context.l10n.workflowUpdateError(
-                                  friendlyApiMessage(e),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                FilledButton.tonal(
+                  onPressed: () => ref.invalidate(workflowsProvider),
+                  child: Text(context.l10n.commonRetry),
+                ),
+              ],
+            ),
+          ),
+          data: (workflows) {
+            if (workflows.isEmpty) {
+              return EmptyState(
+                icon: Icons.route_outlined,
+                title: context.l10n.workflowNoWorkflowsConfigured,
+                description: context.l10n.workflowEmptyHint,
+              );
+            }
+            return RefreshIndicator(
+              onRefresh: () async => ref.invalidate(workflowsProvider),
+              child: ListView.builder(
+                itemCount: workflows.length,
+                itemBuilder: (context, i) {
+                  final workflow = workflows[i];
+                  return ListTile(
+                    title: Text(workflow.name),
+                    subtitle: Text(
+                      '${context.l10n.workflowTriggersCount(workflow.triggers.length)} · ${context.l10n.workflowActionsCount(workflow.actions.length)}',
+                    ),
+                    trailing: Switch(
+                      value: workflow.enabled,
+                      onChanged: (value) async {
+                        try {
+                          final api = ref.read(paperlessApiProvider);
+                          await api.toggleWorkflow(workflow.id, enabled: value);
+                          ref.invalidate(workflowsProvider);
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  context.l10n.workflowUpdateError(
+                                    friendlyApiMessage(e),
+                                  ),
                                 ),
                               ),
-                            ),
-                          );
+                            );
+                          }
                         }
-                      }
-                    },
-                  ),
-                  onTap: () => context.push('/workflows/${workflow.id}'),
-                );
-              },
-            ),
-          );
-        },
+                      },
+                    ),
+                    onTap: () => context.push('/workflows/${workflow.id}'),
+                  );
+                },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

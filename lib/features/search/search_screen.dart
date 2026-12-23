@@ -115,89 +115,92 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         ),
       ),
-      body: showSuggestions
-          ? _buildSuggestions(suggestions)
-          : searchState.when(
-              idle: () => _buildIdleView(context),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              results: (documents, totalCount, query) {
-                final tags = tagsAsync.valueOrNull ?? {};
-                final correspondents = correspondentsAsync.valueOrNull ?? {};
-                final docTypes = docTypesAsync.valueOrNull ?? {};
-                final api = ref.watch(paperlessApiProvider);
-                final lockedAsync = ref.watch(lockedDocumentIdsProvider);
+      body: SafeArea(
+        top: false,
+        child: showSuggestions
+            ? _buildSuggestions(suggestions)
+            : searchState.when(
+                idle: () => _buildIdleView(context),
+                loading: () => const Center(child: CircularProgressIndicator()),
+                results: (documents, totalCount, query) {
+                  final tags = tagsAsync.valueOrNull ?? {};
+                  final correspondents = correspondentsAsync.valueOrNull ?? {};
+                  final docTypes = docTypesAsync.valueOrNull ?? {};
+                  final api = ref.watch(paperlessApiProvider);
+                  final lockedAsync = ref.watch(lockedDocumentIdsProvider);
 
-                if (documents.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.search_off, size: 64,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant),
-                        const SizedBox(height: 16),
-                        Text(context.l10n.searchEmpty(query),
-                            style: Theme.of(context).textTheme.titleMedium),
-                        const SizedBox(height: 8),
-                        Text(
-                          context.l10n.searchTryAgain,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  if (documents.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.search_off, size: 64,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          const SizedBox(height: 16),
+                          Text(context.l10n.searchEmpty(query),
+                              style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 8),
+                          Text(
+                            context.l10n.searchTryAgain,
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
+                        ],
+                      ),
+                    );
+                  }
 
-                return CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(Spacing.lg, Spacing.md, Spacing.lg, Spacing.xs),
-                        child: Text(
-                          context.l10n.searchResults(totalCount, query),
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  return CustomScrollView(
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(Spacing.lg, Spacing.md, Spacing.lg, Spacing.xs),
+                          child: Text(
+                            context.l10n.searchResults(totalCount, query),
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    SliverList.builder(
-                      itemCount: documents.length,
-                      itemBuilder: (context, index) {
-                        final doc = documents[index];
-                        return DocumentCard(
-                          document: doc,
-                          tags: tags,
-                          correspondents: correspondents,
-                          documentTypes: docTypes,
-                          thumbnailUrl: api.thumbnailUrl(doc.id),
-                          authToken: api.authToken,
-                          locked: lockedAsync.isLocked(doc.id),
-                          onTap: () => context.push(
-                            Uri(
-                              path: '/documents/${doc.id}',
-                              queryParameters: {'query': query},
-                            ).toString(),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                );
-              },
-              error: (message) => Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.error_outline, size: 48,
-                        color: Theme.of(context).colorScheme.error),
-                    const SizedBox(height: 16),
-                    Text(context.l10n.searchFailed(message)),
-                  ],
+                      SliverList.builder(
+                        itemCount: documents.length,
+                        itemBuilder: (context, index) {
+                          final doc = documents[index];
+                          return DocumentCard(
+                            document: doc,
+                            tags: tags,
+                            correspondents: correspondents,
+                            documentTypes: docTypes,
+                            thumbnailUrl: api.thumbnailUrl(doc.id),
+                            authToken: api.authToken,
+                            locked: lockedAsync.isLocked(doc.id),
+                            onTap: () => context.push(
+                              Uri(
+                                path: '/documents/${doc.id}',
+                                queryParameters: {'query': query},
+                              ).toString(),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  );
+                },
+                error: (message) => Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.error_outline, size: 48,
+                          color: Theme.of(context).colorScheme.error),
+                      const SizedBox(height: 16),
+                      Text(context.l10n.searchFailed(message)),
+                    ],
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 

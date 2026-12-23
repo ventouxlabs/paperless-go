@@ -25,41 +25,44 @@ class DashboardScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () =>
-            ref.read(dashboardStatisticsNotifierProvider.notifier).refresh(),
-        child: statsAsync.when(
-          loading: () => const DashboardSkeleton(),
-          error: (e, _) => CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverFillRemaining(
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.error_outline, size: 48),
-                      const SizedBox(height: Spacing.lg),
-                      Text(context.l10n.dashboardFailed),
-                      const SizedBox(height: Spacing.sm),
-                      Text(
-                        e.toString(),
-                        style: Theme.of(context).textTheme.bodySmall,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: Spacing.lg),
-                      FilledButton.tonal(
-                        onPressed: () =>
-                            ref.invalidate(dashboardStatisticsNotifierProvider),
-                        child: Text(context.l10n.commonRetry),
-                      ),
-                    ],
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: () =>
+              ref.read(dashboardStatisticsNotifierProvider.notifier).refresh(),
+          child: statsAsync.when(
+            loading: () => const DashboardSkeleton(),
+            error: (e, _) => CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverFillRemaining(
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.error_outline, size: 48),
+                        const SizedBox(height: Spacing.lg),
+                        Text(context.l10n.dashboardFailed),
+                        const SizedBox(height: Spacing.sm),
+                        Text(
+                          e.toString(),
+                          style: Theme.of(context).textTheme.bodySmall,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: Spacing.lg),
+                        FilledButton.tonal(
+                          onPressed: () =>
+                              ref.invalidate(dashboardStatisticsNotifierProvider),
+                          child: Text(context.l10n.commonRetry),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
+            data: (stats) => _DashboardBody(stats: stats),
           ),
-          data: (stats) => _DashboardBody(stats: stats),
         ),
       ),
     );
