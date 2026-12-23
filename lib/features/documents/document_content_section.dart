@@ -6,24 +6,17 @@ import 'package:flutter/rendering.dart';
 
 import '../../core/design_tokens.dart';
 import '../../l10n/l10n.dart';
+import 'document_text_search.dart';
 
-/// Every place [query] occurs in [content], ignoring case, as offsets into
-/// [content] itself.
-///
-/// The regular expression folds case while matching. Searching a lowercased
-/// copy would shift the offsets, because lowercasing can change the length.
+/// Every place [query] occurs in [content], ignoring case, accents and hyphens
+/// at the end of a line, as offsets into the original text.
 @visibleForTesting
-List<TextRange> findInContent(String content, String query) {
-  if (query.isEmpty) return const [];
-  return [
-    for (final match in RegExp(
-      RegExp.escape(query),
-      caseSensitive: false,
-      unicode: true,
-    ).allMatches(content))
-      TextRange(start: match.start, end: match.end),
-  ];
-}
+List<TextRange> findInContent(SearchableText content, String query) => [
+  for (final match in content.find(
+    RegExp(searchSource(query), caseSensitive: false, unicode: true),
+  ))
+    TextRange(start: match.start, end: match.end),
+];
 
 class _FindResult {
   const _FindResult({
@@ -69,6 +62,9 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
   /// Reports everything that can move the text within the page.
   late Listenable _viewport;
   Timer? _pending;
+
+  /// Made from the content for the first search.
+  SearchableText? _searchable;
   bool _open = false;
   double _keyboardInset = 0;
 
@@ -102,7 +98,9 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
   @override
   void didUpdateWidget(DocumentContentSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_open && oldWidget.content != widget.content) {
+    if (oldWidget.content == widget.content) return;
+    _searchable = null;
+    if (_open) {
       // Not during build: the find bar listens to the result.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _open) _search();
@@ -141,6 +139,7 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
   void _closeFind() {
     _pending?.cancel();
     _query.clear();
+    _searchable = null;
     _result.value = const _FindResult();
     setState(() => _open = false);
     updateKeepAlive();
@@ -160,7 +159,12 @@ class _DocumentContentSectionState extends State<DocumentContentSection>
     final query = _query.text;
     _result.value = _FindResult(
       query: query,
-      matches: findInContent(widget.content, query),
+      matches: query.isEmpty
+          ? const []
+          : findInContent(
+              _searchable ??= SearchableText(widget.content),
+              query,
+            ),
     );
     _revealCurrent();
   }

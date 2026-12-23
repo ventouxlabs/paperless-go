@@ -6,8 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/core/design_tokens.dart';
 import 'package:paperless_go/core/theme.dart';
 import 'package:paperless_go/features/documents/document_content_section.dart';
+import 'package:paperless_go/features/documents/document_text_search.dart';
 
 import '../../helpers/localized_app.dart';
+
+List<TextRange> _find(String content, String query) =>
+    findInContent(SearchableText(content), query);
 
 /// Longer than the pause after which the find bar searches.
 const _afterPause = Duration(milliseconds: 200);
@@ -153,7 +157,7 @@ double _contrast(Color a, Color b) {
 void main() {
   group('findInContent', () {
     List<String> found(String content, String query) => [
-      for (final range in findInContent(content, query))
+      for (final range in _find(content, query))
         range.textInside(content),
     ];
 
@@ -169,7 +173,7 @@ void main() {
     test('offsets hold after characters whose case changes the length', () {
       // Lowercasing the first or uppercasing the others adds code units.
       const content = 'İİİ ßßß ŉ ﬁ 😀 Invoice';
-      expect(findInContent(content, 'INVOICE'), [
+      expect(_find(content, 'INVOICE'), [
         TextRange(start: content.indexOf('Invoice'), end: content.length),
       ]);
       expect(found(content, '😀 i'), ['😀 I']);
@@ -183,7 +187,7 @@ void main() {
       ];
       final all = symbols.join();
       for (final symbol in symbols) {
-        expect(findInContent('ab${all}cd', symbol), [
+        expect(_find('ab${all}cd', symbol), [
           TextRange(
             start: 2 + all.indexOf(symbol),
             end: 3 + all.indexOf(symbol),
@@ -195,11 +199,56 @@ void main() {
       expect(found(all, all), [all]);
     });
 
-    test('finds nothing for an empty or absent query', () {
-      expect(findInContent('Invoice', ''), isEmpty);
-      expect(findInContent('Invoice', 'receipt'), isEmpty);
-      expect(findInContent('', 'receipt'), isEmpty);
+    test('ignores accents and hyphens at the end of a line', () {
+      const content = 'Résumé, resume and re\u0301sume\u0301: infor-\nmation';
+      expect(found(content, 'resume'), [
+        'Résumé',
+        'resume',
+        're\u0301sume\u0301',
+      ]);
+      expect(found(content, 'RÉSUMÉ'), hasLength(3));
+      expect(found(content, 'information'), ['infor-\nmation']);
     });
+
+    test('finds nothing for an empty or absent query', () {
+      expect(_find('Invoice', ''), isEmpty);
+      expect(_find('Invoice', 'receipt'), isEmpty);
+      expect(_find('', 'receipt'), isEmpty);
+    });
+  });
+
+  testWidgets('searches the new text when the content changes', (tester) async {
+    await _pump(tester, 'café');
+    await _open(tester);
+    await _type(tester, 'cafe');
+    expect(find.text('1 of 1'), findsOneWidget);
+
+    await _pump(tester, 'un café, deux cafés');
+    expect(find.text('1 of 2'), findsOneWidget);
+    await _type(tester, 'cafes');
+    expect(find.text('1 of 1'), findsOneWidget);
+  });
+
+  testWidgets('highlights each line of a word hyphenated at a line end', (
+    tester,
+  ) async {
+    const content = 'Voici l’étés: infor-\nmation';
+    await _pump(tester, content);
+    await _open(tester);
+    await _type(tester, 'information');
+
+    final paragraph = _paragraph(tester, content);
+    final first = _box(paragraph, content.indexOf('infor'), 6);
+    final second = _box(paragraph, content.indexOf('mation'), 6);
+    expect(second.top, greaterThanOrEqualTo(first.bottom - 1));
+    expect(
+      _highlights,
+      paints
+        ..rect(rect: first)
+        ..rect(rect: first.inflate(1))
+        ..rect(rect: second)
+        ..rect(rect: second.inflate(1)),
+    );
   });
 
   for (final (name, theme, tokens) in [
@@ -217,7 +266,7 @@ void main() {
 
       final paragraph = _paragraph(tester, content);
       final boxes = [
-        for (final range in findInContent(content, 'été'))
+        for (final range in _find(content, 'été'))
           _box(paragraph, range.start, 3),
       ];
       expect(boxes, hasLength(3));
@@ -679,7 +728,7 @@ void main() {
     final canvas = TestRecordingCanvas();
     final box = tester.renderObject<RenderCustomPaint>(_highlights);
     box.painter!.paint(canvas, box.size);
-    expect(findInContent(content, 'i').length, greaterThan(30000));
+    expect(_find(content, 'i').length, greaterThan(30000));
     expect(canvas.invocations.length, inInclusiveRange(100, 2000));
   });
 
