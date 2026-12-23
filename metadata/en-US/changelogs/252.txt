@@ -1,0 +1,6 @@
+* Important: redactions made with 1.1.0 to 1.7.0 were exported in the wrong place, so hidden text may be readable. Fixed. Check redacted PDFs you saved or shared.
+* Android's navigation buttons no longer cover the bottom of screens.
+* Find text in a document's content.
+* Share password-protected PDFs.
+* Choose expiry and version for share links.
+* Failed profile switches no longer sign you out.

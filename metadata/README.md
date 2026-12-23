@@ -9,11 +9,13 @@ A stale copy of that recipe used to sit here as `com.ventoux.paperlessgo.yml`,
 pinned at 1.1.2 and filed under an id that was never published. It was mistaken
 for the real thing and edited; deleted so there is one source of truth.
 
-## v1.7.0 verification
+## v1.7.1 verification
 
-The Android version is `1.7.0+24`. [fdroiddata !63489](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63489) moves the recipe's source from the GitLab mirror to GitHub. Until it merges, the release workflow still pushes the tag to the [GitLab mirror](https://gitlab.com/selector4560/paperless-go/-/tags) after the APK signature check.
+The Android version is `1.7.1+25`. [fdroiddata !63489](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63489) moves the recipe's source from the GitLab mirror to GitHub. Until it merges, the release workflow still pushes the tag to the [GitLab mirror](https://gitlab.com/selector4560/paperless-go/-/tags) after the APK signature check.
 
-After tagging, add codes 241, 242 and 243 to that merge request and set `CurrentVersion` to 1.7.0. Then check [F-Droid](https://f-droid.org/packages/com.ventouxlabs.paperlessgo.nogoogle/) for those codes before closing [#77](https://github.com/ventouxlabs/paperless-go/issues/77).
+After tagging, add codes 251, 252 and 253 to that merge request and set `CurrentVersion` to 1.7.1. These entries need the [two recipe changes for the PDF viewer](../docs/prp/release-workflow.md#f-droid-recipe-change-for-the-pdf-viewer). Then check [F-Droid](https://f-droid.org/packages/com.ventouxlabs.paperlessgo.nogoogle/) for those codes before closing [#77](https://github.com/ventouxlabs/paperless-go/issues/77).
+
+On 23 December 2026 the catalog still served 1.1.7, which has the redaction bug fixed in 1.7.1.
 
 ## Three application ids, none interchangeable
 
