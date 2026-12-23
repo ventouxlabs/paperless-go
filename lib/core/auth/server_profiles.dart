@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../../l10n/l10n.dart';
+import '../api/api_error_mapper.dart';
 import '../settings/public_share_url.dart';
 import 'auth_provider.dart';
 import 'auth_service.dart';
@@ -174,35 +176,60 @@ class ServerProfilesNotifier extends _$ServerProfilesNotifier {
     await _save(state);
   }
 
+  // Checks the next server before touching the session or the storage, so a
+  // failed switch leaves the user signed in where they were. Returns the
+  // message to show when it failed.
+  //
   // Never publish a different profile's share URL while the old API is
-  // active. The auth listener reloads the verified profile after login.
-  // Returns the message to show when the server is too old. The failed login
-  // leaves the settings screen, so the caller has to show it.
+  // active: the state stays unloaded until the auth listener reloads the
+  // verified profile.
   Future<String?> _activate(ServerProfilesState next) async {
-    final pending = ServerProfilesState(loaded: false);
+    final before = state;
+    final pending = ServerProfilesState(
+      profiles: before.profiles,
+      activeIndex: before.activeIndex,
+      loaded: false,
+    );
     state = pending;
+    final profile = next.activeProfile;
+    if (profile != null) {
+      try {
+        await ref
+            .read(authServiceProvider)
+            .verifyToken(profile.serverUrl, profile.token);
+      } catch (e) {
+        // Signed out meanwhile: nothing left to switch.
+        if (!identical(state, pending)) return null;
+        state = before;
+        return deviceStrings().settingsProfileSwitchFailed(
+          profile.name.isEmpty ? profile.serverUrl : profile.name,
+          e is AuthException ? e.message : friendlyApiMessage(e),
+        );
+      }
+      if (!identical(state, pending)) return null;
+    }
     try {
       await _save(next);
       if (!identical(state, pending)) return null;
       final auth = ref.read(authStateProvider.notifier);
-      final profile = next.activeProfile;
       if (profile == null) {
         await auth.logout();
       } else {
-        await auth.loginWithToken(profile.serverUrl, profile.token);
+        await auth.switchSession(profile.serverUrl, profile.token);
       }
     } catch (e) {
       // Storage may be partially updated. Block sharing until reloaded.
       if (identical(state, pending)) {
         state = const ServerProfilesState(loaded: false, loadFailed: true);
       }
-      if (e is ServerTooOldException) return e.message;
+      return friendlyApiMessage(e);
     }
     return null;
   }
 
   /// Switch to a different profile and re-authenticate.
   Future<String?> switchToProfile(int index) async {
+    if (!state.loaded) return null;
     if (index < 0 || index >= state.profiles.length) return null;
     return _activate(ServerProfilesState(
       profiles: state.profiles,
@@ -212,6 +239,7 @@ class ServerProfilesNotifier extends _$ServerProfilesNotifier {
 
   /// Remove a profile.
   Future<String?> removeProfile(int index) async {
+    if (!state.loaded) return null;
     if (index < 0 || index >= state.profiles.length) return null;
 
     final wasActive = index == state.activeIndex;

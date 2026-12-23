@@ -290,6 +290,12 @@ abstract class AppLocalizations {
   /// **'Remove profile'**
   String get settingsRemoveProfileTooltip;
 
+  /// Shown when switching to a saved server profile, or removing the active one, failed. {reason} is a full error message.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not switch to {profile}. You are still signed in to the current server. {reason}'**
+  String settingsProfileSwitchFailed(String profile, String reason);
+
   /// Settings row that saves the current server so the user can switch back to it later.
   ///
   /// In en, this message translates to:
@@ -769,6 +775,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save public URL'**
   String get settingsShareUrlSaveFailed;
+
+  /// Sign-in error: the server refused the username or password.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid username or password'**
+  String get loginInvalidCredentials;
+
+  /// Sign-in error: the server refused the API token.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or expired token'**
+  String get loginInvalidToken;
+
+  /// Sign-in error: the server accepted the login but sent no token.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperless did not return an API token'**
+  String get loginNoToken;
+
+  /// Sign-in or connection test error with the HTTP status code.
+  ///
+  /// In en, this message translates to:
+  /// **'Server returned HTTP {status}'**
+  String loginHttpStatus(String status);
+
+  /// Sign-in or connection test error with no known cause.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to the server.'**
+  String get loginConnectionFailed;
+
+  /// SSO error. docs/sso.md is a file name; do not translate it.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in with the identity provider failed. Check your connection and the SSO setup in docs/sso.md.'**
+  String get loginSsoFailed;
+
+  /// SSO error for an account with two-factor login.
+  ///
+  /// In en, this message translates to:
+  /// **'This account uses two-factor login, which SSO in the app does not support yet. Use an API token instead.'**
+  String get loginSsoTwoFactor;
+
+  /// SSO error: the account is refused or needs approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Paperless did not allow this account to sign in. Ask your Paperless admin.'**
+  String get loginSsoNotAllowed;
+
+  /// SSO error. docs/sso.md is a file name; do not translate it.
+  ///
+  /// In en, this message translates to:
+  /// **'The identity provider client does not match Paperless. Check the SSO setup in docs/sso.md.'**
+  String get loginSsoClientMismatch;
 
   /// Browser login button. Keep the provider name unchanged.
   ///
@@ -4924,6 +4984,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This server is too old. Paperless Go needs Paperless-ngx 2.16 or newer.'**
   String get apiServerTooOld;
+
+  /// Shown when a Paperless-ngx server is newer than this app supports.
+  ///
+  /// In en, this message translates to:
+  /// **'This server no longer supports this version of Paperless Go. Update the app.'**
+  String get apiAppTooOld;
+
+  /// Shown when server and app do not match and it is not known which one is too old.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused the API version this app uses. Paperless Go needs Paperless-ngx 2.16 or newer. If your server is newer, update the app.'**
+  String get apiVersionMismatch;
 
   /// User-facing API error. An unexpected error occurred.
   ///

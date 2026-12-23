@@ -61,6 +61,21 @@ class AuthState extends _$AuthState {
     }
   }
 
+  /// Moves the session to a server that [AuthService.verifyToken] has already
+  /// accepted, so a refused or unreachable server never ends this session.
+  Future<void> switchSession(String serverUrl, String token) async {
+    // Loading in between is what makes the upload queue drain for the new
+    // server.
+    state = const AsyncLoading();
+    try {
+      await ref.read(authServiceProvider).saveSession(serverUrl, token);
+      state = AsyncData(AuthStatus.authenticated(serverUrl: serverUrl, token: token));
+    } catch (e) {
+      state = const AsyncData(AuthStatus.unauthenticated());
+      rethrow;
+    }
+  }
+
   Future<void> loginWithSso(
     String serverUrl,
     SsoProvider provider, {

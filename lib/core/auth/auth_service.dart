@@ -13,9 +13,11 @@ typedef ConnectionProbe = ({bool ok, String? reason});
 String ssoRedirectUrl(String packageName) => '$packageName:/oidc-callback';
 const ssoFallbackScopes = ['openid', 'profile', 'email'];
 const _headless = 'api/auth/headless';
-const ssoRejectedMessage =
-    'Sign-in with the identity provider failed. Check your connection and '
-    'the SSO setup in docs/sso.md.';
+
+/// Checks the API version, then the credentials, and answers in JSON on every
+/// Paperless-ngx version. `api/` does not: since 2.15.0 it redirects to an
+/// HTML page, which refuses the app's Accept header whatever the version.
+const _versionProbe = 'api/statistics/';
 
 /// An OpenID Connect provider Paperless can log in with from an app.
 class SsoProvider {
@@ -56,13 +58,13 @@ Future<String?> appAuthAuthorize({
     );
     final idToken = response.idToken;
     if (idToken == null || idToken.trim().isEmpty) {
-      throw AuthException(ssoRejectedMessage);
+      throw AuthException(deviceStrings().loginSsoFailed);
     }
     return idToken;
   } on FlutterAppAuthUserCancelledException {
     return null;
   } on PlatformException {
-    throw AuthException(ssoRejectedMessage);
+    throw AuthException(deviceStrings().loginSsoFailed);
   }
 }
 
@@ -70,14 +72,17 @@ class AuthService {
   final SecureStorageService _storage;
   final Dio Function(String serverUrl) _dioFactory;
   final SsoAuthorize _ssoAuthorize;
+  final AppLocalizations Function() _strings;
 
   AuthService({
     SecureStorageService? storage,
     Dio Function(String serverUrl)? dioFactory,
     SsoAuthorize? ssoAuthorize,
+    AppLocalizations Function()? strings,
   })  : _storage = storage ?? SecureStorageService(),
         _dioFactory = dioFactory ?? DioClient.createUnauthenticated,
-        _ssoAuthorize = ssoAuthorize ?? appAuthAuthorize;
+        _ssoAuthorize = ssoAuthorize ?? appAuthAuthorize,
+        _strings = strings ?? deviceStrings;
 
   /// Login with username/password, returns the API token.
   Future<String> loginWithCredentials(String serverUrl, String username, String password) async {
@@ -88,16 +93,16 @@ class AuthService {
         data: {'username': username, 'password': password},
       );
       final token = response.data['token'] as String?;
-      if (token == null) throw AuthException('No token in response');
+      if (token == null) throw AuthException(_strings().loginNoToken);
       await _storage.saveServerUrl(serverUrl);
       await _storage.saveApiToken(token);
       await _storage.saveUsername(username);
       return token;
     } on DioException catch (e) {
       if (e.response?.statusCode == 400 || e.response?.statusCode == 401) {
-        throw AuthException('Invalid username or password');
+        throw AuthException(_strings().loginInvalidCredentials);
       }
-      throw _connectionFailure(e);
+      throw await _connectionFailure(serverUrl, e);
     }
   }
 
@@ -177,16 +182,13 @@ class AuthService {
       await _storage.saveApiToken(token);
       return token;
     }
+    final l10n = _strings();
     throw AuthException(switch (response.statusCode) {
-      401 when _isPendingMfa(response.data) =>
-        'This account uses two-factor login, which SSO in the app does not '
-            'support yet. Use an API token instead.',
-      401 || 403 || 409 =>
-        'Paperless did not allow this account to sign in. Ask your Paperless admin.',
-      400 =>
-        'The identity provider client does not match Paperless. Check the SSO setup in docs/sso.md.',
-      200 => 'Paperless did not return an API token',
-      final status => 'Server returned HTTP $status',
+      401 when _isPendingMfa(response.data) => l10n.loginSsoTwoFactor,
+      401 || 403 || 409 => l10n.loginSsoNotAllowed,
+      400 => l10n.loginSsoClientMismatch,
+      200 => l10n.loginNoToken,
+      final status => l10n.loginHttpStatus('$status'),
     });
   }
 
@@ -259,36 +261,82 @@ class AuthService {
 
   /// Login with a pre-existing API token.
   Future<void> loginWithToken(String serverUrl, String token) async {
+    await verifyToken(serverUrl, token);
+    await saveSession(serverUrl, token);
+  }
+
+  Future<void> saveSession(String serverUrl, String token) async {
+    await _storage.saveServerUrl(serverUrl);
+    await _storage.saveApiToken(token);
+  }
+
+  /// Throws an [AuthException] unless [serverUrl] accepts [token]. Saves
+  /// nothing.
+  Future<void> verifyToken(String serverUrl, String token) async {
     final dio = DioClient.create(serverUrl, token);
     try {
-      await dio.get('api/statistics/');
-      await _storage.saveServerUrl(serverUrl);
-      await _storage.saveApiToken(token);
+      await dio.get(_versionProbe);
     } on DioException catch (e) {
       if (e.response?.statusCode == 401 || e.response?.statusCode == 403) {
-        throw AuthException('Invalid or expired token');
+        throw AuthException(_strings().loginInvalidToken);
       }
-      throw _connectionFailure(e);
+      throw await _connectionFailure(serverUrl, e);
     }
   }
 
-  static AuthException _connectionFailure(DioException e) =>
-      isServerTooOld(e.response)
-          ? ServerTooOldException()
-          : AuthException(_describeConnectionError(e));
+  Future<AuthException> _connectionFailure(
+    String serverUrl,
+    DioException e,
+  ) async {
+    final mismatch = await _versionMismatch(serverUrl, e.response);
+    return AuthException(
+      mismatch?.message(_strings()) ?? _describeConnectionError(e),
+    );
+  }
 
-  static String _describeConnectionError(DioException e) {
+  /// [apiVersionMismatch], asking the server again when its answer does not
+  /// say which side is behind.
+  ///
+  /// The second request asks for API version 1 without credentials. Every
+  /// Paperless-ngx too old for the app accepts it, and a server that dropped
+  /// the app's version dropped 1 long before.
+  Future<ApiVersionMismatch?> _versionMismatch(
+    String serverUrl,
+    Response<dynamic>? refused,
+  ) async {
+    final mismatch = apiVersionMismatch(refused);
+    if (mismatch != ApiVersionMismatch.unknown) return mismatch;
+    try {
+      final response = await _dioFactory(serverUrl).get(
+        _versionProbe,
+        options: Options(
+          headers: {'Accept': 'application/json; version=1'},
+          validateStatus: (_) => true,
+        ),
+      );
+      if (apiVersionMismatch(response) != null) {
+        return ApiVersionMismatch.appTooOld;
+      }
+      // Anything else, such as a proxy's page, says nothing about versions.
+      if (const [200, 401, 403].contains(response.statusCode) &&
+          response.data is Map) {
+        return ApiVersionMismatch.serverTooOld;
+      }
+    } on DioException {
+      // Still unknown.
+    }
+    return mismatch;
+  }
+
+  String _describeConnectionError(DioException e) {
+    final l10n = _strings();
     final status = e.response?.statusCode;
-    if (status != null) return 'Server returned HTTP $status';
-    return switch (e.type) {
-      DioExceptionType.connectionTimeout => 'Connection timed out',
-      DioExceptionType.receiveTimeout => 'Server took too long to respond',
-      DioExceptionType.connectionError => friendlyApiMessage(e),
-      DioExceptionType.badCertificate => friendlyApiMessage(e),
-      DioExceptionType.unknown when isUntrustedCertificateError(e) =>
-        friendlyApiMessage(e),
-      _ => e.message ?? 'Connection failed (${e.type.name})',
-    };
+    if (status != null) return l10n.loginHttpStatus('$status');
+    return friendlyApiMessage(
+      e,
+      fallback: l10n.loginConnectionFailed,
+      strings: l10n,
+    );
   }
 
   /// Test connection to server (unauthenticated).
@@ -299,19 +347,34 @@ class AuthService {
     // which — unlike DioException — must not be caught here.
     final host = Uri.tryParse(serverUrl)?.host;
     if (host == null || host.isEmpty) {
-      return (ok: false, reason: 'Enter a valid URL');
+      return (ok: false, reason: _strings().loginServerUrlInvalid);
     }
     try {
       final dio = _dioFactory(serverUrl);
-      final response = await dio.get(
-        'api/',
+      var response = await dio.get(
+        _versionProbe,
         options: Options(
           followRedirects: false,
           validateStatus: (_) => true,
         ),
       );
-      if (isServerTooOld(response)) {
-        return (ok: false, reason: deviceStrings().apiServerTooOld);
+      final status = response.statusCode ?? 0;
+      if (status >= 300 && status < 400) {
+        // The server is reachable either way: some answer an anonymous request
+        // with a login page. Follow only to learn whether the target refuses
+        // the API version. This client has no credentials to pass on.
+        try {
+          response = await dio.get(
+            _versionProbe,
+            options: Options(validateStatus: (_) => true),
+          );
+        } on DioException {
+          return (ok: true, reason: null);
+        }
+      }
+      final mismatch = await _versionMismatch(serverUrl, response);
+      if (mismatch != null) {
+        return (ok: false, reason: mismatch.message(_strings()));
       }
       return (ok: true, reason: null);
     } on DioException catch (e) {
@@ -344,9 +407,4 @@ class AuthException implements Exception {
 
   @override
   String toString() => message;
-}
-
-/// The server refuses the app's API version. See [isServerTooOld].
-class ServerTooOldException extends AuthException {
-  ServerTooOldException() : super(deviceStrings().apiServerTooOld);
 }

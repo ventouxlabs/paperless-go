@@ -63,6 +63,9 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               const PublicShareUrlTile(),
+              // A profile switch waits for the other server to answer.
+              if (!profilesState.loaded && profilesState.profiles.isNotEmpty)
+                const LinearProgressIndicator(),
               if (profilesState.profiles.length > 1)
                 ...profilesState.profiles.asMap().entries.map((entry) {
                   final idx = entry.key;
@@ -83,7 +86,7 @@ class SettingsScreen extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    onTap: isActive
+                    onTap: isActive || !profilesState.loaded
                         ? null
                         : () => _showProfileError(
                             context,
@@ -94,18 +97,22 @@ class SettingsScreen extends ConsumerWidget {
                     trailing: IconButton(
                       icon: const Icon(Icons.close, size: 18),
                       tooltip: l10n.settingsRemoveProfileTooltip,
-                      onPressed: () => _showProfileError(
-                        context,
-                        ref
-                            .read(serverProfilesNotifierProvider.notifier)
-                            .removeProfile(idx),
-                      ),
+                      onPressed: !profilesState.loaded
+                          ? null
+                          : () => _showProfileError(
+                              context,
+                              ref
+                                  .read(serverProfilesNotifierProvider.notifier)
+                                  .removeProfile(idx),
+                            ),
                     ),
                   );
                 }),
               ListTile(
                 leading: Icon(Icons.add, color: tokens.inkSoft),
                 title: Text(l10n.settingsSaveProfile),
+                // Nothing can be saved until the profiles are loaded.
+                enabled: profilesState.loaded,
                 onTap: () => _addProfile(context, ref),
               ),
               ListTile(
@@ -422,7 +429,7 @@ class SettingsScreen extends ConsumerWidget {
     BuildContext context,
     Future<String?> change,
   ) async {
-    // Taken now: a failed login navigates away and disposes this screen.
+    // Taken now: the user can leave this screen before the server answers.
     final messenger = ScaffoldMessenger.of(context);
     final error = await change;
     if (error != null && messenger.mounted) {

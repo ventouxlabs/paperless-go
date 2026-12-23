@@ -8,12 +8,14 @@
 
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show Locale;
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/core/api/api_error_mapper.dart';
 import 'package:paperless_go/core/api/dio_client.dart';
 import 'package:paperless_go/core/auth/auth_service.dart';
+import 'package:paperless_go/l10n/l10n.dart';
 
 /// Throws whatever [buildError] returns for every request, without making
 /// a real HTTP call.
@@ -88,6 +90,52 @@ Dio _dioWithAdapter(String serverUrl, HttpClientAdapter adapter) {
 }
 
 void main() {
+  test('sign-in errors use the phone language', () async {
+    AuthService service(int status) => AuthService(
+      dioFactory: (url) => _dioWithAdapter(
+        url,
+        _RespondingAdapter(status, '{}'),
+      ),
+      ssoAuthorize:
+          ({
+            required clientId,
+            required discoveryUrl,
+            required scopes,
+          }) async => 'id-token',
+      strings: () => deviceStrings(const [Locale('fr', 'FR')]),
+    );
+
+    expect(
+      (await service(200).testConnection('https://')).reason,
+      'Saisissez une URL valide',
+    );
+    for (final (status, message) in [
+      (200, 'Paperless n’a pas renvoyé de jeton d’API'),
+      (400, 'Le client du fournisseur d’identité'),
+      (403, 'Paperless n’a pas autorisé ce compte'),
+      (500, 'Le serveur a renvoyé le code HTTP 500'),
+    ]) {
+      await expectLater(
+        service(status).loginWithSso(
+          'https://paperless.example.com',
+          const SsoProvider(
+            id: 'sso',
+            name: 'SSO',
+            clientId: 'client',
+            openidConfigurationUrl: 'https://sso.example.com',
+          ),
+        ),
+        throwsA(
+          isA<AuthException>().having(
+            (e) => e.message,
+            'message',
+            startsWith(message),
+          ),
+        ),
+      );
+    }
+  });
+
   group('AuthService.testConnection', () {
     test('badCertificate failure names the certificate as the reason',
         () async {
@@ -203,7 +251,9 @@ void main() {
       );
 
       expect(probe.ok, isFalse);
-      expect(probe.reason, equals('Connection timed out'));
+      expect(probe.reason, equals(
+        'The server took too long to respond. Check your connection and try again.',
+      ));
     });
 
     test('a 200 response reports the server as reachable', () async {

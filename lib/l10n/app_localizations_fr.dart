@@ -110,6 +110,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsRemoveProfileTooltip => 'Supprimer le profil';
 
   @override
+  String settingsProfileSwitchFailed(String profile, String reason) {
+    return 'Impossible de passer à $profile. Vous restez connecté au serveur actuel. $reason';
+  }
+
+  @override
   String get settingsSaveProfile => 'Enregistrer ce serveur comme profil';
 
   @override
@@ -399,6 +404,40 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsShareUrlSaveFailed =>
       'Impossible d’enregistrer l’URL publique';
+
+  @override
+  String get loginInvalidCredentials =>
+      'Nom d’utilisateur ou mot de passe incorrect';
+
+  @override
+  String get loginInvalidToken => 'Jeton d’API incorrect ou expiré';
+
+  @override
+  String get loginNoToken => 'Paperless n’a pas renvoyé de jeton d’API';
+
+  @override
+  String loginHttpStatus(String status) {
+    return 'Le serveur a renvoyé le code HTTP $status';
+  }
+
+  @override
+  String get loginConnectionFailed => 'Connexion au serveur impossible.';
+
+  @override
+  String get loginSsoFailed =>
+      'La connexion avec le fournisseur d’identité a échoué. Vérifiez votre connexion et la configuration SSO dans docs/sso.md.';
+
+  @override
+  String get loginSsoTwoFactor =>
+      'Ce compte utilise la connexion à deux facteurs, que l’authentification SSO de l’application ne prend pas encore en charge. Utilisez plutôt un jeton d’API.';
+
+  @override
+  String get loginSsoNotAllowed =>
+      'Paperless n’a pas autorisé ce compte à se connecter. Contactez votre administrateur Paperless.';
+
+  @override
+  String get loginSsoClientMismatch =>
+      'Le client du fournisseur d’identité ne correspond pas à celui de Paperless. Vérifiez la configuration SSO dans docs/sso.md.';
 
   @override
   String loginWithProvider(String provider) {
@@ -3121,6 +3160,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get apiServerTooOld =>
       'Ce serveur est trop ancien. Paperless Go nécessite Paperless-ngx 2.16 ou une version plus récente.';
+
+  @override
+  String get apiAppTooOld =>
+      'Ce serveur ne prend plus en charge cette version de Paperless Go. Mettez l’application à jour.';
+
+  @override
+  String get apiVersionMismatch =>
+      'Le serveur a refusé la version d’API utilisée par l’application. Paperless Go nécessite Paperless-ngx 2.16 ou une version plus récente. Si votre serveur est déjà plus récent, mettez l’application à jour.';
 
   @override
   String get apiUnexpected => 'Une erreur inattendue est survenue.';

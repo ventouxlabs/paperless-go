@@ -10,6 +10,7 @@ DioException _dio(
   DioExceptionType type, {
   int? status,
   String path = 'https://secret-server.example.com/api/documents/',
+  String? apiVersion,
 }) {
   final opts = RequestOptions(path: path);
   return DioException(
@@ -20,6 +21,9 @@ DioException _dio(
         : Response(
             requestOptions: opts,
             statusCode: status,
+            headers: Headers.fromMap({
+              'x-api-version': [?apiVersion],
+            }),
             data: {'detail': 'internal stack trace leak'},
           ),
   );
@@ -57,18 +61,29 @@ void main() {
   );
 
   // A session saved against a server that is too old reaches the screens.
-  test('a refused API version names the version needed, in both languages', () {
-    final error = _dio(DioExceptionType.badResponse, status: 406);
-    expect(
-      friendlyApiMessage(error, strings: deviceStrings(const [Locale('en')])),
-      'This server is too old. Paperless Go needs Paperless-ngx 2.16 or newer.',
-    );
-    expect(
-      friendlyApiMessage(error, strings: deviceStrings(const [Locale('fr')])),
-      'Ce serveur est trop ancien. Paperless Go nécessite Paperless-ngx 2.16 '
-      'ou une version plus récente.',
-    );
-  });
+  // A token request normally gets a 406 without the version header.
+  for (final (newest, en, fr) in [
+    ('8', 'This server is too old', 'Ce serveur est trop ancien'),
+    ('11', 'Update the app', 'Mettez l’application à jour'),
+    (null, 'If your server is newer', 'Si votre serveur est déjà plus récent'),
+  ]) {
+    test('a refused API version (newest: $newest) is explained in both '
+        'languages', () {
+      final error = _dio(
+        DioExceptionType.badResponse,
+        status: 406,
+        apiVersion: newest,
+      );
+      expect(
+        friendlyApiMessage(error, strings: deviceStrings(const [Locale('en')])),
+        contains(en),
+      );
+      expect(
+        friendlyApiMessage(error, strings: deviceStrings(const [Locale('fr')])),
+        contains(fr),
+      );
+    });
+  }
 
   group('friendlyApiMessage', () {
     test('never leaks server URL, body, or DioException internals', () {
