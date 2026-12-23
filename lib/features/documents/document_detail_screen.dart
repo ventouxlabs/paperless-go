@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -31,6 +30,7 @@ import '../../shared/widgets/tag_chip.dart';
 import '../../shared/save_to_folder_action.dart';
 import '../../core/api/download_file_type.dart';
 import '../../core/services/export_destination_service.dart';
+import '../../core/services/export_temp_files.dart';
 import 'ai_edit_diff.dart';
 import 'ai_edit_trail_notifier.dart';
 import 'ai_suggestions/ai_suggestions_action.dart';
@@ -839,14 +839,18 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       ),
     );
     String? message;
+    String? downloaded;
     String? protectedPath;
     try {
       final path = await ref.read(
         documentDownloadProvider(documentId, title).future,
       );
+      downloaded = path;
       // An original Paperless never archived isn't a PDF (#43).
       ensurePdfFile(path, action: 'protected');
       protectedPath = await protectPdf(inputPath: path, password: password);
+      // The unprotected copy goes first, not after the share sheet closes.
+      deleteTempExport(path);
       messenger.hideCurrentSnackBar();
       // Don't open a share sheet over whatever the user moved on to, or for a
       // document that was locked in the meantime.
@@ -864,8 +868,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
       }
     } finally {
       messenger.hideCurrentSnackBar();
-      // The share plugin hands other apps its own copy.
-      if (protectedPath != null) File(protectedPath).delete().ignore();
+      deleteTempExport(downloaded);
+      deleteTempExport(protectedPath);
     }
     if (message != null) {
       messenger.showSnackBar(SnackBar(content: Text(message)));
@@ -902,6 +906,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           ).showSnackBar(SnackBar(content: Text(context.l10n.detailUnlocked)));
         }
       case 'download':
+        String? downloaded;
         try {
           await saveToFolderWithFallback(
             context: context,
@@ -916,6 +921,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               final path = await ref.read(
                 documentDownloadProvider(documentId, title).future,
               );
+              downloaded = path;
               if (context.mounted) {
                 ScaffoldMessenger.of(context).hideCurrentSnackBar();
               }
@@ -947,12 +953,16 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               ),
             );
           }
+        } finally {
+          deleteTempExport(downloaded);
         }
       case 'share':
+        String? downloaded;
         try {
           final path = await ref.read(
             documentDownloadProvider(documentId, title).future,
           );
+          downloaded = path;
           await Share.shareXFiles([XFile(path)]);
         } catch (e) {
           if (context.mounted) {
@@ -969,6 +979,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               ),
             );
           }
+        } finally {
+          deleteTempExport(downloaded);
         }
       case 'more_like':
         context.push('/search/similar/$documentId');
@@ -1098,6 +1110,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
         );
         if (selectedQuality == null) break;
         if (!context.mounted) break;
+        String? outputPath;
         Future<String> compress() async {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -1107,16 +1120,21 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           final tempPath = await ref.read(
             documentDownloadProvider(documentId, title).future,
           );
-          // An original Paperless never archived isn't a PDF (#43).
-          ensurePdfFile(tempPath, action: 'compressed');
-          final outputPath = await compressPdf(
-            inputPath: tempPath,
-            quality: selectedQuality,
-          );
+          final String compressed;
+          try {
+            // An original Paperless never archived isn't a PDF (#43).
+            ensurePdfFile(tempPath, action: 'compressed');
+            compressed = outputPath = await compressPdf(
+              inputPath: tempPath,
+              quality: selectedQuality,
+            );
+          } finally {
+            deleteTempExport(tempPath);
+          }
           if (context.mounted) {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
           }
-          return outputPath;
+          return compressed;
         }
 
         try {
@@ -1141,8 +1159,7 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               },
             );
           } else {
-            final outputPath = await compress();
-            await Share.shareXFiles([XFile(outputPath)]);
+            await Share.shareXFiles([XFile(await compress())]);
           }
         } on NotPdfDocumentException catch (e) {
           if (context.mounted) {
@@ -1167,6 +1184,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               ),
             );
           }
+        } finally {
+          deleteTempExport(outputPath);
         }
       case 'protect_share':
         await _protectAndShare(context, ref, title);
@@ -2051,6 +2070,7 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
   bool _complete = true;
   bool _loadFailed = false;
   bool _loading = true;
+  int _latestLoad = 0;
 
   @override
   void initState() {
@@ -2059,10 +2079,12 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
   }
 
   Future<void> _loadLinks() async {
+    // Loads can overlap and answer out of order: only the newest one counts.
+    final load = ++_latestLoad;
     try {
       final api = ref.read(paperlessApiProvider);
       final result = await api.getShareLinks(widget.documentId);
-      if (mounted) {
+      if (mounted && load == _latestLoad) {
         setState(() {
           _links = result.links;
           _complete = result.complete;
@@ -2072,7 +2094,7 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
       }
     } catch (e) {
       debugPrint('Failed to load share links: $e');
-      if (mounted) {
+      if (mounted && load == _latestLoad) {
         setState(() {
           _links = null;
           _loadFailed = true;
@@ -2080,6 +2102,14 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
         });
       }
     }
+  }
+
+  void _retryLoad() {
+    setState(() {
+      _loadFailed = false;
+      _loading = true;
+    });
+    _loadLinks();
   }
 
   Future<void> _createLink() async {
@@ -2183,13 +2213,19 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
         const SizedBox(height: 8),
         if (_loading)
           const Center(child: CircularProgressIndicator())
-        else if (_loadFailed)
+        else if (_loadFailed) ...[
           Text(
             context.l10n.detailLinksLoadError,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.error,
             ),
-          )
+          ),
+          const SizedBox(height: 8),
+          FilledButton.tonal(
+            onPressed: _retryLoad,
+            child: Text(context.l10n.commonRetry),
+          ),
+        ]
         else if (!_complete)
           Text(
             context.l10n.detailLinksIncomplete,

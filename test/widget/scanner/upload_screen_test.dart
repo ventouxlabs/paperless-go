@@ -298,6 +298,30 @@ void main() {
     expect(request.field('storage_path'), ['6']);
   });
 
+  testWidgets('choosing None for the storage path sends none', (tester) async {
+    await TemplateService(database).create(name: 'Filed', storagePathId: 5);
+    await pumpUpload(tester);
+    await applyFiledTemplate(tester);
+
+    await tester.tap(find.text('Edit details'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Household'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('None').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(InputChip, 'Household'), findsNothing);
+
+    final request = await submit(tester);
+    expect(request.field('storage_path'), isEmpty);
+  });
+
   testWidgets('a storage path whose name cannot load is shown and removable', (
     tester,
   ) async {
