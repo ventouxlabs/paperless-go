@@ -48,6 +48,10 @@ void main() {
     server = FakeServer()
       ..on('GET api/correspondents/', page([named(1, 'Acme Energy')]))
       ..on('GET api/document_types/', page([named(2, 'Bill')]))
+      ..on(
+        'GET api/storage_paths/',
+        page([named(5, 'Household'), named(6, 'Archive')]),
+      )
       ..on('GET api/tags/', page([named(3, 'Invoice'), named(4, 'Utilities')]))
       ..on('POST $_postPath', 'task-1')
       ..on('GET api/tasks/', [
@@ -152,6 +156,7 @@ void main() {
     expect(request.field('correspondent'), ['1']);
     expect(request.field('tags'), ['4']);
     expect(request.field('document_type'), isEmpty);
+    expect(request.field('storage_path'), isEmpty);
     expect(request.field('created'), isEmpty);
 
     await pumpUntilFound(tester, find.text('Processing document...'));
@@ -210,6 +215,7 @@ void main() {
       name: 'Power bill',
       correspondentId: 1,
       documentTypeId: 2,
+      storagePathId: 5,
       tagIds: [3, 4],
     );
     // Nothing else watches the template list, so this first tap has to load it.
@@ -220,12 +226,156 @@ void main() {
     await tester.tap(find.text('Power bill'));
     await tester.pumpAndSettle();
     expect(find.text('Applied template "Power bill"'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'Household'), findsOneWidget);
 
     final request = await submit(tester);
     expect(request.field('correspondent'), ['1']);
     expect(request.field('document_type'), ['2']);
+    expect(request.field('storage_path'), ['5']);
     expect(request.field('tags'), ['3', '4']);
   });
+
+  Future<void> applyFiledTemplate(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Apply template'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Filed'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('scanned pages are uploaded with the template storage path', (
+    tester,
+  ) async {
+    await TemplateService(database).create(name: 'Filed', storagePathId: 5);
+    final pages = tempDir();
+    mockTempDirectory(tester, pages);
+    await pumpUpload(
+      tester,
+      extra: {
+        'imagePaths': [writeJpeg(pages, 'page-1.jpg')],
+      },
+    );
+    await applyFiledTemplate(tester);
+
+    final request = await submit(tester);
+    expect(request.uploadedFilename, 'scan.pdf');
+    expect(request.field('storage_path'), ['5']);
+  });
+
+  testWidgets('the applied storage path can be changed, then saved', (
+    tester,
+  ) async {
+    await TemplateService(database).create(name: 'Filed', storagePathId: 5);
+    await pumpUpload(tester);
+    await applyFiledTemplate(tester);
+
+    await tester.tap(find.text('Edit details'));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    await tester.tap(
+      find.descendant(of: sheet, matching: find.text('Household')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archive').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(InputChip, 'Archive'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'Household'), findsNothing);
+
+    await tester.tap(find.text('Save as template'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Template name'),
+      'Archived',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final saved = await TemplateService(database).getAll();
+    expect(saved.last.name, 'Archived');
+    expect(saved.last.storagePathId, 6);
+
+    final request = await submit(tester);
+    expect(request.field('storage_path'), ['6']);
+  });
+
+  testWidgets('choosing None for the storage path sends none', (tester) async {
+    await TemplateService(database).create(name: 'Filed', storagePathId: 5);
+    await pumpUpload(tester);
+    await applyFiledTemplate(tester);
+
+    await tester.tap(find.text('Edit details'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Household'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('None').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(InputChip, 'Household'), findsNothing);
+
+    final request = await submit(tester);
+    expect(request.field('storage_path'), isEmpty);
+  });
+
+  testWidgets('a storage path whose name cannot load is shown and removable', (
+    tester,
+  ) async {
+    server.on('GET api/storage_paths/', {'detail': 'Forbidden'}, status: 403);
+    await TemplateService(database).create(name: 'Filed', storagePathId: 5);
+    await pumpUpload(tester);
+    await applyFiledTemplate(tester);
+    final chip = find.widgetWithText(InputChip, 'Storage Path');
+    expect(chip, findsOneWidget);
+
+    // The sheet has no storage path field now, so saving it changes nothing.
+    await tester.tap(find.text('Edit details'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(chip, findsOneWidget);
+
+    tester.widget<InputChip>(chip).onDeleted!();
+    await tester.pumpAndSettle();
+    expect(chip, findsNothing);
+
+    final request = await submit(tester);
+    expect(request.field('storage_path'), isEmpty);
+  });
+
+  for (final scanned in [false, true]) {
+    testWidgets('a template storage path is queued offline with '
+        '${scanned ? 'scanned pages' : 'a file'}', (tester) async {
+      server.replies['POST $_postPath'] = (_) => throw DioException(
+        requestOptions: RequestOptions(),
+        type: DioExceptionType.connectionError,
+      );
+      await TemplateService(database).create(name: 'Filed', storagePathId: 5);
+      final pages = tempDir();
+      mockTempDirectory(tester, pages);
+      await pumpUpload(
+        tester,
+        extra: {
+          if (scanned) 'imagePaths': [writeJpeg(pages, 'page-1.jpg')],
+        },
+      );
+      await applyFiledTemplate(tester);
+
+      await submit(tester);
+      await pumpUntilFound(
+        tester,
+        find.text('No connection — upload queued for later'),
+      );
+      await tester.pumpAndSettle();
+
+      final row = (await database.select(database.pendingUploads).get()).single;
+      expect(row.storagePath, 5);
+    });
+  }
 
   testWidgets('apply template says when none are saved', (tester) async {
     await pumpUpload(tester);

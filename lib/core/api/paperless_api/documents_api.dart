@@ -144,6 +144,7 @@ mixin _DocumentsApi on _PaperlessApiBase {
     String? title,
     int? correspondent,
     int? documentType,
+    int? storagePath,
     List<int>? tags,
     DateTime? created,
     void Function(int sent, int total)? onSendProgress,
@@ -153,6 +154,7 @@ mixin _DocumentsApi on _PaperlessApiBase {
       if (title != null && title.isNotEmpty) 'title': title,
       if (correspondent != null) 'correspondent': correspondent,
       if (documentType != null) 'document_type': documentType,
+      if (storagePath != null) 'storage_path': storagePath,
       if (created != null) 'created': created.toIso8601String().split('T').first,
     };
     final formData = FormData.fromMap(formMap);

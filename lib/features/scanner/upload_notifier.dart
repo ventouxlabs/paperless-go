@@ -86,6 +86,7 @@ class UploadNotifier extends _$UploadNotifier {
     String? title,
     int? correspondent,
     int? documentType,
+    int? storagePath,
     List<int>? tags,
     DateTime? created,
   }) async {
@@ -109,6 +110,7 @@ class UploadNotifier extends _$UploadNotifier {
         title: title,
         correspondent: correspondent,
         documentType: documentType,
+        storagePath: storagePath,
         tags: tags,
         created: created,
         onSendProgress: (sent, total) {
@@ -144,6 +146,7 @@ class UploadNotifier extends _$UploadNotifier {
           title: title,
           correspondent: correspondent,
           documentType: documentType,
+          storagePath: storagePath,
           tags: tags,
           created: created,
         );
@@ -164,6 +167,7 @@ class UploadNotifier extends _$UploadNotifier {
     String? title,
     int? correspondent,
     int? documentType,
+    int? storagePath,
     List<int>? tags,
     DateTime? created,
   }) async {
@@ -177,6 +181,7 @@ class UploadNotifier extends _$UploadNotifier {
         title: title,
         correspondent: correspondent,
         documentType: documentType,
+        storagePath: storagePath,
         tags: tags,
         created: created,
         onSendProgress: (sent, total) {
@@ -197,6 +202,7 @@ class UploadNotifier extends _$UploadNotifier {
           title: title,
           correspondent: correspondent,
           documentType: documentType,
+          storagePath: storagePath,
           tags: tags,
           created: created,
         );
@@ -224,6 +230,7 @@ class UploadNotifier extends _$UploadNotifier {
     String? title,
     int? correspondent,
     int? documentType,
+    int? storagePath,
     List<int>? tags,
     DateTime? created,
   }) async {
@@ -275,6 +282,7 @@ class UploadNotifier extends _$UploadNotifier {
         title: title,
         correspondent: correspondent,
         documentType: documentType,
+        storagePath: storagePath,
         tags: tags,
         created: created,
       );

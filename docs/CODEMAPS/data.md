@@ -33,7 +33,7 @@ Most models use Freezed and json_serializable. `AiSuggestions` has a handwritten
 
 ## SQLite Cache (Drift)
 
-Schema version 9 lives in `lib/core/database/app_database.dart`.
+Schema version 10 lives in `lib/core/database/app_database.dart`.
 
 | Table | Columns | Purpose |
 |-------|---------|---------|
@@ -45,7 +45,7 @@ Schema version 9 lives in `lib/core/database/app_database.dart`.
 | CachedSavedViews | id, jsonData, cachedAt | Saved view cache |
 | CachedCustomFields | id, jsonData, cachedAt | Custom field cache |
 | CachedWorkflows | id, jsonData, cachedAt | Workflow cache |
-| PendingUploads | id, filePath, filename, title, correspondent, documentType, tagsJson, created, queuedAt, retryCount, lastError, isFailed, serverUrl, expiredAt | Upload queue scoped to the destination server |
+| PendingUploads | id, filePath, filename, title, correspondent, documentType, tagsJson, created, queuedAt, retryCount, lastError, isFailed, serverUrl, expiredAt, storagePath | Upload queue scoped to the destination server |
 | PendingEdits | id, documentId, field, value, queuedAt | Offline edit queue |
 | DocumentTemplates | id, jsonData | Upload presets |
 | LockedDocuments | documentId | Local lock records |

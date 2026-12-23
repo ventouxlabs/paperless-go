@@ -65,8 +65,8 @@ class MetadataSheet extends ConsumerStatefulWidget {
   final List<int> tagIds;
   final DateTime? created;
 
-  /// Shows the storage-path dropdown. Off by default so bulk, upload and
-  /// detail callers are unchanged; [storagePathId] is returned as given then.
+  /// Shows the storage-path dropdown. Off by default so bulk and detail
+  /// callers are unchanged; [storagePathId] is returned as given then.
   final bool showStoragePath;
 
   final bool suggestedCorrespondent;

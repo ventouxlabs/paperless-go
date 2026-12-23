@@ -303,6 +303,7 @@ class UploadQueueService extends _$UploadQueueService {
         title: upload.title,
         correspondent: upload.correspondent,
         documentType: upload.documentType,
+        storagePath: upload.storagePath,
         tags: tags,
         created: upload.created,
       );

@@ -36,6 +36,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   final _titleController = TextEditingController();
   int? _correspondent;
   int? _documentType;
+  int? _storagePath;
   final List<int> _selectedTags = [];
   DateTime? _created;
 
@@ -287,6 +288,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   Widget _buildMetadataChips(AppTokens tokens) {
     final correspondents = ref.watch(correspondentsProvider).valueOrNull ?? {};
     final docTypes = ref.watch(documentTypesProvider).valueOrNull ?? {};
+    final storagePaths = ref.watch(storagePathsProvider).valueOrNull ?? {};
     final tags = ref.watch(tagsProvider).valueOrNull ?? {};
     final s = _suggestions;
 
@@ -350,6 +352,20 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
               newValue: s.documentTypeId.toString(),
             );
           }),
+        ),
+      );
+    }
+
+    // Storage path. Shown even when its name is unknown: the sheet hides the
+    // field if the list cannot load, so this is then the only way to remove it.
+    if (_storagePath != null) {
+      chips.add(
+        _appliedChip(
+          label:
+              storagePaths[_storagePath]?.name ?? context.l10n.metadataStorage,
+          icon: Icons.folder_outlined,
+          suggested: false,
+          onRemove: () => setState(() => _storagePath = null),
         ),
       );
     }
@@ -455,6 +471,8 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       builder: (_) => MetadataSheet(
         correspondentId: _correspondent,
         documentTypeId: _documentType,
+        showStoragePath: true,
+        storagePathId: _storagePath,
         tagIds: List.of(_selectedTags),
         created: _created,
         suggestedCorrespondent: _suggestedCorrespondent,
@@ -488,6 +506,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       }
       _correspondent = r.correspondentId;
       _documentType = r.documentTypeId;
+      if (r.storagePathEditable) _storagePath = r.storagePathId;
       _created = r.created;
       _selectedTags
         ..clear()
@@ -512,6 +531,9 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
         _documentType = template.documentTypeId;
         _suggestedDocType = false;
         _appliedAiEdits.remove('document_type');
+      }
+      if (template.storagePathId != null) {
+        _storagePath = template.storagePathId;
       }
       if (template.tagIds.isNotEmpty) {
         for (final id in template.tagIds) {
@@ -641,6 +663,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                       name: name,
                       correspondentId: _correspondent,
                       documentTypeId: _documentType,
+                      storagePathId: _storagePath,
                       tagIds: List<int>.from(_selectedTags),
                     );
                 ref.invalidate(templatesProvider);
@@ -687,6 +710,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
         title: title,
         correspondent: _correspondent,
         documentType: _documentType,
+        storagePath: _storagePath,
         tags: _selectedTags.isEmpty ? null : _selectedTags,
         created: _created,
       );
@@ -697,6 +721,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
         title: title,
         correspondent: _correspondent,
         documentType: _documentType,
+        storagePath: _storagePath,
         tags: _selectedTags.isEmpty ? null : _selectedTags,
         created: _created,
       );
