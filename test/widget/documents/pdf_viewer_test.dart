@@ -75,19 +75,50 @@ Future<Uint8List> _pdf(
 }
 
 /// A PDF with this document catalog and an empty page tree.
-Uint8List _bare(String catalog) {
+Uint8List _bare(String catalog) =>
+    _file(['<< $catalog >>', '<< /Type /Pages /Kids [] /Count 0 >>']);
+
+/// A PDF with a page for each text. For null, the page tree refers to a page
+/// that is not in the file.
+Uint8List _damaged(List<String?> pages) {
+  const missing = 999;
+  final objects = ['<< /Type /Catalog /Pages 2 0 R >>', '', _helvetica];
+  final kids = <int>[];
+  for (final text in pages) {
+    if (text == null) {
+      kids.add(missing);
+      continue;
+    }
+    final content = 'BT /F1 14 Tf 40 340 Td ($text) Tj ET';
+    objects
+      ..add('<< /Length ${content.length} >>\nstream\n$content\nendstream')
+      ..add('<< /Type /Page /Parent 2 0 R /Contents ${objects.length} 0 R >>');
+    kids.add(objects.length);
+  }
+  // The pages inherit their size and font from here.
+  objects[1] =
+      '<< /Type /Pages /Count ${pages.length} /MediaBox [0 0 300 400] '
+      '/Resources << /Font << /F1 3 0 R >> >> '
+      '/Kids [${kids.map((kid) => '$kid 0 R').join(' ')}] >>';
+  return _file(objects);
+}
+
+const _helvetica = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+
+/// A PDF with these objects, numbered from 1. The first is the catalog.
+Uint8List _file(List<String> objects) {
   final file = StringBuffer('%PDF-1.4\n');
   final offsets = <int>[];
-  for (final object in [catalog, '/Type /Pages /Kids [] /Count 0']) {
+  for (final object in objects) {
     offsets.add(file.length);
-    file.write('${offsets.length} 0 obj\n<< $object >>\nendobj\n');
+    file.write('${offsets.length} 0 obj\n$object\nendobj\n');
   }
   final xref = file.length;
-  file.write('xref\n0 3\n0000000000 65535 f \n');
+  file.write('xref\n0 ${objects.length + 1}\n0000000000 65535 f \n');
   for (final offset in offsets) {
     file.write('${'$offset'.padLeft(10, '0')} 00000 n \n');
   }
-  file.write('trailer\n<< /Size 3 /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n');
+  file.write('trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n');
   return Uint8List.fromList(file.toString().codeUnits);
 }
 
@@ -333,6 +364,35 @@ void main() {
     await close(tester);
   });
 
+  for (final (where, pages, shown) in [
+    ('first', [null, 'nothing', 'some tax'], 3),
+    ('middle', ['nothing', null, 'some tax'], 3),
+    ('last', ['nothing', 'some tax', null], 2),
+  ]) {
+    testWidgets('leaves out a $where page that cannot be loaded', (
+      tester,
+    ) async {
+      await open(tester, _damaged(pages), query: 'tax');
+      await pumpUntilFound(tester, find.text('1 of 1'));
+      await settleHighlights(tester);
+      expect(
+        find.text('1 page could not be loaded. Search may be incomplete.'),
+        findsOneWidget,
+      );
+      // The number of the page in the file, not among those left.
+      expect(find.text('Page $shown of 3'), findsOneWidget);
+      expect(await bandsOf(tester, pdfCurrentMatchColor), hasLength(1));
+      await close(tester);
+    });
+  }
+
+  testWidgets('says nothing about pages when all of them load', (tester) async {
+    await open(tester, _damaged(['one tax', 'two']), query: 'tax');
+    await pumpUntilFound(tester, find.text('1 of 1'));
+    expect(find.textContaining('could not be loaded'), findsNothing);
+    await close(tester);
+  });
+
   for (final (name, bytes) in [
     ('that needs a password', () => _pdf(1, password: 'secret')),
     (
@@ -344,6 +404,7 @@ void main() {
     // PDFium opens these two, but finds no pages.
     ('without pages', () async => _bare('/Type /Catalog /Pages 2 0 R')),
     ('without a page tree', () async => _bare('/Type /Catalog')),
+    ('whose pages all cannot be loaded', () async => _damaged([null, null])),
   ]) {
     testWidgets('shows an error for a file $name', (tester) async {
       await open(tester, await bytes(), query: 'tax');

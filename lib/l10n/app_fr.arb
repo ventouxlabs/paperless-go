@@ -657,6 +657,7 @@
   "previewSearchFailed": "Impossible d’effectuer la recherche dans ce fichier",
   "previewMatchCount": "{current} sur {total}",
   "previewMatchCountLabel": "Occurrence {current} sur {total}",
+  "previewMissingPages": "{count, plural, one{1 page n’a pas pu être chargée. La recherche peut être incomplète.} other{{count} pages n’ont pas pu être chargées. La recherche peut être incomplète.}}",
   "previewFileType": "Aucun aperçu pour les fichiers .{extension}",
   "detailTitleError": "Impossible de modifier le titre : {error}",
   "detailDateError": "Impossible de modifier la date : {error}",
