@@ -117,8 +117,6 @@ class StampChip extends StatelessWidget {
       ),
     );
 
-    // Keep a ≥48dp effective tap target even though the pill is visually
-    // shorter; the transparent hit area extends vertically.
     final constrained = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 32),
       child: chip,
@@ -149,6 +147,20 @@ class StampChip extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      );
+    }
+    // The pill is shorter than a 48dp tap target, so touches just above and
+    // below it count too. A tap on the pill itself is still the InkWell's.
+    if (onTap != null || onLongPress != null) {
+      body = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: SizedBox(
+          height: 48,
+          child: Center(widthFactor: 1, child: body),
         ),
       );
     }

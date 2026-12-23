@@ -186,20 +186,25 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                       runSpacing: 4,
                       children: tags.values.map((tag) {
                         final selected = _tagIds.contains(tag.id);
+                        final colour = TagChip.parseColor(tag.colour);
+                        // A selected tag is painted see-through over the
+                        // chip's canvas, so the text has to suit the mix.
+                        final onSelected = colour == null
+                            ? null
+                            : TagChip.contrastColor(Color.alphaBlend(
+                                colour.withValues(alpha: 0.8),
+                                Theme.of(context).canvasColor,
+                              ));
                         return FilterChip(
                           label: Text(tag.name),
                           selected: selected,
-                          backgroundColor: TagChip.parseColor(tag.colour),
-                          selectedColor: TagChip.parseColor(tag.colour)?.withValues(alpha: 0.8),
+                          backgroundColor: colour,
+                          selectedColor: colour?.withValues(alpha: 0.8),
                           labelStyle: TextStyle(
-                            color: selected && TagChip.parseColor(tag.colour) != null
-                                ? TagChip.contrastColor(TagChip.parseColor(tag.colour)!)
-                                : null,
+                            color: selected ? onSelected : null,
                             fontSize: 13,
                           ),
-                          checkmarkColor: TagChip.parseColor(tag.colour) != null
-                              ? TagChip.contrastColor(TagChip.parseColor(tag.colour)!)
-                              : null,
+                          checkmarkColor: onSelected,
                           onSelected: (v) => setState(() {
                             if (v) {
                               _tagIds.add(tag.id);

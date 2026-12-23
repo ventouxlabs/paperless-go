@@ -465,6 +465,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                                     thumbnailUrl: api.thumbnailUrl(doc.id),
                                     authToken: api.authToken,
                                     locked: lockedAsync.isLocked(doc.id),
+                                    selected: _isSelecting ? isSelected : null,
                                     onTap: _isSelecting
                                         ? () => _toggleSelection(doc.id)
                                         : () => context.push('/documents/${doc.id}'),

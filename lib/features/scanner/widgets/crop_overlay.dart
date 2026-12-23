@@ -114,12 +114,6 @@ class CropOverlayState extends State<CropOverlay> {
             ),
           ),
         ),
-        // Corner handles
-        _buildHandle(rect.topLeft, _HandlePosition.topLeft, handleColor),
-        _buildHandle(rect.topRight, _HandlePosition.topRight, handleColor),
-        _buildHandle(rect.bottomLeft, _HandlePosition.bottomLeft, handleColor),
-        _buildHandle(
-            rect.bottomRight, _HandlePosition.bottomRight, handleColor),
         // Edge handles
         _buildHandle(
           Offset(rect.center.dx, rect.top),
@@ -141,6 +135,13 @@ class CropOverlayState extends State<CropOverlay> {
           _HandlePosition.centerRight,
           handleColor,
         ),
+        // Corner handles, last so that they win where the touch areas of a
+        // small crop overlap: a corner also moves both edges next to it.
+        _buildHandle(rect.topLeft, _HandlePosition.topLeft, handleColor),
+        _buildHandle(rect.topRight, _HandlePosition.topRight, handleColor),
+        _buildHandle(rect.bottomLeft, _HandlePosition.bottomLeft, handleColor),
+        _buildHandle(
+            rect.bottomRight, _HandlePosition.bottomRight, handleColor),
       ],
     );
   }
