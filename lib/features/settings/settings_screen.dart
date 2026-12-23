@@ -67,7 +67,22 @@ class SettingsScreen extends ConsumerWidget {
                 const PublicShareUrlTile(),
                 // A profile switch waits for the other server to answer.
                 if (!profilesState.loaded && profilesState.profiles.isNotEmpty)
-                  const LinearProgressIndicator(),
+                  Padding(
+                    padding: const EdgeInsets.only(left: Spacing.lg),
+                    child: Row(
+                      children: [
+                        const Expanded(child: LinearProgressIndicator()),
+                        TextButton(
+                          onPressed: profilesState.canCancel
+                              ? ref
+                                  .read(serverProfilesNotifierProvider.notifier)
+                                  .cancelSwitch
+                              : null,
+                          child: Text(l10n.commonCancel),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (profilesState.profiles.length > 1)
                   ...profilesState.profiles.asMap().entries.map((entry) {
                     final idx = entry.key;

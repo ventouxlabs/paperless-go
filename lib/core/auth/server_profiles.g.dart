@@ -7,7 +7,7 @@ part of 'server_profiles.dart';
 // **************************************************************************
 
 String _$serverProfilesNotifierHash() =>
-    r'fbc0656066396e0e88c6f4d1959059371b031133';
+    r'c227522ee18f243d57d307856062a107dc471a18';
 
 /// See also [ServerProfilesNotifier].
 @ProviderFor(ServerProfilesNotifier)

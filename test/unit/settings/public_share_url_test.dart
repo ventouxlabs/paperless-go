@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +16,11 @@ class _AcceptingAuth extends AuthService {
   _AcceptingAuth(SecureStorageService storage) : super(storage: storage);
 
   @override
-  Future<void> verifyToken(String serverUrl, String token) async {}
+  Future<void> verifyToken(
+    String serverUrl,
+    String token, {
+    CancelToken? cancelToken,
+  }) async {}
 }
 
 class _DelayedStorage extends SecureStorageService {
