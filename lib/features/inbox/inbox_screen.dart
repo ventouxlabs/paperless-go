@@ -366,10 +366,15 @@ class _CardStackState extends ConsumerState<_CardStack>
     // Replaced during a swipe: the next card starts in place. While filing,
     // [_accept] sees to that.
     if (!_busy && widget.documents.first.id != old.documents.first.id) {
-      _controller.stop();
-      _animation = null;
-      _drag = Offset.zero;
+      _resetDrag();
     }
+  }
+
+  /// Also stops a card still flying off, which would take the next one along.
+  void _resetDrag() {
+    _controller.stop();
+    _animation = null;
+    _drag = Offset.zero;
   }
 
   @override
@@ -510,7 +515,7 @@ class _CardStackState extends ConsumerState<_CardStack>
       final previous = await notifier.acceptSuggestions(doc, suggestions);
       if (!mounted) return;
       setState(() {
-        _drag = Offset.zero;
+        _resetDrag();
         _busy = false;
       });
       if (previous != null) {
@@ -530,7 +535,7 @@ class _CardStackState extends ConsumerState<_CardStack>
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _drag = Offset.zero;
+        _resetDrag();
         _busy = false;
       });
       messenger.showSnackBar(SnackBar(

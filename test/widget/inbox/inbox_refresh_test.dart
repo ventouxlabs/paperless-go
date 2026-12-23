@@ -342,6 +342,120 @@ void main() {
     expect(find.text('Letter 1'), findsOneWidget);
   });
 
+  for (final works in [true, false]) {
+    testWidgets(
+      'the next card is in place when filing ${works ? 'works' : 'fails'} '
+      'before the last one has flown off',
+      (tester) async {
+        inbox = [2, 1];
+        final container = await open(tester);
+        final at = tester.getCenter(find.byType(FilledButton));
+        server.on('PATCH api/documents/2/', {
+          'id': 2,
+          'title': 'Letter 2',
+        }, status: works ? 200 : 500);
+        await tester.tap(find.text('Accept'));
+        // Only real time passes, so the card is still on its way.
+        for (var i = 0; i < 20; i++) {
+          await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+          await tester.pump(const Duration(milliseconds: 1));
+        }
+        await tester.pump(const Duration(seconds: 1));
+        expect(
+          container.read(inboxNotifierProvider).requireValue.documents.length,
+          works ? 1 : 2,
+        );
+        expect(tester.getCenter(find.byType(FilledButton)), at);
+      },
+    );
+  }
+
+  testWidgets('a document filed while a page loads does not stop the pages', (
+    tester,
+  ) async {
+    inbox = [for (var i = 25; i > 0; i--) i];
+    final container = await open(tester);
+    final notifier = container.read(inboxNotifierProvider.notifier);
+    InboxState state() => container.read(inboxNotifierProvider).requireValue;
+    server.on('PATCH api/documents/25/', {'id': 25, 'title': 'Letter 25'});
+    final reply = server.replies['GET api/documents/']!;
+    final late = Completer<void>();
+    var pages = 0;
+    server.replies['GET api/documents/'] = (request) async {
+      if (request.query['page'] == 1) {
+        return jsonReply({...page([for (final id in inbox) {'id': id, 'title': 'Letter $id'}]), 'next': 'more'});
+      }
+      if (pages++ == 0) await late.future;
+      return reply(request);
+    };
+    await tester.runAsync(notifier.refresh);
+    await tester.pump();
+    unawaited(notifier.loadMore());
+    await pumpUntil(tester, () => pages == 1, reason: 'the page');
+    await tester.tap(find.text('Accept'));
+    await tester.pumpAndSettle();
+    late.complete();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    expect(state().isLoadingMore, isFalse);
+    unawaited(notifier.loadMore());
+    await pumpUntil(tester, () => pages == 2, reason: 'another try');
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a document filed during a server switch does not bring back '
+      'the last server', (tester) async {
+    final other = FakeServer();
+    final answer = Completer<void>();
+    other.replies['GET api/documents/'] = (_) async {
+      await answer.future;
+      return jsonReply(page([
+        {'id': 9, 'title': 'Letter 9'},
+      ]));
+    };
+    final filed = Completer<void>();
+    server.replies['PATCH api/documents/2/'] = (_) async {
+      await filed.future;
+      return jsonReply({'id': 2, 'title': 'Letter 2'});
+    };
+    final current = StateProvider((_) => server);
+    inbox = [2, 1];
+    await pumpScreen(
+      tester,
+      const InboxScreen(),
+      overrides: [
+        ...serverOverrides(server, database).skip(1),
+        paperlessApiProvider.overrideWith((ref) => ref.watch(current).api),
+      ],
+    );
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(InboxScreen)),
+    );
+    await tester.tap(find.text('Accept'));
+    await pumpUntil(
+      tester,
+      () => server.sent('PATCH', 'api/documents/2/').isNotEmpty,
+      reason: 'the filing',
+    );
+    container.read(current.notifier).state = other;
+    await pumpUntil(
+      tester,
+      () => other.sent('GET', 'api/documents/').isNotEmpty,
+      reason: 'the other server',
+    );
+    filed.complete();
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(container.read(inboxNotifierProvider).isLoading, isTrue);
+    expect(find.text('Letter 1'), findsNothing);
+    answer.complete();
+    await pumpUntilFound(tester, find.text('Letter 9'));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('leaving the screen during a refresh is harmless', (
     tester,
   ) async {

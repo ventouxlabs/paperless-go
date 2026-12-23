@@ -209,6 +209,19 @@ class InboxNotifier extends _$InboxNotifier {
   /// issue a redundant API write and decrement totalCount twice.
   final Set<int> _removing = {};
 
+  /// Takes a filed document off the list. Not while reloading: the documents
+  /// still held may be of the server just left, and new ones are on their way.
+  void _drop(int documentId) {
+    final current = state.valueOrNull;
+    if (current == null || state.isLoading) return;
+    state = AsyncData(current.copyWith(
+      documents: current.documents.where((d) => d.id != documentId).toList(),
+      totalCount: (current.totalCount - 1).clamp(0, current.totalCount),
+      // A page on its way no longer fits this list and will be ignored.
+      isLoadingMore: false,
+    ));
+  }
+
   /// Accept OCR/match suggestions for [doc]: applies suggested tags,
   /// correspondent, and document type in a single update that also strips the
   /// inbox tags (so accepting files the document out of the inbox).
@@ -248,13 +261,7 @@ class InboxNotifier extends _$InboxNotifier {
 
       await api.updateDocument(doc.id, data);
 
-      final current = state.valueOrNull;
-      if (current != null) {
-        state = AsyncData(current.copyWith(
-          documents: current.documents.where((d) => d.id != doc.id).toList(),
-          totalCount: (current.totalCount - 1).clamp(0, current.totalCount),
-        ));
-      }
+      _drop(doc.id);
       return previous;
     } finally {
       _removing.remove(doc.id);
@@ -288,15 +295,7 @@ class InboxNotifier extends _$InboxNotifier {
       await api.updateDocument(doc.id, {'tags': newTags});
 
       // Only update local state on success
-      final current = state.valueOrNull;
-      if (current != null) {
-        final remaining =
-            current.documents.where((d) => d.id != doc.id).toList();
-        state = AsyncData(current.copyWith(
-          documents: remaining,
-          totalCount: (current.totalCount - 1).clamp(0, current.totalCount),
-        ));
-      }
+      _drop(doc.id);
     } finally {
       _removing.remove(doc.id);
     }
