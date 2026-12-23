@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// Temporary copies made to share or save a document.
+/// Temporary copies made to view, annotate, share or save a document.
 ///
 /// When such a copy may go: Android share targets never read it. share_plus
 /// copies the file into its own cache folder before it opens the share sheet,
@@ -13,6 +13,23 @@ import 'package:path_provider/path_provider.dart';
 /// save call has returned, or failed, nothing reads our copy any more.
 
 final _random = Random.secure();
+
+/// Names, directly in the cache, of files that only this app creates and that
+/// nothing needs once the app has been restarted:
+///
+/// - `annotated.pdf`, `annotate_<id>.<ext>`, `preview_<id>.<ext>` and downloads
+///   named `<id>_<title>.<ext>`, all from earlier versions;
+/// - `compressed_` and `protected_` with the time (earlier versions) or a
+///   [uniqueFileToken], left when the app is killed before it can share them.
+///
+/// Scans (`scan_…`, `enhanced_…`) and received files (`share_…`) must never be
+/// added: the upload queue can point at those.
+final _leftoverName = RegExp(
+  r'^(?:annotated\.pdf'
+  r'|(?:annotate|preview)_\d+\.[a-z0-9]{1,8}'
+  r'|(?:compressed|protected)_(?:\d{13}|[0-9a-f]{16})\.pdf'
+  r'|\d{1,10}_.+\.[a-z0-9]{1,8})$',
+);
 
 /// The export directories this process has handed out and not yet removed.
 final _inUse = <String>{};
@@ -23,8 +40,41 @@ String uniqueFileToken() => [
         _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
     ].join();
 
-/// Creates a new directory for one downloaded document, so that two exports of
-/// the same document cannot overwrite or delete each other's file.
+/// Finds the temporary copies an earlier process left behind. Call it before
+/// the first screen exists: whatever is there then is not in use any more, as
+/// this process has made nothing yet.
+Future<List<FileSystemEntity>> findLeftoverExports() async {
+  try {
+    final cache = await getTemporaryDirectory();
+    final exports = Directory('${cache.path}/exports');
+    return [
+      if (cache.existsSync())
+        for (final entry in cache.listSync(followLinks: false))
+          if (entry is File &&
+              _leftoverName.hasMatch(entry.uri.pathSegments.last))
+            entry,
+      if (exports.existsSync()) ...exports.listSync(followLinks: false),
+    ];
+  } on Exception catch (e) {
+    // Never a reason not to start. The next start tries again.
+    debugPrint('Could not look for old exports: ${e.runtimeType}');
+    return const [];
+  }
+}
+
+/// Deletes what [findLeftoverExports] found.
+Future<void> deleteLeftoverExports(List<FileSystemEntity> leftovers) async {
+  for (final entry in leftovers) {
+    try {
+      await entry.delete(recursive: true);
+    } on FileSystemException catch (e) {
+      debugPrint('Could not delete an old export: ${e.osError?.message}');
+    }
+  }
+}
+
+/// Creates a new directory for one downloaded or generated file, so that two
+/// exports of the same document cannot overwrite or delete each other's file.
 ///
 /// Also removes directories left by an earlier process that was killed before
 /// it could clean up.
@@ -32,10 +82,10 @@ Future<Directory> createExportDirectory() async {
   final root = Directory('${(await getTemporaryDirectory()).path}/exports');
   final directory = Directory('${root.path}/${uniqueFileToken()}');
   _inUse.add(directory.path);
-  await directory.create(recursive: true);
+  directory.createSync(recursive: true);
   try {
-    await for (final entry in root.list(followLinks: false)) {
-      if (!_inUse.contains(entry.path)) await entry.delete(recursive: true);
+    for (final entry in root.listSync(followLinks: false)) {
+      if (!_inUse.contains(entry.path)) entry.deleteSync(recursive: true);
     }
   } on FileSystemException catch (e) {
     debugPrint('Could not remove old exports: ${e.osError?.message}');

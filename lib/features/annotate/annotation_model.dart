@@ -2,6 +2,8 @@ import 'dart:ui';
 
 enum AnnotationTool { pen, highlight, redact, eraser }
 
+/// [points] and [strokeWidth] are in pixels of the rendered page image, so a
+/// stroke stays where it was drawn whatever size the page is shown at.
 class Stroke {
   final AnnotationTool tool;
   final List<Offset> points;

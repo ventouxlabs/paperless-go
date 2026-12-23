@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'core/auth/auth_provider.dart';
 import 'core/auth/start_lock.dart';
+import 'core/services/export_temp_files.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/user_trust_store.dart';
 import 'core/settings/start_screen.dart';
@@ -32,10 +35,14 @@ void main() async {
   final startLock = await resolveStartLock(
     container.read(secureStorageProvider).getBiometricLock,
   );
+  // Listed before any screen can make a new one, deleted without holding up
+  // the first frame.
+  final leftovers = await findLeftoverExports();
   runApp(
     UncontrolledProviderScope(
       container: container,
       child: PaperlessGoApp(startLock: startLock),
     ),
   );
+  unawaited(deleteLeftoverExports(leftovers));
 }

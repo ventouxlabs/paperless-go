@@ -3,13 +3,12 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image/image.dart' as img;
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/services/pdf_renderer_channel.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../core/services/export_destination_service.dart';
+import '../../core/services/export_temp_files.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/save_to_folder_action.dart';
 import 'annotation_export.dart';
@@ -17,6 +16,7 @@ import 'annotation_model.dart';
 import 'annotation_painter.dart';
 
 class AnnotateScreen extends ConsumerStatefulWidget {
+  /// A temporary copy, which this screen deletes when it closes.
   final String pdfPath;
   final String title;
 
@@ -31,7 +31,13 @@ class AnnotateScreen extends ConsumerStatefulWidget {
 }
 
 class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
+  /// Pixels per point in the rendered pages: 2 is 144 DPI.
+  static const _renderScale = 2.0;
+
   List<Uint8List> _pages = [];
+
+  /// The size of each of [_pages] in pixels.
+  List<Size> _pageSizes = [];
   bool _loading = true;
   String? _error;
 
@@ -49,15 +55,23 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
     _loadPages();
   }
 
+  @override
+  void dispose() {
+    deleteTempExport(widget.pdfPath);
+    super.dispose();
+  }
+
   Future<void> _loadPages() async {
     try {
       final pages = await PdfRendererChannel.renderPages(
         widget.pdfPath,
-        scale: 2.0,
+        scale: _renderScale,
       );
+      final pageSizes = [for (final page in pages) pngSize(page)];
       if (mounted) {
         setState(() {
           _pages = pages;
+          _pageSizes = pageSizes;
           _loading = false;
         });
       }
@@ -71,25 +85,35 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
     }
   }
 
-  void _onPanStart(DragStartDetails details) {
+  /// [position] on the canvas, in pixels of the page image shown at [page].
+  Offset _toPage(Offset position, Rect page) =>
+      (position - page.topLeft) / _shownScale(page);
+
+  /// How many screen pixels one pixel of the page image takes up.
+  double _shownScale(Rect page) => page.width / _pageSizes[_currentPage].width;
+
+  void _onPanStart(DragStartDetails details, Rect page) {
     final tool = _currentTool;
     if (tool == AnnotationTool.eraser) return;
     setState(() {
       _activeStroke = Stroke(
         tool: tool,
-        points: [details.localPosition],
+        points: [_toPage(details.localPosition, page)],
         color: tool == AnnotationTool.redact ? Colors.black : _penColor,
-        strokeWidth: _penWidth,
+        strokeWidth: _penWidth / _shownScale(page),
       );
     });
   }
 
-  void _onPanUpdate(DragUpdateDetails details) {
+  void _onPanUpdate(DragUpdateDetails details, Rect page) {
     if (_activeStroke == null) return;
     setState(() {
       _activeStroke = Stroke(
         tool: _activeStroke!.tool,
-        points: [..._activeStroke!.points, details.localPosition],
+        points: [
+          ..._activeStroke!.points,
+          _toPage(details.localPosition, page),
+        ],
         color: _activeStroke!.color,
         strokeWidth: _activeStroke!.strokeWidth,
       );
@@ -135,29 +159,31 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
     }
   }
 
-  /// Flattens the annotations into a PDF written to a temp file.
+  /// Flattens the annotations into a PDF written to a temp file, which the
+  /// caller deletes with [deleteTempExport].
   Future<String> _renderAnnotatedPdf() async {
     final compositeImages = <Uint8List>[];
     for (int i = 0; i < _pages.length; i++) {
-      final strokes = _annotationState.strokes(i);
-      final decoded = img.decodePng(_pages[i]);
-      final width = decoded?.width ?? 800;
-      final height = decoded?.height ?? 1200;
       final composited = await compositePageImage(
         pageImagePng: _pages[i],
-        strokes: strokes,
-        pageWidth: width,
-        pageHeight: height,
+        strokes: _annotationState.strokes(i),
+        pageSize: _pageSizes[i],
       );
       compositeImages.add(composited);
     }
     final pdfBytes = await buildAnnotatedPdf(
       compositeImages: compositeImages,
+      renderScale: _renderScale,
       jpegQuality: 85,
     );
-    final dir = await getTemporaryDirectory();
+    final dir = await createExportDirectory();
     final file = File('${dir.path}/annotated.pdf');
-    await file.writeAsBytes(pdfBytes);
+    try {
+      await file.writeAsBytes(pdfBytes);
+    } on FileSystemException {
+      deleteExportDirectory(dir);
+      rethrow;
+    }
     return file.path;
   }
 
@@ -166,8 +192,9 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(context.l10n.annotateSaving)),
     );
+    String? output;
     try {
-      final path = await _renderAnnotatedPdf();
+      final path = output = await _renderAnnotatedPdf();
       await Share.shareXFiles([XFile(path, mimeType: 'application/pdf')]);
     } on Exception catch (e) {
       if (mounted) {
@@ -177,11 +204,14 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
           ))),
         );
       }
+    } finally {
+      deleteTempExport(output);
     }
   }
 
   Future<void> _saveToFolder() async {
     if (!mounted) return;
+    String? output;
     try {
       await saveToFolderWithFallback(
         context: context,
@@ -192,7 +222,7 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
               SnackBar(content: Text(context.l10n.annotateSaving)),
             );
           }
-          final path = await _renderAnnotatedPdf();
+          final path = output = await _renderAnnotatedPdf();
           if (mounted) ScaffoldMessenger.of(context).hideCurrentSnackBar();
           return [
             (
@@ -215,6 +245,8 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
           ))),
         );
       }
+    } finally {
+      deleteTempExport(output);
     }
   }
 
@@ -288,39 +320,49 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
                       children: [
                         // Page canvas
                         Expanded(
-                          child: GestureDetector(
-                            onPanStart: _onPanStart,
-                            onPanUpdate: _onPanUpdate,
-                            onPanEnd: _onPanEnd,
-                            onTap: _onTap,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                // PDF page image
-                                InteractiveViewer(
-                                  minScale: 0.5,
-                                  maxScale: 4.0,
-                                  child: Image.memory(
-                                    _pages[_currentPage],
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
-                                // Annotation overlay
-                                IgnorePointer(
-                                  ignoring: false,
-                                  child: RepaintBoundary(
-                                    child: CustomPaint(
-                                      painter: AnnotationPainter(
-                                        strokes: _annotationState
-                                            .strokes(_currentPage),
-                                        activeStroke: _activeStroke,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final pageSize = _pageSizes[_currentPage];
+                              final page = annotationPageRect(
+                                pageSize,
+                                constraints.biggest,
+                              );
+                              return GestureDetector(
+                                onPanStart: (d) => _onPanStart(d, page),
+                                onPanUpdate: (d) => _onPanUpdate(d, page),
+                                onPanEnd: _onPanEnd,
+                                onTap: _onTap,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    // PDF page image
+                                    InteractiveViewer(
+                                      minScale: 0.5,
+                                      maxScale: 4.0,
+                                      child: Image.memory(
+                                        _pages[_currentPage],
+                                        fit: BoxFit.contain,
                                       ),
-                                      child: const SizedBox.expand(),
                                     ),
-                                  ),
+                                    // Annotation overlay
+                                    IgnorePointer(
+                                      ignoring: false,
+                                      child: RepaintBoundary(
+                                        child: CustomPaint(
+                                          painter: AnnotationPainter(
+                                            strokes: _annotationState
+                                                .strokes(_currentPage),
+                                            activeStroke: _activeStroke,
+                                            pageSize: pageSize,
+                                          ),
+                                          child: const SizedBox.expand(),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              );
+                            },
                           ),
                         ),
                         // Page navigation row
@@ -430,7 +472,6 @@ class _AnnotationToolbar extends StatelessWidget {
               onTap: () => onToolChanged(AnnotationTool.eraser),
             ),
             // Keep the page canvas fixed when longer tool labels wrap.
-            // Annotations are positioned in canvas coordinates.
             Visibility(
               visible: currentTool == AnnotationTool.pen,
               maintainSize: true,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -8,7 +9,6 @@ import '../../core/thumbnail_cache.dart';
 import '../../core/auth/server_profiles.dart';
 import '../../core/settings/public_share_url.dart';
 import 'package:go_router/go_router.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/services/biometric_service.dart';
@@ -1050,8 +1050,9 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
           }
         }
       case 'annotate':
+        Directory? directory;
         try {
-          final dir = await getTemporaryDirectory();
+          final dir = directory = await createExportDirectory();
           final file = await ref
               .read(paperlessApiProvider)
               .downloadDocumentTyped(
@@ -1065,6 +1066,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               '/annotate',
               extra: {'pdfPath': file.path, 'title': title},
             );
+            // The screen deletes the file when it closes.
+            directory = null;
           }
         } on NotPdfDocumentException catch (e) {
           if (context.mounted) {
@@ -1087,6 +1090,8 @@ class _DocumentDetailScreenState extends ConsumerState<DocumentDetailScreen> {
               ),
             );
           }
+        } finally {
+          if (directory != null) deleteExportDirectory(directory);
         }
       case 'compress_share':
       case 'compress_save':

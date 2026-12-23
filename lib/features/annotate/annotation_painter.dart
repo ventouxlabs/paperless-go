@@ -4,20 +4,41 @@ import 'package:flutter/material.dart';
 
 import 'annotation_model.dart';
 
+/// Where a page of [pageSize] is shown in [viewport]: as large as fits, centred,
+/// like the page image under the annotations.
+Rect annotationPageRect(Size pageSize, Size viewport) => Alignment.center
+    .inscribe(
+      applyBoxFit(BoxFit.contain, pageSize, viewport).destination,
+      Offset.zero & viewport,
+    );
+
+/// Paints strokes, which are in page image pixels, onto the page as shown.
 class AnnotationPainter extends CustomPainter {
   final List<Stroke> strokes;
   final Stroke? activeStroke;
+  final Size pageSize;
 
-  AnnotationPainter({required this.strokes, this.activeStroke});
+  AnnotationPainter({
+    required this.strokes,
+    required this.pageSize,
+    this.activeStroke,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
+    final page = annotationPageRect(pageSize, size);
+    canvas.save();
+    // What is drawn beside the page is not saved either.
+    canvas.clipRect(page);
+    canvas.translate(page.left, page.top);
+    canvas.scale(page.width / pageSize.width);
     for (final stroke in strokes) {
       _drawStroke(canvas, stroke);
     }
     if (activeStroke != null) {
       _drawStroke(canvas, activeStroke!);
     }
+    canvas.restore();
   }
 
   void _drawStroke(Canvas canvas, Stroke stroke) {
@@ -61,5 +82,6 @@ class AnnotationPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant AnnotationPainter oldDelegate) =>
-      strokes != oldDelegate.strokes || activeStroke != oldDelegate.activeStroke;
+      strokes != oldDelegate.strokes || activeStroke != oldDelegate.activeStroke ||
+      pageSize != oldDelegate.pageSize;
 }
