@@ -25,9 +25,11 @@ void qpdfTestWidgets(
   final missing = !_isInstalled;
   final inCi = Platform.environment.containsKey('CI');
   testWidgets(description, (tester) async {
+    // `testWidgets` only takes a bool as `skip`, so the reason is given here.
+    if (missing && !inCi) return markTestSkipped('qpdf is not installed');
     if (missing) fail('qpdf must be installed in CI');
     await body(tester);
-  }, skip: missing && !inCi);
+  });
 }
 
 final bool _isInstalled = () {
