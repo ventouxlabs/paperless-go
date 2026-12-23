@@ -206,9 +206,45 @@ void main() {
     await tester.pump();
     expect(find.text('2 of 2'), findsOneWidget);
 
-    // Typed here, it is a phrase.
+    // An edit prefers the phrase, and falls back to the words again.
     await type(tester, 'the tax');
     expect(find.text('1 of 1'), findsOneWidget);
+    await type(tester, 'tax rat');
+    expect(find.text('1 of 2'), findsOneWidget);
+    await type(tester, 'tax rate');
+    expect(find.text('1 of 2'), findsOneWidget);
+
+    // Typed into an empty field, it is a phrase.
+    await type(tester, '');
+    await type(tester, 'tax rate');
+    expect(find.text('No matches'), findsOneWidget);
+  });
+
+  testWidgets('a phrase the preview was opened with stays one when edited', (
+    tester,
+  ) async {
+    await pumpPreview(
+      tester,
+      (_) async => _FakePdf(['tax rate', 'Rates and tax']),
+      query: '"tax rate"',
+    );
+    expect(find.text('1 of 1'), findsOneWidget);
+    await type(tester, 'tax rates');
+    expect(find.text('No matches'), findsOneWidget);
+    await type(tester, 'tax rat');
+    expect(find.text('1 of 1'), findsOneWidget);
+  });
+
+  testWidgets('a search opened by hand is for a phrase', (tester) async {
+    await pumpPreview(
+      tester,
+      (_) async => _FakePdf(['Rate of the tax']),
+      query: 'tax rate',
+    );
+    await tester.tap(find.byTooltip('Close search'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Search in document'));
+    await tester.pumpAndSettle();
     await type(tester, 'tax rate');
     expect(find.text('No matches'), findsOneWidget);
   });
