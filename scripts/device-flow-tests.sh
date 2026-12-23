@@ -30,6 +30,9 @@ id=$(adb shell "content query --uri content://media/external/file \
 [[ $id =~ ^[0-9]+$ ]] || { echo "MediaStore did not index $name" >&2; exit 1; }
 shared="content://media/external/file/$id"
 
+# The test types with the software keyboard, whatever the host has.
+adb shell settings put secure show_ime_with_hard_keyboard 1
+
 # Leave the app, then share the way a file manager does: an implicit SEND
 # whose content URI belongs to another app and is readable only through the
 # grant. `am` attaches the grant to the data URI but not to EXTRA_STREAM, so

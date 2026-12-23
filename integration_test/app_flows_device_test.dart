@@ -63,20 +63,27 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pump();
 }
 
+/// Types [text] once the real keyboard is attached, then closes it. A keyboard
+/// that attaches later can put the field's previous text back.
 Future<void> _enterText(WidgetTester tester, String label, String text) async {
   final field = find.widgetWithText(TextField, label);
   await _waitForTappable(tester, field);
+  await tester.tap(field);
+  await _waitFor(
+    tester,
+    () => tester.view.viewInsets.bottom > 0,
+    'the on-screen keyboard to open',
+  );
+  await tester.pumpAndSettle();
   await tester.enterText(field, text);
   await tester.pump();
-}
-
-Future<void> _closeKeyboard(WidgetTester tester) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await _waitFor(
     tester,
     () => tester.view.viewInsets.bottom == 0,
     'the keyboard to close',
   );
+  expect(tester.widget<TextField>(field).controller!.text, text);
 }
 
 void main() {
@@ -132,17 +139,19 @@ void main() {
     );
   }
 
+  Future<void> openTokenLogin(WidgetTester tester) async {
+    await startApp(tester);
+    await _enterText(tester, 'Server URL', server.url);
+    await _tap(tester, find.text('Login with API token'));
+  }
+
   Future<void> submitToken(WidgetTester tester, String token) async {
     await _enterText(tester, 'API Token', token);
-    await _closeKeyboard(tester);
     await _tap(tester, find.widgetWithText(FilledButton, 'Login'));
   }
 
   Future<void> signIn(WidgetTester tester) async {
-    await startApp(tester);
-    await _enterText(tester, 'Server URL', server.url);
-    await _closeKeyboard(tester);
-    await _tap(tester, find.text('Login with API token'));
+    await openTokenLogin(tester);
     await submitToken(tester, LocalPaperless.token);
     await _waitForTappable(tester, find.text(LocalPaperless.documentTitle));
   }
@@ -162,10 +171,7 @@ void main() {
   }
 
   testWidgets('signs in with an API token', (tester) async {
-    await startApp(tester);
-    await _enterText(tester, 'Server URL', server.url);
-    await _closeKeyboard(tester);
-    await _tap(tester, find.text('Login with API token'));
+    await openTokenLogin(tester);
 
     await submitToken(tester, 'wrong-token');
     await _waitFor(
@@ -230,7 +236,6 @@ void main() {
     await _tap(tester, find.text('Continue'));
 
     await _enterText(tester, 'Title', 'Scanned on a device');
-    await _closeKeyboard(tester);
     final received = await upload(tester);
     expect(received.fields['title'], 'Scanned on a device');
     expect(received.filename, matches(RegExp(r'^scan_\d+\.pdf$')));
