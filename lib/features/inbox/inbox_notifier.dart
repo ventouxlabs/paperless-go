@@ -73,7 +73,10 @@ class InboxNotifier extends _$InboxNotifier {
   @override
   Future<InboxState> build() async {
     final api = ref.watch(paperlessApiProvider);
-    final start = await ref.watch(inboxStartProvider.future);
+    return _load(api, await ref.watch(inboxStartProvider.future));
+  }
+
+  Future<InboxState> _load(PaperlessApi api, InboxStart start) async {
     final since = start.since;
     final counting = since == null ? null : _countAll(api);
     final response = await api.getDocuments(
@@ -165,8 +168,33 @@ class InboxNotifier extends _$InboxNotifier {
     }
   }
 
-  Future<void> refresh() async {
-    ref.invalidateSelf();
+  /// Asks the server for new documents while the current ones stay on screen.
+  /// Throws, with nothing changed, if that fails.
+  ///
+  /// With [keepFirst] the first document stays first, so the card someone is
+  /// about to act on is not replaced under their finger.
+  Future<void> refresh({bool keepFirst = false}) async {
+    final before = state.valueOrNull;
+    // Still loading, or failed to: there is nothing on screen to keep.
+    if (before == null) {
+      if (!state.isLoading) ref.invalidateSelf();
+      await future;
+      return;
+    }
+    var loaded = await _load(ref.read(paperlessApiProvider), before.start);
+    // Something was filed, loaded or switched meanwhile, so this answer may be
+    // out of date. See the note in [loadMore] on identical().
+    if (!identical(state.valueOrNull, before)) return;
+    final first = before.documents.firstOrNull?.id;
+    final index = loaded.documents.indexWhere((d) => d.id == first);
+    if (keepFirst && index > 0) {
+      loaded = loaded.copyWith(documents: [
+        loaded.documents[index],
+        ...loaded.documents.take(index),
+        ...loaded.documents.skip(index + 1),
+      ]);
+    }
+    state = AsyncData(loaded);
   }
 
   /// Document ids with a remove-from-inbox in flight. Guards against the swipe

@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The inbox shows the most recently added documents first. Before, it sorted by the date on the document, so an old letter scanned today came last (#132).
 
+### Fixed
+- New documents appear in the inbox when you come back to the app, and you can pull down to look for them. Before, you had to switch tabs or restart the app (#134).
+
 ## [1.7.1] - 2026-12-23
 
 ### Added

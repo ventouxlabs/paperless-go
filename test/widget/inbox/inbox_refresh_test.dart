@@ -1,0 +1,236 @@
+// The inbox looks for new documents on return to the app and on a pull, and
+// never swaps the card someone is about to act on.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:paperless_go/core/database/app_database.dart';
+import 'package:paperless_go/features/inbox/inbox_notifier.dart';
+import 'package:paperless_go/features/inbox/inbox_screen.dart';
+
+import '../../helpers/screen_harness.dart';
+
+void main() {
+  late FakeServer server;
+  late AppDatabase database;
+
+  /// Ids in the inbox, the newest first.
+  late List<int> inbox;
+
+  /// Holds back the next answers until completed.
+  Completer<void>? hold;
+  late bool offline;
+
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    database = memoryDatabase();
+    hold = null;
+    offline = false;
+    server = FakeServer();
+    server.replies['GET api/documents/'] = (_) async {
+      final ids = [...inbox];
+      await hold?.future;
+      if (offline) return jsonReply({'detail': 'busy'}, status: 503);
+      return jsonReply(page([
+        for (final id in ids)
+          {
+            'id': id,
+            'title': 'Letter $id',
+            'tags': [1],
+            'added': DateTime.utc(2026).add(Duration(days: id)).toIso8601String(),
+          },
+      ]));
+    };
+    server.replies['GET api/tags/'] = (_) => jsonReply(page([
+          {...named(1, 'Inbox'), 'is_inbox_tag': true},
+        ]));
+  });
+
+  tearDown(() => database.close());
+
+  int asked() => server.sent('GET', 'api/documents/').length;
+
+  Future<ProviderContainer> open(WidgetTester tester) async {
+    await pumpScreen(tester, const InboxScreen(),
+        overrides: serverOverrides(server, database));
+    await tester.pumpAndSettle();
+    return ProviderScope.containerOf(tester.element(find.byType(InboxScreen)));
+  }
+
+  void leaveAndReturn(WidgetTester tester) {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+  }
+
+  Future<void> pull(WidgetTester tester, Finder from) async {
+    await tester.fling(from, const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+  }
+
+  /// Each step ends with the held answer delivered.
+  Future<void> release(WidgetTester tester) async {
+    hold!.complete();
+    hold = null;
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('an empty inbox shows a new document on return', (tester) async {
+    inbox = [];
+    await open(tester);
+    expect(find.text('Nothing to sort'), findsOneWidget);
+    inbox = [1];
+    leaveAndReturn(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Letter 1'), findsOneWidget);
+    expect(find.text('1 to sort'), findsOneWidget);
+  });
+
+  testWidgets('a dialog over the app is not a return', (tester) async {
+    inbox = [];
+    await open(tester);
+    final before = asked();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(asked(), before);
+  });
+
+  testWidgets('on return the card on top stays, new ones come behind it', (
+    tester,
+  ) async {
+    inbox = [2, 1];
+    final container = await open(tester);
+    inbox = [3, 2, 1];
+    leaveAndReturn(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('3 to sort'), findsOneWidget);
+    final ids = container.read(inboxNotifierProvider).requireValue.documents
+        .map((d) => d.id);
+    expect(ids, [2, 3, 1]);
+  });
+
+  testWidgets('a failure on return keeps the cards and says nothing', (
+    tester,
+  ) async {
+    inbox = [1];
+    await open(tester);
+    offline = true;
+    final before = asked();
+    leaveAndReturn(tester);
+    await tester.pumpAndSettle();
+    expect(asked(), greaterThan(before));
+    expect(find.text('Letter 1'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('pulling an empty inbox down finds new documents', (
+    tester,
+  ) async {
+    inbox = [];
+    await open(tester);
+    inbox = [1];
+    await pull(tester, find.text('Nothing to sort'));
+    expect(find.text('Letter 1'), findsOneWidget);
+  });
+
+  testWidgets('pulling the cards down puts the newest on top', (tester) async {
+    inbox = [1];
+    await open(tester);
+    inbox = [2, 1];
+    await pull(tester, find.text('Letter 1'));
+    expect(find.text('2 to sort'), findsOneWidget);
+    expect(find.text('Letter 2'), findsOneWidget);
+    expect(server.requests.every((r) => r.method == 'GET'), isTrue);
+  });
+
+  testWidgets('a failed pull keeps the cards and says so', (tester) async {
+    inbox = [1];
+    await open(tester);
+    offline = true;
+    await pull(tester, find.text('Letter 1'));
+    expect(find.text('Letter 1'), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('a swipe never files a card that arrived during it', (
+    tester,
+  ) async {
+    inbox = [1];
+    await open(tester);
+    hold = Completer();
+    leaveAndReturn(tester);
+    // The first card was sorted elsewhere, so it cannot stay on top.
+    inbox = [2];
+    await tester.pump();
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('Letter 1')),
+    );
+    for (var i = 0; i < 10; i++) {
+      await finger.moveBy(const Offset(30, 0));
+      await tester.pump();
+    }
+    await release(tester);
+    expect(find.text('Letter 2'), findsOneWidget);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(server.requests.every((r) => r.method == 'GET'), isTrue);
+    expect(find.text('Letter 2'), findsOneWidget);
+
+    // The next swipe files it.
+    await tester.fling(find.text('Letter 2'), const Offset(400, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(server.sent('PATCH', 'api/documents/2/'), hasLength(1));
+  });
+
+  testWidgets('a document filed during a refresh does not come back', (
+    tester,
+  ) async {
+    inbox = [2, 1];
+    final container = await open(tester);
+    server.on('PATCH api/documents/2/', {'id': 2, 'title': 'Letter 2'});
+    final answer = hold = Completer();
+    final before = asked();
+    leaveAndReturn(tester);
+    await pumpUntil(tester, () => asked() > before, reason: 'the refresh');
+    hold = null;
+    await tester.tap(find.text('Accept'));
+    await tester.pumpAndSettle();
+    expect(server.sent('PATCH', 'api/documents/2/'), hasLength(1));
+    answer.complete();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    final state = container.read(inboxNotifierProvider).requireValue;
+    expect(state.documents.map((d) => d.id), [1]);
+    expect(state.totalCount, 1);
+  });
+
+  testWidgets('leaving the screen during a refresh is harmless', (
+    tester,
+  ) async {
+    inbox = [1];
+    await open(tester);
+    hold = Completer();
+    final before = asked();
+    leaveAndReturn(tester);
+    await pumpUntil(tester, () => asked() > before, reason: 'the refresh');
+    GoRouter.of(tester.element(find.byType(InboxScreen))).go('/');
+    await tester.pumpAndSettle();
+    expect(find.text('root page'), findsOneWidget);
+    await release(tester);
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+}
