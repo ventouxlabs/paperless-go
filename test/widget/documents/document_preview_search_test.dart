@@ -86,7 +86,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    mockTempDirectory(tester, Directory.systemTemp);
+    mockTempDirectory(tester, tempDir());
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

@@ -1,14 +1,15 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/api/api_providers.dart';
 import '../../l10n/l10n.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../core/api/download_file_type.dart';
 import '../../core/design_tokens.dart';
+import '../../core/services/export_temp_files.dart';
 import 'pdf_preview_document.dart';
 import 'pdf_server_query.dart';
 import 'pdf_viewer.dart';
@@ -57,6 +58,12 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
   late final Future<_Preview> _preview;
   PdfPreviewDocument? _document;
   bool _disposed = false;
+
+  /// Holds the downloaded file, once it is shown.
+  Directory? _directory;
+
+  /// Share calls that may still have to read the file.
+  int _shares = 0;
   bool _searchOpen = false;
   final _query = TextEditingController();
   final _queryFocus = FocusNode();
@@ -69,12 +76,22 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
   }
 
   Future<_Preview> _load() async {
+    final directory = await createExportDirectory();
+    try {
+      final preview = await _open(directory);
+      _directory = directory;
+      return preview;
+    } finally {
+      if (_directory == null) deleteExportDirectory(directory);
+    }
+  }
+
+  Future<_Preview> _open(Directory directory) async {
     final api = ref.read(paperlessApiProvider);
     final openPdf = ref.read(pdfPreviewOpenerProvider);
-    final dir = await getTemporaryDirectory();
     final file = await api.downloadDocumentTyped(
       widget.documentId,
-      (extension) => '${dir.path}/preview_${widget.documentId}.$extension',
+      (extension) => '${directory.path}/preview_${widget.documentId}.$extension',
     );
     if (_disposed) throw Exception('Widget disposed during download');
     if (!isPdfFile(file.path)) return _OtherFile(file.path);
@@ -101,7 +118,26 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
     _query.dispose();
     _queryFocus.dispose();
     _document?.dispose();
+    // The viewer may still be closing the file, but it has it open: deleting
+    // only takes the name away.
+    if (_shares == 0) _deleteFile();
     super.dispose();
+  }
+
+  void _deleteFile() {
+    if (_directory case final directory?) deleteExportDirectory(directory);
+  }
+
+  Future<void> _share(String path) async {
+    _shares++;
+    try {
+      await Share.shareXFiles([
+        XFile(path, mimeType: mimeTypeForFileName(path)),
+      ]);
+    } finally {
+      _shares--;
+      if (_disposed && _shares == 0) _deleteFile();
+    }
   }
 
   void _search() {
@@ -204,7 +240,10 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
                 Expanded(child: document.buildView(errorBuilder: _loadError)),
               ],
             ),
-            _OtherFile(:final path) => _NoPreview(path: path),
+            _OtherFile(:final path) => _NoPreview(
+              path: path,
+              onShare: () => _share(path),
+            ),
             null =>
               snapshot.hasError
                   ? _loadError(snapshot.error)
@@ -428,9 +467,10 @@ class _MissingPages extends StatelessWidget {
 }
 
 class _NoPreview extends StatelessWidget {
-  const _NoPreview({required this.path});
+  const _NoPreview({required this.path, required this.onShare});
 
   final String path;
+  final VoidCallback onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -466,9 +506,7 @@ class _NoPreview extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
-              onPressed: () => Share.shareXFiles([
-                XFile(path, mimeType: mimeTypeForFileName(path)),
-              ]),
+              onPressed: onShare,
               icon: const Icon(Icons.share_outlined),
               label: Text(context.l10n.commonShare),
             ),

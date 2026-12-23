@@ -2989,6 +2989,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String scanTemplateAppliedWithout(String name, String items) {
+    return 'Applied template \"$name\". Left out, not found on the server: $items';
+  }
+
+  @override
   String scanTemplateApplied(String name) {
     return 'Applied template \"$name\"';
   }

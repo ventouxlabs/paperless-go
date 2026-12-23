@@ -4793,6 +4793,12 @@ abstract class AppLocalizations {
   /// **'Add {value}'**
   String scanAddValue(String value);
 
+  /// The named template has been applied, but some of its details no longer exist on the server and were not used. items is a comma-separated list.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied template \"{name}\". Left out, not found on the server: {items}'**
+  String scanTemplateAppliedWithout(String name, String items);
+
   /// The named template has been applied.
   ///
   /// In en, this message translates to:

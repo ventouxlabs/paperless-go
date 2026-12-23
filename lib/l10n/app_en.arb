@@ -3985,6 +3985,18 @@
       }
     }
   },
+  "scanTemplateAppliedWithout": "Applied template \"{name}\". Left out, not found on the server: {items}",
+  "@scanTemplateAppliedWithout": {
+    "description": "The named template has been applied, but some of its details no longer exist on the server and were not used. items is a comma-separated list.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "scanTemplateApplied": "Applied template \"{name}\"",
   "@scanTemplateApplied": {
     "description": "The named template has been applied.",

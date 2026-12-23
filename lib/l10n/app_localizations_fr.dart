@@ -3034,6 +3034,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String scanTemplateAppliedWithout(String name, String items) {
+    return 'Modèle « $name » appliqué. Omis, introuvable sur le serveur : $items';
+  }
+
+  @override
   String scanTemplateApplied(String name) {
     return 'Modèle « $name » appliqué';
   }
