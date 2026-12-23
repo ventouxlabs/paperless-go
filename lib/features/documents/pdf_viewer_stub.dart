@@ -21,6 +21,10 @@ class _PdfxPreview implements PdfPreviewDocument {
   @override
   final ValueNotifier<PdfPagePosition?> position = ValueNotifier(null);
 
+  // Not counted: pdfx loads each page only when it is shown.
+  @override
+  int get missingPageCount => 0;
+
   @override
   PdfTextSearch? get search => null;
 
