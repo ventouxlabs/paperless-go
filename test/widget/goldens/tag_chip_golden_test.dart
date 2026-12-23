@@ -4,6 +4,7 @@ import 'package:paperless_go/core/models/tag.dart';
 import 'package:paperless_go/core/theme.dart';
 import 'package:paperless_go/shared/widgets/tag_chip.dart';
 
+import '../../helpers/localized_app.dart';
 import '../../test_utils/golden_surface.dart';
 import '../../test_utils/load_app_fonts.dart';
 
@@ -11,7 +12,7 @@ Widget _harness(
   List<Widget> chips, {
   Brightness brightness = Brightness.light,
 }) {
-  return MaterialApp(
+  return localizedApp(
     debugShowCheckedModeBanner: false,
     theme: brightness == Brightness.light ? AppTheme.light() : AppTheme.dark(),
     home: Scaffold(

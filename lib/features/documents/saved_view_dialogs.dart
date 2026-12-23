@@ -7,6 +7,7 @@ import '../../core/models/saved_view.dart';
 import '../../core/api/api_error_mapper.dart';
 import 'documents_notifier.dart';
 import 'saved_view_helpers.dart';
+import '../../shared/widgets/destructive_button_style.dart';
 
 Future<void> showSaveViewDialog({
   required BuildContext context,
@@ -165,10 +166,7 @@ Future<void> confirmDeleteSavedView({
           child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor:
-                Theme.of(ctx).colorScheme.error,
-          ),
+          style: destructiveButtonStyle(ctx),
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(context.l10n.commonDelete),
         ),

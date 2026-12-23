@@ -575,13 +575,17 @@ class ShellNavBar extends StatelessWidget {
                       child: InkWell(
                         onTap: () => context.go('/scan'),
                         customBorder: const CircleBorder(),
-                        child: SizedBox(
-                          width: 56,
-                          height: 56,
-                          child: Icon(
-                            Icons.document_scanner_outlined,
-                            color: Colors.white,
-                            semanticLabel: context.l10n.navScan,
+                        child: Semantics(
+                          button: true,
+                          selected: onScan,
+                          child: SizedBox(
+                            width: 56,
+                            height: 56,
+                            child: Icon(
+                              Icons.document_scanner_outlined,
+                              color: Colors.white,
+                              semanticLabel: context.l10n.navScan,
+                            ),
                           ),
                         ),
                       ),
@@ -631,7 +635,7 @@ class _NavItem extends StatelessWidget {
         child: Semantics(
           selected: selected,
           button: true,
-          label: label,
+          // The visible text is the label: a second one here is read twice.
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

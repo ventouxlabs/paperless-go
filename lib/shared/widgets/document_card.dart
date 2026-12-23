@@ -31,6 +31,9 @@ class DocumentCard extends StatelessWidget {
   /// card. Provides a non-gesture affordance alongside swipe/long-press.
   final Widget? trailing;
 
+  /// Announced to screen readers while documents are being selected.
+  final bool? selected;
+
   static const int _maxVisibleTags = 3;
 
   const DocumentCard({
@@ -45,6 +48,7 @@ class DocumentCard extends StatelessWidget {
     this.authToken,
     this.locked = false,
     this.trailing,
+    this.selected,
   });
 
   @override
@@ -75,8 +79,10 @@ class DocumentCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.xs),
       child: Semantics(
-        label: shownTitle.isNotEmpty ? shownTitle : context.l10n.libraryUntitled,
+        // The title text is the label; only an empty one needs a stand-in.
+        label: shownTitle.isNotEmpty ? null : context.l10n.libraryUntitled,
         button: true,
+        selected: selected,
         onTapHint: context.l10n.libraryOpen,
         onLongPressHint: context.l10n.libraryActions,
         child: InkWell(

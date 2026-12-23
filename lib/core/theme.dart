@@ -32,7 +32,12 @@ class AppTheme {
         t.stamp.withValues(alpha: 0.12),
         t.paper,
       ),
-      onErrorContainer: t.stamp,
+      // A little darker than [AppTokens.stamp], which is too light on its own
+      // tint.
+      onErrorContainer: Color.alphaBlend(
+        Colors.black.withValues(alpha: 0.12),
+        t.stamp,
+      ),
       surface: t.paper,
       onSurface: t.ink,
       onSurfaceVariant: t.inkSoft,
@@ -70,14 +75,14 @@ class AppTheme {
       tertiaryContainer: t.accentSoft,
       onTertiaryContainer: t.ink,
       error: t.stamp,
-      onError: Colors.white,
+      onError: t.paper,
       errorContainer: Color.alphaBlend(
-        t.stamp.withValues(alpha: 0.24),
+        Palette.stamp.withValues(alpha: 0.24),
         t.card,
       ),
       onErrorContainer: Color.alphaBlend(
         Colors.white.withValues(alpha: 0.6),
-        t.stamp,
+        Palette.stamp,
       ),
       surface: t.paper,
       onSurface: t.ink,

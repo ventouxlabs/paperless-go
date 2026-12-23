@@ -4278,5 +4278,88 @@
   "uploadPollAuth": "Authentication error while checking status. Please re-login.",
   "@uploadPollAuth": {
     "description": "Error displayed during upload. Authentication error while checking status. Please re-login."
+  },
+  "a11yRefresh": "Refresh",
+  "@a11yRefresh": {
+    "description": "Screen reader action that reloads the list, in place of pulling down."
+  },
+  "a11yTag": "{name} tag",
+  "@a11yTag": {
+    "description": "Screen reader label of a tag chip.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yMoreTags": "{count, plural, =1{1 more tag} other{{count} more tags}}",
+  "@a11yMoreTags": {
+    "description": "Screen reader label of the chip that counts hidden tags.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "a11yRemoveValue": "Remove {value}",
+  "@a11yRemoveValue": {
+    "description": "Screen reader label of a chip that is removed when activated.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "loginShowPassword": "Show password",
+  "@loginShowPassword": {
+    "description": "Sign-in password field button."
+  },
+  "loginHidePassword": "Hide password",
+  "@loginHidePassword": {
+    "description": "Sign-in password field button."
+  },
+  "a11yShowOriginal": "Show original page",
+  "@a11yShowOriginal": {
+    "description": "Screen reader switch on the enhancement preview."
+  },
+  "a11yCropTopLeft": "Top left crop corner",
+  "@a11yCropTopLeft": {
+    "description": "Screen reader label of a crop handle."
+  },
+  "a11yCropTopRight": "Top right crop corner",
+  "@a11yCropTopRight": {
+    "description": "Screen reader label of a crop handle."
+  },
+  "a11yCropBottomLeft": "Bottom left crop corner",
+  "@a11yCropBottomLeft": {
+    "description": "Screen reader label of a crop handle."
+  },
+  "a11yCropBottomRight": "Bottom right crop corner",
+  "@a11yCropBottomRight": {
+    "description": "Screen reader label of a crop handle."
+  },
+  "a11yCropTop": "Top crop edge",
+  "@a11yCropTop": {
+    "description": "Screen reader label of a crop handle."
+  },
+  "a11yCropBottom": "Bottom crop edge",
+  "@a11yCropBottom": {
+    "description": "Screen reader label of a crop handle."
+  },
+  "a11yCropLeft": "Left crop edge",
+  "@a11yCropLeft": {
+    "description": "Screen reader label of a crop handle."
+  },
+  "a11yCropRight": "Right crop edge",
+  "@a11yCropRight": {
+    "description": "Screen reader label of a crop handle."
+  },
+  "a11yMoveUp": "Move up",
+  "@a11yMoveUp": {
+    "description": "Screen reader action on a crop handle."
+  },
+  "a11yMoveDown": "Move down",
+  "@a11yMoveDown": {
+    "description": "Screen reader action on a crop handle."
   }
 }

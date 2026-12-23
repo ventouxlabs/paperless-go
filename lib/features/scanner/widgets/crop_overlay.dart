@@ -1,5 +1,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+import '../../../l10n/l10n.dart';
 
 /// Interactive crop rectangle overlay with draggable handles.
 /// Stores crop rect as normalized (0-1) coordinates relative to the image.
@@ -25,6 +28,10 @@ class CropOverlayState extends State<CropOverlay> {
   late Rect _crop; // normalized 0-1
 
   static const _handleSize = 24.0;
+  static const _touchSize = 48.0;
+
+  /// How far one screen reader action moves a handle, as part of the image.
+  static const _step = 0.05;
   static const _minCropFraction = 0.05;
 
   @override
@@ -107,12 +114,6 @@ class CropOverlayState extends State<CropOverlay> {
             ),
           ),
         ),
-        // Corner handles
-        _buildHandle(rect.topLeft, _HandlePosition.topLeft, handleColor),
-        _buildHandle(rect.topRight, _HandlePosition.topRight, handleColor),
-        _buildHandle(rect.bottomLeft, _HandlePosition.bottomLeft, handleColor),
-        _buildHandle(
-            rect.bottomRight, _HandlePosition.bottomRight, handleColor),
         // Edge handles
         _buildHandle(
           Offset(rect.center.dx, rect.top),
@@ -134,6 +135,13 @@ class CropOverlayState extends State<CropOverlay> {
           _HandlePosition.centerRight,
           handleColor,
         ),
+        // Corner handles, last so that they win where the touch areas of a
+        // small crop overlap: a corner also moves both edges next to it.
+        _buildHandle(rect.topLeft, _HandlePosition.topLeft, handleColor),
+        _buildHandle(rect.topRight, _HandlePosition.topRight, handleColor),
+        _buildHandle(rect.bottomLeft, _HandlePosition.bottomLeft, handleColor),
+        _buildHandle(
+            rect.bottomRight, _HandlePosition.bottomRight, handleColor),
       ],
     );
   }
@@ -141,21 +149,71 @@ class CropOverlayState extends State<CropOverlay> {
   Widget _buildHandle(
       Offset position, _HandlePosition handlePos, Color color) {
     return Positioned(
-      left: position.dx - _handleSize / 2,
-      top: position.dy - _handleSize / 2,
-      child: GestureDetector(
-        onPanUpdate: (details) => _onHandleDrag(handlePos, details.delta),
-        child: Container(
-          width: _handleSize,
-          height: _handleSize,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 2), // On forced-dark background
+      left: position.dx - _touchSize / 2,
+      top: position.dy - _touchSize / 2,
+      child: Semantics(
+        container: true,
+        label: _handleLabel(context.l10n, handlePos),
+        customSemanticsActions: _moveActions(context.l10n, handlePos),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onPanUpdate: (details) => _onHandleDrag(handlePos, details.delta),
+          child: SizedBox(
+            width: _touchSize,
+            height: _touchSize,
+            child: Center(
+              child: Container(
+                width: _handleSize,
+                height: _handleSize,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2), // On forced-dark background
+                ),
+              ),
+            ),
           ),
         ),
       ),
     );
+  }
+
+  static String _handleLabel(AppLocalizations l10n, _HandlePosition handle) =>
+      switch (handle) {
+        _HandlePosition.topLeft => l10n.a11yCropTopLeft,
+        _HandlePosition.topRight => l10n.a11yCropTopRight,
+        _HandlePosition.bottomLeft => l10n.a11yCropBottomLeft,
+        _HandlePosition.bottomRight => l10n.a11yCropBottomRight,
+        _HandlePosition.topCenter => l10n.a11yCropTop,
+        _HandlePosition.bottomCenter => l10n.a11yCropBottom,
+        _HandlePosition.centerLeft => l10n.a11yCropLeft,
+        _HandlePosition.centerRight => l10n.a11yCropRight,
+      };
+
+  /// What dragging [handle] does, one step at a time. An edge handle only
+  /// offers the two directions it can move in.
+  Map<CustomSemanticsAction, VoidCallback> _moveActions(
+    AppLocalizations l10n,
+    _HandlePosition handle,
+  ) {
+    final dx = widget.displaySize.width * _step;
+    final dy = widget.displaySize.height * _step;
+    final sideways = handle != _HandlePosition.topCenter &&
+        handle != _HandlePosition.bottomCenter;
+    final upAndDown = handle != _HandlePosition.centerLeft &&
+        handle != _HandlePosition.centerRight;
+    return {
+      for (final (label, delta, offered) in [
+        (l10n.scanMoveLeft, Offset(-dx, 0), sideways),
+        (l10n.scanMoveRight, Offset(dx, 0), sideways),
+        (l10n.a11yMoveUp, Offset(0, -dy), upAndDown),
+        (l10n.a11yMoveDown, Offset(0, dy), upAndDown),
+      ])
+        if (offered)
+          CustomSemanticsAction(label: label): () =>
+              _onHandleDrag(handle, delta),
+    };
   }
 
   void _onHandleDrag(_HandlePosition handle, Offset delta) {

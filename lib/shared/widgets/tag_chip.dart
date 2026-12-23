@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/design_tokens.dart';
 import '../../core/models/tag.dart';
+import '../../l10n/l10n.dart';
+import 'readable_color.dart';
 
 class TagChip extends StatelessWidget {
   final Tag tag;
@@ -11,12 +13,11 @@ class TagChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final bgColor = parseColor(tag.colour) ??
         Theme.of(context).colorScheme.secondaryContainer;
-    final fgColor = bgColor.computeLuminance() > 0.5
-        ? Colors.black87
-        : Colors.white;
+    final fgColor = contrastColor(bgColor);
 
     return Semantics(
-      label: '${tag.name} tag',
+      label: context.l10n.a11yTag(tag.name),
+      excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: 3),
         decoration: BoxDecoration(
@@ -38,7 +39,11 @@ class TagChip extends StatelessWidget {
 
   /// Compute a contrasting text color for a given background color.
   static Color contrastColor(Color bg) {
-    return bg.computeLuminance() > 0.5 ? Colors.black87 : Colors.white;
+    if (contrastRatio(Colors.white, bg) >= minTextContrast) return Colors.white;
+    final soft = Color.alphaBlend(Colors.black87, bg);
+    return contrastRatio(soft, bg) >= minTextContrast
+        ? Colors.black87
+        : Colors.black;
   }
 
   static Color? parseColor(String? hex) {
@@ -72,7 +77,8 @@ class TagOverflowChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '$count more tags',
+      label: context.l10n.a11yMoreTags(count),
+      excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: 3),
         decoration: BoxDecoration(

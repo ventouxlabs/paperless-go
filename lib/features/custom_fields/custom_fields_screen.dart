@@ -7,6 +7,7 @@ import '../../shared/widgets/empty_state.dart';
 import '../../core/models/custom_field.dart';
 import '../../core/api/api_error_mapper.dart';
 import 'custom_field_helpers.dart';
+import '../../shared/widgets/destructive_button_style.dart';
 
 class CustomFieldsScreen extends ConsumerWidget {
   const CustomFieldsScreen({super.key});
@@ -304,9 +305,7 @@ class CustomFieldsScreen extends ConsumerWidget {
                 }
               }
             },
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
+            style: destructiveButtonStyle(context),
             child: Text(l10n.commonDelete),
           ),
         ],

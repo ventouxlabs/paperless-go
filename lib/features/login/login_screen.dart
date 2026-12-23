@@ -377,6 +377,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               onPressed: () => setState(
                                 () => _obscurePassword = !_obscurePassword,
                               ),
+                              tooltip: _obscurePassword
+                                  ? l10n.loginShowPassword
+                                  : l10n.loginHidePassword,
                             ),
                           ),
                           autofillHints: const [AutofillHints.password],

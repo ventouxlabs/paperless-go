@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/design_tokens.dart';
+import '../../l10n/l10n.dart';
+import 'readable_color.dart';
 
 /// The redesign's signature motif: a "stamp" chip — pill shape, dashed
 /// border, slight −1° rotation, accent-tinted background.
@@ -22,6 +24,8 @@ class StampChip extends StatelessWidget {
     this.tint,
     this.onTap,
     this.onDeleted,
+    this.onLongPress,
+    this.selected,
     this.rotated = true,
   });
 
@@ -33,6 +37,10 @@ class StampChip extends StatelessWidget {
 
   final VoidCallback? onTap;
   final VoidCallback? onDeleted;
+  final VoidCallback? onLongPress;
+
+  /// Announced to screen readers for chips that can be switched on and off.
+  final bool? selected;
 
   /// Set false in dense horizontal strips where rotation would clip.
   final bool rotated;
@@ -58,9 +66,12 @@ class StampChip extends StatelessWidget {
         tint!.withValues(alpha: isDark ? 0.28 : 0.16),
         tokens.card,
       );
-      foreground = isDark
-          ? Color.alphaBlend(Colors.white.withValues(alpha: 0.55), tint!)
-          : Color.alphaBlend(Colors.black.withValues(alpha: 0.45), tint!);
+      foreground = readableOn(
+        background,
+        isDark
+            ? Color.alphaBlend(Colors.white.withValues(alpha: 0.55), tint!)
+            : Color.alphaBlend(Colors.black.withValues(alpha: 0.45), tint!),
+      );
     }
 
     final chip = CustomPaint(
@@ -70,6 +81,7 @@ class StampChip extends StatelessWidget {
         shape: const StadiumBorder(),
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           customBorder: const StadiumBorder(),
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -96,11 +108,7 @@ class StampChip extends StatelessWidget {
                 ),
                 if (onDeleted != null) ...[
                   const SizedBox(width: Spacing.xs),
-                  InkWell(
-                    onTap: onDeleted,
-                    customBorder: const CircleBorder(),
-                    child: Icon(Icons.close, size: 16, color: foreground),
-                  ),
+                  Icon(Icons.close, size: 16, color: foreground),
                 ],
               ],
             ),
@@ -109,24 +117,77 @@ class StampChip extends StatelessWidget {
       ),
     );
 
-    // Keep a ≥48dp effective tap target even though the pill is visually
-    // shorter; the transparent hit area extends vertically.
     final constrained = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 32),
       child: chip,
     );
 
+    Widget body = rotated
+        ? Transform.rotate(angle: _rotationRad, child: constrained)
+        : constrained;
+    if (onDeleted != null) {
+      // The close icon is small: its touch area is a 48dp square over it.
+      body = SizedBox(
+        height: 48,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            body,
+            Positioned(
+              top: 0,
+              bottom: 0,
+              right: 0,
+              width: 48,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkResponse(
+                  onTap: onDeleted,
+                  radius: 24,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    // The pill is shorter than a 48dp tap target, so touches just above and
+    // below it count too. A tap on the pill itself is still the InkWell's.
+    if (onTap != null || onLongPress != null) {
+      body = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: SizedBox(
+          height: 48,
+          child: Center(widthFactor: 1, child: body),
+        ),
+      );
+    }
+    final sized = SizedBox(
+      height: onTap != null || onDeleted != null ? 48 : null,
+      child: Center(child: body),
+    );
+
+    // A chip that can only be removed is one button that says so.
+    if (onDeleted != null && onTap == null) {
+      return Semantics(
+        container: true,
+        button: true,
+        label: context.l10n.a11yRemoveValue(label),
+        onTap: onDeleted,
+        excludeSemantics: true,
+        child: sized,
+      );
+    }
+
+    // The visible text is the label: a second one here is read twice.
     return Semantics(
       button: onTap != null,
-      label: label,
-      child: SizedBox(
-        height: onTap != null || onDeleted != null ? 48 : null,
-        child: Center(
-          child: rotated
-              ? Transform.rotate(angle: _rotationRad, child: constrained)
-              : constrained,
-        ),
-      ),
+      selected: selected,
+      onLongPressHint:
+          onLongPress == null ? null : context.l10n.libraryActions,
+      child: sized,
     );
   }
 }

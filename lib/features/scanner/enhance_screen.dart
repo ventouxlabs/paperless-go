@@ -229,10 +229,18 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
           children: [
             // Image preview with before/after
             Expanded(
-              child: GestureDetector(
-                onLongPressStart: (_) => setState(() => _showOriginal = true),
-                onLongPressEnd: (_) => setState(() => _showOriginal = false),
-                child: _buildImagePreview(),
+              // Holding a finger down cannot be done with a screen reader, so
+              // there the preview is a switch.
+              child: Semantics(
+                label: context.l10n.a11yShowOriginal,
+                toggled: _showOriginal,
+                onTap: () => setState(() => _showOriginal = !_showOriginal),
+                child: GestureDetector(
+                  excludeFromSemantics: true,
+                  onLongPressStart: (_) => setState(() => _showOriginal = true),
+                  onLongPressEnd: (_) => setState(() => _showOriginal = false),
+                  child: _buildImagePreview(),
+                ),
               ),
             ),
 
@@ -286,6 +294,7 @@ class _EnhanceScreenState extends ConsumerState<EnhanceScreen> {
                   itemBuilder: (_, i) => Semantics(
                     label: context.l10n.scanPage(i + 1),
                     button: true,
+                    selected: i == _currentPage,
                     child: GestureDetector(
                       onTap: () => _onPageChanged(i),
                       child: Container(

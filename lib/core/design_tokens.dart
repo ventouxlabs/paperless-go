@@ -35,14 +35,16 @@ abstract final class Palette {
   // Dark
   static const paperDark = Color(0xFF17181B);
   static const inkOnDark = Color(0xFFE9E6DD);
-  static const inkSoftOnDark = Color(0xFF8B887F);
+  static const inkSoftOnDark = Color(0xFF98958C);
   static const accentBright = Color(0xFF8FCABB);
   static const accentSoftDark = Color(0xFF1E3B34);
   static const cardDark = Color(0xFF212226);
   static const lineDark = Color(0xFF2E2F33);
 
-  // Both modes
+  // Destructive/reject. Text in this colour must be readable on the dark
+  // surfaces, which the deeper red is not.
   static const stamp = Color(0xFFB4472E);
+  static const stampOnDark = Color(0xFFE57A62);
 }
 
 /// Design tokens that don't map cleanly onto Material's [ColorScheme] roles.
@@ -91,7 +93,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// Chip/badge background tint.
   final Color accentSoft;
 
-  /// Destructive/reject. Same in both modes.
+  /// Destructive/reject. Lighter in dark mode for contrast.
   final Color stamp;
 
   static const light = AppTokens(
@@ -117,7 +119,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     onAccent: Palette.inkOnDark,
     accentEmphasis: Palette.accentBright,
     accentSoft: Palette.accentSoftDark,
-    stamp: Palette.stamp,
+    stamp: Palette.stampOnDark,
   );
 
   static AppTokens of(BuildContext context) =>
