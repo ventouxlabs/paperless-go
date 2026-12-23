@@ -16,7 +16,9 @@ gh workflow run ci.yml --ref <branch> -f device_tests=true
 
 The same option is in the Actions tab under **CI**, **Run workflow**. The
 `android-device-tests` job logs `navigation_mode` before each pass, then the
-measured insets and test names. The usual `analyze-and-test` job runs too.
+measured insets and test names. It then runs the
+[login, share and scan tests](device-flow-tests.md). The usual
+`analyze-and-test` job runs too.
 
 The job does not run the other two tests in `integration_test/`:
 

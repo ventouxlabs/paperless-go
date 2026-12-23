@@ -97,7 +97,7 @@ jobs:
       - name: Fetch the pinned PDFium
         run: scripts/pdfium.sh fetch
 
-      - name: Test three-button and gesture navigation on Android 14
+      - name: Test navigation, login, share and scan on Android 14
         shell: bash
         run: |
           set -euo pipefail
@@ -135,3 +135,4 @@ jobs:
             flutter test --no-pub -r expanded -d emulator-5554 \
               integration_test/navigation_device_test.dart
           done
+          scripts/device-flow-tests.sh emulator-5554

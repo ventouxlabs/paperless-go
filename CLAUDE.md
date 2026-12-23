@@ -352,6 +352,7 @@ test/
 └── live/                           # Native chat against a live server
 
 integration_test/
+├── app_flows_device_test.dart       # Login, share and scan, run by scripts/device-flow-tests.sh
 └── export_destination_device_test.dart  # Android export destination tests
 
 debug/
