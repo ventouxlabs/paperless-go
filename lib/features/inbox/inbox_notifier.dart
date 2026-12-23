@@ -152,7 +152,7 @@ class InboxNotifier extends _$InboxNotifier {
       // identical() relies on AsyncData(x).valueOrNull returning the same
       // instance; do NOT weaken to == (a refresh yields an equal-by-value state
       // and the guard would stop firing).
-      if (!identical(state.valueOrNull, loadingState)) return;
+      if (_changedSince(loadingState)) return;
       state = AsyncData(loadingState.copyWith(
         documents: [...loadingState.documents, ...response.results],
         isLoadingMore: false,
@@ -160,13 +160,19 @@ class InboxNotifier extends _$InboxNotifier {
         currentPage: nextPage,
       ));
     } catch (e) {
-      if (!identical(state.valueOrNull, loadingState)) return;
+      if (_changedSince(loadingState)) return;
       state = AsyncData(loadingState.copyWith(
         isLoadingMore: false,
         loadMoreError: friendlyApiMessage(e),
       ));
     }
   }
+
+  /// Whether an answer asked for when the state was [shown] is out of date.
+  /// While reloading, as after a server switch, the old value is still there,
+  /// and its documents must not come back as the new server's.
+  bool _changedSince(InboxState shown) =>
+      state.isLoading || !identical(state.valueOrNull, shown);
 
   /// Asks the server for new documents while the current ones stay on screen.
   /// Throws, with nothing changed, if that fails.
@@ -185,7 +191,7 @@ class InboxNotifier extends _$InboxNotifier {
     var loaded = await _load(ref.read(paperlessApiProvider), before.start);
     // Something was filed, loaded or switched meanwhile, so this answer may be
     // out of date. See the note in [loadMore] on identical().
-    if (!identical(state.valueOrNull, before)) return;
+    if (_changedSince(before)) return;
     final first = before.documents.firstOrNull?.id;
     final index = loaded.documents.indexWhere((d) => d.id == first);
     if (keepFirst && index > 0) {

@@ -2,12 +2,14 @@
 // never swaps the card someone is about to act on.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:paperless_go/core/api/api_providers.dart';
 import 'package:paperless_go/core/database/app_database.dart';
 import 'package:paperless_go/features/inbox/inbox_notifier.dart';
 import 'package:paperless_go/features/inbox/inbox_screen.dart';
@@ -151,7 +153,8 @@ void main() {
     inbox = [2, 1];
     await pull(tester, find.text('Letter 1'));
     expect(find.text('2 to sort'), findsOneWidget);
-    expect(find.text('Letter 2'), findsOneWidget);
+    expect(find.text('Letter 2').hitTestable(), findsOneWidget);
+    expect(find.text('Letter 1').hitTestable(), findsNothing);
     expect(server.requests.every((r) => r.method == 'GET'), isTrue);
   });
 
@@ -174,6 +177,7 @@ void main() {
     // The first card was sorted elsewhere, so it cannot stay on top.
     inbox = [2];
     await tester.pump();
+    final buttonAt = tester.getCenter(find.byType(FilledButton)).dx;
     final finger = await tester.startGesture(
       tester.getCenter(find.text('Letter 1')),
     );
@@ -182,7 +186,8 @@ void main() {
       await tester.pump();
     }
     await release(tester);
-    expect(find.text('Letter 2'), findsOneWidget);
+    // It is in place, not where the last one was dragged to.
+    expect(tester.getCenter(find.byType(FilledButton)).dx, buttonAt);
     await finger.up();
     await tester.pumpAndSettle();
     expect(server.requests.every((r) => r.method == 'GET'), isTrue);
@@ -193,6 +198,97 @@ void main() {
     await tester.pumpAndSettle();
     expect(server.sent('PATCH', 'api/documents/2/'), hasLength(1));
   });
+
+  for (final button in ['Accept', 'Edit', 'Details']) {
+    testWidgets('a press on $button does nothing to a card that arrived', (
+      tester,
+    ) async {
+      inbox = [1];
+      await open(tester);
+      hold = Completer();
+      final before = asked();
+      leaveAndReturn(tester);
+      inbox = [2];
+      await pumpUntil(tester, () => asked() > before, reason: 'the refresh');
+      hold!.complete();
+      hold = null;
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text(button)),
+      );
+      await pumpUntilFound(tester, find.text('Letter 2'));
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(server.requests.every((r) => r.method == 'GET'), isTrue);
+      expect(find.text('Save'), findsNothing);
+      expect(find.text('Letter 2'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final more in [false, true]) {
+    testWidgets(
+      'after a server switch, a late ${more ? 'next page' : 'refresh'} '
+      'of the last server is ignored',
+      (tester) async {
+        final other = FakeServer();
+        final answer = Completer<void>();
+        other.replies['GET api/documents/'] = (_) async {
+          await answer.future;
+          return jsonReply(page([
+            {'id': 9, 'title': 'Letter 9'},
+          ]));
+        };
+        final current = StateProvider((_) => server);
+        inbox = [for (var i = 30; i > 0; i--) i];
+        final reply = server.replies['GET api/documents/']!;
+        server.replies['GET api/documents/'] = (request) async =>
+            jsonReply({
+              ...jsonDecode(
+                await utf8.decodeStream(
+                  (await reply(request)).stream.cast<List<int>>(),
+                ),
+              ) as Map<String, dynamic>,
+              'next': 'more',
+            });
+        await pumpScreen(
+          tester,
+          const InboxScreen(),
+          overrides: [
+            ...serverOverrides(server, database).skip(1),
+            paperlessApiProvider.overrideWith((ref) => ref.watch(current).api),
+          ],
+        );
+        await tester.pumpAndSettle();
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(InboxScreen)),
+        );
+        final late = hold = Completer();
+        final before = asked();
+        if (more) {
+          unawaited(container.read(inboxNotifierProvider.notifier).loadMore());
+        } else {
+          leaveAndReturn(tester);
+        }
+        await pumpUntil(tester, () => asked() > before, reason: 'the request');
+        container.read(current.notifier).state = other;
+        await pumpUntil(
+          tester,
+          () => other.requests.isNotEmpty,
+          reason: 'the other server',
+        );
+        late.complete();
+        for (var i = 0; i < 20; i++) {
+          await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(container.read(inboxNotifierProvider).isLoading, isTrue);
+        expect(find.textContaining('Letter'), findsNothing);
+        answer.complete();
+        await pumpUntilFound(tester, find.text('Letter 9'));
+        await tester.pumpAndSettle();
+      },
+    );
+  }
 
   testWidgets('a document filed during a refresh does not come back', (
     tester,

@@ -349,9 +349,6 @@ class _CardStackState extends ConsumerState<_CardStack>
   );
   Animation<Offset>? _animation;
   Offset _drag = Offset.zero;
-
-  /// The document being swiped: a refresh can put another one under the finger.
-  int? _draggedId;
   bool _busy = false;
 
   @override
@@ -361,6 +358,18 @@ class _CardStackState extends ConsumerState<_CardStack>
       final a = _animation;
       if (a != null) setState(() => _drag = a.value);
     });
+  }
+
+  @override
+  void didUpdateWidget(_CardStack old) {
+    super.didUpdateWidget(old);
+    // Replaced during a swipe: the next card starts in place. While filing,
+    // [_accept] sees to that.
+    if (!_busy && widget.documents.first.id != old.documents.first.id) {
+      _controller.stop();
+      _animation = null;
+      _drag = Offset.zero;
+    }
   }
 
   @override
@@ -402,10 +411,11 @@ class _CardStackState extends ConsumerState<_CardStack>
               ),
             ),
           Positioned.fill(
+            // A press or swipe belongs to this document only: if a refresh
+            // replaces it under the finger, nothing may happen to the next.
+            key: ValueKey(active.id),
             child: GestureDetector(
               // Sideways only: pulling down refreshes.
-              onHorizontalDragStart:
-                  _busy ? null : (_) => _draggedId = active.id,
               onHorizontalDragUpdate: _busy
                   ? null
                   : (d) => setState(() => _drag += Offset(d.delta.dx, 0)),
@@ -453,7 +463,6 @@ class _CardStackState extends ConsumerState<_CardStack>
   }
 
   void _onDragEnd(Document active) {
-    if (_draggedId != active.id) return _snapBack();
     if (_drag.dx > _swipeThreshold) {
       _accept(active);
     } else if (_drag.dx < -_swipeThreshold) {
