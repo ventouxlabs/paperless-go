@@ -77,7 +77,7 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 
 ## Requirements
 
-- [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx) v2.x+ (self-hosted)
+- [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx) 2.16 or newer (self-hosted)
 - Android 7.0+ (API 24)
 
 ## Getting Started

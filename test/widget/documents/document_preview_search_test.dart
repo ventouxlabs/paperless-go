@@ -18,6 +18,7 @@ import 'package:paperless_go/features/documents/document_preview_screen.dart';
 import 'package:paperless_go/features/documents/pdf_preview_document.dart';
 import 'package:paperless_go/features/search/search_screen.dart';
 
+import '../../helpers/fake_thumbnail_cache.dart';
 import '../../helpers/localized_app.dart';
 import '../../helpers/screen_harness.dart';
 
@@ -63,6 +64,8 @@ class _FakePdf implements PdfPreviewDocument {
 const _pages = ['Tax and tax', 'nothing here', 'one more TAX'];
 
 void main() {
+  setUp(useFakeThumbnailCache);
+
   Future<void> pumpPreview(
     WidgetTester tester,
     PdfPreviewOpener open, {
@@ -312,9 +315,6 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Preview document'));
     await pumpUntilFound(tester, find.text('1 of 1'));
     expect(tester.widget<TextField>(inAppBar).controller!.text, 'tax & rate');
-    await tester.pumpWidget(const SizedBox());
-    // The thumbnail cache tidies up after ten seconds.
-    await tester.pump(const Duration(seconds: 11));
   });
 }
 
