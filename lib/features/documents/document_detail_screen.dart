@@ -2051,6 +2051,7 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
   bool _complete = true;
   bool _loadFailed = false;
   bool _loading = true;
+  int _latestLoad = 0;
 
   @override
   void initState() {
@@ -2059,10 +2060,12 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
   }
 
   Future<void> _loadLinks() async {
+    // Loads can overlap and answer out of order: only the newest one counts.
+    final load = ++_latestLoad;
     try {
       final api = ref.read(paperlessApiProvider);
       final result = await api.getShareLinks(widget.documentId);
-      if (mounted) {
+      if (mounted && load == _latestLoad) {
         setState(() {
           _links = result.links;
           _complete = result.complete;
@@ -2072,7 +2075,7 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
       }
     } catch (e) {
       debugPrint('Failed to load share links: $e');
-      if (mounted) {
+      if (mounted && load == _latestLoad) {
         setState(() {
           _links = null;
           _loadFailed = true;
@@ -2080,6 +2083,14 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
         });
       }
     }
+  }
+
+  void _retryLoad() {
+    setState(() {
+      _loadFailed = false;
+      _loading = true;
+    });
+    _loadLinks();
   }
 
   Future<void> _createLink() async {
@@ -2183,13 +2194,19 @@ class _ShareLinksSectionState extends ConsumerState<_ShareLinksSection> {
         const SizedBox(height: 8),
         if (_loading)
           const Center(child: CircularProgressIndicator())
-        else if (_loadFailed)
+        else if (_loadFailed) ...[
           Text(
             context.l10n.detailLinksLoadError,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.error,
             ),
-          )
+          ),
+          const SizedBox(height: 8),
+          FilledButton.tonal(
+            onPressed: _retryLoad,
+            child: Text(context.l10n.commonRetry),
+          ),
+        ]
         else if (!_complete)
           Text(
             context.l10n.detailLinksIncomplete,
