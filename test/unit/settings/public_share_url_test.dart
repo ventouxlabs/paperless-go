@@ -5,9 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/core/auth/auth_provider.dart';
+import 'package:paperless_go/core/auth/auth_service.dart';
 import 'package:paperless_go/core/auth/secure_storage.dart';
 import 'package:paperless_go/core/auth/server_profiles.dart';
 import 'package:paperless_go/core/settings/public_share_url.dart';
+
+/// Every saved server accepts its token.
+class _AcceptingAuth extends AuthService {
+  _AcceptingAuth(SecureStorageService storage) : super(storage: storage);
+
+  @override
+  Future<void> verifyToken(String serverUrl, String token) async {}
+}
 
 class _DelayedStorage extends SecureStorageService {
   _DelayedStorage() : super(storage: const FlutterSecureStorage());
@@ -73,6 +82,9 @@ void main() {
         secureStorageProvider.overrideWithValue(
           storage ??
               SecureStorageService(storage: const FlutterSecureStorage()),
+        ),
+        authServiceProvider.overrideWith(
+          (ref) => _AcceptingAuth(ref.watch(secureStorageProvider)),
         ),
       ],
     );

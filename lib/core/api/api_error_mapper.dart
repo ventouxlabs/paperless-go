@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../l10n/l10n.dart';
+import '../constants.dart';
 
 /// Shown for any TLS failure caused by an untrusted certificate — both the
 /// `badCertificate` type dio sets itself and a raw [HandshakeException] (see
@@ -29,16 +30,43 @@ bool isUntrustedCertificateError(DioException error) {
   return detail.contains('CERTIFICATE_VERIFY_FAILED');
 }
 
-/// Whether [response] is Paperless-ngx refusing the API version the app asks
-/// for (`ApiConstants.apiVersion`), which every server older than 2.16 does.
+/// Which side is behind when Paperless-ngx refuses the API version the app
+/// asks for (`ApiConstants.apiVersion`).
+enum ApiVersionMismatch {
+  serverTooOld,
+  appTooOld,
+  unknown;
+
+  String message(AppLocalizations l10n) => switch (this) {
+    serverTooOld => l10n.apiServerTooOld,
+    appTooOld => l10n.apiAppTooOld,
+    unknown => l10n.apiVersionMismatch,
+  };
+}
+
+/// Reads [response] as a refused API version, or null when it is not one.
 ///
 /// The `detail` object is what Django REST framework sends. A bare 406 can
-/// also come from a proxy or firewall, where upgrading would not help. The
+/// also come from a proxy or firewall, where updating would not help. The
 /// text is not compared because the server can translate it.
-bool isServerTooOld(Response<dynamic>? response) {
-  if (response?.statusCode != 406) return false;
+///
+/// `X-Api-Version` is the newest version the server accepts. Paperless-ngx
+/// only adds it for a user its middleware already knows (a session or a
+/// remote-user header). The version is checked before a token is, so a 406 to
+/// a token request normally has no such header and the answer is
+/// [ApiVersionMismatch.unknown].
+ApiVersionMismatch? apiVersionMismatch(Response<dynamic>? response) {
+  if (response?.statusCode != 406) return null;
   final data = response?.data;
-  return data is Map && data['detail'] is String;
+  if (data is! Map || data['detail'] is! String) return null;
+  final newest = int.tryParse(
+    response?.headers['x-api-version']?.firstOrNull ?? '',
+  );
+  final wanted = int.parse(ApiConstants.apiVersion);
+  if (newest == null || newest == wanted) return ApiVersionMismatch.unknown;
+  return newest < wanted
+      ? ApiVersionMismatch.serverTooOld
+      : ApiVersionMismatch.appTooOld;
 }
 
 /// Maps an error (typically a [DioException]) to a short, user-friendly message.
@@ -67,7 +95,8 @@ String friendlyApiMessage(
     return true;
   }());
   if (error is DioException) {
-    if (isServerTooOld(error.response)) return l10n.apiServerTooOld;
+    final mismatch = apiVersionMismatch(error.response);
+    if (mismatch != null) return mismatch.message(l10n);
     if (isUntrustedCertificateError(error)) return l10n.apiCertificate;
     // A HandshakeException that isn't a trust failure (e.g. the port speaks
     // plain HTTP and returns WRONG_VERSION_NUMBER) still needs its own

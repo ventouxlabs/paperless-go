@@ -1,8 +1,8 @@
-// The app asks for API version 9, which Paperless-ngx accepts from 2.16. An
-// older server refuses every REST request with a 406, before it looks at the
-// credentials.
+// The app asks for API version 9, which Paperless-ngx accepts from 2.16. A
+// server that does not accept it refuses every REST request with a 406, before
+// it looks at the credentials.
 //
-// A loopback server stands in for it, so the real Dio clients are exercised.
+// Loopback servers stand in for it, so the real Dio clients are exercised.
 
 import 'dart:io';
 
@@ -11,62 +11,177 @@ import 'package:paperless_go/core/auth/auth_service.dart';
 
 const _tooOld =
     'This server is too old. Paperless Go needs Paperless-ngx 2.16 or newer.';
+const _appTooOld =
+    'This server no longer supports this version of Paperless Go. '
+    'Update the app.';
+const _unknown =
+    'The server refused the API version this app uses. Paperless Go needs '
+    'Paperless-ngx 2.16 or newer. If your server is newer, update the app.';
 
 /// What Django REST framework answers for a version it does not allow.
 const _drfBody = '{"detail":"Invalid version in \\"Accept\\" header."}';
 
-Future<String> _serve(int status, String body, ContentType type) async {
+typedef _Server = ({String url, List<HttpRequest> requests});
+
+Future<_Server> _serve(void Function(HttpRequest request) answer) async {
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   addTearDown(() => server.close(force: true));
+  final requests = <HttpRequest>[];
   server.listen((request) async {
+    requests.add(request);
     await request.drain<void>();
-    request.response
-      ..statusCode = status
-      ..headers.contentType = type
-      ..write(body);
+    answer(request);
     await request.response.close();
   });
-  return 'http://${server.address.host}:${server.port}';
+  return (
+    url: 'http://${server.address.host}:${server.port}',
+    requests: requests,
+  );
 }
 
-Future<String> _oldServer() => _serve(406, _drfBody, ContentType.json);
+void _json(HttpRequest request, int status, String body) => request.response
+  ..statusCode = status
+  ..headers.contentType = ContentType.json
+  ..write(body);
+
+/// Checks the version before the credentials, as Django REST framework does.
+/// [newest] is only sent to users the middleware already knows.
+Future<_Server> _paperless(Set<int> allowed, {String? newest}) =>
+    _serve((request) {
+      final accept = request.headers.value('accept')!;
+      final version = int.parse(accept.split('version=').last);
+      if (newest != null) {
+        request.response.headers.set('X-Api-Version', newest);
+      }
+      if (allowed.contains(version)) {
+        _json(request, 401, '{"detail":"Not authenticated"}');
+      } else {
+        _json(request, 406, _drfBody);
+      }
+    });
+
+/// Paperless-ngx 2.15.
+Future<_Server> _oldServer() => _paperless({1, 2, 3, 4, 5, 6, 7, 8});
+
+Future<_Server> _redirectTo(String url) => _serve((request) {
+  request.response
+    ..statusCode = 302
+    ..headers.set('location', '$url${request.uri}');
+});
 
 Matcher _authError(String message) => throwsA(
-      isA<AuthException>().having((e) => e.message, 'message', message),
-    );
+  isA<AuthException>().having((e) => e.message, 'message', message),
+);
 
 void main() {
-  test('testConnection fails and names the version needed', () async {
-    final probe = await AuthService().testConnection(await _oldServer());
+  for (final (name, start, message) in [
+    ('older than the app needs', _oldServer, _tooOld),
+    ('that dropped the app\'s version', () => _paperless({10, 11}), _appTooOld),
+    (
+      'naming an older newest version',
+      () => _paperless({}, newest: '8'),
+      _tooOld,
+    ),
+    (
+      'naming a newer newest version',
+      () => _paperless({}, newest: '11'),
+      _appTooOld,
+    ),
+    (
+      'that does not say which side is behind',
+      () => _serve((request) {
+        if (request.headers.value('accept')!.endsWith('version=9')) {
+          _json(request, 406, _drfBody);
+        } else {
+          _json(request, 500, '{}');
+        }
+      }),
+      _unknown,
+    ),
+  ]) {
+    test('the connection test and sign-in explain a server $name', () async {
+      final (:url, requests: _) = await start();
 
-    expect(probe, (ok: false, reason: _tooOld));
-  });
+      expect(
+        await AuthService().testConnection(url),
+        (ok: false, reason: message),
+      );
+      await expectLater(
+        AuthService().loginWithCredentials(url, 'user', 'password'),
+        _authError(message),
+      );
+      await expectLater(
+        AuthService().loginWithToken(url, 'token'),
+        _authError(message),
+      );
+    });
+  }
 
-  test('password sign-in names the version needed', () async {
-    final url = await _oldServer();
+  test('the second question carries no credentials', () async {
+    final server = await _oldServer();
 
     await expectLater(
-      AuthService().loginWithCredentials(url, 'user', 'password'),
+      AuthService().loginWithToken(server.url, 'token'),
       _authError(_tooOld),
     );
-  });
 
-  test('token sign-in names the version needed', () async {
-    final url = await _oldServer();
-
-    await expectLater(
-      AuthService().loginWithToken(url, 'token'),
-      _authError(_tooOld),
-    );
+    expect(server.requests, hasLength(2));
+    expect(server.requests.first.headers.value('authorization'), isNotNull);
+    expect(server.requests.last.headers.value('authorization'), isNull);
   });
 
   test('a 406 from a proxy or firewall is not blamed on the version', () async {
-    final url = await _serve(406, '<h1>Not Acceptable</h1>', ContentType.html);
+    final (:url, requests: _) = await _serve((request) {
+      request.response
+        ..statusCode = 406
+        ..headers.contentType = ContentType.html
+        ..write('<h1>Not Acceptable</h1>');
+    });
 
     expect((await AuthService().testConnection(url)).ok, isTrue);
     await expectLater(
       AuthService().loginWithToken(url, 'token'),
       _authError('Server returned HTTP 406'),
     );
+  });
+
+  group('testConnection through a redirect', () {
+    test('finds a server that is too old, without credentials', () async {
+      final old = await _oldServer();
+      final front = await _redirectTo(old.url);
+
+      expect(
+        await AuthService().testConnection(front.url),
+        (ok: false, reason: _tooOld),
+      );
+      expect(old.requests, isNotEmpty);
+      for (final request in [...front.requests, ...old.requests]) {
+        expect(request.headers.value('authorization'), isNull);
+        expect(request.headers.value('cookie'), isNull);
+      }
+    });
+
+    test('passes a server that accepts the version', () async {
+      final current = await _paperless({9, 10});
+      final front = await _redirectTo(current.url);
+
+      expect(
+        await AuthService().testConnection(front.url),
+        (ok: true, reason: null),
+      );
+    });
+
+    test('passes a login page and a redirect loop, as before', () async {
+      final page = await _serve((request) {
+        request.response
+          ..headers.contentType = ContentType.html
+          ..write('<h1>Sign in</h1>');
+      });
+      final front = await _redirectTo(page.url);
+      expect((await AuthService().testConnection(front.url)).ok, isTrue);
+
+      final loop = await _redirectTo('');
+      expect((await AuthService().testConnection(loop.url)).ok, isTrue);
+    });
   });
 }

@@ -390,7 +390,10 @@ void main() {
       'a network failure during the exchange reports the connection error',
       () async {
         _unreachable = _tokenPath;
-        expect(await errorFor(const _Reply(200)), 'Connection timed out');
+        expect(
+          await errorFor(const _Reply(200)),
+          'The server took too long to respond. Check your connection and try again.',
+        );
       },
     );
 

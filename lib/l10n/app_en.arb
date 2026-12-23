@@ -134,6 +134,18 @@
   "@settingsRemoveProfileTooltip": {
     "description": "Tooltip of the button that deletes a saved server profile."
   },
+  "settingsProfileSwitchFailed": "Could not switch to {profile}. You are still signed in to the current server. {reason}",
+  "@settingsProfileSwitchFailed": {
+    "description": "Shown when switching to a saved server profile, or removing the active one, failed. {reason} is a full error message.",
+    "placeholders": {
+      "profile": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "settingsSaveProfile": "Save current server as profile",
   "@settingsSaveProfile": {
     "description": "Settings row that saves the current server so the user can switch back to it later."
@@ -420,6 +432,47 @@
         "type": "int"
       }
     }
+  },
+  "loginInvalidCredentials": "Invalid username or password",
+  "@loginInvalidCredentials": {
+    "description": "Sign-in error: the server refused the username or password."
+  },
+  "loginInvalidToken": "Invalid or expired token",
+  "@loginInvalidToken": {
+    "description": "Sign-in error: the server refused the API token."
+  },
+  "loginNoToken": "Paperless did not return an API token",
+  "@loginNoToken": {
+    "description": "Sign-in error: the server accepted the login but sent no token."
+  },
+  "loginHttpStatus": "Server returned HTTP {status}",
+  "@loginHttpStatus": {
+    "description": "Sign-in or connection test error with the HTTP status code.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "loginConnectionFailed": "Could not connect to the server.",
+  "@loginConnectionFailed": {
+    "description": "Sign-in or connection test error with no known cause."
+  },
+  "loginSsoFailed": "Sign-in with the identity provider failed. Check your connection and the SSO setup in docs/sso.md.",
+  "@loginSsoFailed": {
+    "description": "SSO error. docs/sso.md is a file name; do not translate it."
+  },
+  "loginSsoTwoFactor": "This account uses two-factor login, which SSO in the app does not support yet. Use an API token instead.",
+  "@loginSsoTwoFactor": {
+    "description": "SSO error for an account with two-factor login."
+  },
+  "loginSsoNotAllowed": "Paperless did not allow this account to sign in. Ask your Paperless admin.",
+  "@loginSsoNotAllowed": {
+    "description": "SSO error: the account is refused or needs approval."
+  },
+  "loginSsoClientMismatch": "The identity provider client does not match Paperless. Check the SSO setup in docs/sso.md.",
+  "@loginSsoClientMismatch": {
+    "description": "SSO error. docs/sso.md is a file name; do not translate it."
   },
   "loginWithProvider": "Sign in with {provider}",
   "loginAdvanced": "Advanced",
@@ -4080,6 +4133,14 @@
   "apiServerTooOld": "This server is too old. Paperless Go needs Paperless-ngx 2.16 or newer.",
   "@apiServerTooOld": {
     "description": "Shown when signing in to, testing or using a Paperless-ngx server older than 2.16."
+  },
+  "apiAppTooOld": "This server no longer supports this version of Paperless Go. Update the app.",
+  "@apiAppTooOld": {
+    "description": "Shown when a Paperless-ngx server is newer than this app supports."
+  },
+  "apiVersionMismatch": "The server refused the API version this app uses. Paperless Go needs Paperless-ngx 2.16 or newer. If your server is newer, update the app.",
+  "@apiVersionMismatch": {
+    "description": "Shown when server and app do not match and it is not known which one is too old."
   },
   "apiUnexpected": "An unexpected error occurred.",
   "@apiUnexpected": {

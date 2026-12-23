@@ -48,6 +48,12 @@ class _TooOldProfiles extends ServerProfilesNotifier {
   Future<String?> switchToProfile(int index) async => 'Too old: $index';
 }
 
+class _WaitingProfiles extends _TooOldProfiles {
+  @override
+  ServerProfilesState build() =>
+      ServerProfilesState(profiles: super.build().profiles, loaded: false);
+}
+
 /// A grant check that never answers.
 class _PendingSaf extends FakeSaf {
   @override
@@ -85,6 +91,7 @@ void main() {
   Future<Visits> pump(
     WidgetTester tester, {
     List<Override> overrides = const [],
+    bool settle = true,
   }) async {
     final visits = await pumpScreen(
       tester,
@@ -108,7 +115,9 @@ void main() {
         '/trash',
       ],
     );
-    await tester.pumpAndSettle();
+    settle
+        ? await tester.pumpAndSettle()
+        : await tester.pump(const Duration(seconds: 1));
     return visits;
   }
 
@@ -122,6 +131,22 @@ void main() {
     await tester.tap(find.text('B'));
     await tester.pumpAndSettle();
     expect(find.text('Too old: 1'), findsOneWidget);
+  });
+
+  testWidgets('a profile switch in progress shows it and takes no more taps', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      settle: false,
+      overrides: [
+        serverProfilesNotifierProvider.overrideWith(_WaitingProfiles.new),
+      ],
+    );
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await tester.tap(find.text('B'));
+    await tester.pump();
+    expect(find.text('Too old: 1'), findsNothing);
   });
 
   testWidgets('shows the server, the version and an empty queue', (
