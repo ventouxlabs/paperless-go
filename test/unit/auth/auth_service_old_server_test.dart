@@ -5,9 +5,11 @@
 // Loopback servers stand in for it, so the real Dio clients are exercised.
 
 import 'dart:io';
+import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/core/auth/auth_service.dart';
+import 'package:paperless_go/l10n/l10n.dart';
 
 const _tooOld =
     'This server is too old. Paperless Go needs Paperless-ngx 2.16 or newer.';
@@ -44,10 +46,27 @@ void _json(HttpRequest request, int status, String body) => request.response
   ..headers.contentType = ContentType.json
   ..write(body);
 
+void _html(HttpRequest request, int status, String body) => request.response
+  ..statusCode = status
+  ..headers.contentType = ContentType.html
+  ..write(body);
+
 /// Checks the version before the credentials, as Django REST framework does.
+/// `api/` leads to the API browser, as it does since 2.15.0. That page only
+/// comes as HTML, so it refuses the app before it looks at the version.
 /// [newest] is only sent to users the middleware already knows.
 Future<_Server> _paperless(Set<int> allowed, {String? newest}) =>
     _serve((request) {
+      switch (request.uri.path) {
+        case '/api/':
+          request.response
+            ..statusCode = 302
+            ..headers.set('location', 'schema/view/');
+          return;
+        case '/api/schema/view/':
+          _html(request, 406, '406 Not Acceptable');
+          return;
+      }
       final accept = request.headers.value('accept')!;
       final version = int.parse(accept.split('version=').last);
       if (newest != null) {
@@ -98,6 +117,17 @@ void main() {
       }),
       _unknown,
     ),
+    (
+      'behind a proxy that answers the second question with a page',
+      () => _serve((request) {
+        if (request.headers.value('accept')!.endsWith('version=9')) {
+          _json(request, 406, _drfBody);
+        } else {
+          _html(request, 200, '<h1>Sign in</h1>');
+        }
+      }),
+      _unknown,
+    ),
   ]) {
     test('the connection test and sign-in explain a server $name', () async {
       final (:url, requests: _) = await start();
@@ -131,17 +161,36 @@ void main() {
   });
 
   test('a 406 from a proxy or firewall is not blamed on the version', () async {
-    final (:url, requests: _) = await _serve((request) {
-      request.response
-        ..statusCode = 406
-        ..headers.contentType = ContentType.html
-        ..write('<h1>Not Acceptable</h1>');
-    });
+    final (:url, requests: _) = await _serve(
+      (request) => _html(request, 406, '<h1>Not Acceptable</h1>'),
+    );
 
     expect((await AuthService().testConnection(url)).ok, isTrue);
     await expectLater(
       AuthService().loginWithToken(url, 'token'),
       _authError('Server returned HTTP 406'),
+    );
+  });
+
+  test('the connection test passes a server that accepts the version', () async {
+    final (:url, requests: _) = await _paperless({9, 10});
+
+    expect(await AuthService().testConnection(url), (ok: true, reason: null));
+  });
+
+  test('refused credentials are explained in the phone language', () async {
+    final (:url, requests: _) = await _paperless({9, 10});
+    final service = AuthService(
+      strings: () => deviceStrings(const [Locale('fr', 'FR')]),
+    );
+
+    await expectLater(
+      service.loginWithCredentials(url, 'user', 'password'),
+      _authError('Nom d’utilisateur ou mot de passe incorrect'),
+    );
+    await expectLater(
+      service.loginWithToken(url, 'token'),
+      _authError('Jeton d’API incorrect ou expiré'),
     );
   });
 
@@ -172,11 +221,9 @@ void main() {
     });
 
     test('passes a login page and a redirect loop, as before', () async {
-      final page = await _serve((request) {
-        request.response
-          ..headers.contentType = ContentType.html
-          ..write('<h1>Sign in</h1>');
-      });
+      final page = await _serve(
+        (request) => _html(request, 200, '<h1>Sign in</h1>'),
+      );
       final front = await _redirectTo(page.url);
       expect((await AuthService().testConnection(front.url)).ok, isTrue);
 

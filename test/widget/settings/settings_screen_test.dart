@@ -147,6 +147,15 @@ void main() {
     await tester.tap(find.text('B'));
     await tester.pump();
     expect(find.text('Too old: 1'), findsNothing);
+    for (final button in tester.widgetList<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.close),
+    )) {
+      expect(button.onPressed, isNull);
+    }
+    // The name typed there would be dropped.
+    await tester.tap(find.text('Save current server as profile'));
+    await tester.pump();
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('shows the server, the version and an empty queue', (

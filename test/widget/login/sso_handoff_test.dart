@@ -35,7 +35,7 @@ class _Paperless {
             Response(requestOptions: request, statusCode: 200, data: data),
           );
           switch (request.uri.path) {
-            case '/api/':
+            case '/api/statistics/':
               reply({});
             case '/api/auth/headless/app/v1/config':
               reply({

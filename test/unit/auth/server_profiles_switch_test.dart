@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +25,13 @@ class _Service extends AuthService {
 
   @override
   Future<void> verifyToken(String serverUrl, String token) => answer.future;
+
+  bool canSave = true;
+
+  @override
+  Future<void> saveSession(String serverUrl, String token) async => canSave
+      ? await super.saveSession(serverUrl, token)
+      : throw PlatformException(code: 'keystore');
 }
 
 void main() {
@@ -117,8 +125,15 @@ void main() {
     expect(await notifier.switchToProfile(1), isNull);
     expect(await notifier.removeProfile(1), isNull);
 
+    // The upload queue drains for the new server on loading, then signed in.
+    final loading = <bool>[];
+    container.listen(
+      authStateProvider,
+      (_, next) => loading.add(next.isLoading),
+    );
     service.answer.complete();
     expect(await change, isNull);
+    expect(loading, [true, false]);
     await Future<void>.delayed(Duration.zero);
 
     final profiles = container.read(serverProfilesNotifierProvider);
@@ -127,6 +142,20 @@ void main() {
     expect(container.read(authStateProvider).valueOrNull?.token, 'b');
     expect(await _storage.getServerUrl(), 'https://b.test');
     expect(await _storage.getApiToken(), 'b');
+  });
+
+  test('says so when the accepted session cannot be saved', () async {
+    final container = await load();
+    service
+      ..canSave = false
+      ..answer.complete();
+
+    expect(
+      await container
+          .read(serverProfilesNotifierProvider.notifier)
+          .switchToProfile(1),
+      'An unexpected error occurred.',
+    );
   });
 
   for (final accepted in [true, false]) {

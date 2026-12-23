@@ -58,11 +58,10 @@ class LocalPaperless {
 
   Future<void> _route(HttpRequest request) async {
     final path = request.uri.path;
-    // The login screen probes the server before it has a token.
-    if (path == '/api/') return _json(request, <String, Object>{});
     if (path.startsWith('/api/auth/headless/')) {
       return _json(request, {'detail': 'Not found.'}, status: 404);
     }
+    // Also the answer to the login screen's probe, which has no token.
     if (request.headers.value('authorization') != 'Token $token') {
       return _json(request, {'detail': 'Invalid token.'}, status: 401);
     }

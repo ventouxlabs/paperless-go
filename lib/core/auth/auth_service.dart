@@ -14,6 +14,11 @@ String ssoRedirectUrl(String packageName) => '$packageName:/oidc-callback';
 const ssoFallbackScopes = ['openid', 'profile', 'email'];
 const _headless = 'api/auth/headless';
 
+/// Checks the API version, then the credentials, and answers in JSON on every
+/// Paperless-ngx version. `api/` does not: since 2.15.0 it redirects to an
+/// HTML page, which refuses the app's Accept header whatever the version.
+const _versionProbe = 'api/statistics/';
+
 /// An OpenID Connect provider Paperless can log in with from an app.
 class SsoProvider {
   final String id;
@@ -270,7 +275,7 @@ class AuthService {
   Future<void> verifyToken(String serverUrl, String token) async {
     final dio = DioClient.create(serverUrl, token);
     try {
-      await dio.get('api/statistics/');
+      await dio.get(_versionProbe);
     } on DioException catch (e) {
       if (e.response?.statusCode == 401 || e.response?.statusCode == 403) {
         throw AuthException(_strings().loginInvalidToken);
@@ -303,7 +308,7 @@ class AuthService {
     if (mismatch != ApiVersionMismatch.unknown) return mismatch;
     try {
       final response = await _dioFactory(serverUrl).get(
-        'api/',
+        _versionProbe,
         options: Options(
           headers: {'Accept': 'application/json; version=1'},
           validateStatus: (_) => true,
@@ -347,7 +352,7 @@ class AuthService {
     try {
       final dio = _dioFactory(serverUrl);
       var response = await dio.get(
-        'api/',
+        _versionProbe,
         options: Options(
           followRedirects: false,
           validateStatus: (_) => true,
@@ -360,7 +365,7 @@ class AuthService {
         // the API version. This client has no credentials to pass on.
         try {
           response = await dio.get(
-            'api/',
+            _versionProbe,
             options: Options(validateStatus: (_) => true),
           );
         } on DioException {

@@ -111,6 +111,8 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: Icon(Icons.add, color: tokens.inkSoft),
                 title: Text(l10n.settingsSaveProfile),
+                // Nothing can be saved until the profiles are loaded.
+                enabled: profilesState.loaded,
                 onTap: () => _addProfile(context, ref),
               ),
               ListTile(
