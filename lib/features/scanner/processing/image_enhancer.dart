@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'filters/deskew.dart';
 import 'mlkit_deskew.dart';
+import 'output_name.dart';
 import 'presets.dart';
 
 /// Messages sent from the processing isolate to report progress.
@@ -65,7 +66,7 @@ class ImageEnhancer {
     );
     final dir = await getTemporaryDirectory();
     final outputPath =
-        '${dir.path}/enhanced_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        '${dir.path}/${processedImageName('enhanced')}';
     await File(outputPath).writeAsBytes(outputBytes);
     return outputPath;
   }
@@ -112,7 +113,7 @@ class ImageEnhancer {
         // Write to file and yield complete with the file path encoded as bytes
         final dir = await getTemporaryDirectory();
         final outputPath =
-            '${dir.path}/enhanced_${DateTime.now().millisecondsSinceEpoch}.jpg';
+            '${dir.path}/${processedImageName('enhanced')}';
         await File(outputPath).writeAsBytes(message.result);
         yield ProcessingProgress('Done', 1.0);
         yield ProcessingComplete(Uint8List.fromList(outputPath.codeUnits));
