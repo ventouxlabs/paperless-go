@@ -47,6 +47,7 @@ class _FakeInbox extends InboxNotifier {
   Future<Map<String, dynamic>?> acceptSuggestions(
     Document doc,
     MetadataSuggestions suggestions,
+    PaperlessApi server,
   ) async {
     accepted = [...accepted, doc.id];
     final current = state.requireValue;
