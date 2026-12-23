@@ -3102,6 +3102,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cet appareil ne reconnaît pas le certificat de sécurité du serveur. Si votre serveur utilise une autorité de certification privée, installez son certificat racine dans les paramètres Android → Sécurité → Installer un certificat (certificat CA), puis redémarrez Paperless Go.';
 
   @override
+  String get apiServerTooOld =>
+      'Ce serveur est trop ancien. Paperless Go nécessite Paperless-ngx 2.16 ou une version plus récente.';
+
+  @override
   String get apiUnexpected => 'Une erreur inattendue est survenue.';
 
   @override

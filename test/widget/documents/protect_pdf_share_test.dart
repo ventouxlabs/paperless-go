@@ -34,6 +34,7 @@ import 'package:paperless_go/features/documents/document_detail_notifier.dart';
 import 'package:paperless_go/features/documents/document_detail_screen.dart';
 
 import '../../helpers/fake_saf.dart';
+import '../../helpers/fake_thumbnail_cache.dart';
 import '../../helpers/localized_app.dart';
 
 const _doc = Document(id: 7, title: 'Medical report');
@@ -94,6 +95,9 @@ void main() {
   late List<String> sharedPaths;
   late List<String> sharedContents;
 
+  /// Whether the downloaded original was still there at that moment.
+  late bool originalAtShare;
+
   /// Holds back or fails the native page rendering.
   Future<void> Function()? onRender;
   late bool shareFails;
@@ -104,7 +108,10 @@ void main() {
   /// The download folder that "Compress & Save" writes to.
   late FakeSaf saf;
 
+  late FakeThumbnailCache thumbnails;
+
   setUp(() {
+    thumbnails = useFakeThumbnailCache();
     temp = Directory.systemTemp.createTempSync('protect_share_');
     original = File('${temp.path}/7_Medical report.pdf')
       ..writeAsStringSync('%PDF-1.4 the unprotected original');
@@ -112,6 +119,7 @@ void main() {
     renders = 0;
     sharedPaths = [];
     sharedContents = [];
+    originalAtShare = false;
     onRender = null;
     shareFails = false;
 
@@ -131,6 +139,7 @@ void main() {
       final args = call.arguments as Map;
       expect(call.method, 'shareFiles');
       expect(args['mimeTypes'], ['application/pdf']);
+      originalAtShare = original.existsSync();
       for (final path in (args['paths'] as List).cast<String>()) {
         sharedPaths.add(path);
         sharedContents.add(latin1.decode(File(path).readAsBytesSync()));
@@ -243,6 +252,19 @@ void main() {
     expect(find.text(_progress), findsNothing);
   }
 
+  // Keep this first: the real cache is created by the first screen in a file.
+  testWidgets('the thumbnail leaves no timer behind', (tester) async {
+    await pumpDetail(tester);
+    // Real time, in which a real disk cache would finish reading and start its
+    // cleanup timer. Under load that happens by chance in any of these tests.
+    for (var i = 0; i < 50; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump();
+    }
+    expect(thumbnails.requested, [endsWith('documents/7/thumb/?v=0')]);
+  });
+
   testWidgets('the action opens a dialog that says text is lost',
       (tester) async {
     await pumpDetail(tester);
@@ -321,6 +343,8 @@ void main() {
     expect(sharedContents.single, contains('/Encrypt '));
     expect(sharedContents.single, contains('/CFM/AESV3'));
     expect(sharedContents.single, isNot(contains('the unprotected original')));
+    expect(originalAtShare, isFalse);
+    expect(temp.listSync(), isEmpty);
     expect(find.byType(SnackBar), findsNothing);
   });
 
@@ -336,6 +360,7 @@ void main() {
         find.text('Password protection failed: An unexpected error occurred.'),
         findsOneWidget);
     expectNothingSharedOrLeft();
+    expect(temp.listSync(), isEmpty);
   });
 
   testWidgets('a failed download uses the API error message', (tester) async {
@@ -375,6 +400,7 @@ void main() {
     expect(sharedPaths, isNot(contains(original.path)));
     expect(find.textContaining('share-secret-detail'), findsNothing);
     await waitFor(tester, () => protectedFiles().isEmpty);
+    expect(temp.listSync(), isEmpty);
   });
 
   testWidgets('locking the document meanwhile stops the share', (tester) async {
@@ -398,6 +424,7 @@ void main() {
     await waitFor(tester, () => find.text(_progress).evaluate().isEmpty);
     await waitFor(tester, () => protectedFiles().isEmpty);
     expectNothingSharedOrLeft();
+    expect(temp.listSync(), isEmpty);
   });
 
   testWidgets('a locked document does not offer the action', (tester) async {
@@ -423,6 +450,51 @@ void main() {
     await compress(tester, 'Compress & Share');
     await waitFor(tester, () => sharedPaths.isNotEmpty);
     expect(sharedPaths.single, startsWith('${temp.path}/compressed_'));
+    expect(sharedContents.single, startsWith('%PDF'));
+    expect(originalAtShare, isFalse);
+    expect(temp.listSync(), isEmpty);
+  });
+
+  testWidgets('sharing keeps the original until the share sheet closes',
+      (tester) async {
+    await pumpDetail(tester);
+    // While the sheet is open, nothing has been deleted yet.
+    final sheetClosed = Completer<void>();
+    messenger.setMockMethodCallHandler(_share, (call) async {
+      sharedPaths.addAll(((call.arguments as Map)['paths'] as List).cast());
+      await sheetClosed.future;
+      return 'success';
+    });
+    await tester.tap(find.byTooltip('Share'));
+    await waitFor(tester, () => sharedPaths.isNotEmpty);
+    expect(sharedPaths, [original.path]);
+    expect(original.existsSync(), isTrue);
+
+    sheetClosed.complete();
+    await settle(tester);
+    expect(temp.listSync(), isEmpty);
+  });
+
+  testWidgets('a failed share still deletes the original', (tester) async {
+    shareFails = true;
+    await pumpDetail(tester);
+    await tester.tap(find.byTooltip('Share'));
+    await waitFor(tester, () => sharedPaths.isNotEmpty);
+    expect(originalAtShare, isTrue);
+    expect(temp.listSync(), isEmpty);
+  });
+
+  testWidgets('saving deletes the temporary copies only once they are saved',
+      (tester) async {
+    late List<String> tempAtPaste;
+    saf.onPaste =
+        (_) => tempAtPaste = [for (final f in temp.listSync()) f.path];
+    await pumpDetail(tester);
+    await compress(tester, 'Compress & Save');
+    await waitFor(tester, () => saf.pasted.isNotEmpty);
+    expect(tempAtPaste, [saf.pasted.single.src]);
+    expect(saf.pasted.single.src, startsWith('${temp.path}/compressed_'));
+    expect(temp.listSync(), isEmpty);
   });
 
   for (final action in ['Compress & Share', 'Compress & Save']) {
@@ -440,8 +512,7 @@ void main() {
       expect(renders, 1);
       expect(sharedPaths, isEmpty);
       expect(saf.pasted, isEmpty);
-      expect(temp.listSync().map((f) => f.path),
-          isNot(contains(contains('/compressed_'))));
+      expect(temp.listSync(), isEmpty);
     });
   }
 
