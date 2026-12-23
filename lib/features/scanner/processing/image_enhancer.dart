@@ -39,6 +39,9 @@ class ImageEnhancer {
   /// and keeps per-pixel filter work under ~2.5MP for reasonable speed.
   static const _processingMaxDimension = 1600;
 
+  /// JPEG quality of the files the enhancement writes.
+  static const outputQuality = 92;
+
   /// Enhance an image file with the given preset.
   /// Returns the path to the enhanced image file.
   static Future<String> enhanceImage({
@@ -248,7 +251,7 @@ Uint8List _processInIsolate(_ProcessingParams params) {
   }
 
   final enhanced = applyPreset(image, params.preset, skipDeskew: true);
-  return Uint8List.fromList(img.encodeJpg(enhanced, quality: 92));
+  return Uint8List.fromList(img.encodeJpg(enhanced, quality: ImageEnhancer.outputQuality));
 }
 
 void _processInIsolateWithProgress(_IsolateProgressParams params) {
@@ -306,7 +309,7 @@ void _processInIsolateWithProgress(_IsolateProgressParams params) {
     );
 
     sendPort.send(['Encoding', 0.90]);
-    final bytes = Uint8List.fromList(img.encodeJpg(enhanced, quality: 92));
+    final bytes = Uint8List.fromList(img.encodeJpg(enhanced, quality: ImageEnhancer.outputQuality));
 
     sendPort.send(ProcessingComplete(bytes));
   } catch (e) {

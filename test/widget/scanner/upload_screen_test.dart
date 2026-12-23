@@ -7,7 +7,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paperless_go/core/database/app_database.dart';
+import 'package:paperless_go/core/database/cache_repository.dart';
 import 'package:paperless_go/core/models/document_template.dart';
+import 'package:paperless_go/core/models/storage_path.dart';
 import 'package:paperless_go/core/services/pending_upload_store.dart';
 import 'package:paperless_go/core/services/template_service.dart';
 import 'package:paperless_go/features/scanner/processing/metadata_matcher.dart';
@@ -345,6 +347,131 @@ void main() {
 
     final request = await submit(tester);
     expect(request.field('storage_path'), isEmpty);
+  });
+
+  Future<void> createOldTemplate() => TemplateService(database).create(
+    name: 'Filed',
+    correspondentId: 11,
+    documentTypeId: 12,
+    storagePathId: 15,
+    tagIds: [3, 13, 14],
+  );
+
+  const leftOut =
+      'Applied template "Filed". Left out, not found on the server: '
+      'Correspondent, Document Type, Storage Path, 2 tags';
+
+  for (final scanned in [false, true]) {
+    testWidgets('ids deleted on the server are left out and named, with '
+        '${scanned ? 'scanned pages' : 'a file'}', (tester) async {
+      await createOldTemplate();
+      final pages = tempDir();
+      mockTempDirectory(tester, pages);
+      await pumpUpload(
+        tester,
+        extra: {
+          if (scanned) 'imagePaths': [writeJpeg(pages, 'page-1.jpg')],
+        },
+      );
+      await applyFiledTemplate(tester);
+      expect(find.text(leftOut), findsOneWidget);
+      expect(find.widgetWithText(InputChip, 'Storage Path'), findsNothing);
+      expect(find.widgetWithText(InputChip, 'Invoice'), findsOneWidget);
+
+      final request = await submit(tester);
+      expect(request.field('correspondent'), isEmpty);
+      expect(request.field('document_type'), isEmpty);
+      expect(request.field('storage_path'), isEmpty);
+      expect(request.field('tags'), ['3']);
+      // The saved template is left as it was.
+      final saved = (await TemplateService(database).getAll()).single;
+      expect(saved.storagePathId, 15);
+      expect(saved.tagIds, [3, 13, 14]);
+    });
+  }
+
+  for (final (why, reply) in <(String, Reply)>[
+    ('forbidden', (_) => jsonReply({'detail': 'Forbidden'}, status: 403)),
+    (
+      'unreachable',
+      (_) => throw DioException(
+        requestOptions: RequestOptions(),
+        type: DioExceptionType.connectionError,
+      ),
+    ),
+    (
+      'incomplete',
+      (_) => jsonReply({...page([]), 'next': 'https://paperless.test/?page=2'}),
+    ),
+  ]) {
+    testWidgets('ids are kept when the lists are $why', (tester) async {
+      for (final list in [
+        'correspondents',
+        'document_types',
+        'storage_paths',
+        'tags',
+      ]) {
+        server.replies['GET api/$list/'] = reply;
+      }
+      await createOldTemplate();
+      await pumpUpload(tester);
+      await applyFiledTemplate(tester);
+      expect(find.text('Applied template "Filed"'), findsOneWidget);
+
+      final request = await submit(tester);
+      expect(request.field('correspondent'), ['11']);
+      expect(request.field('document_type'), ['12']);
+      expect(request.field('storage_path'), ['15']);
+      expect(request.field('tags'), ['3', '13', '14']);
+    });
+  }
+
+  testWidgets('a cached list is not taken as proof that an id is gone', (
+    tester,
+  ) async {
+    // The cache predates the storage path that the template names.
+    await CacheRepository(database).cacheStoragePaths({
+      5: const StoragePath(id: 5, name: 'Household', slug: 'household'),
+    });
+    server.on('GET api/storage_paths/', {'detail': 'Down'}, status: 503);
+    await TemplateService(database).create(name: 'Filed', storagePathId: 15);
+    await pumpUpload(tester);
+    await applyFiledTemplate(tester);
+
+    final request = await submit(tester);
+    expect(request.field('storage_path'), ['15']);
+  });
+
+  testWidgets('upload waits for the check, which gives up on a silent server', (
+    tester,
+  ) async {
+    await createOldTemplate();
+    await pumpUpload(tester);
+    final silent = Completer<ResponseBody>();
+    for (final list in [
+      'correspondents',
+      'document_types',
+      'storage_paths',
+      'tags',
+    ]) {
+      server.replies['GET api/$list/'] = (_) => silent.future;
+    }
+    await tester.tap(find.byTooltip('Apply template'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Filed'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    final upload = find.ancestor(
+      of: find.text('Upload'),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    );
+    expect(tester.widget<ButtonStyleButton>(upload).enabled, isFalse);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ButtonStyleButton>(upload).enabled, isTrue);
+    expect(find.text('Applied template "Filed"'), findsOneWidget);
   });
 
   for (final scanned in [false, true]) {

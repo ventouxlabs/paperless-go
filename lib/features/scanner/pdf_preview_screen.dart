@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 
 import 'pdf/pdf_generator.dart';
+import 'processing/image_enhancer.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../l10n/l10n.dart';
 import 'scan_strings.dart';
@@ -27,7 +28,12 @@ class PdfPreviewScreen extends StatefulWidget {
 }
 
 class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
-  double _quality = 85;
+  // Enhanced pages are embedded as they are, at the enhancement's own quality.
+  // The slider can only lower that, so it starts and ends there.
+  late final int _maxQuality = widget.preProcessed
+      ? ImageEnhancer.outputQuality
+      : 100;
+  late double _quality = widget.preProcessed ? _maxQuality.toDouble() : 85;
   String? _pdfPath;
   int? _fileSizeBytes;
   bool _isGenerating = false;
@@ -70,7 +76,8 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
       final path = await PdfGenerator.generatePdf(
         imagePaths: widget.imagePaths,
         jpegQuality: _quality.round(),
-        preProcessed: widget.preProcessed,
+        // Below the maximum, enhanced pages have to be encoded again.
+        preProcessed: widget.preProcessed && _quality.round() >= _maxQuality,
       );
       if (!mounted || generation != _generation) {
         // A newer generation superseded this one — delete its orphaned output.
@@ -251,9 +258,10 @@ class _PdfPreviewScreenState extends State<PdfPreviewScreen> {
                     Expanded(
                       child: Slider(
                         value: _quality,
-                        min: 30,
-                        max: 100,
-                        divisions: 14,
+                        // Steps of 5 that end at the maximum.
+                        min: widget.preProcessed ? 32 : 30,
+                        max: _maxQuality.toDouble(),
+                        divisions: widget.preProcessed ? 12 : 14,
                         label: '${_quality.round()}%',
                         onChanged: _isGenerating
                             ? null
