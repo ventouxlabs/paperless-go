@@ -5,13 +5,16 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// Temporary copies made to view, annotate, share or save a document.
+/// Temporary copies made to scan, view, annotate, share or save a document.
 ///
 /// When such a copy may go: Android share targets never read it. share_plus
 /// copies the file into its own cache folder before it opens the share sheet,
 /// and clears that folder itself on the next share. "Save to folder" writes a
 /// separate file through the Storage Access Framework. So once the share or
 /// save call has returned, or failed, nothing reads our copy any more.
+///
+/// A scan lives only in the screens that show it. They do not come back after a
+/// restart, so its files are leftovers then, unless the upload queue has one.
 
 final _random = Random.secure();
 
@@ -21,18 +24,38 @@ final _random = Random.secure();
 /// - `annotated.pdf`, `annotate_<id>.<ext>`, `preview_<id>.<ext>` and downloads
 ///   named `<id>_<title>.<ext>`, all from earlier versions;
 /// - `compressed_` and `protected_` with the time (earlier versions) or a
-///   [uniqueFileToken], left when the app is killed before it can share them.
+///   [uniqueFileToken], left when the app is killed before it can share them;
+/// - scanned pages (`enhanced_`, `cropped_`, `rotated_`) and the PDFs made of
+///   them (`scan_`), with the time and, in later versions, a number.
 ///
-/// Scans (`scan_…`, `enhanced_…`) and received files (`share_…`) must never be
-/// added: the upload queue can point at those. Up to v1.1.8 a received file
-/// kept the sender's name, so any name here can be one, say `2024_invoice.pdf`:
-/// [deleteLeftoverExports] asks the queue before it deletes.
+/// The upload queue can point at a scan, when it could not be copied to safer
+/// storage. Up to v1.1.8 a received file kept the sender's name, so any name
+/// here can be one, say `2024_invoice.pdf`. So [deleteLeftoverExports] asks the
+/// queue before it deletes.
+///
+/// Received files (`share_…`) must never be added: Android copies the one that
+/// starts the app while it is starting, so it can be there before the search.
 final _leftoverName = RegExp(
   r'^(?:annotated\.pdf'
   r'|(?:annotate|preview)_\d+\.[a-z0-9]{1,8}'
   r'|(?:compressed|protected)_(?:\d{13}|[0-9a-f]{16})\.pdf'
+  r'|(?:enhanced|cropped|rotated)_\d{13}(?:_\d+)?\.jpg'
+  r'|scan_(?:\d{13}|\d{16}_\d+)\.pdf'
   r'|\d{1,10}_.+\.[a-z0-9]{1,8})$',
 );
+
+/// Cache folders that hold nothing but the pages handed to the scan screens:
+/// what the document scanner photographed and what the user picked instead.
+const _scanInputFolders = ['mlkit_docscan_ui_client', 'file_picker'];
+
+/// Where share_plus keeps what it shared last.
+const _sharedFolder = 'share_plus';
+
+/// How long a receiving app gets to read a shared file. Android does not say
+/// when it has finished, and lets it read until the device restarts: a mail can
+/// wait as a draft overnight. The app can be restarted while the share sheet is
+/// still open, so a start alone proves nothing.
+const _sharedFileLifetime = Duration(days: 1);
 
 /// The export directories this process has handed out and not yet removed.
 final _inUse = <String>{};
@@ -49,14 +72,23 @@ String uniqueFileToken() => [
 Future<List<FileSystemEntity>> findLeftoverExports() async {
   try {
     final cache = await getTemporaryDirectory();
-    final exports = Directory('${cache.path}/exports');
+    // share_plus makes the copy when it shares, so its age is the share's.
+    final now = DateTime.now();
+    List<FileSystemEntity> inFolder(String name) {
+      final folder = Directory('${cache.path}/$name');
+      return folder.existsSync() ? folder.listSync(followLinks: false) : const [];
+    }
+
     return [
       if (cache.existsSync())
         for (final entry in cache.listSync(followLinks: false))
           if (entry is File &&
               _leftoverName.hasMatch(entry.uri.pathSegments.last))
             entry,
-      if (exports.existsSync()) ...exports.listSync(followLinks: false),
+      for (final name in ['exports', ..._scanInputFolders]) ...inFolder(name),
+      for (final entry in inFolder(_sharedFolder))
+        if (now.difference(entry.statSync().modified) > _sharedFileLifetime)
+          entry,
     ];
   } on Exception catch (e) {
     // Never a reason not to start. The next start tries again.
@@ -82,8 +114,11 @@ Future<void> deleteLeftoverExports(
     return;
   }
   for (final entry in leftovers) {
-    if (queued.contains(p.basename(entry.path))) continue;
     try {
+      final files = entry is Directory
+          ? entry.listSync(recursive: true, followLinks: false)
+          : [entry];
+      if (files.any((file) => queued.contains(p.basename(file.path)))) continue;
       await entry.delete(recursive: true);
     } on FileSystemException catch (e) {
       debugPrint('Could not delete an old export: ${e.osError?.message}');

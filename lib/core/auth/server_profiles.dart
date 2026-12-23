@@ -1,11 +1,13 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../l10n/l10n.dart';
 import '../api/api_error_mapper.dart';
 import '../settings/public_share_url.dart';
 import 'auth_provider.dart';
 import 'auth_service.dart';
+import 'secure_storage.dart';
 
 part 'server_profiles.g.dart';
 
@@ -44,6 +46,10 @@ class ServerProfilesState {
   final bool loaded;
   final bool loadFailed;
 
+  /// A switch waits for the other server, and
+  /// [ServerProfilesNotifier.cancelSwitch] can still stop it.
+  final bool canCancel;
+
   String? get publicShareUrl =>
       profiles.isEmpty ? standaloneShareUrl : activeProfile?.publicShareUrl;
 
@@ -53,6 +59,7 @@ class ServerProfilesState {
     this.standaloneShareUrl,
     this.loaded = true,
     this.loadFailed = false,
+    this.canCancel = false,
   });
 
   ServerProfile? get activeProfile =>
@@ -63,6 +70,8 @@ class ServerProfilesState {
 
 @Riverpod(keepAlive: true)
 class ServerProfilesNotifier extends _$ServerProfilesNotifier {
+  CancelToken? _switching;
+
   @override
   ServerProfilesState build() {
     // Reload after login, profile switch or logout (which clears storage).
@@ -137,8 +146,13 @@ class ServerProfilesNotifier extends _$ServerProfilesNotifier {
     if (identical(state, editing)) state = next;
   }
 
-  Future<void> _save(ServerProfilesState next) async {
-    final storage = ref.read(secureStorageProvider);
+  Future<void> _save(ServerProfilesState next) =>
+      _write(ref.read(secureStorageProvider), next);
+
+  static Future<void> _write(
+    SecureStorageService storage,
+    ServerProfilesState next,
+  ) async {
     final json = jsonEncode(next.profiles);
     await storage.saveServerProfiles(json);
     await storage.saveActiveProfileIndex(next.activeIndex);
@@ -178,53 +192,102 @@ class ServerProfilesNotifier extends _$ServerProfilesNotifier {
 
   // Checks the next server before touching the session or the storage, so a
   // failed switch leaves the user signed in where they were. Returns the
-  // message to show when it failed.
+  // message to show when it failed; null also when the user cancelled.
   //
   // Never publish a different profile's share URL while the old API is
   // active: the state stays unloaded until the auth listener reloads the
   // verified profile.
   Future<String?> _activate(ServerProfilesState next) async {
     final before = state;
-    final pending = ServerProfilesState(
-      profiles: before.profiles,
-      activeIndex: before.activeIndex,
-      loaded: false,
-    );
-    state = pending;
     final profile = next.activeProfile;
-    if (profile != null) {
-      try {
-        await ref
-            .read(authServiceProvider)
-            .verifyToken(profile.serverUrl, profile.token);
-      } catch (e) {
-        // Signed out meanwhile: nothing left to switch.
-        if (!identical(state, pending)) return null;
-        state = before;
-        return deviceStrings().settingsProfileSwitchFailed(
-          profile.name.isEmpty ? profile.serverUrl : profile.name,
+    ServerProfilesState waiting({required bool canCancel}) =>
+        ServerProfilesState(
+          profiles: before.profiles,
+          activeIndex: before.activeIndex,
+          loaded: false,
+          canCancel: canCancel,
+        );
+    String failed(Object e) => deviceStrings().settingsProfileSwitchFailed(
+          profile!.name.isEmpty ? profile.serverUrl : profile.name,
           e is AuthException ? e.message : friendlyApiMessage(e),
         );
+    var pending = waiting(canCancel: profile != null);
+    state = pending;
+    if (profile != null) {
+      final cancel = _switching = CancelToken();
+      Object? error;
+      try {
+        // An unreachable server takes about a minute with the retries. Do not
+        // make the user who cancels wait for the request to wind down either.
+        await Future.any<void>([
+          ref.read(authServiceProvider).verifyToken(
+                profile.serverUrl,
+                profile.token,
+                cancelToken: cancel,
+              ),
+          cancel.whenCancel,
+        ]);
+      } catch (e) {
+        error = e;
       }
+      // Signed out meanwhile: nothing left to switch.
       if (!identical(state, pending)) return null;
+      // Also when the server accepted at the same moment.
+      if (cancel.isCancelled || error != null) {
+        state = before;
+        return cancel.isCancelled ? null : failed(error!);
+      }
+      // From here the switch is being saved and runs to its end.
+      state = pending = waiting(canCancel: false);
     }
+    if (profile == null) {
+      try {
+        await _save(next);
+        if (!identical(state, pending)) return null;
+        await ref.read(authStateProvider.notifier).logout();
+      } catch (e) {
+        // Storage may be partially updated. Block sharing until reloaded.
+        if (identical(state, pending)) {
+          state = const ServerProfilesState(loaded: false, loadFailed: true);
+        }
+        return friendlyApiMessage(e);
+      }
+      return null;
+    }
+    final storage = ref.read(secureStorageProvider);
     try {
       await _save(next);
-      if (!identical(state, pending)) return null;
-      final auth = ref.read(authStateProvider.notifier);
-      if (profile == null) {
-        await auth.logout();
-      } else {
-        await auth.switchSession(profile.serverUrl, profile.token);
-      }
     } catch (e) {
-      // Storage may be partially updated. Block sharing until reloaded.
-      if (identical(state, pending)) {
-        state = const ServerProfilesState(loaded: false, loadFailed: true);
+      if (!identical(state, pending)) return null;
+      try {
+        await _write(storage, before);
+        if (identical(state, pending)) state = before;
+      } catch (_) {
+        // Storage may be partially updated. Block sharing until reloaded.
+        if (identical(state, pending)) {
+          state = const ServerProfilesState(loaded: false, loadFailed: true);
+        }
       }
-      return friendlyApiMessage(e);
+      return failed(e);
+    }
+    if (!identical(state, pending)) return null;
+    try {
+      // Whatever session it ends with makes [build] load the profiles again.
+      await ref.read(authStateProvider.notifier).switchSession(
+            profile.serverUrl,
+            profile.token,
+            undo: () => _write(storage, before),
+          );
+    } catch (e) {
+      return failed(e);
     }
     return null;
+  }
+
+  /// Stops a switch, or the removal of the active profile, that still waits for
+  /// the other server. Does nothing once that server has answered.
+  void cancelSwitch() {
+    if (state.canCancel) _switching?.cancel();
   }
 
   /// Switch to a different profile and re-authenticate.

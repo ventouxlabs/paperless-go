@@ -349,7 +349,7 @@ test/
 ├── features/scanner/               # Filter pipeline
 ├── fixtures/api/                   # JSON fixtures
 ├── widget/                         # Screen, component and golden tests
-└── live/                           # Native chat against a live server
+└── live/                           # API code against real servers, run by scripts/server-tests.sh
 
 integration_test/
 ├── app_flows_device_test.dart       # Login, share and scan, run by scripts/device-flow-tests.sh

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'document_text_search.dart';
+
 /// The page in view, counted from 1, and the number of pages.
 typedef PdfPagePosition = ({int page, int count});
 
@@ -28,15 +30,18 @@ abstract interface class PdfPreviewDocument {
 /// Opens the PDF at a path. Throws when it is damaged or needs a password.
 typedef PdfPreviewOpener = Future<PdfPreviewDocument> Function(String path);
 
-/// Finds [query] in the text of a page, or null for a blank query.
+/// Finds [query] in the [SearchableText] of a page, or null for a blank query.
 ///
 /// Ignores case. Any whitespace in [query] matches any run of whitespace, line
 /// breaks included, because a phrase often wraps on the page.
 RegExp? pdfSearchPattern(String query) {
-  final words = query.split(RegExp(r'\s+')).where((word) => word.isNotEmpty);
+  final words = query
+      .split(RegExp(r'\s+'))
+      .map(searchSource)
+      .where((word) => word.isNotEmpty);
   if (words.isEmpty) return null;
   return RegExp(
-    words.map(RegExp.escape).join(r'\s+'),
+    phraseSource(words),
     caseSensitive: false,
     unicode: true,
   );
@@ -73,7 +78,7 @@ class PdfTextSearch extends ChangeNotifier {
   /// Scrolls a match into view.
   final void Function(PdfTextMatch match) reveal;
 
-  final _texts = <int, String>{};
+  final _texts = <int, SearchableText>{};
   final _matches = <PdfTextMatch>[];
   final _matchesByPage = <int, List<PdfTextMatch>>{};
   String _query = '';
@@ -113,9 +118,9 @@ class PdfTextSearch extends ChangeNotifier {
     var hasText = false;
     for (final pattern in patterns ?? [phrase]) {
       for (var page = 1; page <= pageCount; page++) {
-        final String text;
+        final SearchableText text;
         try {
-          text = _texts[page] ??= await loadText(page);
+          text = _texts[page] ??= SearchableText(await loadText(page));
         } on Exception catch (e) {
           if (run != _run) return;
           debugPrint('PDF search failed on page $page: $e');
@@ -129,9 +134,9 @@ class PdfTextSearch extends ChangeNotifier {
         }
         // A newer search, or dispose, took over during the wait.
         if (run != _run) return;
-        hasText = hasText || text.trim().isNotEmpty;
+        hasText = hasText || text.original.trim().isNotEmpty;
         final found = [
-          for (final match in pattern.allMatches(text))
+          for (final match in text.find(pattern))
             PdfTextMatch(page, match.start, match.end),
         ];
         if (found.isEmpty) continue;

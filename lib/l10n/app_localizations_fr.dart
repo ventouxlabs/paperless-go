@@ -853,6 +853,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inboxStartNotSaved => 'Ce choix n’a pas pu être enregistré';
 
   @override
+  String get inboxServerChanged =>
+      'Aucune modification : ce document est sur un autre serveur';
+
+  @override
   String get inboxOlderHidden => 'Anciens documents masqués';
 
   @override

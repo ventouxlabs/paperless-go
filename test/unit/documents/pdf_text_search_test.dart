@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paperless_go/features/documents/document_text_search.dart';
 import 'package:paperless_go/features/documents/pdf_preview_document.dart';
 
 void main() {
@@ -21,8 +22,10 @@ void main() {
   }
 
   group('pdfSearchPattern', () {
-    List<String?> found(String query, String text) => [
-      for (final match in pdfSearchPattern(query)!.allMatches(text)) match[0],
+    List<String> found(String query, String text) => [
+      for (final (:start, :end)
+          in SearchableText(text).find(pdfSearchPattern(query)!))
+        text.substring(start, end),
     ];
 
     test('ignores case, accented letters included', () {
@@ -46,6 +49,7 @@ void main() {
     test('is null for a blank query', () {
       expect(pdfSearchPattern(''), isNull);
       expect(pdfSearchPattern(' \n'), isNull);
+      expect(pdfSearchPattern('\u0301'), isNull);
     });
   });
 
@@ -61,6 +65,14 @@ void main() {
     expect(search.matchesOn(2).map((m) => (m.start, m.end)), [(0, 3), (8, 11)]);
     expect(search.matchesOn(4), hasLength(1));
     expect(revealed, [search.matchesOn(2).first]);
+  });
+
+  test('matches keep the offsets of the page itself', () async {
+    final search = searchIn(['ﬁn: un re\u0301sumé', 'infor\u0002mation']);
+    await search.search('resume');
+    expect(search.matchesOn(1).map((m) => (m.start, m.end)), [(7, 14)]);
+    await search.search('information');
+    expect(search.matchesOn(2).map((m) => (m.start, m.end)), [(0, 12)]);
   });
 
   test('uses the first pattern that matches on any page', () async {

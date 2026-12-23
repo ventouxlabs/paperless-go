@@ -14,6 +14,10 @@ on:
         description: Run the Android integration tests on a hosted emulator
         type: boolean
         default: false
+      server_tests:
+        description: Test the API code against real Paperless-ngx servers
+        type: boolean
+        default: false
 
 jobs:
   analyze-and-test:
@@ -138,3 +142,37 @@ jobs:
           flutter test --no-pub -r expanded -d emulator-5554 \
             integration_test/pdf_renderer_device_test.dart
           scripts/device-flow-tests.sh emulator-5554
+
+  # Opt-in only: it downloads and starts real servers. 2.15.3 is there for the
+  # message that a server is too old. See docs/server-tests.md.
+  server-tests:
+    if: github.event_name == 'workflow_dispatch' && inputs.server_tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        paperless: ['2.15.3', '2.16.0', '2.20.0', 'latest']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: '3.41.3'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Fetch the pinned PDFium
+        run: scripts/pdfium.sh fetch
+
+      - name: Test against Paperless-ngx ${{ matrix.paperless }}
+        run: scripts/server-tests.sh "$PAPERLESS_TAG"
+        env:
+          PAPERLESS_TAG: ${{ matrix.paperless }}

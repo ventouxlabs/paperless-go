@@ -71,6 +71,9 @@ Map<String, dynamic> named(int id, String name) => {
 /// In-memory Paperless server. Replies are keyed by `'METHOD path'`; any
 /// unlisted GET answers with an empty page.
 class FakeServer implements HttpClientAdapter {
+  FakeServer({this.url = 'https://paperless.test'});
+
+  final String url;
   final requests = <SentRequest>[];
   final replies = <String, Reply>{};
 
@@ -83,7 +86,7 @@ class FakeServer implements HttpClientAdapter {
   ];
 
   late final PaperlessApi api = PaperlessApi(
-    Dio(BaseOptions(baseUrl: 'https://paperless.test/'))
+    Dio(BaseOptions(baseUrl: '$url/'))
       ..httpClientAdapter = this,
   );
 

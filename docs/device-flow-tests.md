@@ -49,4 +49,5 @@ app out and `flutter test` uninstalls it afterwards.
   itself, so the share always reaches an app that is already running.
 - The camera, edge detection and the scanner's own screens.
 - Password and SSO login. For SSO see [the SSO guide](sso.md).
-- A real Paperless-ngx server.
+- A real Paperless-ngx server. The [server tests](server-tests.md) run the
+  API code against one.

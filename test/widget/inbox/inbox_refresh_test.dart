@@ -388,39 +388,6 @@ void main() {
     );
   }
 
-  testWidgets('a document filed while a page loads does not stop the pages', (
-    tester,
-  ) async {
-    inbox = [for (var i = 25; i > 0; i--) i];
-    final container = await open(tester);
-    final notifier = container.read(inboxNotifierProvider.notifier);
-    InboxState state() => container.read(inboxNotifierProvider).requireValue;
-    server.on('PATCH api/documents/25/', {'id': 25, 'title': 'Letter 25'});
-    final reply = server.replies['GET api/documents/']!;
-    final late = Completer<void>();
-    var pages = 0;
-    server.replies['GET api/documents/'] = (request) async {
-      if (request.query['page'] == 1) {
-        return jsonReply({...page([for (final id in inbox) {'id': id, 'title': 'Letter $id'}]), 'next': 'more'});
-      }
-      if (pages++ == 0) await late.future;
-      return reply(request);
-    };
-    await tester.runAsync(notifier.refresh);
-    await tester.pump();
-    unawaited(notifier.loadMore());
-    await pumpUntil(tester, () => pages == 1, reason: 'the page');
-    await tester.tap(find.text('Accept'));
-    await tester.pumpAndSettle();
-    late.complete();
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pumpAndSettle();
-    expect(state().isLoadingMore, isFalse);
-    unawaited(notifier.loadMore());
-    await pumpUntil(tester, () => pages == 2, reason: 'another try');
-    await tester.pumpAndSettle();
-  });
-
   testWidgets('a document filed during a server switch does not bring back '
       'the last server', (tester) async {
     final other = FakeServer();

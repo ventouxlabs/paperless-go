@@ -232,6 +232,7 @@
   "inboxStartedFresh": "Seuls les documents ajoutés à partir de maintenant sont affichés",
   "inboxShowingAll": "Tous les documents sont affichés",
   "inboxStartNotSaved": "Ce choix n’a pas pu être enregistré",
+  "inboxServerChanged": "Aucune modification : ce document est sur un autre serveur",
   "inboxOlderHidden": "Anciens documents masqués",
   "inboxOlderCount": "{count, plural, one{1 ancien masqué} other{{count} anciens masqués}}",
   "inboxLoadError": "Impossible de charger la boîte de réception.",

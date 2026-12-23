@@ -11,6 +11,7 @@ import 'package:pdfrx_engine/src/native/pdfium.dart';
 // ignore: implementation_imports, depend_on_referenced_packages
 import 'package:pdfrx_engine/src/native/worker.dart';
 
+import 'document_text_search.dart';
 import 'pdf_preview_document.dart';
 
 // F-Droid builds replace this file with pdf_viewer_stub.dart, which has no
@@ -115,8 +116,9 @@ Future<PdfPreviewDocument> _openLoadablePages(String path) async {
 /// per line, as a single box around a wrapped phrase would cover other words.
 @visibleForTesting
 List<PdfRect> pdfLineRects(PdfPageText text, int start, int end) => [
+  // PDFium leaves out the line break after a hyphen that it has replaced.
   for (final line in RegExp(
-    r'[^\r\n]+',
+    '[^\r\n$lineEndHyphen]+$lineEndHyphen?|$lineEndHyphen',
   ).allMatches(text.fullText.substring(start, end)))
     text.charRects.boundingRect(
       start: start + line.start,

@@ -1075,6 +1075,10 @@
   "@inboxStartNotSaved": {
     "description": "Start fresh or Show all documents failed."
   },
+  "inboxServerChanged": "Not changed: this document is on another server",
+  "@inboxServerChanged": {
+    "description": "Undo or Save was pressed after switching to another server or signing out."
+  },
   "inboxOlderHidden": "Older documents hidden",
   "@inboxOlderHidden": {
     "description": "Shown under the inbox title when the number of hidden documents is not known."

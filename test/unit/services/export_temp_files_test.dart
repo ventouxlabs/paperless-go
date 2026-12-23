@@ -169,14 +169,17 @@ void main() {
         'protected_${uniqueFileToken()}.pdf',
         '7_Bill.pdf',
         '31_Müller 2024_v1.2.jpg',
-      ];
-      final others = [
-        // Can be waiting in the upload queue.
-        'scan_1766400000000000_2.pdf',
+        'enhanced_1766400000000.jpg',
         'enhanced_1766400000000_0.jpg',
         'cropped_1766400000000_1.jpg',
-        'rotated_1766400000000_1.jpg',
+        'rotated_1766400000000_12.jpg',
+        'scan_1766400000000.pdf',
+        'scan_1766400000000000_2.pdf',
+      ];
+      final others = [
+        // Received files: the one that starts the app is already there.
         'share_1766400000000_preview_7.pdf',
+        'share_1766400000000_scan_1766400000000.pdf',
         // Not names this app makes.
         'annotated (1).pdf',
         'my annotated.pdf',
@@ -185,6 +188,9 @@ void main() {
         'preview_7.pdf.bak!',
         'compressed_report.pdf',
         'protected_12.pdf',
+        'scan_report.pdf',
+        'scan_1766400000000.jpg',
+        'enhanced_photo.jpg',
         'Bill.pdf',
         '7_',
         '1766400000000_0_report.pdf',
@@ -205,6 +211,45 @@ void main() {
       expect(
         [for (final entry in temp.listSync()) entry.path.split('/').last],
         unorderedEquals([...others, 'exports', 'share_plus', '8_folder.pdf']),
+      );
+    });
+
+    test('scanned and picked pages go, unless one is queued', () async {
+      final page = File('${temp.path}/mlkit_docscan_ui_client/123.jpg');
+      final picked = File('${temp.path}/file_picker/1766400000000/Bill.pdf');
+      final queued = File('${temp.path}/file_picker/1766400000001/Tax.pdf');
+      final scan = File('${temp.path}/scan_1766400000000000_2.pdf');
+      for (final file in [page, picked, queued, scan]) {
+        file.createSync(recursive: true);
+      }
+
+      await deleteLeftoverExports(
+        await findLeftoverExports(),
+        () async => ['/data/data/app/cache/x/Tax.pdf', scan.path],
+      );
+      expect(page.existsSync(), isFalse);
+      expect(picked.parent.existsSync(), isFalse);
+      expect(queued.existsSync(), isTrue);
+      expect(scan.existsSync(), isTrue);
+    });
+
+    test('a shared file stays for a day, and longer if the clock is wrong',
+        () async {
+      final ages = {
+        'just_shared.pdf': Duration.zero,
+        'draft.pdf': const Duration(hours: 23),
+        'old.pdf': const Duration(hours: 25),
+        'from_the_future.pdf': const Duration(days: -400),
+      };
+      final folder = Directory('${temp.path}/share_plus')..createSync();
+      ages.forEach((name, age) => File('${folder.path}/$name')
+        ..createSync()
+        ..setLastModifiedSync(DateTime.now().subtract(age)));
+
+      await deleteLeftoverExports(await findLeftoverExports(), nothingQueued);
+      expect(
+        [for (final entry in folder.listSync()) entry.path.split('/').last],
+        unorderedEquals(ages.keys.toList()..remove('old.pdf')),
       );
     });
 
