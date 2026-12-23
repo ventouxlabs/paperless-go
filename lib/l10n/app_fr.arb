@@ -773,6 +773,7 @@
   "scanPreviewCount": "{count, plural, =0{0 page numérisée} one{1 page numérisée} other{{count} pages numérisées}}",
   "scanAddValue": "Ajouter {value}",
   "scanTemplateApplied": "Modèle « {name} » appliqué",
+  "scanTemplateAppliedWithout": "Modèle « {name} » appliqué. Omis, introuvable sur le serveur : {items}",
   "scanTemplateSaved": "Modèle « {name} » enregistré",
   "scanTemplateError": "Impossible d’enregistrer le modèle : {error}",
   "scanPresetNoneLabel": "Aucun",

@@ -14,6 +14,7 @@ import '../../shared/widgets/stamp_chip.dart';
 import '../../shared/widgets/tag_chip.dart';
 import 'providers/metadata_suggestion_provider.dart';
 import 'processing/metadata_matcher.dart';
+import 'template_check.dart';
 import 'upload_notifier.dart';
 import '../documents/ai_edit_trail_notifier.dart';
 import '../../core/api/api_error_mapper.dart';
@@ -48,6 +49,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   bool _suggestionsApplied = false;
   MetadataSuggestions? _suggestions;
   bool _loadingTemplates = false;
+  bool _checkingTemplate = false;
   // Maps field name → applied value for AI edit trail recording
   final Map<String, ({String? oldValue, String? newValue})> _appliedAiEdits =
       {};
@@ -166,6 +168,8 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     final isUploading =
         uploadState.status == UploadStatus.uploading ||
         uploadState.status == UploadStatus.processing;
+    // Nothing may be edited or sent until an applied template is in the form.
+    final isBusy = isUploading || _checkingTemplate;
 
     return Scaffold(
       appBar: AppBar(
@@ -178,7 +182,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
           IconButton(
             icon: const Icon(Icons.bookmark_outline),
             tooltip: context.l10n.scanUploadApplyTemplate,
-            onPressed: isUploading ? null : () => _showTemplatePicker(context),
+            onPressed: isBusy ? null : () => _showTemplatePicker(context),
           ),
         ],
       ),
@@ -206,7 +210,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
-              onPressed: isUploading ? null : _openDetailsSheet,
+              onPressed: isBusy ? null : _openDetailsSheet,
               icon: const Icon(Icons.tune, size: 18),
               label: Text(context.l10n.scanUploadEdit),
             ),
@@ -228,14 +232,18 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
               ).textTheme.bodyMedium?.copyWith(color: tokens.inkSoft),
             ),
           ] else ...[
+            if (_checkingTemplate) ...[
+              const LinearProgressIndicator(),
+              const SizedBox(height: Spacing.sm),
+            ],
             FilledButton.icon(
-              onPressed: _submit,
+              onPressed: isBusy ? null : _submit,
               icon: const Icon(Icons.cloud_upload_outlined, size: 18),
               label: Text(context.l10n.scanUpload),
             ),
             const SizedBox(height: Spacing.sm),
             TextButton.icon(
-              onPressed: () => _saveAsTemplate(context),
+              onPressed: isBusy ? null : () => _saveAsTemplate(context),
               icon: const Icon(Icons.bookmark_add_outlined, size: 18),
               label: Text(context.l10n.scanUploadSaveTemplate),
             ),
@@ -547,6 +555,42 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     });
   }
 
+  /// Applies [template] without anything deleted on the server, and says what
+  /// was left out. The saved template is not changed.
+  Future<void> _useTemplate(DocumentTemplate template) async {
+    final route = ModalRoute.of(context);
+    setState(() => _checkingTemplate = true);
+    final checked = await checkTemplate(
+      template,
+      ref.read(paperlessApiProvider),
+    );
+    if (!mounted) return;
+    _checkingTemplate = false;
+    _applyTemplate(checked.template);
+    if (!(route?.isActive ?? true)) return;
+
+    final l10n = context.l10n;
+    final leftOut = [
+      if (checked.droppedCorrespondent) l10n.commonCorrespondent,
+      if (checked.droppedDocumentType) l10n.commonDocumentType,
+      if (checked.droppedStoragePath) l10n.metadataStorage,
+      if (checked.droppedTags > 0) l10n.templateTags(checked.droppedTags),
+    ];
+    ScaffoldMessenger.of(context).showSnackBar(
+      leftOut.isEmpty
+          ? SnackBar(content: Text(l10n.scanTemplateApplied(template.name)))
+          : SnackBar(
+              content: Text(
+                l10n.scanTemplateAppliedWithout(
+                  template.name,
+                  leftOut.join(', '),
+                ),
+              ),
+              duration: const Duration(seconds: 8),
+            ),
+    );
+  }
+
   Future<void> _showTemplatePicker(BuildContext context) async {
     if (_loadingTemplates) return;
     _loadingTemplates = true;
@@ -615,12 +659,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
                 title: Text(t.name),
                 onTap: () {
                   Navigator.pop(ctx);
-                  _applyTemplate(t);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(context.l10n.scanTemplateApplied(t.name)),
-                    ),
-                  );
+                  _useTemplate(t);
                 },
               ),
             ),
