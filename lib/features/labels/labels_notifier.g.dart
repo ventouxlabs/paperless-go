@@ -6,7 +6,7 @@ part of 'labels_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$labelsNotifierHash() => r'c98ef97c64fb5124063c8f3917d7cc38c7221a49';
+String _$labelsNotifierHash() => r'0cedbd3b80d7aafacf9cf1dfa58917c5f799e4f1';
 
 /// See also [LabelsNotifier].
 @ProviderFor(LabelsNotifier)

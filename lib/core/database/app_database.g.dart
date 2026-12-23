@@ -3020,7 +3020,7 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
   final String? oldValue;
   final String? newValue;
 
-  /// Source: 'ocr_suggestion' or 'chat'
+  /// Source: 'ocr_suggestion', 'chat' or 'native_ai'
   final String source;
   final DateTime appliedAt;
   const AiEdit({

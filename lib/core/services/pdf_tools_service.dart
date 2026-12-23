@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'export_temp_files.dart';
 import 'pdf_encryption/pdf_password.dart';
 import 'pdf_encryption/standard_security_handler.dart';
 import 'pdf_renderer_channel.dart';
@@ -22,6 +23,9 @@ enum CompressionQuality {
 
   const CompressionQuality({required this.jpegQuality, required this.label});
 }
+
+/// Pixels per point in the rendered pages: 1.5 is 108 DPI.
+const _renderScale = 1.5;
 
 /// Estimates compressed file size in bytes.
 int estimateCompressedSize({
@@ -40,17 +44,28 @@ Future<String> compressPdf({
   required String inputPath,
   required CompressionQuality quality,
 }) async {
-  final pageImages = await PdfRendererChannel.renderPages(inputPath);
+  final pageImages =
+      await PdfRendererChannel.renderPages(inputPath, scale: _renderScale);
   final pdfBytes = await Isolate.run(() => _buildPdf(
         pageImages: pageImages,
         jpegQuality: quality.jpegQuality,
       ));
 
+  return _writePdf('compressed', pdfBytes);
+}
+
+/// Writes [bytes] to a new file in the temp directory and returns its path.
+/// Leaves no file behind if writing fails.
+Future<String> _writePdf(String prefix, Uint8List bytes) async {
   final dir = await getTemporaryDirectory();
-  final outputPath =
-      '${dir.path}/compressed_${DateTime.now().millisecondsSinceEpoch}.pdf';
-  await File(outputPath).writeAsBytes(pdfBytes);
-  return outputPath;
+  final file = File('${dir.path}/${prefix}_${uniqueFileToken()}.pdf');
+  try {
+    await file.writeAsBytes(bytes, flush: true);
+  } on FileSystemException {
+    deleteTempExport(file.path);
+    rethrow;
+  }
+  return file.path;
 }
 
 /// Writes a copy of a PDF that needs [password] to open, encrypted with
@@ -69,18 +84,15 @@ Future<String> protectPdf({
 }) async {
   final passwordBytes = preparePdfPassword(password);
   try {
-    final pageImages = await PdfRendererChannel.renderPages(inputPath);
+    final pageImages =
+        await PdfRendererChannel.renderPages(inputPath, scale: _renderScale);
     final pdfBytes = await Isolate.run(() => _buildPdf(
           pageImages: pageImages,
           jpegQuality: CompressionQuality.high.jpegQuality,
           password: passwordBytes,
         ));
 
-    final dir = await getTemporaryDirectory();
-    final outputPath =
-        '${dir.path}/protected_${DateTime.now().millisecondsSinceEpoch}.pdf';
-    await File(outputPath).writeAsBytes(pdfBytes);
-    return outputPath;
+    return await _writePdf('protected', pdfBytes);
   } finally {
     passwordBytes.fillRange(0, passwordBytes.length, 0);
   }
@@ -121,12 +133,15 @@ Future<Uint8List> _buildPdf({
     final image = pw.MemoryImage(jpeg);
 
     doc.addPage(pw.Page(
+      // The renderer gives a page of w whole points floor(w * scale) pixels,
+      // after applying its rotation. Rounding up gives back exactly w.
       pageFormat: PdfPageFormat(
-        decoded.width.toDouble(),
-        decoded.height.toDouble(),
+        (decoded.width / _renderScale).ceilToDouble(),
+        (decoded.height / _renderScale).ceilToDouble(),
       ),
       margin: pw.EdgeInsets.zero,
-      build: (context) => pw.Center(child: pw.Image(image)),
+      build: (context) =>
+          pw.Center(child: pw.Image(image, fit: pw.BoxFit.fill)),
     ));
   }
 
