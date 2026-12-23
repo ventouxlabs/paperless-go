@@ -112,6 +112,5 @@ F-Droid could get this search later by building PDFium from source.
 
 - Nothing merged in this round ran on a physical phone or against a live
   Paperless-ngx server.
-- CI on `4be0d99` (the merge of #121) was still running when this was written.
-  The CI runs on `main` for the other merges, #115 to #124, passed.
+- The CI runs on `main` for the merges of #115 to #124 passed, `4be0d99` included.
 - No release or F-Droid APK was built from the current `main`.
