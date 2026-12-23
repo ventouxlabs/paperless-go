@@ -1,4 +1,4 @@
-Paperless Go connects to your self-hosted Paperless-ngx archive. You need a running Paperless-ngx server and network access to it.
+Paperless Go connects to your self-hosted Paperless-ngx archive. You need a running Paperless-ngx server, version 2.16 or newer, and network access to it.
 
 Find a receipt, check an invoice or copy a reference number
 • Search the full text of your documents and save frequently used filters.
