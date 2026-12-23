@@ -1,6 +1,6 @@
 # Paperless Go Codemaps — Index
 
-For [Paperless Go 1.7.0+24](../../pubspec.yaml) and later changes on main.
+For [Paperless Go 1.7.1+25](../../pubspec.yaml) and later changes on main.
 
 Paperless Go is a modern Flutter client for Paperless-ngx with:
 - **State Management:** Riverpod + Notifiers
