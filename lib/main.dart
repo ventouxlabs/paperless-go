@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'core/auth/auth_provider.dart';
 import 'core/auth/start_lock.dart';
+import 'core/database/cache_provider.dart';
 import 'core/services/export_temp_files.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/user_trust_store.dart';
@@ -44,5 +45,8 @@ void main() async {
       child: PaperlessGoApp(startLock: startLock),
     ),
   );
-  unawaited(deleteLeftoverExports(leftovers));
+  unawaited(deleteLeftoverExports(
+    leftovers,
+    container.read(cacheRepositoryProvider).getQueuedFilePaths,
+  ));
 }

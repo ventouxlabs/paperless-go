@@ -5,11 +5,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/core/api/api_providers.dart';
 import 'package:paperless_go/core/api/paperless_api.dart';
+import 'package:paperless_go/core/database/app_database.dart';
+import 'package:paperless_go/core/database/cache_repository.dart';
 import 'package:paperless_go/core/services/export_temp_files.dart';
 import 'package:paperless_go/features/documents/document_detail_notifier.dart';
 
@@ -109,6 +112,49 @@ void main() {
   });
 
   group('leftovers', () {
+    Future<List<String>> nothingQueued() async => const [];
+
+    // Up to v1.1.8 a received file kept the sender's name in the cache, and the
+    // queue stored that path.
+    test('a file the upload queue points at is kept', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final cache = CacheRepository(db);
+      final queued = ['2024_invoice.pdf', 'annotated.pdf', 'preview_3.pdf'];
+      for (final name in [...queued, '20240315_143000.jpg', '7_Bill.pdf']) {
+        File('${temp.path}/$name').createSync();
+      }
+      for (final name in queued.take(2)) {
+        await cache.enqueueUpload(
+            filePath: '${temp.path}/$name', filename: name);
+      }
+      // A row the app cannot decode, and another path to the same folder.
+      await db.customStatement(
+        "INSERT INTO pending_uploads (file_path, filename, queued_at) "
+        "VALUES ('/data/data/app/cache/preview_3.pdf', 'x', 'not-a-date')",
+      );
+
+      await deleteLeftoverExports(
+          await findLeftoverExports(), cache.getQueuedFilePaths);
+      expect(
+        [for (final entry in temp.listSync()) entry.path.split('/').last],
+        unorderedEquals(queued),
+      );
+
+      // Once the user has deleted the rows, nothing needs the files.
+      await db.delete(db.pendingUploads).go();
+      await deleteLeftoverExports(
+          await findLeftoverExports(), cache.getQueuedFilePaths);
+      expect(temp.listSync(), isEmpty);
+    });
+
+    test('nothing is deleted when the queue cannot be read', () async {
+      final file = File('${temp.path}/preview_7.pdf')..createSync();
+      await deleteLeftoverExports(await findLeftoverExports(),
+          () async => throw const FormatException('damaged'));
+      expect(file.existsSync(), isTrue);
+    });
+
     test('only files this app names, and old export directories, are found',
         () async {
       final ours = [
@@ -152,7 +198,7 @@ void main() {
       Directory('${temp.path}/8_folder.pdf').createSync();
       File('${exports.path}/stale/annotated.pdf').createSync(recursive: true);
 
-      await deleteLeftoverExports(await findLeftoverExports());
+      await deleteLeftoverExports(await findLeftoverExports(), nothingQueued);
 
       expect(exports.listSync(), isEmpty);
       expect(shared.existsSync(), isTrue);
@@ -169,7 +215,7 @@ void main() {
       final compressed = File('${temp.path}/compressed_${uniqueFileToken()}.pdf')
         ..createSync();
 
-      await deleteLeftoverExports(leftovers);
+      await deleteLeftoverExports(leftovers, nothingQueued);
       expect(File('${temp.path}/preview_7.pdf').existsSync(), isFalse);
       expect(running.existsSync(), isTrue);
       expect(compressed.existsSync(), isTrue);
@@ -183,7 +229,7 @@ void main() {
       ];
       final leftovers = await findLeftoverExports();
       File(leftovers.first.path).deleteSync();
-      await deleteLeftoverExports(leftovers);
+      await deleteLeftoverExports(leftovers, nothingQueued);
       expect([for (final file in files) file.existsSync()], everyElement(false));
     });
 

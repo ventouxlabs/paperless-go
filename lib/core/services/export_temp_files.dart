@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 /// Temporary copies made to view, annotate, share or save a document.
@@ -23,7 +24,9 @@ final _random = Random.secure();
 ///   [uniqueFileToken], left when the app is killed before it can share them.
 ///
 /// Scans (`scan_…`, `enhanced_…`) and received files (`share_…`) must never be
-/// added: the upload queue can point at those.
+/// added: the upload queue can point at those. Up to v1.1.8 a received file
+/// kept the sender's name, so any name here can be one, say `2024_invoice.pdf`:
+/// [deleteLeftoverExports] asks the queue before it deletes.
 final _leftoverName = RegExp(
   r'^(?:annotated\.pdf'
   r'|(?:annotate|preview)_\d+\.[a-z0-9]{1,8}'
@@ -62,9 +65,24 @@ Future<List<FileSystemEntity>> findLeftoverExports() async {
   }
 }
 
-/// Deletes what [findLeftoverExports] found.
-Future<void> deleteLeftoverExports(List<FileSystemEntity> leftovers) async {
+/// Deletes what [findLeftoverExports] found, except files the upload queue
+/// still points at. [queuedPaths] reads those. If it fails, nothing is deleted:
+/// a queued file may be the only copy of that document.
+Future<void> deleteLeftoverExports(
+  List<FileSystemEntity> leftovers,
+  Future<List<String>> Function() queuedPaths,
+) async {
+  if (leftovers.isEmpty) return;
+  final Set<String> queued;
+  try {
+    // By name, as Android has more than one path to the same cache folder.
+    queued = {for (final path in await queuedPaths()) p.basename(path)};
+  } on Exception catch (e) {
+    debugPrint('Kept old exports, queue unreadable: ${e.runtimeType}');
+    return;
+  }
   for (final entry in leftovers) {
+    if (queued.contains(p.basename(entry.path))) continue;
     try {
       await entry.delete(recursive: true);
     } on FileSystemException catch (e) {

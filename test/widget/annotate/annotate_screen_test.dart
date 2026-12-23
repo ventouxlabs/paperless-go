@@ -30,6 +30,9 @@ import '../../helpers/screen_harness.dart';
 const _portrait = Size(150, 210);
 const _landscape = Size(240, 120);
 
+/// Shown at a third of its pixels, so mixing up the two units shows clearly.
+const _large = Size(600, 840);
+
 Uint8List _blank(Size points) => img.encodePng(
       img.fill(
         img.Image(
@@ -206,12 +209,12 @@ void main() {
 
   testWidgets('a pen line is as thick on the page as on screen',
       (tester) async {
-    await open(tester, [_blank(_portrait)]);
+    await open(tester, [_blank(_large)]);
     // Seven screen pixels, the thickest.
     await tester.tap(find.bySemanticsLabel('Stroke width 7'));
     await tester.pump();
-    final shown = shownPage(tester, _portrait);
-    await drag(tester, _portrait, const Rect.fromLTRB(0.25, 0.5, 0.75, 0.5));
+    final shown = shownPage(tester, _large);
+    await drag(tester, _large, const Rect.fromLTRB(0.25, 0.5, 0.75, 0.5));
 
     final page = (await share(tester)).single;
     final pixels = page.image.width / shown.width;
