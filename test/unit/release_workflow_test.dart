@@ -37,6 +37,21 @@ void main() {
     );
   });
 
+  test('the server tests only run when a dispatch asks for them', () {
+    final parts = File('.github/workflows/ci.yml')
+        .readAsStringSync()
+        .split('\n  server-tests:\n');
+
+    expect(parts, hasLength(2), reason: 'server-tests job is missing');
+    expect(
+      parts.last,
+      startsWith(
+        "    if: github.event_name == 'workflow_dispatch' && "
+        'inputs.server_tests\n',
+      ),
+    );
+  });
+
   test('dependabot keeps pinned github-actions SHAs up to date', () {
     final config = File('.github/dependabot.yml');
     expect(config.existsSync(), isTrue, reason: '.github/dependabot.yml is missing');

@@ -1490,6 +1490,12 @@ abstract class AppLocalizations {
   /// **'This choice could not be saved'**
   String get inboxStartNotSaved;
 
+  /// Undo or Save was pressed after switching to another server or signing out.
+  ///
+  /// In en, this message translates to:
+  /// **'Not changed: this document is on another server'**
+  String get inboxServerChanged;
+
   /// Shown under the inbox title when the number of hidden documents is not known.
   ///
   /// In en, this message translates to:

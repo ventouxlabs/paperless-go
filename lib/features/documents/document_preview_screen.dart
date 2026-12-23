@@ -69,6 +69,10 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
   final _queryFocus = FocusNode();
   Timer? _pendingSearch;
 
+  /// The query the search was opened with, until the field is emptied. Without
+  /// it, the field looks for what is typed as a phrase.
+  PdfServerQuery? _openedWith;
+
   @override
   void initState() {
     super.initState();
@@ -104,6 +108,7 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
     final search = document.search;
     final query = PdfServerQuery.parse(widget.initialQuery ?? '');
     if (search != null && query != null) {
+      _openedWith = query;
       _query.text = query.text;
       _searchOpen = true;
       unawaited(search.search(query.text, patterns: query.patterns));
@@ -142,7 +147,14 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
 
   void _search() {
     _pendingSearch?.cancel();
-    unawaited(_document?.search?.search(_query.text));
+    final text = _query.text;
+    if (text.trim().isEmpty) _openedWith = null;
+    unawaited(
+      _document?.search?.search(
+        text,
+        patterns: _openedWith?.patternsFor(text),
+      ),
+    );
   }
 
   void _onQueryChanged(String query) {
@@ -174,6 +186,7 @@ class _DocumentPreviewScreenState extends ConsumerState<DocumentPreviewScreen> {
       _queryFocus.requestFocus();
     } else {
       _query.clear();
+      _openedWith = null;
       _document?.search?.clear();
     }
   }

@@ -1,12 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paperless_go/features/documents/document_text_search.dart';
 import 'package:paperless_go/features/documents/pdf_server_query.dart';
 
 void main() {
   /// What the first matching pattern finds, the way the preview uses them.
   List<String> found(String query, String text) {
     for (final pattern in PdfServerQuery.parse(query)!.patterns) {
-      final matches = pattern.allMatches(text).toList();
-      if (matches.isNotEmpty) return [for (final match in matches) match[0]!];
+      final matches = SearchableText(text).find(pattern);
+      if (matches.isNotEmpty) {
+        return [for (final (:start, :end) in matches) text.substring(start, end)];
+      }
     }
     return const [];
   }
@@ -76,6 +79,73 @@ void main() {
     expect(shown('content:"tax rate" x'), 'tax rate x');
     expect(shown('content:(tax rate)'), 'tax rate');
     expect(shown('content:[a to b] tax'), 'tax');
+  });
+
+  // Paperless-ngx 2.20 and 3 take these dates without quotes.
+  test('leaves out dates of two words', () {
+    for (final date in [
+      'this month',
+      'this year',
+      'previous week',
+      'previous month',
+      'previous quarter',
+      'Previous Year',
+    ]) {
+      for (final field in ['created', 'added', 'modified']) {
+        expect(shown('$field:$date tax'), 'tax', reason: '$field:$date');
+        expect(shown('tax $field:"$date"'), 'tax');
+      }
+    }
+    expect(shown('tax created : previous month rate'), 'tax rate');
+    expect(shown('tax created: today rate'), 'tax rate');
+    expect(shown('created: "previous month" tax'), 'tax');
+    expect(shown('(created:previous month^2) tax'), 'tax');
+    expect(shown('NOT created:previous month tax'), 'tax');
+    expect(PdfServerQuery.parse('created:previous month'), isNull);
+  });
+
+  test('leaves out no more than the server reads as a date', () {
+    // Paperless-ngx 2 looks for 2019 in the text. Version 3 rejects this.
+    expect(shown('created:december 2019'), '2019');
+    expect(shown('created:previous monthly report'), 'monthly report');
+    expect(shown('created:2024 month'), 'month');
+    expect(shown('title:previous month'), 'month');
+    expect(shown('previous month'), 'previous month');
+  });
+
+  test('ignores accents and hyphens at the end of a line', () {
+    expect(found('resume cafe', 'Cafés, un résumé'), ['Café', 'résumé']);
+    expect(found('résumé café', 'the resume, a cafe'), ['resume', 'cafe']);
+    expect(found('invoice number', 'in-\nvoice num-\nber'), [
+      'in-\nvoice num-\nber',
+    ]);
+    expect(found('fact* 2027', '2027: fac-\ntures'), ['2027', 'fac-\ntures']);
+    expect(found('fact* 2027', '2027: factu-\nres'), ['2027', 'factu-\nres']);
+    expect(found('art x', 'répart, ârt'), ['ârt']);
+  });
+
+  test('looks for edited text as it did for the query', () {
+    List<String>? edited(String query, String text, String page) {
+      final patterns = PdfServerQuery.parse(query)!.patternsFor(text);
+      if (patterns == null) return null;
+      for (final pattern in patterns) {
+        final matches = SearchableText(page).find(pattern);
+        if (matches.isNotEmpty) {
+          return [for (final (:start, :end) in matches) page.substring(start, end)];
+        }
+      }
+      return const [];
+    }
+
+    expect(edited('tax rat', 'tax rate', 'rate of tax'), ['rate', 'tax']);
+    expect(edited('tax rat', 'tax rate', 'tax, tax rate'), ['tax rate']);
+    expect(edited('type:x tax rate', ' tax rate ', 'rate, tax'), [
+      'rate',
+      'tax',
+    ]);
+    // Operators are not shown, and still hold when the text is as it was.
+    expect(edited('tax OR rate', 'tax rate', 'tax rate'), ['tax', 'rate']);
+    expect(edited('"tax rate"', 'tax rates', 'rates, tax'), isNull);
   });
 
   test('takes unknown fields and times as text', () {

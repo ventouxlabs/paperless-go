@@ -265,6 +265,40 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('finds an accented word hyphenated at a line end', (
+    tester,
+  ) async {
+    final bytes = await _pdf(
+      1,
+      lines: {
+        1: [
+          (x: 40, y: 340, text: 'Une longue pré-'),
+          (x: 40, y: 320, text: 'férence à lire, une'),
+          (x: 40, y: 280, text: 'PREFERENCE et une bien-'),
+          (x: 40, y: 260, text: 'aimée'),
+        ],
+      },
+    );
+    await open(tester, bytes, query: 'preference');
+    await pumpUntilFound(tester, find.text('1 of 2'));
+    await settleHighlights(tester);
+    final word = await bandsOf(tester, pdfCurrentMatchColor);
+    expect(word, hasLength(2), reason: 'one highlight per line');
+    // At 2 pixels per point: only the end of the first line and the start of
+    // the second one.
+    expect(word[0].left, greaterThan(word[1].left + 60));
+    expect(word[1].right, lessThan(240));
+    expect(await bandsOf(tester, pdfMatchColor), hasLength(1));
+
+    for (final query in ['bien-aimée', 'bienaimee']) {
+      await tester.enterText(find.byType(TextField), query);
+      await pumpUntilFound(tester, find.text('1 of 1'));
+      await settleHighlights(tester);
+      expect(await bandsOf(tester, pdfCurrentMatchColor), hasLength(2));
+    }
+    await close(tester);
+  });
+
   testWidgets('sets the current match apart from the others', (tester) async {
     final bytes = await _pdf(
       1,
