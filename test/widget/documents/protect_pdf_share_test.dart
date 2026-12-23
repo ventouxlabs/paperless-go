@@ -18,6 +18,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:paperless_go/core/api/api_providers.dart';
 import 'package:paperless_go/core/api/paperless_api.dart';
@@ -32,6 +33,7 @@ import 'package:paperless_go/features/ai_chat/native_chat_providers.dart';
 import 'package:paperless_go/features/documents/ai_edit_trail_notifier.dart';
 import 'package:paperless_go/features/documents/document_detail_notifier.dart';
 import 'package:paperless_go/features/documents/document_detail_screen.dart';
+import 'package:saf/saf.dart';
 
 import '../../helpers/fake_saf.dart';
 import '../../helpers/fake_thumbnail_cache.dart';
@@ -71,6 +73,26 @@ class _FakeLocks implements DocumentLockService {
 
   @override
   Future<void> unlock(int documentId) async {}
+}
+
+/// Downloads a file with [extension], or fails.
+class _DownloadApi extends PaperlessApi {
+  _DownloadApi(this.extension) : super(Dio());
+  final String? extension;
+
+  @override
+  Future<File> downloadDocumentTyped(
+    int id,
+    String Function(String extension) pathFor, {
+    String? originalFileName,
+  }) async {
+    final file = File(pathFor(extension ?? 'pdf'))..writeAsStringSync('%PDF');
+    if (extension == null) {
+      throw DioException.connectionError(
+          requestOptions: RequestOptions(), reason: 'down');
+    }
+    return file;
+  }
 }
 
 PaperlessApi _offlineApi() {
@@ -173,10 +195,12 @@ void main() {
     Locale locale = const Locale('en'),
     bool locked = false,
     Future<String> Function()? download,
+    PaperlessApi? api,
+    GoRouter? router,
   }) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        paperlessApiProvider.overrideWithValue(_offlineApi()),
+        paperlessApiProvider.overrideWithValue(api ?? _offlineApi()),
         documentLockServiceProvider
             .overrideWithValue(_FakeLocks(locked: locked)),
         documentDetailProvider(_doc.id).overrideWith(_FakeDetail.new),
@@ -201,10 +225,12 @@ void main() {
         documentTypesProvider.overrideWith((ref) async => const {}),
         storagePathsProvider.overrideWith((ref) async => const {}),
       ],
-      child: localizedApp(
-        locale: locale,
-        home: DocumentDetailScreen(documentId: _doc.id),
-      ),
+      child: router != null
+          ? localizedRouterApp(routerConfig: router)
+          : localizedApp(
+              locale: locale,
+              home: DocumentDetailScreen(documentId: _doc.id),
+            ),
     ));
     await settle(tester);
   }
@@ -513,6 +539,85 @@ void main() {
     expect(tempAtPaste, [saf.pasted.single.src]);
     expect(saf.pasted.single.src, startsWith('${temp.path}/compressed_'));
     expect(temp.listSync(), isEmpty);
+  });
+
+  Future<void> choose(WidgetTester tester, String action) async {
+    await tester.tap(find.byTooltip('More actions'));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text(action), 100,
+        scrollable: find.byType(Scrollable).last);
+    await settle(tester);
+    await tester.tap(find.text(action));
+    await tester.pump();
+  }
+
+  testWidgets('saving to a folder deletes the original only once it is saved',
+      (tester) async {
+    late List<String> tempAtPaste;
+    saf.onPaste =
+        (_) => tempAtPaste = [for (final f in temp.listSync()) f.path];
+    await pumpDetail(tester);
+    await choose(tester, 'Save to folder');
+    await waitFor(tester, () => saf.pasted.isNotEmpty);
+    expect(saf.pasted.single.src, original.path);
+    expect(saf.pasted.single.name, 'Medical report.pdf');
+    expect(tempAtPaste, [original.path]);
+    expect(temp.listSync(), isEmpty);
+  });
+
+  testWidgets('a failed save to a folder deletes the original too',
+      (tester) async {
+    saf.pasteError = const SafIoException(persistedTreeUri, 'full');
+    await pumpDetail(tester);
+    await choose(tester, 'Save to folder');
+    await waitFor(tester, () => temp.listSync().isEmpty);
+    expect(downloads, 1);
+    expect(saf.pasted, isEmpty);
+    expect(find.textContaining('could not be written'), findsOneWidget);
+  });
+
+  group('annotating', () {
+    List<String> downloaded() => [
+          for (final entry in temp.listSync(recursive: true))
+            if (entry is File && entry.path != original.path) entry.path,
+        ];
+
+    testWidgets('hands the download to the screen that deletes it',
+        (tester) async {
+      Map<String, dynamic>? extra;
+      final router = GoRouter(routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => DocumentDetailScreen(documentId: _doc.id),
+        ),
+        GoRoute(
+          path: '/annotate',
+          builder: (_, state) {
+            extra = state.extra as Map<String, dynamic>;
+            return const SizedBox();
+          },
+        ),
+      ]);
+      addTearDown(router.dispose);
+      await pumpDetail(tester, api: _DownloadApi('pdf'), router: router);
+      await choose(tester, 'Annotate');
+      await waitFor(tester, () => extra != null);
+      expect(extra!['pdfPath'], endsWith('/annotate_7.pdf'));
+      expect(downloaded(), [extra!['pdfPath']]);
+    });
+
+    // Not a PDF, and a download that failed after writing part of the file.
+    for (final extension in ['txt', null]) {
+      testWidgets('leaves nothing when the download is ${extension ?? 'cut'}',
+          (tester) async {
+        await pumpDetail(tester, api: _DownloadApi(extension));
+        await choose(tester, 'Annotate');
+        await waitFor(
+            tester, () => find.byType(SnackBar).evaluate().isNotEmpty);
+        expect(downloaded(), isEmpty);
+        expect(Directory('${temp.path}/exports').listSync(), isEmpty);
+      });
+    }
   });
 
   for (final action in ['Compress & Share', 'Compress & Save']) {

@@ -109,6 +109,37 @@ bool _isWholePng(Uint8List bytes) {
   return true;
 }
 
+/// A PDF page of the original size, filled with the image that
+/// [PdfRendererChannel.renderPages] made of it at [renderScale].
+///
+/// Throws [FormatException] if the image cannot be read.
+pw.Page pdfPageFromImage(
+  Uint8List pngBytes, {
+  required double renderScale,
+  required int jpegQuality,
+}) {
+  // On some cut-off files the decoder throws a RangeError, which the screens
+  // do not catch, so those never reach it.
+  final decoded = _isWholePng(pngBytes) ? img.decodePng(pngBytes) : null;
+  if (decoded == null) {
+    throw const FormatException('A page could not be read');
+  }
+
+  final jpeg = Uint8List.fromList(img.encodeJpg(decoded, quality: jpegQuality));
+  final image = pw.MemoryImage(jpeg);
+
+  return pw.Page(
+    // The renderer gives a page of w whole points floor(w * scale) pixels,
+    // after applying its rotation. Rounding up gives back exactly w.
+    pageFormat: PdfPageFormat(
+      (decoded.width / renderScale).ceilToDouble(),
+      (decoded.height / renderScale).ceilToDouble(),
+    ),
+    margin: pw.EdgeInsets.zero,
+    build: (context) => pw.Center(child: pw.Image(image, fit: pw.BoxFit.fill)),
+  );
+}
+
 /// Builds a PDF from page images, encrypted if [password] is given.
 Future<Uint8List> _buildPdf({
   required List<Uint8List> pageImages,
@@ -121,27 +152,10 @@ Future<Uint8List> _buildPdf({
   }
 
   for (final pngBytes in pageImages) {
-    // On some cut-off files the decoder throws a RangeError, which the screens
-    // do not catch, so those never reach it.
-    final decoded = _isWholePng(pngBytes) ? img.decodePng(pngBytes) : null;
-    if (decoded == null) {
-      throw const FormatException('A page could not be read');
-    }
-
-    final jpeg =
-        Uint8List.fromList(img.encodeJpg(decoded, quality: jpegQuality));
-    final image = pw.MemoryImage(jpeg);
-
-    doc.addPage(pw.Page(
-      // The renderer gives a page of w whole points floor(w * scale) pixels,
-      // after applying its rotation. Rounding up gives back exactly w.
-      pageFormat: PdfPageFormat(
-        (decoded.width / _renderScale).ceilToDouble(),
-        (decoded.height / _renderScale).ceilToDouble(),
-      ),
-      margin: pw.EdgeInsets.zero,
-      build: (context) =>
-          pw.Center(child: pw.Image(image, fit: pw.BoxFit.fill)),
+    doc.addPage(pdfPageFromImage(
+      pngBytes,
+      renderScale: _renderScale,
+      jpegQuality: jpegQuality,
     ));
   }
 

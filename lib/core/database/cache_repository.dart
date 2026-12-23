@@ -312,6 +312,16 @@ class CacheRepository {
     );
   }
 
+  /// The file of every queued row, including rows that cannot be decoded: those
+  /// still hold a file too.
+  Future<List<String>> getQueuedFilePaths() => _db
+      .customSelect(
+        'SELECT file_path FROM pending_uploads',
+        readsFrom: {_db.pendingUploads},
+      )
+      .map((row) => row.read<String>('file_path'))
+      .get();
+
   /// Live view of the queue, oldest first, for the queue screen and its badge.
   ///
   /// A stream rather than a one-shot read because the drain mutates these rows
