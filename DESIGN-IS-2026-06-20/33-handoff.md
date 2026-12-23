@@ -7,8 +7,8 @@ is on `main`, and what users can see is under Unreleased in the changelog.
 
 Up to v1.7.0 the annotate screen used screen positions as pixels of the page
 image, which is about three times wider than a phone screen (an A4 page is 1190
-pixels wide). A black box drawn over text was exported towards the top left, and
-the text stayed readable. The same code is in v1.1.0, the first release with
+pixels wide). On a portrait page and phone, a black box drawn over text was
+exported smaller and towards the top left, so the text could stay readable. The same code is in v1.1.0, the first release with
 Annotate, and in v1.3.0, v1.5.2 and v1.7.0. This was read in the code and
 reproduced in widget tests, not on a phone. #128 fixes it on `main` only. **A
 release should follow soon,** with a note asking users to check redacted PDFs
@@ -42,7 +42,9 @@ fixed and reviewed again.
    - PDF search, including a long scanned document and a damaged PDF
    - password-protected PDFs in at least two viewers (only qpdf has opened one)
    - the biometric grace period (#76) and browser sign-in (#51)
-   - **redaction and annotation: draw over known text, share, and open the result**
+   - **redaction and annotation: draw over known text, share, and open the result**.
+     Also check whether a box starts exactly where the finger touches down: Flutter
+     may start it a little later (not checked)
    - PDF rendering, and the clean-up of old temporary files at start, including an
      upgrade with an upload still queued
    - switching to a profile with an expired token and to one that is unreachable
@@ -115,6 +117,6 @@ F-Droid could get this search later by building PDFium from source.
 
 - Nothing merged in this round ran on a physical phone or against a live
   Paperless-ngx server. The French wording was not checked by a native speaker.
-- CI passed on each pull request before its merge. The emulator tests passed on
-  the branches of #127 and #128. They and the F-Droid build were started again on
-  `main` after this file was merged; look at the latest dispatched runs of `ci.yml`.
+- CI passed on each pull request before its merge. On `main` at `1938863`, with all
+  three merged, the emulator tests (run 51267145883) and the F-Droid build of the
+  three APKs (run 51267163184, still version 1.7.0) passed.

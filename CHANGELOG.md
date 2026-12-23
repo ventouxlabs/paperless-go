@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Redactions now cover what you drew them over.** In versions 1.1.0 to 1.7.0, drawings, highlights and redactions made with Annotate were exported in a different place and size than shown on screen, so text you meant to hide could still be readable. Check any redacted PDF you shared or saved from those versions (#128).
-- Annotated PDFs keep their original page size, and exporting fails with a message if a page cannot be read, instead of leaving it out (#128).
+- Annotated PDFs keep their original page size, to within a point, and exporting fails with a message if a page cannot be read, instead of leaving it out (#128).
 - Copies of documents made to preview, annotate, compress or protect them no longer pile up in the app's cache. Copies left by earlier versions are removed at the next start (#128).
 - Switching to a server profile that fails no longer signs you out, and the app says why it failed (#127).
 - The connection test recognizes servers that are too old, also behind a redirect. When the server refuses the app's API version, the message says whether to update the server or the app, if that can be told (#127).
