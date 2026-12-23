@@ -7,8 +7,10 @@
 //
 // Run: flutter test test/widget/documents/share_link_options_test.dart
 
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -325,7 +327,9 @@ void main() {
       expect(find.text(note), findsOneWidget);
       expect(find.textContaining('/share/mine'), findsOneWidget);
       expect(find.textContaining('/share/other'), findsNothing);
-      expect(server.sent('GET', _links).single.query['page_size'], 10000);
+      final fallback = server.sent('GET', _links).single.query;
+      expect(fallback['page_size'], 10000);
+      expect(fallback['ordering'], '-created');
 
       final card = find.ancestor(
         of: find.textContaining('/share/mine'),
@@ -365,6 +369,94 @@ void main() {
     expect(find.text('Could not load share links.'), findsNothing);
     expect(find.textContaining('/share/s0'), findsOneWidget);
   });
+
+  for (final (outcome, olderStatus) in [('list', 200), ('failure', 500)]) {
+    testWidgets('an older $outcome arriving late is ignored', (tester) async {
+      Map<String, Object?> link(int id) => {
+        'id': id,
+        'slug': 's$id',
+        'expiration': null,
+      };
+      serveLinks([null, null, null]);
+      server
+        ..on('DELETE ${_links}1/', null, status: 204)
+        ..on('DELETE ${_links}2/', null, status: 204);
+      await pumpDetail(tester, size: const Size(600, 3000));
+
+      // Each delete reloads; hold both reloads back.
+      final reloads = <Completer<ResponseBody>>[];
+      server.replies['GET $_documentLinks'] = (_) {
+        reloads.add(Completer<ResponseBody>());
+        return reloads.last.future;
+      };
+      for (final slug in ['s0', 's1']) {
+        final card = find.ancestor(
+          of: find.textContaining('/share/$slug'),
+          matching: find.byType(ListTile),
+        );
+        await tester.tap(
+          find.descendant(of: card, matching: find.byType(IconButton)),
+        );
+        await tester.pumpAndSettle();
+      }
+      expect(reloads, hasLength(2));
+
+      // The second reload answers first.
+      reloads[1].complete(
+        jsonReply([
+          {'id': 3, 'slug': 'kept', 'expiration': null},
+        ]),
+      );
+      await tester.pumpAndSettle();
+      reloads[0].complete(
+        jsonReply([link(2), link(3)], status: olderStatus),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('/share/kept'), findsOneWidget);
+      expect(find.textContaining('/share/s'), findsNothing);
+      expect(find.text('Could not load share links.'), findsNothing);
+    });
+  }
+
+  for (final (locale, retry, message) in [
+    (const Locale('en'), 'Retry', 'Could not load share links.'),
+    (
+      const Locale('fr'),
+      'Réessayer',
+      'Impossible de charger les liens de partage.',
+    ),
+  ]) {
+    testWidgets('a failed load can be retried in $locale', (tester) async {
+      server.on('GET $_documentLinks', {'detail': 'no'}, status: 500);
+      await pumpDetail(tester, locale: locale, size: const Size(600, 3000));
+      final button = find.widgetWithText(FilledButton, retry);
+
+      // A retry that fails too leaves the button there.
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(server.sent('GET', _documentLinks), hasLength(2));
+      expect(find.text(message), findsOneWidget);
+
+      final reply = Completer<ResponseBody>();
+      server.replies['GET $_documentLinks'] = (_) => reply.future;
+      await tester.tap(button);
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text(message), findsNothing);
+      expect(button, findsNothing);
+
+      reply.complete(
+        jsonReply([
+          {'id': 1, 'slug': 'mine', 'expiration': null},
+        ]),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('/share/mine'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(button, findsNothing);
+    });
+  }
 
   /// [instant] as a server [hours] from UTC writes it.
   String atOffset(DateTime instant, int hours) {
