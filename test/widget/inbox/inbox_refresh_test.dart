@@ -226,9 +226,10 @@ void main() {
     container.invalidate(inboxNotifierProvider);
     await pumpUntil(tester, () => asked() > before, reason: 'the reload');
     leaveAndReturn(tester);
-    await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
     expect(asked(), before + 1);
     await release(tester);
     expect(find.text('Letter 1'), findsOneWidget);
