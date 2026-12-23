@@ -271,11 +271,15 @@ class AuthService {
   }
 
   /// Throws an [AuthException] unless [serverUrl] accepts [token]. Saves
-  /// nothing.
-  Future<void> verifyToken(String serverUrl, String token) async {
+  /// nothing. [cancelToken] ends the request and its retries.
+  Future<void> verifyToken(
+    String serverUrl,
+    String token, {
+    CancelToken? cancelToken,
+  }) async {
     final dio = DioClient.create(serverUrl, token);
     try {
-      await dio.get(_versionProbe);
+      await dio.get(_versionProbe, cancelToken: cancelToken);
     } on DioException catch (e) {
       if (e.response?.statusCode == 401 || e.response?.statusCode == 403) {
         throw AuthException(_strings().loginInvalidToken);

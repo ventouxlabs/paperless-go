@@ -63,17 +63,39 @@ class AuthState extends _$AuthState {
 
   /// Moves the session to a server that [AuthService.verifyToken] has already
   /// accepted, so a refused or unreachable server never ends this session.
-  Future<void> switchSession(String serverUrl, String token) async {
+  ///
+  /// Throws if the new session cannot be saved. The current one then goes on,
+  /// and [undo] puts back what the caller stored for the switch.
+  Future<void> switchSession(
+    String serverUrl,
+    String token, {
+    required Future<void> Function() undo,
+  }) async {
+    final before = state.valueOrNull ?? const AuthStatus.unauthenticated();
     // Loading in between is what makes the upload queue drain for the new
     // server.
     state = const AsyncLoading();
+    final switching = state;
+    final authService = ref.read(authServiceProvider);
     try {
-      await ref.read(authServiceProvider).saveSession(serverUrl, token);
-      state = AsyncData(AuthStatus.authenticated(serverUrl: serverUrl, token: token));
-    } catch (e) {
-      state = const AsyncData(AuthStatus.unauthenticated());
+      await authService.saveSession(serverUrl, token);
+    } catch (_) {
+      // Signed out meanwhile: there is no session to put back.
+      if (!identical(state, switching)) return;
+      try {
+        await undo();
+        // The new address may be stored next to the old token.
+        if (before is Authenticated) {
+          await authService.saveSession(before.serverUrl, before.token);
+        }
+      } catch (e) {
+        debugPrint('Could not restore the session: ${e.runtimeType}');
+      }
+      if (!identical(state, switching)) return;
+      state = AsyncData(before);
       rethrow;
     }
+    state = AsyncData(AuthStatus.authenticated(serverUrl: serverUrl, token: token));
   }
 
   Future<void> loginWithSso(

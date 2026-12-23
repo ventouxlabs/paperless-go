@@ -51,7 +51,14 @@ class _TooOldProfiles extends ServerProfilesNotifier {
 class _WaitingProfiles extends _TooOldProfiles {
   @override
   ServerProfilesState build() =>
-      ServerProfilesState(profiles: super.build().profiles, loaded: false);
+      ServerProfilesState(
+        profiles: super.build().profiles,
+        loaded: false,
+        canCancel: true,
+      );
+
+  @override
+  void cancelSwitch() => state = super.build();
 }
 
 /// A grant check that never answers.
@@ -156,6 +163,11 @@ void main() {
     await tester.tap(find.text('Save current server as profile'));
     await tester.pump();
     expect(find.byType(AlertDialog), findsNothing);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.text('Cancel'), findsNothing);
   });
 
   testWidgets('shows the server, the version and an empty queue', (

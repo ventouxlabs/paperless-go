@@ -61,7 +61,7 @@ final dioProvider = Provider<Dio>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef DioRef = ProviderRef<Dio>;
-String _$authStateHash() => r'692668594acfdfea99f3d9aa0922a9f07947eba6';
+String _$authStateHash() => r'f445cf6e4f3f351a164a769501032b8d5ae1c81f';
 
 /// See also [AuthState].
 @ProviderFor(AuthState)

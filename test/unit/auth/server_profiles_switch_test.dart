@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -17,6 +19,20 @@ import '../../helpers/fake_saf.dart';
 
 final _storage = SecureStorageService(storage: const FlutterSecureStorage());
 
+/// Refuses one save of the active profile, after the list was saved.
+class _FailingOnce extends SecureStorageService {
+  bool fail = false;
+
+  @override
+  Future<void> saveActiveProfileIndex(int index) async {
+    if (fail) {
+      fail = false;
+      throw PlatformException(code: 'keystore');
+    }
+    await super.saveActiveProfileIndex(index);
+  }
+}
+
 class _Service extends AuthService {
   _Service() : super(storage: _storage);
 
@@ -24,20 +40,29 @@ class _Service extends AuthService {
   Completer<void> answer = Completer();
 
   @override
-  Future<void> verifyToken(String serverUrl, String token) => answer.future;
+  Future<void> verifyToken(
+    String serverUrl,
+    String token, {
+    CancelToken? cancelToken,
+  }) => answer.future;
 
+  /// The keystore stops working between the address and the token of B.
   bool canSave = true;
 
   @override
-  Future<void> saveSession(String serverUrl, String token) async => canSave
-      ? await super.saveSession(serverUrl, token)
-      : throw PlatformException(code: 'keystore');
+  Future<void> saveSession(String serverUrl, String token) async {
+    if (!canSave && token == 'b') {
+      await _storage.saveServerUrl(serverUrl);
+      throw PlatformException(code: 'keystore');
+    }
+    await super.saveSession(serverUrl, token);
+  }
 }
 
 void main() {
   late _Service service;
 
-  Future<ProviderContainer> load() async {
+  Future<ProviderContainer> load({SecureStorageService? storage}) async {
     FlutterSecureStorage.setMockInitialValues({
       'server_url': 'https://a.test',
       'api_token': 'a',
@@ -50,7 +75,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         authServiceProvider.overrideWithValue(service),
-        secureStorageProvider.overrideWithValue(_storage),
+        secureStorageProvider.overrideWithValue(storage ?? _storage),
         exportDestinationServiceProvider.overrideWithValue(
           ExportDestinationService(storage: _storage, saf: FakeSaf()),
         ),
@@ -144,18 +169,117 @@ void main() {
     expect(await _storage.getApiToken(), 'b');
   });
 
-  test('says so when the accepted session cannot be saved', () async {
-    final container = await load();
-    service
-      ..canSave = false
-      ..answer.complete();
+  for (final remove in [false, true]) {
+    test('keeps the session when the new one cannot be saved '
+        '(removing: $remove)', () async {
+      final container = await load();
+      service
+        ..canSave = false
+        ..answer.complete();
+      final notifier = container.read(serverProfilesNotifierProvider.notifier);
 
+      expect(
+        await (remove ? notifier.removeProfile(0) : notifier.switchToProfile(1)),
+        'Could not switch to B. You are still signed in to the current '
+        'server. An unexpected error occurred.',
+      );
+      await Future<void>.delayed(Duration.zero);
+      await expectUnchanged(container);
+    });
+
+    test('keeps the session when the profiles cannot be saved '
+        '(removing: $remove)', () async {
+      final storage = _FailingOnce();
+      final container = await load(storage: storage);
+      service.answer.complete();
+      storage.fail = true;
+      final notifier = container.read(serverProfilesNotifierProvider.notifier);
+
+      expect(
+        await (remove ? notifier.removeProfile(0) : notifier.switchToProfile(1)),
+        'Could not switch to B. You are still signed in to the current '
+        'server. An unexpected error occurred.',
+      );
+      await expectUnchanged(container);
+    });
+
+    test('cancelling keeps the session at once and says nothing '
+        '(removing: $remove)', () async {
+      final container = await load();
+      final notifier = container.read(serverProfilesNotifierProvider.notifier);
+      // B never answers.
+      final change =
+          remove ? notifier.removeProfile(0) : notifier.switchToProfile(1);
+      expect(container.read(serverProfilesNotifierProvider).canCancel, isTrue);
+      notifier.cancelSwitch();
+      expect(await change, isNull);
+      await expectUnchanged(container);
+
+      // A late answer changes nothing, and the next switch works.
+      service.answer.complete();
+      await Future<void>.delayed(Duration.zero);
+      await expectUnchanged(container);
+      expect(await notifier.switchToProfile(1), isNull);
+      expect(container.read(authStateProvider).valueOrNull?.token, 'b');
+    });
+  }
+
+  test('cancelling as the server accepts keeps the session', () async {
+    final container = await load();
+    final notifier = container.read(serverProfilesNotifierProvider.notifier);
+    final change = notifier.switchToProfile(1);
+    service.answer.complete();
+    notifier.cancelSwitch();
+    expect(await change, isNull);
+    await expectUnchanged(container);
+  });
+
+  test('cancelling once the switch is being saved is too late', () async {
+    final container = await load();
+    final notifier = container.read(serverProfilesNotifierProvider.notifier);
+    var saving = false;
+    container.listen(serverProfilesNotifierProvider, (_, next) {
+      if (next.loaded || next.canCancel || saving) return;
+      saving = true;
+      notifier.cancelSwitch();
+    });
+    service.answer.complete();
+    expect(await notifier.switchToProfile(1), isNull);
+    expect(saving, isTrue);
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(authStateProvider).valueOrNull?.token, 'b');
+    expect(await _storage.getServerUrl(), 'https://b.test');
+    expect(await _storage.getApiToken(), 'b');
     expect(
-      await container
-          .read(serverProfilesNotifierProvider.notifier)
-          .switchToProfile(1),
-      'An unexpected error occurred.',
+      container.read(serverProfilesNotifierProvider).activeProfile!.name,
+      'B',
     );
+  });
+
+  test('cancelling also ends the retries of an unreachable server', () async {
+    // A port that refuses connections until the test opens it again.
+    final closed = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final port = closed.port;
+    await closed.close();
+    final cancel = CancelToken();
+    final verify = AuthService(
+      storage: _storage,
+    ).verifyToken('http://127.0.0.1:$port', 'b', cancelToken: cancel);
+    final failed = expectLater(verify, throwsA(isA<AuthException>()));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    cancel.cancel();
+
+    var connections = 0;
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, port);
+    addTearDown(server.close);
+    server.listen((socket) {
+      connections++;
+      socket.destroy();
+    });
+    await failed;
+    // Without the token the retries come after 0.5 and 1.5 seconds.
+    await Future<void>.delayed(const Duration(seconds: 2));
+    expect(connections, 0);
   });
 
   for (final accepted in [true, false]) {
