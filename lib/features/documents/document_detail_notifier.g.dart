@@ -6,7 +6,7 @@ part of 'document_detail_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$documentDownloadHash() => r'95e39883275ee3cb179b446992826eb885a792c8';
+String _$documentDownloadHash() => r'0092237e1db1b80277c8a1674145d93fb37173b2';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -29,16 +29,28 @@ class _SystemHash {
   }
 }
 
-/// See also [documentDownload].
+/// Downloads a document to a temporary file and returns its path. The caller
+/// deletes it with [deleteTempExport] once it has been used.
+///
+/// Copied from [documentDownload].
 @ProviderFor(documentDownload)
 const documentDownloadProvider = DocumentDownloadFamily();
 
-/// See also [documentDownload].
+/// Downloads a document to a temporary file and returns its path. The caller
+/// deletes it with [deleteTempExport] once it has been used.
+///
+/// Copied from [documentDownload].
 class DocumentDownloadFamily extends Family<AsyncValue<String>> {
-  /// See also [documentDownload].
+  /// Downloads a document to a temporary file and returns its path. The caller
+  /// deletes it with [deleteTempExport] once it has been used.
+  ///
+  /// Copied from [documentDownload].
   const DocumentDownloadFamily();
 
-  /// See also [documentDownload].
+  /// Downloads a document to a temporary file and returns its path. The caller
+  /// deletes it with [deleteTempExport] once it has been used.
+  ///
+  /// Copied from [documentDownload].
   DocumentDownloadProvider call(int documentId, String title) {
     return DocumentDownloadProvider(documentId, title);
   }
@@ -65,9 +77,15 @@ class DocumentDownloadFamily extends Family<AsyncValue<String>> {
   String? get name => r'documentDownloadProvider';
 }
 
-/// See also [documentDownload].
+/// Downloads a document to a temporary file and returns its path. The caller
+/// deletes it with [deleteTempExport] once it has been used.
+///
+/// Copied from [documentDownload].
 class DocumentDownloadProvider extends AutoDisposeFutureProvider<String> {
-  /// See also [documentDownload].
+  /// Downloads a document to a temporary file and returns its path. The caller
+  /// deletes it with [deleteTempExport] once it has been used.
+  ///
+  /// Copied from [documentDownload].
   DocumentDownloadProvider(int documentId, String title)
     : this._internal(
         (ref) =>
