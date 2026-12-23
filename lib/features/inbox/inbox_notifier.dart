@@ -73,7 +73,10 @@ class InboxNotifier extends _$InboxNotifier {
   @override
   Future<InboxState> build() async {
     final api = ref.watch(paperlessApiProvider);
-    final start = await ref.watch(inboxStartProvider.future);
+    return _load(api, await ref.watch(inboxStartProvider.future));
+  }
+
+  Future<InboxState> _load(PaperlessApi api, InboxStart start) async {
     final since = start.since;
     final counting = since == null ? null : _countAll(api);
     final response = await api.getDocuments(
@@ -149,7 +152,7 @@ class InboxNotifier extends _$InboxNotifier {
       // identical() relies on AsyncData(x).valueOrNull returning the same
       // instance; do NOT weaken to == (a refresh yields an equal-by-value state
       // and the guard would stop firing).
-      if (!identical(state.valueOrNull, loadingState)) return;
+      if (_changedSince(loadingState)) return;
       state = AsyncData(loadingState.copyWith(
         documents: [...loadingState.documents, ...response.results],
         isLoadingMore: false,
@@ -157,7 +160,7 @@ class InboxNotifier extends _$InboxNotifier {
         currentPage: nextPage,
       ));
     } catch (e) {
-      if (!identical(state.valueOrNull, loadingState)) return;
+      if (_changedSince(loadingState)) return;
       state = AsyncData(loadingState.copyWith(
         isLoadingMore: false,
         loadMoreError: friendlyApiMessage(e),
@@ -165,14 +168,65 @@ class InboxNotifier extends _$InboxNotifier {
     }
   }
 
-  Future<void> refresh() async {
-    ref.invalidateSelf();
+  /// Whether an answer asked for when the state was [shown] is out of date.
+  /// While reloading and after a failed load, as in a server switch, the old
+  /// value is still there, but its documents are not the new server's.
+  bool _changedSince(InboxState shown) =>
+      state.isLoading ||
+      state.hasError ||
+      !identical(state.valueOrNull, shown);
+
+  /// Asks the server for new documents while the current ones stay on screen.
+  /// Throws, with nothing changed, if that fails.
+  ///
+  /// With [keepFirst] the first document stays first, so the card someone is
+  /// about to act on is not replaced under their finger.
+  Future<void> refresh({bool keepFirst = false}) async {
+    final before = state.valueOrNull;
+    // A load under way brings what is new. After a failed one nothing is on
+    // screen. In both cases [before] may be of the server just left.
+    if (state.isLoading || state.hasError || before == null) {
+      if (!state.isLoading) ref.invalidateSelf();
+      await future;
+      return;
+    }
+    var loaded = await _load(ref.read(paperlessApiProvider), before.start);
+    // Something was filed, loaded or switched meanwhile, so this answer may be
+    // out of date. See the note in [loadMore] on identical().
+    if (_changedSince(before)) return;
+    final first = before.documents.firstOrNull?.id;
+    final index = loaded.documents.indexWhere((d) => d.id == first);
+    if (keepFirst && index > 0) {
+      loaded = loaded.copyWith(documents: [
+        loaded.documents[index],
+        ...loaded.documents.take(index),
+        ...loaded.documents.skip(index + 1),
+      ]);
+    }
+    state = AsyncData(loaded);
   }
 
   /// Document ids with a remove-from-inbox in flight. Guards against the swipe
   /// gesture and the actions menu both firing for the same document, which would
   /// issue a redundant API write and decrement totalCount twice.
   final Set<int> _removing = {};
+
+  /// Takes a document filed through [api] off the list, unless the list is
+  /// being replaced by another server's.
+  void _drop(int documentId, PaperlessApi api) {
+    final current = state.valueOrNull;
+    if (current == null ||
+        !identical(api, ref.read(paperlessApiProvider)) ||
+        !current.documents.any((d) => d.id == documentId)) {
+      return;
+    }
+    state = AsyncData(current.copyWith(
+      documents: current.documents.where((d) => d.id != documentId).toList(),
+      totalCount: (current.totalCount - 1).clamp(0, current.totalCount),
+      // A page on its way no longer fits this list and will be ignored.
+      isLoadingMore: false,
+    ));
+  }
 
   /// Accept OCR/match suggestions for [doc]: applies suggested tags,
   /// correspondent, and document type in a single update that also strips the
@@ -213,13 +267,7 @@ class InboxNotifier extends _$InboxNotifier {
 
       await api.updateDocument(doc.id, data);
 
-      final current = state.valueOrNull;
-      if (current != null) {
-        state = AsyncData(current.copyWith(
-          documents: current.documents.where((d) => d.id != doc.id).toList(),
-          totalCount: (current.totalCount - 1).clamp(0, current.totalCount),
-        ));
-      }
+      _drop(doc.id, api);
       return previous;
     } finally {
       _removing.remove(doc.id);
@@ -253,15 +301,7 @@ class InboxNotifier extends _$InboxNotifier {
       await api.updateDocument(doc.id, {'tags': newTags});
 
       // Only update local state on success
-      final current = state.valueOrNull;
-      if (current != null) {
-        final remaining =
-            current.documents.where((d) => d.id != doc.id).toList();
-        state = AsyncData(current.copyWith(
-          documents: remaining,
-          totalCount: (current.totalCount - 1).clamp(0, current.totalCount),
-        ));
-      }
+      _drop(doc.id, api);
     } finally {
       _removing.remove(doc.id);
     }

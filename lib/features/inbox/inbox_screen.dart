@@ -25,11 +25,53 @@ import '../upload_queue/queue_status_banner.dart';
 /// Swipe right / ✓ = accept OCR-matched suggestions (also files the document
 /// out of the inbox). Swipe left / ✎ = edit sheet. Tap / ○ = full detail.
 /// The on-card buttons are the accessible, non-gesture path to every action.
-class InboxScreen extends ConsumerWidget {
+class InboxScreen extends ConsumerStatefulWidget {
   const InboxScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<InboxScreen> createState() => _InboxScreenState();
+}
+
+class _InboxScreenState extends ConsumerState<InboxScreen> {
+  // Only a return from the background, not from a dialog over the app.
+  late final AppLifecycleListener _lifecycle =
+      AppLifecycleListener(onRestart: _refreshQuietly);
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Nobody asked for this one, so a failure leaves the inbox as it was.
+  Future<void> _refreshQuietly() async {
+    try {
+      await ref.read(inboxNotifierProvider.notifier).refresh(keepFirst: true);
+    } on Exception catch (e) {
+      debugPrint('Inbox could not be refreshed: $e');
+    }
+  }
+
+  Future<void> _refresh() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    try {
+      await ref.read(inboxNotifierProvider.notifier).refresh();
+    } on Exception catch (e) {
+      messenger.showSnackBar(SnackBar(
+        content: Text(friendlyApiMessage(e, fallback: l10n.inboxLoadError)),
+      ));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final inboxState = ref.watch(inboxNotifierProvider);
 
     ref.listen(inboxNotifierProvider, (prev, next) {
@@ -78,12 +120,29 @@ class InboxScreen extends ConsumerWidget {
                       friendlyApiMessage(err, fallback: context.l10n.inboxLoadError),
                   onRetry: () => ref.invalidate(inboxNotifierProvider),
                 ),
-                data: (inbox) => switch (inbox) {
-                  InboxState(documents: []) => _EmptyInbox(inbox: inbox),
-                  InboxState(offerStartFresh: true) =>
-                    _StartFreshOffer(inbox: inbox),
-                  _ => _CardStack(documents: inbox.documents),
-                },
+                data: (inbox) => RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: CustomScrollView(
+                    // Nothing here fills the screen, but it can be pulled.
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      switch (inbox) {
+                        InboxState(documents: []) => SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _EmptyInbox(inbox: inbox),
+                          ),
+                        InboxState(offerStartFresh: true) =>
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _StartFreshOffer(inbox: inbox),
+                          ),
+                        _ => SliverFillRemaining(
+                            child: _CardStack(documents: inbox.documents),
+                          ),
+                      },
+                    ],
+                  ),
+                ),
               ),
             ),
           ],
@@ -243,9 +302,10 @@ class _StartFreshOffer extends ConsumerWidget {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     return Center(
-      child: SingleChildScrollView(
+      child: Padding(
         padding: const EdgeInsets.all(Spacing.xl),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(l10n.inboxOfferTitle,
                 textAlign: TextAlign.center, style: textTheme.titleMedium),
@@ -301,6 +361,23 @@ class _CardStackState extends ConsumerState<_CardStack>
   }
 
   @override
+  void didUpdateWidget(_CardStack old) {
+    super.didUpdateWidget(old);
+    // Replaced during a swipe: the next card starts in place. While filing,
+    // [_accept] sees to that.
+    if (!_busy && widget.documents.first.id != old.documents.first.id) {
+      _resetDrag();
+    }
+  }
+
+  /// Also stops a card still flying off, which would take the next one along.
+  void _resetDrag() {
+    _controller.stop();
+    _animation = null;
+    _drag = Offset.zero;
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -339,11 +416,15 @@ class _CardStackState extends ConsumerState<_CardStack>
               ),
             ),
           Positioned.fill(
+            // A press or swipe belongs to this document only: if a refresh
+            // replaces it under the finger, nothing may happen to the next.
+            key: ValueKey(active.id),
             child: GestureDetector(
-              onPanUpdate: _busy
+              // Sideways only: pulling down refreshes.
+              onHorizontalDragUpdate: _busy
                   ? null
                   : (d) => setState(() => _drag += Offset(d.delta.dx, 0)),
-              onPanEnd: _busy ? null : (_) => _onPanEnd(active),
+              onHorizontalDragEnd: _busy ? null : (_) => _onDragEnd(active),
               child: Transform.translate(
                 offset: _drag,
                 child: Transform.rotate(
@@ -386,7 +467,7 @@ class _CardStackState extends ConsumerState<_CardStack>
     return ok && mounted && widget.documents.any((d) => d.id == doc.id);
   }
 
-  void _onPanEnd(Document active) {
+  void _onDragEnd(Document active) {
     if (_drag.dx > _swipeThreshold) {
       _accept(active);
     } else if (_drag.dx < -_swipeThreshold) {
@@ -434,7 +515,7 @@ class _CardStackState extends ConsumerState<_CardStack>
       final previous = await notifier.acceptSuggestions(doc, suggestions);
       if (!mounted) return;
       setState(() {
-        _drag = Offset.zero;
+        _resetDrag();
         _busy = false;
       });
       if (previous != null) {
@@ -454,7 +535,7 @@ class _CardStackState extends ConsumerState<_CardStack>
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _drag = Offset.zero;
+        _resetDrag();
         _busy = false;
       });
       messenger.showSnackBar(SnackBar(
@@ -826,9 +907,10 @@ class _EmptyInbox extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final hint = textTheme.bodyMedium?.copyWith(color: tokens.inkSoft);
     return Center(
-      child: SingleChildScrollView(
+      child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Spacing.xl),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             StampChip(label: l10n.inboxStamp, rotated: true),
             const SizedBox(height: Spacing.lg),
