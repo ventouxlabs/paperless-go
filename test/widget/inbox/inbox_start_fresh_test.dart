@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:dio/dio.dart' show ResponseBody;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -170,8 +171,7 @@ void main() {
     ));
     await reload(tester, container, inboxNotifierProvider);
     expect(find.text('Letter 9'), findsOneWidget);
-    expect(find.text('1 to sort'), findsOneWidget);
-    expect(find.text('3 older documents hidden'), findsOneWidget);
+    expect(find.text('1 to sort · 3 older documents hidden'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
@@ -189,7 +189,7 @@ void main() {
     inbox.add((id: 4, added: _firstAdded.add(const Duration(minutes: 4))));
     await choose(tester, 'Start fresh');
     expect(find.text('Letter 4'), findsOneWidget);
-    expect(find.text('3 older documents hidden'), findsOneWidget);
+    expect(find.text('1 to sort · 3 older documents hidden'), findsOneWidget);
   });
 
   testWidgets('a very full inbox offers once to start fresh', (tester) async {
@@ -309,6 +309,52 @@ void main() {
     expect(find.text('3 older documents hidden'), findsOneWidget);
   });
 
+  testWidgets('a count that never comes does not keep the list back', (
+    tester,
+  ) async {
+    fill(3);
+    FlutterSecureStorage.setMockInitialValues({
+      StorageKeys.inboxStarts: jsonEncode({
+        _server: _firstAdded.toIso8601String(),
+      }),
+    });
+    final reply = server.replies['GET api/documents/']!;
+    server.replies['GET api/documents/'] = (request) =>
+        request.query['page_size'] == 1
+        ? Completer<ResponseBody>().future
+        : reply(request);
+    await open(tester);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Letter 3'), findsOneWidget);
+    expect(find.text('3 to sort · Older documents hidden'), findsOneWidget);
+  });
+
+  testWidgets('the heading takes no more room than without the menu', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    FlutterSecureStorage.setMockInitialValues({
+      StorageKeys.inboxStarts: jsonEncode({
+        _server: _firstAdded.toIso8601String(),
+      }),
+    });
+    fill(3);
+    inbox.add((id: 0, added: DateTime.utc(2025)));
+    await open(tester, size: const Size(1200, 1000));
+    final count = tester.getSize(
+      find.text('3 to sort · 1 older document hidden'),
+    );
+    expect(find.byType(IconButton), findsNWidgets(2));
+    tester.view.physicalSize = const Size(400, 1000);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.text('3 to sort · 1 older document hidden')).height,
+      count.height,
+    );
+  });
+
   testWidgets('only the message about the last choice is shown', (
     tester,
   ) async {
@@ -355,6 +401,19 @@ void main() {
         container.read(inboxStartProvider).requireValue.since,
         DateTime.parse(others[_other]!),
       );
+    });
+
+    testWidgets('saves for two servers at once are both kept', (tester) async {
+      fill(3);
+      final container = await openWithOther(tester);
+      final starts = container.read(inboxStartProvider.notifier);
+      final both = Future.wait([
+        for (final url in [_server, _other])
+          starts.set(InboxStart(serverUrl: url, answered: true)),
+      ]);
+      await tester.pumpAndSettle();
+      expect(await both, [true, true]);
+      expect(await stored(), {_server: 'all', _other: 'all'});
     });
 
     testWidgets("a server that fails to load gets no choice from the last one's"

@@ -95,7 +95,8 @@ class InboxNotifier extends _$InboxNotifier {
     );
   }
 
-  /// Only says how many are hidden, so it may neither fail nor hold up the list.
+  /// Only says how many are hidden, so it may not fail, nor hold up the
+  /// list for long.
   Future<int?> _countAll(PaperlessApi api) async {
     try {
       final all = await api

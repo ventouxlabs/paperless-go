@@ -50,6 +50,9 @@ final inboxStartProvider =
 class InboxStartNotifier extends AsyncNotifier<InboxStart> {
   String? _serverUrl;
 
+  /// Every save rewrites the whole map, so they run one after another.
+  Future<void> _saving = Future.value();
+
   /// Never errors: if storage cannot be read, the inbox shows everything.
   @override
   Future<InboxStart> build() async {
@@ -67,9 +70,16 @@ class InboxStartNotifier extends AsyncNotifier<InboxStart> {
 
   /// Applies [start] to the server it names once it is saved. Returns false,
   /// with nothing changed, if it could not be saved.
-  Future<bool> set(InboxStart start) async {
+  Future<bool> set(InboxStart start) {
+    final saved = _saving.then((_) => _save(start));
+    _saving = saved;
+    return saved;
+  }
+
+  Future<bool> _save(InboxStart start) async {
     final serverUrl = start.serverUrl;
-    if (serverUrl == null) return false;
+    // Signing out forgets every choice; undoing one must not bring it back.
+    if (serverUrl == null || _serverUrl == null) return false;
     try {
       final all = await _read();
       final stored = start._stored;
