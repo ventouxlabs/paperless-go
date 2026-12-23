@@ -3,21 +3,29 @@
 // the exported file after a locked document's real title. Bulk Merge must
 // run it too: the merged document gets a new, unlocked id.
 
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/core/api/api_providers.dart';
 import 'package:paperless_go/core/api/paperless_api.dart';
+import 'package:paperless_go/core/auth/secure_storage.dart';
 import 'package:paperless_go/core/models/document.dart';
 import 'package:paperless_go/core/services/biometric_service.dart';
 import 'package:paperless_go/core/services/document_lock_service.dart';
+import 'package:paperless_go/core/services/export_destination_providers.dart';
+import 'package:paperless_go/core/services/export_destination_service.dart';
 import 'package:paperless_go/features/documents/document_detail_notifier.dart';
 import 'package:paperless_go/features/documents/documents_notifier.dart';
 import 'package:paperless_go/features/documents/documents_screen.dart';
 import 'package:paperless_go/features/upload_queue/upload_queue_notifier.dart';
 import 'package:paperless_go/shared/widgets/document_card.dart';
 
+import '../../helpers/fake_saf.dart';
 import '../../helpers/localized_app.dart';
 
 const _lockedA = Document(id: 1, title: 'Medical report');
@@ -67,12 +75,19 @@ class _FakeBiometrics implements BiometricService {
 
 /// Records every download the screen asks for, by (id, title it names the
 /// file after). Each document can be asked for under its real or masked name.
-List<Override> _downloadOverrides(List<(int, String)> downloads) => [
+/// With [into], the download really writes a file there.
+List<Override> _downloadOverrides(
+  List<(int, String)> downloads, [
+  Directory? into,
+]) => [
   for (final doc in const [_lockedA, _lockedB])
     for (final title in [doc.title, 'document_${doc.id}'])
       documentDownloadProvider(doc.id, title).overrideWith((ref) async {
         downloads.add((doc.id, title));
-        return '/nonexistent/${doc.id}_$title.pdf';
+        if (into == null) return '/nonexistent/${doc.id}_$title.pdf';
+        final file = File('${into.path}/${doc.id}_$title.pdf')
+          ..writeAsStringSync('%PDF');
+        return file.path;
       }),
 ];
 
@@ -96,6 +111,8 @@ Future<void> _pump(
   required _FakeBiometrics biometrics,
   required List<(int, String)> downloads,
   List<RequestOptions>? requests,
+  Directory? into,
+  FakeSaf? saf,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -109,7 +126,16 @@ Future<void> _pump(
         documentTypesProvider.overrideWith((ref) async => const {}),
         savedViewsProvider.overrideWith((ref) async => const []),
         pendingUploadsProvider.overrideWith((ref) => Stream.value(const [])),
-        ..._downloadOverrides(downloads),
+        ..._downloadOverrides(downloads, into),
+        if (saf != null)
+          exportDestinationServiceProvider.overrideWithValue(
+            ExportDestinationService(
+              storage: SecureStorageService(
+                storage: const FlutterSecureStorage(),
+              ),
+              saf: saf,
+            ),
+          ),
       ],
       child: localizedApp(home: DocumentsScreen(biometrics: biometrics)),
     ),
@@ -268,5 +294,77 @@ void main() {
     final merges = requests.where(_isBulkEdit).toList();
     expect(merges, hasLength(1));
     expect((merges.single.data as Map)['method'], 'merge');
+  });
+
+  group('the downloaded copies', () {
+    const share = MethodChannel('dev.fluttercommunity.plus/share');
+    late Directory temp;
+
+    /// The files on disk at the moment they were shared or saved.
+    late List<String> present;
+
+    List<String> files() =>
+        [for (final file in temp.listSync()) file.path.split('/').last]..sort();
+
+    setUp(() => temp = Directory.systemTemp.createTempSync('library_export_'));
+    tearDown(() => temp.deleteSync(recursive: true));
+
+    for (final (bulk, action) in [
+      (false, 'Share'),
+      (true, 'Share'),
+      (false, 'Save to folder'),
+      (true, 'Save to folder'),
+    ]) {
+      testWidgets(
+        '${bulk ? 'bulk' : 'long-press'} $action deletes them afterwards',
+        (tester) async {
+          present = [];
+          final messenger = tester.binding.defaultBinaryMessenger;
+          messenger.setMockMethodCallHandler(share, (_) async {
+            present = files();
+            return 'success';
+          });
+          addTearDown(() => messenger.setMockMethodCallHandler(share, null));
+          FlutterSecureStorage.setMockInitialValues({
+            'downloads_uri': pickedTreeUri,
+            'downloads_name': 'Download',
+          });
+          final saf = FakeSaf()
+            ..permissions = [grantFor(persistedTreeUri)]
+            ..onPaste = (index) {
+              if (index == 0) present = files();
+            };
+          await _pump(
+            tester,
+            biometrics: _FakeBiometrics(succeed: true),
+            downloads: [],
+            into: temp,
+            saf: saf,
+          );
+
+          if (bulk) {
+            await _selectBoth(tester);
+            await tester.tap(find.byTooltip(action));
+          } else {
+            await _longPressMenu(tester, 0, action);
+          }
+          // Saving checks that the file is there, which takes real time.
+          for (
+            var i = 0;
+            i < 100 && (present.isEmpty || files().isNotEmpty);
+            i++
+          ) {
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 20)),
+            );
+            await tester.pump();
+          }
+          await tester.pumpAndSettle();
+
+          expect(present, ['1_document_1.pdf', if (bulk) '2_document_2.pdf']);
+          expect(files(), isEmpty);
+        },
+      );
+    }
   });
 }

@@ -18,6 +18,7 @@ import '../../shared/save_to_folder_action.dart';
 import '../../core/services/biometric_service.dart';
 import '../../core/services/document_lock_service.dart';
 import '../../core/services/export_destination_service.dart';
+import '../../core/services/export_temp_files.dart';
 import '../../core/design_tokens.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../upload_queue/queue_status_banner.dart';
@@ -109,8 +110,10 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     final clearance = await _clearForExport(context, ref, [docId]);
     if (clearance == null || !context.mounted) return;
     final title = clearance.exportTitleFor(docId, rawTitle);
+    String? downloaded;
     try {
       final path = await ref.read(documentDownloadProvider(docId, title).future);
+      downloaded = path;
       await Share.shareXFiles([XFile(path)]);
     } catch (e) {
       if (context.mounted) {
@@ -118,6 +121,8 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           SnackBar(content: Text(context.l10n.libraryShareFailed(friendlyApiMessage(e)))),
         );
       }
+    } finally {
+      deleteTempExport(downloaded);
     }
   }
 
@@ -126,6 +131,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     final clearance = await _clearForExport(context, ref, [docId]);
     if (clearance == null || !context.mounted) return;
     final title = clearance.exportTitleFor(docId, rawTitle);
+    String? downloaded;
     try {
       await saveToFolderWithFallback(
         context: context,
@@ -137,6 +143,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           final path = await ref.read(
             documentDownloadProvider(docId, title).future,
           );
+          downloaded = path;
           return [
             (
               path: path,
@@ -155,6 +162,8 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           SnackBar(content: Text(context.l10n.commonFailedSave(friendlyApiMessage(e)))),
         );
       }
+    } finally {
+      deleteTempExport(downloaded);
     }
   }
 
@@ -580,6 +589,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
     if (clearance == null || !context.mounted) return;
 
     final downloadFailures = <String>[];
+    final downloaded = <String>[];
 
     // Downloads happen only once a folder is settled, so cancelling the
     // prompt never fetches anything.
@@ -593,6 +603,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           final path = await ref.read(
             documentDownloadProvider(doc.id, title).future,
           );
+          downloaded.add(path);
           files.add((
             path: path,
             name: exportFileNameFor(
@@ -623,6 +634,8 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
           SnackBar(content: Text(context.l10n.commonFailedSave(friendlyApiMessage(e)))),
         );
       }
+    } finally {
+      downloaded.forEach(deleteTempExport);
     }
 
     // Reported separately from save failures: these never reached the disk.
@@ -667,9 +680,13 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       }
     }
 
-    if (paths.isNotEmpty && context.mounted) {
-      await Share.shareXFiles(paths.map((p) => XFile(p)).toList());
-      if (context.mounted) _clearSelection();
+    try {
+      if (paths.isNotEmpty && context.mounted) {
+        await Share.shareXFiles(paths.map((p) => XFile(p)).toList());
+        if (context.mounted) _clearSelection();
+      }
+    } finally {
+      paths.forEach(deleteTempExport);
     }
 
     if (failures.isNotEmpty && context.mounted) {
