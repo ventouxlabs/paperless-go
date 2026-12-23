@@ -12,7 +12,10 @@ import '../../core/auth/auth_provider.dart';
 /// added up to [since] in this app only; their tags stay as they are.
 @immutable
 class InboxStart {
-  const InboxStart({this.since, this.answered = false});
+  const InboxStart({this.serverUrl, this.since, this.answered = false});
+
+  /// The server this belongs to: the user may switch before undoing a choice.
+  final String? serverUrl;
 
   /// Only documents added after this moment are shown; null shows all.
   final DateTime? since;
@@ -22,10 +25,16 @@ class InboxStart {
 
   static const _all = 'all';
 
-  static InboxStart _parse(Object? stored) {
-    if (stored == _all) return const InboxStart(answered: true);
+  static InboxStart _parse(String serverUrl, Object? stored) {
+    if (stored == _all) {
+      return InboxStart(serverUrl: serverUrl, answered: true);
+    }
     final since = stored is String ? DateTime.tryParse(stored) : null;
-    return InboxStart(since: since, answered: since != null);
+    return InboxStart(
+      serverUrl: serverUrl,
+      since: since,
+      answered: since != null,
+    );
   }
 
   String? get _stored =>
@@ -49,17 +58,17 @@ class InboxStartNotifier extends AsyncNotifier<InboxStart> {
     );
     if (serverUrl == null) return const InboxStart(answered: true);
     try {
-      return InboxStart._parse((await _read())[serverUrl]);
+      return InboxStart._parse(serverUrl, (await _read())[serverUrl]);
     } on Exception catch (e) {
       debugPrint('Inbox start could not be read, showing all: $e');
-      return const InboxStart(answered: true);
+      return InboxStart(serverUrl: serverUrl, answered: true);
     }
   }
 
-  /// Applies [start] to the current server once it is saved. Returns false,
+  /// Applies [start] to the server it names once it is saved. Returns false,
   /// with nothing changed, if it could not be saved.
   Future<bool> set(InboxStart start) async {
-    final serverUrl = _serverUrl;
+    final serverUrl = start.serverUrl;
     if (serverUrl == null) return false;
     try {
       final all = await _read();
@@ -74,7 +83,7 @@ class InboxStartNotifier extends AsyncNotifier<InboxStart> {
       debugPrint('Inbox start could not be saved: $e');
       return false;
     }
-    // After a switch to another server, the state belongs to that one.
+    // After a switch, the state belongs to the server that is open now.
     if (serverUrl == _serverUrl) state = AsyncData(start);
     return true;
   }
@@ -82,7 +91,12 @@ class InboxStartNotifier extends AsyncNotifier<InboxStart> {
   Future<Map<String, dynamic>> _read() async {
     final json = await ref.read(secureStorageProvider).getInboxStarts();
     if (json == null) return {};
-    final decoded = jsonDecode(json);
-    return decoded is Map<String, dynamic> ? decoded : {};
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } on FormatException {
+      // Damaged: start over, or no choice could ever be saved again.
+    }
+    return {};
   }
 }

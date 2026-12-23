@@ -16,11 +16,13 @@ class InboxState {
   final int currentPage;
   final String? loadMoreError;
 
-  /// Only documents added after this are listed (see [InboxStart]).
-  final DateTime? since;
+  /// Which documents are listed, and for which server.
+  final InboxStart start;
 
-  /// How many documents [since] hides, or null if that is not known.
+  /// How many documents [start] hides, or null if that is not known.
   final int? olderCount;
+
+  bool get hidesOlder => start.since != null && olderCount != 0;
 
   /// Whether to offer to start fresh before showing the documents.
   final bool offerStartFresh;
@@ -32,7 +34,7 @@ class InboxState {
     this.hasMore = true,
     this.currentPage = 1,
     this.loadMoreError,
-    this.since,
+    this.start = const InboxStart(),
     this.olderCount,
     this.offerStartFresh = false,
   });
@@ -54,7 +56,7 @@ class InboxState {
       currentPage: currentPage ?? this.currentPage,
       loadMoreError:
           clearLoadMoreError ? null : (loadMoreError ?? this.loadMoreError),
-      since: since,
+      start: start,
       olderCount: olderCount,
       offerStartFresh: offerStartFresh,
     );
@@ -86,17 +88,20 @@ class InboxNotifier extends _$InboxNotifier {
       totalCount: response.count,
       hasMore: response.next != null,
       currentPage: 1,
-      since: since,
+      start: start,
       olderCount:
           total == null ? null : (total - response.count).clamp(0, total),
       offerStartFresh: !start.answered && response.count > offerAbove,
     );
   }
 
-  /// Only for the "older documents" line, so a failure is not an error.
+  /// Only says how many are hidden, so it may neither fail nor hold up the list.
   Future<int?> _countAll(PaperlessApi api) async {
     try {
-      return (await api.getDocuments(isInInbox: true, pageSize: 1)).count;
+      final all = await api
+          .getDocuments(isInInbox: true, pageSize: 1)
+          .timeout(const Duration(seconds: 5));
+      return all.count;
     } on Exception {
       return null;
     }
@@ -105,15 +110,20 @@ class InboxNotifier extends _$InboxNotifier {
   /// Hides the documents in the inbox now and shows only those added later.
   /// Returns false if the choice could not be saved.
   Future<bool> startFresh() async {
-    final documents = state.valueOrNull?.documents ?? const <Document>[];
+    final inbox = state.valueOrNull;
+    if (inbox == null) return false;
     // The server's own time of the newest one: the phone's clock may be off,
     // and a document that arrived since this list loaded stays visible.
     DateTime? newest;
-    for (final added in documents.map((d) => d.added).nonNulls) {
+    for (final added in inbox.documents.map((d) => d.added).nonNulls) {
       if (newest == null || added.isAfter(newest)) newest = added;
     }
     return ref.read(inboxStartProvider.notifier).set(
-          InboxStart(since: newest ?? DateTime.now(), answered: true),
+          InboxStart(
+            serverUrl: inbox.start.serverUrl,
+            since: newest ?? DateTime.now(),
+            answered: true,
+          ),
         );
   }
 
@@ -132,7 +142,7 @@ class InboxNotifier extends _$InboxNotifier {
         pageSize: _pageSize,
         page: nextPage,
         ordering: '-added',
-        addedAfter: current.since,
+        addedAfter: current.start.since,
       );
 
       // A concurrent refresh replaced the list while this page was in flight —

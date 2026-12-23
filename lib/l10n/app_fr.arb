@@ -232,7 +232,7 @@
   "inboxStartedFresh": "Seuls les documents ajoutés à partir de maintenant sont affichés",
   "inboxShowingAll": "Tous les documents sont affichés",
   "inboxStartNotSaved": "Ce choix n’a pas pu être enregistré",
-  "inboxOlderHidden": "Les documents plus anciens sont masqués",
+  "inboxOlderHidden": "Documents plus anciens masqués",
   "inboxOlderCount": "{count, plural, one{1 document plus ancien masqué} other{{count} documents plus anciens masqués}}",
   "inboxLoadError": "Impossible de charger la boîte de réception.",
   "inboxUnlock": "Authentifiez-vous pour ouvrir le document verrouillé",

@@ -836,7 +836,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxStartNotSaved => 'This choice could not be saved';
 
   @override
-  String get inboxOlderHidden => 'Older documents are hidden';
+  String get inboxOlderHidden => 'Older documents hidden';
 
   @override
   String inboxOlderCount(int count) {

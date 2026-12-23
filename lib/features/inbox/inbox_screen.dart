@@ -86,14 +86,29 @@ class InboxScreen extends ConsumerWidget {
                     iconSize: 26,
                     onPressed: () => context.push('/settings'),
                   ),
-                  if (inboxState.valueOrNull case final inbox?)
+                  // While loading or after an error, the value is an older one
+                  // and may be another server's.
+                  if (inboxState case AsyncData(value: final inbox)
+                      when !inboxState.isLoading)
                     _InboxMenu(inbox: inbox),
                 ],
               ),
             ),
-            if (inboxState.valueOrNull case final inbox?
-                when inbox.since != null && inbox.olderCount != 0)
-              _OlderDocuments(count: inbox.olderCount),
+            if (inboxState case AsyncData(value: final inbox)
+                when !inboxState.isLoading && inbox.hidesOlder)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Spacing.xl),
+                child: Text(
+                  switch (inbox.olderCount) {
+                    null => context.l10n.inboxOlderHidden,
+                    final n => context.l10n.inboxOlderCount(n),
+                  },
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: tokens.inkSoft),
+                ),
+              ),
             Expanded(
               child: inboxState.when(
                 loading: () => const _StackSkeleton(),
@@ -103,8 +118,9 @@ class InboxScreen extends ConsumerWidget {
                   onRetry: () => ref.invalidate(inboxNotifierProvider),
                 ),
                 data: (inbox) => switch (inbox) {
-                  InboxState(documents: []) => const _EmptyInbox(),
-                  InboxState(offerStartFresh: true) => const _StartFreshOffer(),
+                  InboxState(documents: []) => _EmptyInbox(inbox: inbox),
+                  InboxState(offerStartFresh: true) =>
+                    _StartFreshOffer(inbox: inbox),
                   _ => _CardStack(documents: inbox.documents),
                 },
               ),
@@ -118,50 +134,55 @@ class InboxScreen extends ConsumerWidget {
 
 /// Hides the current documents. The choice is only about what this app shows,
 /// so it needs no confirmation, but it can be undone.
-Future<void> _startFresh(BuildContext context, WidgetRef ref) => _changeStart(
+Future<void> _startFresh(BuildContext context, WidgetRef ref, InboxState inbox) =>
+    _changeStart(
       context,
       ref,
+      inbox,
       ref.read(inboxNotifierProvider.notifier).startFresh,
       done: context.l10n.inboxStartedFresh,
     );
 
-Future<void> _showAll(BuildContext context, WidgetRef ref, {String? done}) =>
+Future<void> _showAll(BuildContext context, WidgetRef ref, InboxState inbox) =>
     _changeStart(
       context,
       ref,
-      () => ref
-          .read(inboxStartProvider.notifier)
-          .set(const InboxStart(answered: true)),
-      done: done,
+      inbox,
+      () => ref.read(inboxStartProvider.notifier).set(
+            InboxStart(serverUrl: inbox.start.serverUrl, answered: true),
+          ),
+      done: context.l10n.inboxShowingAll,
     );
 
 Future<void> _changeStart(
   BuildContext context,
   WidgetRef ref,
+  InboxState inbox,
   Future<bool> Function() change, {
-  String? done,
+  required String done,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   final start = ref.read(inboxStartProvider.notifier);
-  final previous = ref.read(inboxStartProvider).valueOrNull;
-  void failed() => messenger.showSnackBar(
-      SnackBar(content: Text(l10n.inboxStartNotSaved)));
+  // Replaces the message about an earlier choice, which is no longer true.
+  void show(String message, [SnackBarAction? action]) => messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text(message),
+      persist: false,
+      action: action,
+    ));
 
-  if (!await change()) return failed();
-  if (done == null) return;
-  messenger.showSnackBar(SnackBar(
-    content: Text(done),
-    persist: false,
-    action: previous == null
-        ? null
-        : SnackBarAction(
-            label: l10n.inboxUndo,
-            onPressed: () async {
-              if (!await start.set(previous)) failed();
-            },
-          ),
-  ));
+  if (!await change()) return show(l10n.inboxStartNotSaved);
+  show(
+    done,
+    SnackBarAction(
+      label: l10n.inboxUndo,
+      onPressed: () async {
+        if (!await start.set(inbox.start)) show(l10n.inboxStartNotSaved);
+      },
+    ),
+  );
 }
 
 class _InboxMenu extends ConsumerWidget {
@@ -175,12 +196,12 @@ class _InboxMenu extends ConsumerWidget {
     final items = [
       if (inbox.documents.isNotEmpty)
         PopupMenuItem(
-          value: () => _startFresh(context, ref),
+          value: () => _startFresh(context, ref, inbox),
           child: Text(l10n.inboxStartFresh),
         ),
-      if (inbox.since != null)
+      if (inbox.start.since != null)
         PopupMenuItem(
-          value: () => _showAll(context, ref, done: l10n.inboxShowingAll),
+          value: () => _showAll(context, ref, inbox),
           child: Text(l10n.inboxShowAll),
         ),
     ];
@@ -193,44 +214,11 @@ class _InboxMenu extends ConsumerWidget {
   }
 }
 
-/// Says that older documents are hidden, and brings them back.
-class _OlderDocuments extends ConsumerWidget {
-  const _OlderDocuments({required this.count});
-
-  final int? count;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.only(left: Spacing.xl, right: Spacing.md),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              switch (count) {
-                null => l10n.inboxOlderHidden,
-                final n => l10n.inboxOlderCount(n),
-              },
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: AppTokens.of(context).inkSoft),
-            ),
-          ),
-          TextButton(
-            onPressed: () => _showAll(context, ref, done: l10n.inboxShowingAll),
-            child: Text(l10n.inboxShowAll),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Shown once per server instead of a very long queue.
 class _StartFreshOffer extends ConsumerWidget {
-  const _StartFreshOffer();
+  const _StartFreshOffer({required this.inbox});
+
+  final InboxState inbox;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -250,11 +238,11 @@ class _StartFreshOffer extends ConsumerWidget {
                     ?.copyWith(color: AppTokens.of(context).inkSoft)),
             const SizedBox(height: Spacing.lg),
             FilledButton(
-              onPressed: () => _startFresh(context, ref),
+              onPressed: () => _startFresh(context, ref, inbox),
               child: Text(l10n.inboxStartFresh),
             ),
             TextButton(
-              onPressed: () => _showAll(context, ref),
+              onPressed: () => _showAll(context, ref, inbox),
               child: Text(l10n.inboxShowAll),
             ),
           ],
@@ -808,15 +796,18 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
   }
 }
 
-class _EmptyInbox extends StatelessWidget {
-  const _EmptyInbox();
+class _EmptyInbox extends ConsumerWidget {
+  const _EmptyInbox({required this.inbox});
+
+  final InboxState inbox;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = AppTokens.of(context);
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.xl),
+        child: Column(
         children: [
           StampChip(label: context.l10n.inboxStamp, rotated: true),
           const SizedBox(height: Spacing.lg),
@@ -834,7 +825,13 @@ class _EmptyInbox extends StatelessWidget {
             icon: const Icon(Icons.document_scanner_outlined, size: 18),
             label: Text(context.l10n.inboxScan),
           ),
+          if (inbox.hidesOlder)
+            TextButton(
+              onPressed: () => _showAll(context, ref, inbox),
+              child: Text(context.l10n.inboxShowAll),
+            ),
         ],
+      ),
       ),
     );
   }

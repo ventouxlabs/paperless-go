@@ -1490,13 +1490,13 @@ abstract class AppLocalizations {
   /// **'This choice could not be saved'**
   String get inboxStartNotSaved;
 
-  /// Shown when the number of hidden documents is not known.
+  /// Shown under the inbox title when the number of hidden documents is not known.
   ///
   /// In en, this message translates to:
-  /// **'Older documents are hidden'**
+  /// **'Older documents hidden'**
   String get inboxOlderHidden;
 
-  /// How many documents Start fresh hides.
+  /// Shown under the inbox title: how many documents Start fresh hides.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{1 older document hidden} other{{count} older documents hidden}}'**

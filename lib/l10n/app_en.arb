@@ -1075,13 +1075,13 @@
   "@inboxStartNotSaved": {
     "description": "Start fresh or Show all documents failed."
   },
-  "inboxOlderHidden": "Older documents are hidden",
+  "inboxOlderHidden": "Older documents hidden",
   "@inboxOlderHidden": {
-    "description": "Shown when the number of hidden documents is not known."
+    "description": "Shown under the inbox title when the number of hidden documents is not known."
   },
   "inboxOlderCount": "{count, plural, one{1 older document hidden} other{{count} older documents hidden}}",
   "@inboxOlderCount": {
-    "description": "How many documents Start fresh hides.",
+    "description": "Shown under the inbox title: how many documents Start fresh hides.",
     "placeholders": {
       "count": {
         "type": "int"
