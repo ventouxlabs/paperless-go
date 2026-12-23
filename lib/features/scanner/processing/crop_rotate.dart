@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 
+import 'output_name.dart';
+
 /// Static utility for rotating and cropping scanned images.
 /// Both methods use [compute] to run in a background isolate
 /// so the UI stays responsive with large (4000x3000+) images.
@@ -24,7 +26,7 @@ class CropRotate {
     );
     final dir = await getTemporaryDirectory();
     final outputPath =
-        '${dir.path}/rotated_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        '${dir.path}/${processedImageName('rotated')}';
     await File(outputPath).writeAsBytes(outputBytes);
     return outputPath;
   }
@@ -42,7 +44,7 @@ class CropRotate {
     );
     final dir = await getTemporaryDirectory();
     final outputPath =
-        '${dir.path}/cropped_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        '${dir.path}/${processedImageName('cropped')}';
     await File(outputPath).writeAsBytes(outputBytes);
     return outputPath;
   }

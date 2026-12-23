@@ -6,7 +6,7 @@ part of 'documents_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$documentsNotifierHash() => r'af1eb81f04bf023b747bd241f3f1677f1b8bb39c';
+String _$documentsNotifierHash() => r'9f9d9a7137a21ea088158c45f65233c8672a390e';
 
 /// See also [DocumentsNotifier].
 @ProviderFor(DocumentsNotifier)

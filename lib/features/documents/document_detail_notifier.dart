@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../core/api/api_providers.dart';
 import '../../core/models/document.dart';
 import '../../core/models/note.dart';
 import '../../core/services/export_destination_service.dart';
+import '../../core/services/export_temp_files.dart';
 
 part 'document_detail_notifier.g.dart';
 
@@ -80,15 +80,22 @@ class DocumentNotes extends _$DocumentNotes {
   }
 }
 
+/// Downloads a document to a temporary file and returns its path. The caller
+/// deletes it with [deleteTempExport] once it has been used.
 @riverpod
 Future<String> documentDownload(Ref ref, int documentId, String title) async {
   final api = ref.watch(paperlessApiProvider);
-  final dir = await getTemporaryDirectory();
   final safeName = sanitizeExportName(title, fallback: 'document_$documentId');
-  // The extension follows what the server sent, not an assumed PDF (#43).
-  final file = await api.downloadDocumentTyped(
-    documentId,
-    (extension) => '${dir.path}/${documentId}_$safeName.$extension',
-  );
-  return file.path;
+  final dir = await createExportDirectory();
+  try {
+    // The extension follows what the server sent, not an assumed PDF (#43).
+    final file = await api.downloadDocumentTyped(
+      documentId,
+      (extension) => '${dir.path}/${documentId}_$safeName.$extension',
+    );
+    return file.path;
+  } on Exception {
+    deleteExportDirectory(dir);
+    rethrow;
+  }
 }
