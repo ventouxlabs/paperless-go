@@ -37,6 +37,14 @@ class _UnreadableStorage extends SecureStorageService {
   Future<String?> getInboxStarts() async => throw Exception('keystore');
 }
 
+class _FlakyStorage extends SecureStorageService {
+  var _failures = 1;
+
+  @override
+  Future<void> saveInboxStarts(String json) =>
+      _failures-- > 0 ? throw StateError('bug') : super.saveInboxStarts(json);
+}
+
 class _Session extends AuthState {
   String _first = _server;
 
@@ -47,6 +55,8 @@ class _Session extends AuthState {
       AuthStatus.authenticated(serverUrl: url, token: 'test-token');
 
   void switchTo(String url) => state = AsyncData(_on(url));
+
+  void signOut() => state = const AsyncData(AuthStatus.unauthenticated());
 }
 
 void main() {
@@ -330,6 +340,21 @@ void main() {
     expect(find.text('3 to sort · Older documents hidden'), findsOneWidget);
   });
 
+  testWidgets('a screen reader announces the heading as a button', (
+    tester,
+  ) async {
+    fill(3);
+    await open(tester);
+    expect(
+      tester.getSemantics(find.text('Inbox')),
+      isSemantics(
+        label: 'Inbox\n3 to sort',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+  });
+
   testWidgets('the heading takes no more room than without the menu', (
     tester,
   ) async {
@@ -403,6 +428,43 @@ void main() {
       );
     });
 
+    for (final signOut in [false, true]) {
+      testWidgets('undo from another screen, after '
+          '${signOut ? 'signing out' : 'switching'}', (tester) async {
+        fill(3);
+        final container = await openWithOther(tester);
+        await choose(tester, 'Start fresh');
+        final before = await stored();
+        unawaited(
+          Navigator.of(tester.element(find.byType(InboxScreen))).pushReplacement(
+            MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final session = container.read(authStateProvider.notifier) as _Session;
+        signOut ? session.signOut() : session.switchTo(_other);
+        await tester.pump();
+        await tester.tap(find.text('Undo'));
+        await tester.pumpAndSettle();
+        expect(await stored(), signOut ? before : others);
+      });
+    }
+
+    testWidgets('a save that breaks does not block the next', (tester) async {
+      fill(3);
+      final container = await open(
+        tester,
+        overrides: [secureStorageProvider.overrideWithValue(_FlakyStorage())],
+      );
+      final starts = container.read(inboxStartProvider.notifier);
+      const all = InboxStart(serverUrl: _server, answered: true);
+      final first = expectLater(starts.set(all), throwsStateError);
+      final second = starts.set(all);
+      await tester.pumpAndSettle();
+      await first;
+      expect(await second, isTrue);
+    });
+
     testWidgets('saves for two servers at once are both kept', (tester) async {
       fill(3);
       final container = await openWithOther(tester);
@@ -428,7 +490,6 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(PopupMenuButton<VoidCallback>), findsNothing);
-      await container.read(inboxNotifierProvider.notifier).startFresh();
       expect((await stored() as Map)[_other], others[_other]);
     });
   });
@@ -448,7 +509,7 @@ void main() {
       fill(312);
       await open(tester, size: size, locale: const Locale('fr'));
       expect(
-        find.text('312 documents plus anciens masqués'),
+        find.text('312 anciens masqués'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

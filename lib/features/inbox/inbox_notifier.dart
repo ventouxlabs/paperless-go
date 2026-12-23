@@ -108,11 +108,9 @@ class InboxNotifier extends _$InboxNotifier {
     }
   }
 
-  /// Hides the documents in the inbox now and shows only those added later.
+  /// Hides the documents of [inbox] and shows only those added later.
   /// Returns false if the choice could not be saved.
-  Future<bool> startFresh() async {
-    final inbox = state.valueOrNull;
-    if (inbox == null) return false;
+  Future<bool> startFresh(InboxState inbox) async {
     // The server's own time of the newest one: the phone's clock may be off,
     // and a document that arrived since this list loaded stays visible.
     DateTime? newest;

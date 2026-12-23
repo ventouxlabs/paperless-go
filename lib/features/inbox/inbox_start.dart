@@ -72,7 +72,8 @@ class InboxStartNotifier extends AsyncNotifier<InboxStart> {
   /// with nothing changed, if it could not be saved.
   Future<bool> set(InboxStart start) {
     final saved = _saving.then((_) => _save(start));
-    _saving = saved;
+    // An unexpected error belongs to this save, not to the ones after it.
+    _saving = saved.then((_) {}, onError: (_) {});
     return saved;
   }
 

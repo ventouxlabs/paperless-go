@@ -853,15 +853,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inboxStartNotSaved => 'Ce choix n’a pas pu être enregistré';
 
   @override
-  String get inboxOlderHidden => 'Documents plus anciens masqués';
+  String get inboxOlderHidden => 'Anciens documents masqués';
 
   @override
   String inboxOlderCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count documents plus anciens masqués',
-      one: '1 document plus ancien masqué',
+      other: '$count anciens masqués',
+      one: '1 ancien masqué',
     );
     return '$_temp0';
   }

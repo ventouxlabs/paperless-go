@@ -100,7 +100,7 @@ Future<void> _startFresh(BuildContext context, WidgetRef ref, InboxState inbox) 
       context,
       ref,
       inbox,
-      ref.read(inboxNotifierProvider.notifier).startFresh,
+      () => ref.read(inboxNotifierProvider.notifier).startFresh(inbox),
       done: context.l10n.inboxStartedFresh,
     );
 
@@ -124,7 +124,9 @@ Future<void> _changeStart(
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
-  final start = ref.read(inboxStartProvider.notifier);
+  // Undo may come after this screen is gone and the session has changed, so it
+  // must look the notifier up again.
+  final container = ProviderScope.containerOf(context, listen: false);
   // Replaces the message about an earlier choice, which is no longer true.
   void show(String message, [SnackBarAction? action]) => messenger
     ..clearSnackBars()
@@ -140,6 +142,7 @@ Future<void> _changeStart(
     SnackBarAction(
       label: l10n.inboxUndo,
       onPressed: () async {
+        final start = container.read(inboxStartProvider.notifier);
         if (!await start.set(inbox.start)) show(l10n.inboxStartNotSaved);
       },
     ),
@@ -190,31 +193,34 @@ class _InboxHeading extends ConsumerWidget {
       );
     }
     final older = inbox.hidesOlder ? _olderText(l10n, inbox) : null;
-    return PopupMenuButton<VoidCallback>(
-      position: PopupMenuPosition.under,
-      onSelected: (action) => action(),
-      itemBuilder: (_) => items,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          title,
-          Row(
-            children: [
-              Flexible(
-                child: Text(
-                  [l10n.inboxCount(inbox.totalCount), if (older != null) older]
-                      .join(' · '),
-                  // The cards need the height; the empty inbox shows it whole.
-                  maxLines: older == null ? null : 1,
-                  overflow: older == null ? null : TextOverflow.ellipsis,
-                  style: countStyle,
+    return Semantics(
+      button: true,
+      child: PopupMenuButton<VoidCallback>(
+        position: PopupMenuPosition.under,
+        onSelected: (action) => action(),
+        itemBuilder: (_) => items,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            title,
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    [l10n.inboxCount(inbox.totalCount), if (older != null) older]
+                        .join(' · '),
+                    // The cards need the height; the empty inbox shows it whole.
+                    maxLines: older == null ? null : 1,
+                    overflow: older == null ? null : TextOverflow.ellipsis,
+                    style: countStyle,
+                  ),
                 ),
-              ),
-              Icon(Icons.arrow_drop_down,
-                  size: 16, color: AppTokens.of(context).inkSoft),
-            ],
-          ),
-        ],
+                Icon(Icons.arrow_drop_down,
+                    size: 16, color: AppTokens.of(context).inkSoft),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
