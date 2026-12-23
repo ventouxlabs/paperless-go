@@ -68,125 +68,128 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
           context.l10n.scanReview(context.l10n.scanPages(_pages.length)),
         ),
       ),
-      body: _pages.isEmpty
-          ? Center(child: Text(context.l10n.scanNoPages))
-          : Stack(
-              children: [
-                Column(
-                  children: [
-                    Expanded(
-                      child: PageView.builder(
-                        controller: _pageController,
-                        itemCount: _pages.length,
-                        onPageChanged: (i) => setState(() => _currentPage = i),
-                        itemBuilder: (_, i) => Padding(
-                          padding: const EdgeInsets.all(Spacing.lg),
-                          child: InteractiveViewer(
-                            child: Image.file(
-                              File(_pages[i]),
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    // Quiet page-management row — kept subordinate to Continue.
-                    _PageControls(
-                      currentPage: _currentPage,
-                      pageCount: _pages.length,
-                      enabled: !_isProcessing,
-                      onDelete: () => _removePage(_currentPage),
-                      onRotateLeft: () => _rotatePage(clockwise: false),
-                      onRotateRight: () => _rotatePage(clockwise: true),
-                      onCrop: _cropPage,
-                      onMoveLeft: () =>
-                          _movePage(_currentPage, _currentPage - 1),
-                      onMoveRight: () =>
-                          _movePage(_currentPage, _currentPage + 1),
-                    ),
-
-                    // Thumbnail strip.
-                    SizedBox(
-                      height: 76,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Spacing.md,
-                        ),
-                        itemCount: _pages.length,
-                        itemBuilder: (_, i) => Semantics(
-                          label: context.l10n.scanPage(i + 1),
-                          button: true,
-                          child: GestureDetector(
-                            onTap: () => _pageController.animateToPage(
-                              i,
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeInOut,
-                            ),
-                            child: Container(
-                              width: 56,
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: Spacing.xs,
-                                vertical: Spacing.sm,
-                              ),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: i == _currentPage
-                                      ? tokens.accentEmphasis
-                                      : tokens.line,
-                                  width: i == _currentPage ? 2 : 1,
-                                ),
-                                borderRadius: BorderRadius.circular(Radii.sm),
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(
-                                  Radii.sm - 1,
-                                ),
-                                child: Image.file(
-                                  File(_pages[i]),
-                                  fit: BoxFit.cover,
-                                ),
+      body: SafeArea(
+        top: false,
+        child: _pages.isEmpty
+            ? Center(child: Text(context.l10n.scanNoPages))
+            : Stack(
+                children: [
+                  Column(
+                    children: [
+                      Expanded(
+                        child: PageView.builder(
+                          controller: _pageController,
+                          itemCount: _pages.length,
+                          onPageChanged: (i) => setState(() => _currentPage = i),
+                          itemBuilder: (_, i) => Padding(
+                            padding: const EdgeInsets.all(Spacing.lg),
+                            child: InteractiveViewer(
+                              child: Image.file(
+                                File(_pages[i]),
+                                fit: BoxFit.contain,
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
 
-                    // Primary + secondary actions.
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        Spacing.lg,
-                        Spacing.sm,
-                        Spacing.lg,
-                        Spacing.lg,
+                      // Quiet page-management row — kept subordinate to Continue.
+                      _PageControls(
+                        currentPage: _currentPage,
+                        pageCount: _pages.length,
+                        enabled: !_isProcessing,
+                        onDelete: () => _removePage(_currentPage),
+                        onRotateLeft: () => _rotatePage(clockwise: false),
+                        onRotateRight: () => _rotatePage(clockwise: true),
+                        onCrop: _cropPage,
+                        onMoveLeft: () =>
+                            _movePage(_currentPage, _currentPage - 1),
+                        onMoveRight: () =>
+                            _movePage(_currentPage, _currentPage + 1),
                       ),
-                      child: Column(
-                        children: [
-                          FilledButton.icon(
-                            onPressed: _isProcessing ? null : _onContinue,
-                            icon: const Icon(Icons.arrow_forward, size: 18),
-                            label: Text(context.l10n.scanContinue),
+
+                      // Thumbnail strip.
+                      SizedBox(
+                        height: 76,
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Spacing.md,
                           ),
-                          TextButton(
-                            onPressed: _isProcessing ? null : _onAdjust,
-                            child: Text(context.l10n.scanAdjust),
+                          itemCount: _pages.length,
+                          itemBuilder: (_, i) => Semantics(
+                            label: context.l10n.scanPage(i + 1),
+                            button: true,
+                            child: GestureDetector(
+                              onTap: () => _pageController.animateToPage(
+                                i,
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                              ),
+                              child: Container(
+                                width: 56,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: Spacing.xs,
+                                  vertical: Spacing.sm,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: i == _currentPage
+                                        ? tokens.accentEmphasis
+                                        : tokens.line,
+                                    width: i == _currentPage ? 2 : 1,
+                                  ),
+                                  borderRadius: BorderRadius.circular(Radii.sm),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(
+                                    Radii.sm - 1,
+                                  ),
+                                  child: Image.file(
+                                    File(_pages[i]),
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                if (_isProcessing)
-                  Positioned.fill(
-                    child: ColoredBox(
-                      color: tokens.paper.withValues(alpha: 0.7),
-                      child: const Center(child: CircularProgressIndicator()),
-                    ),
+
+                      // Primary + secondary actions.
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          Spacing.lg,
+                          Spacing.sm,
+                          Spacing.lg,
+                          Spacing.lg,
+                        ),
+                        child: Column(
+                          children: [
+                            FilledButton.icon(
+                              onPressed: _isProcessing ? null : _onContinue,
+                              icon: const Icon(Icons.arrow_forward, size: 18),
+                              label: Text(context.l10n.scanContinue),
+                            ),
+                            TextButton(
+                              onPressed: _isProcessing ? null : _onAdjust,
+                              child: Text(context.l10n.scanAdjust),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-              ],
-            ),
+                  if (_isProcessing)
+                    Positioned.fill(
+                      child: ColoredBox(
+                        color: tokens.paper.withValues(alpha: 0.7),
+                        child: const Center(child: CircularProgressIndicator()),
+                      ),
+                    ),
+                ],
+              ),
+      ),
     );
   }
 

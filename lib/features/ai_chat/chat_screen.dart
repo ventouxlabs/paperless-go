@@ -141,52 +141,56 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
         ],
       ),
-      body: !isConfigured
-          ? _buildNotConfigured(context)
-          : Column(
-              children: [
-                Expanded(
-                  child: chatState.messages.isEmpty
-                      ? _buildEmptyChat(context, usesNativeChat)
-                      : ListView.builder(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Spacing.md,
-                            vertical: Spacing.sm,
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: !isConfigured
+            ? _buildNotConfigured(context)
+            : Column(
+                children: [
+                  Expanded(
+                    child: chatState.messages.isEmpty
+                        ? _buildEmptyChat(context, usesNativeChat)
+                        : ListView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Spacing.md,
+                              vertical: Spacing.sm,
+                            ),
+                            itemCount:
+                                chatState.messages.length +
+                                (chatState.isLoading &&
+                                        (chatState.mode == ChatMode.rag ||
+                                            chatState.messages.isEmpty ||
+                                            chatState
+                                                .messages
+                                                .last
+                                                .content
+                                                .isEmpty)
+                                    ? 1
+                                    : 0),
+                            itemBuilder: (_, i) {
+                              if (i >= chatState.messages.length) {
+                                return _buildTypingIndicator(context);
+                              }
+                              final message = chatState.messages[i];
+                              // Skip empty placeholder messages (streaming will fill them)
+                              if (message.role == 'assistant' &&
+                                  message.content.isEmpty) {
+                                return _buildTypingIndicator(context);
+                              }
+                              return _MessageBubble(
+                                message: message,
+                                onDocumentTap: (docId) =>
+                                    context.push('/documents/$docId'),
+                              );
+                            },
                           ),
-                          itemCount:
-                              chatState.messages.length +
-                              (chatState.isLoading &&
-                                      (chatState.mode == ChatMode.rag ||
-                                          chatState.messages.isEmpty ||
-                                          chatState
-                                              .messages
-                                              .last
-                                              .content
-                                              .isEmpty)
-                                  ? 1
-                                  : 0),
-                          itemBuilder: (_, i) {
-                            if (i >= chatState.messages.length) {
-                              return _buildTypingIndicator(context);
-                            }
-                            final message = chatState.messages[i];
-                            // Skip empty placeholder messages (streaming will fill them)
-                            if (message.role == 'assistant' &&
-                                message.content.isEmpty) {
-                              return _buildTypingIndicator(context);
-                            }
-                            return _MessageBubble(
-                              message: message,
-                              onDocumentTap: (docId) =>
-                                  context.push('/documents/$docId'),
-                            );
-                          },
-                        ),
-                ),
-                _buildInputBar(context, chatState.isLoading, usesNativeChat),
-              ],
-            ),
+                  ),
+                  _buildInputBar(context, chatState.isLoading, usesNativeChat),
+                ],
+              ),
+      ),
     );
   }
 

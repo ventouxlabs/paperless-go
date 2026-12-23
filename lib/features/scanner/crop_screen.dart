@@ -119,51 +119,54 @@ class _CropScreenState extends State<CropScreen> {
           ),
         ],
       ),
-      body: _imageSize == null
-          ? const Center(child: CircularProgressIndicator())
-          : LayoutBuilder(
-              builder: (context, constraints) {
-                final imageAspect = _imageSize!.width / _imageSize!.height;
-                final boxAspect = constraints.maxWidth / constraints.maxHeight;
+      body: SafeArea(
+        top: false,
+        child: _imageSize == null
+            ? const Center(child: CircularProgressIndicator())
+            : LayoutBuilder(
+                builder: (context, constraints) {
+                  final imageAspect = _imageSize!.width / _imageSize!.height;
+                  final boxAspect = constraints.maxWidth / constraints.maxHeight;
 
-                double displayWidth, displayHeight;
-                if (imageAspect > boxAspect) {
-                  displayWidth = constraints.maxWidth;
-                  displayHeight = constraints.maxWidth / imageAspect;
-                } else {
-                  displayHeight = constraints.maxHeight;
-                  displayWidth = constraints.maxHeight * imageAspect;
-                }
+                  double displayWidth, displayHeight;
+                  if (imageAspect > boxAspect) {
+                    displayWidth = constraints.maxWidth;
+                    displayHeight = constraints.maxWidth / imageAspect;
+                  } else {
+                    displayHeight = constraints.maxHeight;
+                    displayWidth = constraints.maxHeight * imageAspect;
+                  }
 
-                final displaySize = Size(displayWidth, displayHeight);
-                final offsetX = (constraints.maxWidth - displayWidth) / 2;
-                final offsetY = (constraints.maxHeight - displayHeight) / 2;
+                  final displaySize = Size(displayWidth, displayHeight);
+                  final offsetX = (constraints.maxWidth - displayWidth) / 2;
+                  final offsetY = (constraints.maxHeight - displayHeight) / 2;
 
-                return Stack(
-                  children: [
-                    Positioned(
-                      left: offsetX,
-                      top: offsetY,
-                      width: displayWidth,
-                      height: displayHeight,
-                      child: Image.memory(_imageBytes!, fit: BoxFit.contain),
-                    ),
-                    Positioned(
-                      left: offsetX,
-                      top: offsetY,
-                      width: displayWidth,
-                      height: displayHeight,
-                      child: _CropOverlayWrapper(
-                        key: _overlayKey,
-                        imageSize: _imageSize!,
-                        displaySize: displaySize,
-                        onCropChanged: (rect) => _cropRect = rect,
+                  return Stack(
+                    children: [
+                      Positioned(
+                        left: offsetX,
+                        top: offsetY,
+                        width: displayWidth,
+                        height: displayHeight,
+                        child: Image.memory(_imageBytes!, fit: BoxFit.contain),
                       ),
-                    ),
-                  ],
-                );
-              },
-            ),
+                      Positioned(
+                        left: offsetX,
+                        top: offsetY,
+                        width: displayWidth,
+                        height: displayHeight,
+                        child: _CropOverlayWrapper(
+                          key: _overlayKey,
+                          imageSize: _imageSize!,
+                          displaySize: displaySize,
+                          onCropChanged: (rect) => _cropRect = rect,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+      ),
     );
   }
 }

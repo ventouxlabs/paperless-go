@@ -554,54 +554,57 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
     final correspondents = ref.watch(correspondentsProvider).valueOrNull ?? {};
     final docTypes = ref.watch(documentTypesProvider).valueOrNull ?? {};
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-          Spacing.lg, Spacing.lg, Spacing.lg,
-          Spacing.lg + MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-              ref.watch(lockedDocumentIdsProvider).isLocked(widget.document.id)
-                  ? context.l10n.commonLockedDocument
-                  : widget.document.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: Spacing.lg),
-          MetadataDropdown<Correspondent>(
-            label: context.l10n.commonCorrespondent,
-            value: correspondents[_correspondentId],
-            items: correspondents.values.toList(),
-            displayName: (c) => c.name,
-            onChanged: (c) => setState(() => _correspondentId = c?.id),
-          ),
-          const SizedBox(height: Spacing.md),
-          MetadataDropdown<DocumentType>(
-            label: context.l10n.commonDocumentType,
-            value: docTypes[_documentTypeId],
-            items: docTypes.values.toList(),
-            displayName: (dt) => dt.name,
-            onChanged: (dt) => setState(() => _documentTypeId = dt?.id),
-          ),
-          const SizedBox(height: Spacing.lg),
-          FilledButton(
-            onPressed: _saving ? null : _save,
-            child: _saving
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(context.l10n.commonSave),
-          ),
-          TextButton.icon(
-            onPressed: _saving ? null : _removeFromInbox,
-            icon: const Icon(Icons.done_all, size: 18),
-            label: Text(context.l10n.inboxRemove),
-          ),
-        ],
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+            Spacing.lg, Spacing.lg, Spacing.lg,
+            Spacing.lg + MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+                ref.watch(lockedDocumentIdsProvider).isLocked(widget.document.id)
+                    ? context.l10n.commonLockedDocument
+                    : widget.document.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: Spacing.lg),
+            MetadataDropdown<Correspondent>(
+              label: context.l10n.commonCorrespondent,
+              value: correspondents[_correspondentId],
+              items: correspondents.values.toList(),
+              displayName: (c) => c.name,
+              onChanged: (c) => setState(() => _correspondentId = c?.id),
+            ),
+            const SizedBox(height: Spacing.md),
+            MetadataDropdown<DocumentType>(
+              label: context.l10n.commonDocumentType,
+              value: docTypes[_documentTypeId],
+              items: docTypes.values.toList(),
+              displayName: (dt) => dt.name,
+              onChanged: (dt) => setState(() => _documentTypeId = dt?.id),
+            ),
+            const SizedBox(height: Spacing.lg),
+            FilledButton(
+              onPressed: _saving ? null : _save,
+              child: _saving
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(context.l10n.commonSave),
+            ),
+            TextButton.icon(
+              onPressed: _saving ? null : _removeFromInbox,
+              icon: const Icon(Icons.done_all, size: 18),
+              label: Text(context.l10n.inboxRemove),
+            ),
+          ],
+        ),
       ),
     );
   }

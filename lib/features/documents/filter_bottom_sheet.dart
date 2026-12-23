@@ -68,204 +68,207 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
       minChildSize: 0.4,
       maxChildSize: 0.9,
       expand: false,
-      builder: (context, scrollController) => Column(
-        children: [
-          // Handle bar
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          // Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                Text(context.l10n.filterTitle, style: Theme.of(context).textTheme.titleLarge),
-                const Spacer(),
-                if (_hasFilters)
-                  TextButton(
-                    onPressed: () => setState(() {
-                      _correspondentId = null;
-                      _documentTypeId = null;
-                      _tagIds.clear();
-                      _dateFrom = null;
-                      _dateTo = null;
-                    }),
-                    child: Text(context.l10n.filterClear),
-                  ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          // Filter content
-          Expanded(
-            child: ListView(
-              controller: scrollController,
-              padding: const EdgeInsets.all(16),
-              children: [
-                // Sort
-                Text(context.l10n.filterSort, style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: Spacing.sm,
-                  runSpacing: Spacing.xs,
-                  children: _sortOptions.entries.map((e) {
-                    return ChoiceChip(
-                      label: Text(e.value),
-                      selected: _ordering == e.key,
-                      onSelected: (_) => setState(() => _ordering = e.key),
-                    );
-                  }).toList(),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Correspondent
-                Text(context.l10n.commonCorrespondent, style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 8),
-                correspondentsAsync.when(
-                  loading: () => const LinearProgressIndicator(),
-                  error: (_, __) => Text(context.l10n.filterFailed),
-                  data: (correspondents) => Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: correspondents.values.map((c) {
-                      final selected = _correspondentId == c.id;
-                      return FilterChip(
-                        label: Text(c.name),
-                        selected: selected,
-                        onSelected: (v) => setState(() {
-                          _correspondentId = v ? c.id : null;
-                        }),
-                      );
-                    }).toList(),
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Document Type
-                Text(context.l10n.commonDocumentType, style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 8),
-                docTypesAsync.when(
-                  loading: () => const LinearProgressIndicator(),
-                  error: (_, __) => Text(context.l10n.filterFailed),
-                  data: (docTypes) => Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: docTypes.values.map((dt) {
-                      final selected = _documentTypeId == dt.id;
-                      return FilterChip(
-                        label: Text(dt.name),
-                        selected: selected,
-                        onSelected: (v) => setState(() {
-                          _documentTypeId = v ? dt.id : null;
-                        }),
-                      );
-                    }).toList(),
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Tags
-                Text(context.l10n.commonTags, style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 8),
-                tagsAsync.when(
-                  loading: () => const LinearProgressIndicator(),
-                  error: (_, __) => Text(context.l10n.filterFailed),
-                  data: (tags) => Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: tags.values.map((tag) {
-                      final selected = _tagIds.contains(tag.id);
-                      return FilterChip(
-                        label: Text(tag.name),
-                        selected: selected,
-                        backgroundColor: TagChip.parseColor(tag.colour),
-                        selectedColor: TagChip.parseColor(tag.colour)?.withValues(alpha: 0.8),
-                        labelStyle: TextStyle(
-                          color: selected && TagChip.parseColor(tag.colour) != null
-                              ? TagChip.contrastColor(TagChip.parseColor(tag.colour)!)
-                              : null,
-                          fontSize: 13,
-                        ),
-                        checkmarkColor: TagChip.parseColor(tag.colour) != null
-                            ? TagChip.contrastColor(TagChip.parseColor(tag.colour)!)
-                            : null,
-                        onSelected: (v) => setState(() {
-                          if (v) {
-                            _tagIds.add(tag.id);
-                          } else {
-                            _tagIds.remove(tag.id);
-                          }
-                        }),
-                      );
-                    }).toList(),
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Date range
-                Text(context.l10n.filterCreated, style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _DatePickerField(
-                        label: context.l10n.filterFrom,
-                        value: _dateFrom,
-                        onPicked: (d) => setState(() => _dateFrom = d),
-                        onClear: () => setState(() => _dateFrom = null),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _DatePickerField(
-                        label: context.l10n.filterTo,
-                        value: _dateTo,
-                        onPicked: (d) => setState(() => _dateTo = d),
-                        onClear: () => setState(() => _dateTo = null),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          // Apply button
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () {
-                  widget.onApply(widget.currentFilter.copyWith(
-                    ordering: _ordering,
-                    correspondentId: _correspondentId,
-                    documentTypeId: _documentTypeId,
-                    tagIds: _tagIds.isEmpty ? null : _tagIds,
-                    createdDateFrom: _dateFrom,
-                    createdDateTo: _dateTo,
-                    clearCorrespondent: _correspondentId == null,
-                    clearDocumentType: _documentTypeId == null,
-                    clearTags: _tagIds.isEmpty,
-                    clearDateFrom: _dateFrom == null,
-                    clearDateTo: _dateTo == null,
-                  ));
-                  Navigator.pop(context);
-                },
-                child: Text(context.l10n.filterApply),
+      builder: (context, scrollController) => SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            // Handle bar
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
-          ),
-        ],
+            // Header
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  Text(context.l10n.filterTitle, style: Theme.of(context).textTheme.titleLarge),
+                  const Spacer(),
+                  if (_hasFilters)
+                    TextButton(
+                      onPressed: () => setState(() {
+                        _correspondentId = null;
+                        _documentTypeId = null;
+                        _tagIds.clear();
+                        _dateFrom = null;
+                        _dateTo = null;
+                      }),
+                      child: Text(context.l10n.filterClear),
+                    ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            // Filter content
+            Expanded(
+              child: ListView(
+                controller: scrollController,
+                padding: const EdgeInsets.all(16),
+                children: [
+                  // Sort
+                  Text(context.l10n.filterSort, style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: Spacing.sm,
+                    runSpacing: Spacing.xs,
+                    children: _sortOptions.entries.map((e) {
+                      return ChoiceChip(
+                        label: Text(e.value),
+                        selected: _ordering == e.key,
+                        onSelected: (_) => setState(() => _ordering = e.key),
+                      );
+                    }).toList(),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Correspondent
+                  Text(context.l10n.commonCorrespondent, style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  correspondentsAsync.when(
+                    loading: () => const LinearProgressIndicator(),
+                    error: (_, __) => Text(context.l10n.filterFailed),
+                    data: (correspondents) => Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: correspondents.values.map((c) {
+                        final selected = _correspondentId == c.id;
+                        return FilterChip(
+                          label: Text(c.name),
+                          selected: selected,
+                          onSelected: (v) => setState(() {
+                            _correspondentId = v ? c.id : null;
+                          }),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Document Type
+                  Text(context.l10n.commonDocumentType, style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  docTypesAsync.when(
+                    loading: () => const LinearProgressIndicator(),
+                    error: (_, __) => Text(context.l10n.filterFailed),
+                    data: (docTypes) => Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: docTypes.values.map((dt) {
+                        final selected = _documentTypeId == dt.id;
+                        return FilterChip(
+                          label: Text(dt.name),
+                          selected: selected,
+                          onSelected: (v) => setState(() {
+                            _documentTypeId = v ? dt.id : null;
+                          }),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Tags
+                  Text(context.l10n.commonTags, style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  tagsAsync.when(
+                    loading: () => const LinearProgressIndicator(),
+                    error: (_, __) => Text(context.l10n.filterFailed),
+                    data: (tags) => Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: tags.values.map((tag) {
+                        final selected = _tagIds.contains(tag.id);
+                        return FilterChip(
+                          label: Text(tag.name),
+                          selected: selected,
+                          backgroundColor: TagChip.parseColor(tag.colour),
+                          selectedColor: TagChip.parseColor(tag.colour)?.withValues(alpha: 0.8),
+                          labelStyle: TextStyle(
+                            color: selected && TagChip.parseColor(tag.colour) != null
+                                ? TagChip.contrastColor(TagChip.parseColor(tag.colour)!)
+                                : null,
+                            fontSize: 13,
+                          ),
+                          checkmarkColor: TagChip.parseColor(tag.colour) != null
+                              ? TagChip.contrastColor(TagChip.parseColor(tag.colour)!)
+                              : null,
+                          onSelected: (v) => setState(() {
+                            if (v) {
+                              _tagIds.add(tag.id);
+                            } else {
+                              _tagIds.remove(tag.id);
+                            }
+                          }),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Date range
+                  Text(context.l10n.filterCreated, style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _DatePickerField(
+                          label: context.l10n.filterFrom,
+                          value: _dateFrom,
+                          onPicked: (d) => setState(() => _dateFrom = d),
+                          onClear: () => setState(() => _dateFrom = null),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _DatePickerField(
+                          label: context.l10n.filterTo,
+                          value: _dateTo,
+                          onPicked: (d) => setState(() => _dateTo = d),
+                          onClear: () => setState(() => _dateTo = null),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            // Apply button
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () {
+                    widget.onApply(widget.currentFilter.copyWith(
+                      ordering: _ordering,
+                      correspondentId: _correspondentId,
+                      documentTypeId: _documentTypeId,
+                      tagIds: _tagIds.isEmpty ? null : _tagIds,
+                      createdDateFrom: _dateFrom,
+                      createdDateTo: _dateTo,
+                      clearCorrespondent: _correspondentId == null,
+                      clearDocumentType: _documentTypeId == null,
+                      clearTags: _tagIds.isEmpty,
+                      clearDateFrom: _dateFrom == null,
+                      clearDateTo: _dateTo == null,
+                    ));
+                    Navigator.pop(context);
+                  },
+                  child: Text(context.l10n.filterApply),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

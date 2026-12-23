@@ -16,66 +16,69 @@ class TemplatesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.settingsUploadTemplates)),
-      body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(templatesProvider),
-        child: templatesAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.error_outline, size: 48),
-                const SizedBox(height: 16),
-                Text(
-                  context.l10n.workflowOrTemplateLoadError(
-                    friendlyApiMessage(err),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                FilledButton.tonal(
-                  onPressed: () => ref.invalidate(templatesProvider),
-                  child: Text(context.l10n.commonRetry),
-                ),
-              ],
-            ),
-          ),
-          data: (templates) {
-            final sorted = [...templates]
-              ..sort((a, b) => a.name.compareTo(b.name));
-
-            if (sorted.isEmpty) {
-              return EmptyState(
-                icon: Icons.bookmark_outline,
-                title: context.l10n.templateNoTemplatesYet,
-                description: context.l10n.templateEmptyHint,
-              );
-            }
-
-            return ListView.builder(
-              itemCount: sorted.length,
-              itemBuilder: (_, i) {
-                final template = sorted[i];
-                return ListTile(
-                  leading: const CircleAvatar(
-                    child: Icon(Icons.bookmark_outline, size: 20),
-                  ),
-                  title: Text(template.name),
-                  subtitle: _buildSubtitle(context, template),
-                  trailing: IconButton(
-                    tooltip: context.l10n.commonDelete,
-                    icon: Icon(
-                      Icons.delete_outline,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.error,
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: () async => ref.invalidate(templatesProvider),
+          child: templatesAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (err, _) => Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline, size: 48),
+                  const SizedBox(height: 16),
+                  Text(
+                    context.l10n.workflowOrTemplateLoadError(
+                      friendlyApiMessage(err),
                     ),
-                    onPressed: () => _showDeleteDialog(context, ref, template),
+                    textAlign: TextAlign.center,
                   ),
-                  onTap: () => _showRenameDialog(context, ref, template),
+                  const SizedBox(height: 16),
+                  FilledButton.tonal(
+                    onPressed: () => ref.invalidate(templatesProvider),
+                    child: Text(context.l10n.commonRetry),
+                  ),
+                ],
+              ),
+            ),
+            data: (templates) {
+              final sorted = [...templates]
+                ..sort((a, b) => a.name.compareTo(b.name));
+
+              if (sorted.isEmpty) {
+                return EmptyState(
+                  icon: Icons.bookmark_outline,
+                  title: context.l10n.templateNoTemplatesYet,
+                  description: context.l10n.templateEmptyHint,
                 );
-              },
-            );
-          },
+              }
+
+              return ListView.builder(
+                itemCount: sorted.length,
+                itemBuilder: (_, i) {
+                  final template = sorted[i];
+                  return ListTile(
+                    leading: const CircleAvatar(
+                      child: Icon(Icons.bookmark_outline, size: 20),
+                    ),
+                    title: Text(template.name),
+                    subtitle: _buildSubtitle(context, template),
+                    trailing: IconButton(
+                      tooltip: context.l10n.commonDelete,
+                      icon: Icon(
+                        Icons.delete_outline,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      onPressed: () => _showDeleteDialog(context, ref, template),
+                    ),
+                    onTap: () => _showRenameDialog(context, ref, template),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
       floatingActionButton: FloatingActionButton(

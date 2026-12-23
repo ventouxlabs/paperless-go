@@ -18,66 +18,69 @@ class CustomFieldsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsCustomFields)),
-      body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(customFieldsProvider),
-        child: fieldsAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.error_outline, size: 48),
-                const SizedBox(height: 16),
-                Text(
-              l10n.commonLoadFailed(friendlyApiMessage(err,
-                  fallback: l10n.commonUnexpectedError)),
-              textAlign: TextAlign.center,
-            ),
-                const SizedBox(height: 16),
-                FilledButton.tonal(
-                  onPressed: () => ref.invalidate(customFieldsProvider),
-                  child: Text(l10n.commonRetry),
-                ),
-              ],
-            ),
-          ),
-          data: (fields) {
-            final sorted = fields.values.toList()
-              ..sort((a, b) => a.name.compareTo(b.name));
-
-            if (sorted.isEmpty) {
-              return EmptyState(
-                icon: Icons.extension_outlined,
-                title: l10n.customFieldsEmpty,
-                description: l10n.customFieldsHint,
-              );
-            }
-
-            return ListView.builder(
-              itemCount: sorted.length,
-              itemBuilder: (_, i) {
-                final field = sorted[i];
-                final subtitle = _buildSubtitle(l10n, field);
-                return ListTile(
-                  leading: CircleAvatar(
-                    child: Icon(dataTypeIcon(field.dataType), size: 20),
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: () async => ref.invalidate(customFieldsProvider),
+          child: fieldsAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (err, _) => Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline, size: 48),
+                  const SizedBox(height: 16),
+                  Text(
+                l10n.commonLoadFailed(friendlyApiMessage(err,
+                    fallback: l10n.commonUnexpectedError)),
+                textAlign: TextAlign.center,
+              ),
+                  const SizedBox(height: 16),
+                  FilledButton.tonal(
+                    onPressed: () => ref.invalidate(customFieldsProvider),
+                    child: Text(l10n.commonRetry),
                   ),
-                  title: Text(field.name),
-                  subtitle: Text(subtitle),
-                  trailing: IconButton(
-                    icon: Icon(
-                      Icons.delete_outline,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                    tooltip: l10n.customFieldsDeleteTooltip,
-                    onPressed: () => _showDeleteDialog(context, ref, field),
-                  ),
-                  onTap: () => _showRenameDialog(context, ref, field),
+                ],
+              ),
+            ),
+            data: (fields) {
+              final sorted = fields.values.toList()
+                ..sort((a, b) => a.name.compareTo(b.name));
+
+              if (sorted.isEmpty) {
+                return EmptyState(
+                  icon: Icons.extension_outlined,
+                  title: l10n.customFieldsEmpty,
+                  description: l10n.customFieldsHint,
                 );
-              },
-            );
-          },
+              }
+
+              return ListView.builder(
+                itemCount: sorted.length,
+                itemBuilder: (_, i) {
+                  final field = sorted[i];
+                  final subtitle = _buildSubtitle(l10n, field);
+                  return ListTile(
+                    leading: CircleAvatar(
+                      child: Icon(dataTypeIcon(field.dataType), size: 20),
+                    ),
+                    title: Text(field.name),
+                    subtitle: Text(subtitle),
+                    trailing: IconButton(
+                      icon: Icon(
+                        Icons.delete_outline,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      tooltip: l10n.customFieldsDeleteTooltip,
+                      onPressed: () => _showDeleteDialog(context, ref, field),
+                    ),
+                    onTap: () => _showRenameDialog(context, ref, field),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
       floatingActionButton: FloatingActionButton(

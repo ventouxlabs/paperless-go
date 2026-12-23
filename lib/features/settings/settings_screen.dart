@@ -40,364 +40,367 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: tokens.paper,
       appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: Spacing.xxl),
-        children: [
-          _SettingsSection(
-            title: l10n.settingsSectionAccount,
-            children: [
-              ListTile(
-                leading: Icon(Icons.tune_outlined, color: tokens.inkSoft),
-                title: Text(l10n.settingsChatBackend),
-                subtitle: Text(
-                  _chatBackendPreferenceLabel(l10n, chatPreference),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: Spacing.xxl),
+          children: [
+            _SettingsSection(
+              title: l10n.settingsSectionAccount,
+              children: [
+                ListTile(
+                  leading: Icon(Icons.tune_outlined, color: tokens.inkSoft),
+                  title: Text(l10n.settingsChatBackend),
+                  subtitle: Text(
+                    _chatBackendPreferenceLabel(l10n, chatPreference),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _chooseChatBackend(context, ref, chatPreference),
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _chooseChatBackend(context, ref, chatPreference),
-              ),
-              ListTile(
-                leading: Icon(Icons.dns_outlined, color: tokens.inkSoft),
-                title: Text(l10n.settingsServer),
-                subtitle: Text(
-                  authState?.serverUrl ?? l10n.settingsServerNotConnected,
+                ListTile(
+                  leading: Icon(Icons.dns_outlined, color: tokens.inkSoft),
+                  title: Text(l10n.settingsServer),
+                  subtitle: Text(
+                    authState?.serverUrl ?? l10n.settingsServerNotConnected,
+                  ),
                 ),
-              ),
-              const PublicShareUrlTile(),
-              // A profile switch waits for the other server to answer.
-              if (!profilesState.loaded && profilesState.profiles.isNotEmpty)
-                const LinearProgressIndicator(),
-              if (profilesState.profiles.length > 1)
-                ...profilesState.profiles.asMap().entries.map((entry) {
-                  final idx = entry.key;
-                  final profile = entry.value;
-                  final isActive = idx == profilesState.activeIndex;
-                  return ListTile(
-                    leading: Icon(
-                      isActive
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_unchecked,
-                      color: isActive ? tokens.accentEmphasis : tokens.inkSoft,
-                    ),
-                    title: Text(
-                      profile.name.isEmpty ? profile.serverUrl : profile.name,
-                    ),
-                    subtitle: Text(
-                      profile.serverUrl,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    onTap: isActive || !profilesState.loaded
-                        ? null
-                        : () => _showProfileError(
-                            context,
-                            ref
-                                .read(serverProfilesNotifierProvider.notifier)
-                                .switchToProfile(idx),
-                          ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.close, size: 18),
-                      tooltip: l10n.settingsRemoveProfileTooltip,
-                      onPressed: !profilesState.loaded
+                const PublicShareUrlTile(),
+                // A profile switch waits for the other server to answer.
+                if (!profilesState.loaded && profilesState.profiles.isNotEmpty)
+                  const LinearProgressIndicator(),
+                if (profilesState.profiles.length > 1)
+                  ...profilesState.profiles.asMap().entries.map((entry) {
+                    final idx = entry.key;
+                    final profile = entry.value;
+                    final isActive = idx == profilesState.activeIndex;
+                    return ListTile(
+                      leading: Icon(
+                        isActive
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                        color: isActive ? tokens.accentEmphasis : tokens.inkSoft,
+                      ),
+                      title: Text(
+                        profile.name.isEmpty ? profile.serverUrl : profile.name,
+                      ),
+                      subtitle: Text(
+                        profile.serverUrl,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      onTap: isActive || !profilesState.loaded
                           ? null
                           : () => _showProfileError(
                               context,
                               ref
                                   .read(serverProfilesNotifierProvider.notifier)
-                                  .removeProfile(idx),
+                                  .switchToProfile(idx),
                             ),
-                    ),
-                  );
-                }),
-              ListTile(
-                leading: Icon(Icons.add, color: tokens.inkSoft),
-                title: Text(l10n.settingsSaveProfile),
-                // Nothing can be saved until the profiles are loaded.
-                enabled: profilesState.loaded,
-                onTap: () => _addProfile(context, ref),
-              ),
-              ListTile(
-                leading: Icon(Icons.logout, color: tokens.stamp),
-                title: Text(
-                  l10n.settingsSignOut,
-                  style: TextStyle(color: tokens.stamp),
-                ),
-                onTap: () => _signOut(context, ref),
-              ),
-            ],
-          ),
-          _SettingsSection(
-            title: l10n.settingsSectionAppearance,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Spacing.lg,
-                  Spacing.md,
-                  Spacing.lg,
-                  Spacing.md,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.palette_outlined, color: tokens.inkSoft),
-                        const SizedBox(width: Spacing.lg),
-                        Text(
-                          l10n.settingsTheme,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: Spacing.md),
-                    SizedBox(
-                      width: double.infinity,
-                      child: SegmentedButton<ThemeMode>(
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: ThemeMode.system,
-                            label: Text(l10n.settingsThemeSystem),
-                          ),
-                          ButtonSegment(
-                            value: ThemeMode.light,
-                            label: Text(l10n.settingsThemeLight),
-                          ),
-                          ButtonSegment(
-                            value: ThemeMode.dark,
-                            label: Text(l10n.settingsThemeDark),
-                          ),
-                        ],
-                        selected: {themeMode},
-                        onSelectionChanged: (selection) => ref
-                            .read(themeModeNotifierProvider.notifier)
-                            .setThemeMode(selection.first),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.close, size: 18),
+                        tooltip: l10n.settingsRemoveProfileTooltip,
+                        onPressed: !profilesState.loaded
+                            ? null
+                            : () => _showProfileError(
+                                context,
+                                ref
+                                    .read(serverProfilesNotifierProvider.notifier)
+                                    .removeProfile(idx),
+                              ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Spacing.lg,
-                  Spacing.md,
-                  Spacing.lg,
-                  Spacing.md,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.home_outlined, color: tokens.inkSoft),
-                        const SizedBox(width: Spacing.lg),
-                        Text(
-                          l10n.settingsStartScreen,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: Spacing.md),
-                    SizedBox(
-                      width: double.infinity,
-                      child: SegmentedButton<StartScreen>(
-                        showSelectedIcon: false,
-                        segments: [
-                          for (final screen in StartScreen.values)
-                            ButtonSegment(
-                              value: screen,
-                              label: Text(_startScreenLabel(l10n, screen)),
-                            ),
-                        ],
-                        selected: {startScreen},
-                        onSelectionChanged: (selection) =>
-                            _setStartScreen(context, ref, selection.first),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          _SettingsSection(
-            title: l10n.settingsSectionSecurity,
-            children: [
-              SwitchListTile(
-                secondary: Icon(Icons.fingerprint, color: tokens.inkSoft),
-                title: Text(l10n.settingsBiometricLock),
-                subtitle: Text(l10n.settingsBiometricLockSubtitle),
-                value: biometricEnabled,
-                onChanged: (enabled) => _toggleBiometric(context, ref, enabled),
-              ),
-              if (biometricEnabled)
+                    );
+                  }),
                 ListTile(
-                  title: Text(l10n.settingsUnlockAfter),
-                  subtitle: Text(l10n.settingsUnlockAfterHint),
-                  trailing: DropdownButton<BiometricGrace>(
-                    value: grace.valueOrNull,
-                    items: [
-                      for (final interval in BiometricGrace.values)
-                        DropdownMenuItem(
-                          value: interval,
-                          child: Text(
-                            interval == BiometricGrace.immediately
-                                ? l10n.settingsUnlockImmediately
-                                : l10n.settingsUnlockMinutes(interval.minutes),
+                  leading: Icon(Icons.add, color: tokens.inkSoft),
+                  title: Text(l10n.settingsSaveProfile),
+                  // Nothing can be saved until the profiles are loaded.
+                  enabled: profilesState.loaded,
+                  onTap: () => _addProfile(context, ref),
+                ),
+                ListTile(
+                  leading: Icon(Icons.logout, color: tokens.stamp),
+                  title: Text(
+                    l10n.settingsSignOut,
+                    style: TextStyle(color: tokens.stamp),
+                  ),
+                  onTap: () => _signOut(context, ref),
+                ),
+              ],
+            ),
+            _SettingsSection(
+              title: l10n.settingsSectionAppearance,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.lg,
+                    Spacing.md,
+                    Spacing.lg,
+                    Spacing.md,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.palette_outlined, color: tokens.inkSoft),
+                          const SizedBox(width: Spacing.lg),
+                          Text(
+                            l10n.settingsTheme,
+                            style: Theme.of(context).textTheme.bodyLarge,
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: Spacing.md),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ThemeMode>(
+                          showSelectedIcon: false,
+                          segments: [
+                            ButtonSegment(
+                              value: ThemeMode.system,
+                              label: Text(l10n.settingsThemeSystem),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.light,
+                              label: Text(l10n.settingsThemeLight),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.dark,
+                              label: Text(l10n.settingsThemeDark),
+                            ),
+                          ],
+                          selected: {themeMode},
+                          onSelectionChanged: (selection) => ref
+                              .read(themeModeNotifierProvider.notifier)
+                              .setThemeMode(selection.first),
                         ),
+                      ),
                     ],
-                    onChanged: grace.isLoading
-                        ? null
-                        : (value) async {
-                            if (value == null) return;
-                            try {
-                              await ref
-                                  .read(biometricGraceProvider.notifier)
-                                  .set(value);
-                            } catch (_) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      l10n.settingsUnlockSaveFailed,
-                                    ),
-                                  ),
-                                );
-                              }
-                            }
-                          },
                   ),
                 ),
-            ],
-          ),
-          _SettingsSection(
-            title: l10n.settingsSectionStorage,
-            children: [
-              ListTile(
-                leading: Icon(Icons.folder_outlined, color: tokens.inkSoft),
-                title: Text(l10n.settingsDownloadFolder),
-                subtitle: _DownloadsLocationSubtitle(
-                  destination: downloadsDestination,
-                  tokens: tokens,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.lg,
+                    Spacing.md,
+                    Spacing.lg,
+                    Spacing.md,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.home_outlined, color: tokens.inkSoft),
+                          const SizedBox(width: Spacing.lg),
+                          Text(
+                            l10n.settingsStartScreen,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: Spacing.md),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<StartScreen>(
+                          showSelectedIcon: false,
+                          segments: [
+                            for (final screen in StartScreen.values)
+                              ButtonSegment(
+                                value: screen,
+                                label: Text(_startScreenLabel(l10n, screen)),
+                              ),
+                          ],
+                          selected: {startScreen},
+                          onSelectionChanged: (selection) =>
+                              _setStartScreen(context, ref, selection.first),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                trailing: const Icon(Icons.edit, size: 18),
-                onTap: () => _chooseDownloadsFolder(context, ref),
-              ),
-            ],
-          ),
-          _SettingsSection(
-            title: l10n.settingsSectionAiChat,
-            children: [
-              if (chatBackend == ChatBackend.native)
-                ListTile(
-                  leading: const Icon(Icons.smart_toy_outlined),
-                  title: Text(l10n.settingsNativeChatAvailable),
-                  subtitle: Text(l10n.settingsNativeChatDescription),
+              ],
+            ),
+            _SettingsSection(
+              title: l10n.settingsSectionSecurity,
+              children: [
+                SwitchListTile(
+                  secondary: Icon(Icons.fingerprint, color: tokens.inkSoft),
+                  title: Text(l10n.settingsBiometricLock),
+                  subtitle: Text(l10n.settingsBiometricLockSubtitle),
+                  value: biometricEnabled,
+                  onChanged: (enabled) => _toggleBiometric(context, ref, enabled),
                 ),
-              ListTile(
-                leading: Icon(Icons.smart_toy_outlined, color: tokens.inkSoft),
-                title: Text(
-                  chatBackend == ChatBackend.native
-                      ? l10n.settingsAiUrlFallback
-                      : l10n.settingsAiUrl,
-                ),
-                subtitle: Text(
-                  aiUrl?.isNotEmpty == true
-                      ? aiUrl!
-                      : l10n.settingsAiUrlNotConfigured,
-                  style: aiUrl?.isNotEmpty == true
-                      ? null
-                      : TextStyle(color: tokens.inkSoft),
-                ),
-                trailing: const Icon(Icons.edit, size: 18),
-                onTap: () => _editAiUrl(context, ref, aiUrl),
-              ),
-              ListTile(
-                leading: Icon(Icons.key_outlined, color: tokens.inkSoft),
-                title: Text(l10n.settingsAiCredentials),
-                subtitle: Text(
-                  aiUsername?.isNotEmpty == true
-                      ? l10n.settingsAiLoggedInAs(aiUsername!)
-                      : l10n.settingsAiCredentialsNotConfigured,
-                  style: aiUsername?.isNotEmpty == true
-                      ? null
-                      : TextStyle(color: tokens.inkSoft),
-                ),
-                trailing: const Icon(Icons.edit, size: 18),
-                onTap: () => _editAiCredentials(context, ref),
-              ),
-              ListTile(
-                leading: Icon(Icons.wifi_tethering, color: tokens.inkSoft),
-                title: Text(l10n.settingsAiVerify),
-                subtitle: Text(l10n.settingsAiVerifySubtitle),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _verifyAiConnection(context, ref),
-              ),
-            ],
-          ),
-          _SettingsSection(
-            title: l10n.settingsSectionData,
-            children: [
-              ListTile(
-                leading: Icon(Icons.label_outline, color: tokens.inkSoft),
-                title: Text(l10n.settingsManageLabels),
-                subtitle: Text(l10n.settingsManageLabelsSubtitle),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push('/labels'),
-              ),
-              ListTile(
-                leading: Icon(Icons.route_outlined, color: tokens.inkSoft),
-                title: Text(l10n.settingsWorkflows),
-                subtitle: Text(l10n.settingsWorkflowsSubtitle),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push('/workflows'),
-              ),
-              ListTile(
-                leading: Icon(Icons.extension_outlined, color: tokens.inkSoft),
-                title: Text(l10n.settingsCustomFields),
-                subtitle: Text(l10n.settingsCustomFieldsSubtitle),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push('/custom-fields'),
-              ),
-              ListTile(
-                leading: Icon(Icons.bookmark_outline, color: tokens.inkSoft),
-                title: Text(l10n.settingsUploadTemplates),
-                subtitle: Text(l10n.settingsUploadTemplatesSubtitle),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push('/templates'),
-              ),
-              _UploadQueueTile(tokens: tokens),
-              ListTile(
-                leading: Icon(Icons.delete_outline, color: tokens.stamp),
-                title: Text(
-                  l10n.settingsTrash,
-                  style: TextStyle(color: tokens.stamp),
-                ),
-                subtitle: Text(l10n.settingsTrashSubtitle),
-                trailing: Icon(Icons.chevron_right, color: tokens.stamp),
-                onTap: () => context.push('/trash'),
-              ),
-            ],
-          ),
-          _SettingsSection(
-            title: l10n.settingsSectionAbout,
-            children: [
-              FutureBuilder<PackageInfo>(
-                future: PackageInfo.fromPlatform(),
-                builder: (context, snapshot) {
-                  final version = snapshot.data?.version ?? '...';
-                  final build = snapshot.data?.buildNumber ?? '';
-                  return ListTile(
-                    leading: Icon(Icons.info_outline, color: tokens.inkSoft),
-                    title: const Text('Paperless Go'),
-                    subtitle: Text(
-                      'v$version${build.isNotEmpty ? '+$build' : ''}',
+                if (biometricEnabled)
+                  ListTile(
+                    title: Text(l10n.settingsUnlockAfter),
+                    subtitle: Text(l10n.settingsUnlockAfterHint),
+                    trailing: DropdownButton<BiometricGrace>(
+                      value: grace.valueOrNull,
+                      items: [
+                        for (final interval in BiometricGrace.values)
+                          DropdownMenuItem(
+                            value: interval,
+                            child: Text(
+                              interval == BiometricGrace.immediately
+                                  ? l10n.settingsUnlockImmediately
+                                  : l10n.settingsUnlockMinutes(interval.minutes),
+                            ),
+                          ),
+                      ],
+                      onChanged: grace.isLoading
+                          ? null
+                          : (value) async {
+                              if (value == null) return;
+                              try {
+                                await ref
+                                    .read(biometricGraceProvider.notifier)
+                                    .set(value);
+                              } catch (_) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        l10n.settingsUnlockSaveFailed,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
+                            },
                     ),
-                  );
-                },
-              ),
-            ],
-          ),
-        ],
+                  ),
+              ],
+            ),
+            _SettingsSection(
+              title: l10n.settingsSectionStorage,
+              children: [
+                ListTile(
+                  leading: Icon(Icons.folder_outlined, color: tokens.inkSoft),
+                  title: Text(l10n.settingsDownloadFolder),
+                  subtitle: _DownloadsLocationSubtitle(
+                    destination: downloadsDestination,
+                    tokens: tokens,
+                  ),
+                  trailing: const Icon(Icons.edit, size: 18),
+                  onTap: () => _chooseDownloadsFolder(context, ref),
+                ),
+              ],
+            ),
+            _SettingsSection(
+              title: l10n.settingsSectionAiChat,
+              children: [
+                if (chatBackend == ChatBackend.native)
+                  ListTile(
+                    leading: const Icon(Icons.smart_toy_outlined),
+                    title: Text(l10n.settingsNativeChatAvailable),
+                    subtitle: Text(l10n.settingsNativeChatDescription),
+                  ),
+                ListTile(
+                  leading: Icon(Icons.smart_toy_outlined, color: tokens.inkSoft),
+                  title: Text(
+                    chatBackend == ChatBackend.native
+                        ? l10n.settingsAiUrlFallback
+                        : l10n.settingsAiUrl,
+                  ),
+                  subtitle: Text(
+                    aiUrl?.isNotEmpty == true
+                        ? aiUrl!
+                        : l10n.settingsAiUrlNotConfigured,
+                    style: aiUrl?.isNotEmpty == true
+                        ? null
+                        : TextStyle(color: tokens.inkSoft),
+                  ),
+                  trailing: const Icon(Icons.edit, size: 18),
+                  onTap: () => _editAiUrl(context, ref, aiUrl),
+                ),
+                ListTile(
+                  leading: Icon(Icons.key_outlined, color: tokens.inkSoft),
+                  title: Text(l10n.settingsAiCredentials),
+                  subtitle: Text(
+                    aiUsername?.isNotEmpty == true
+                        ? l10n.settingsAiLoggedInAs(aiUsername!)
+                        : l10n.settingsAiCredentialsNotConfigured,
+                    style: aiUsername?.isNotEmpty == true
+                        ? null
+                        : TextStyle(color: tokens.inkSoft),
+                  ),
+                  trailing: const Icon(Icons.edit, size: 18),
+                  onTap: () => _editAiCredentials(context, ref),
+                ),
+                ListTile(
+                  leading: Icon(Icons.wifi_tethering, color: tokens.inkSoft),
+                  title: Text(l10n.settingsAiVerify),
+                  subtitle: Text(l10n.settingsAiVerifySubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _verifyAiConnection(context, ref),
+                ),
+              ],
+            ),
+            _SettingsSection(
+              title: l10n.settingsSectionData,
+              children: [
+                ListTile(
+                  leading: Icon(Icons.label_outline, color: tokens.inkSoft),
+                  title: Text(l10n.settingsManageLabels),
+                  subtitle: Text(l10n.settingsManageLabelsSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/labels'),
+                ),
+                ListTile(
+                  leading: Icon(Icons.route_outlined, color: tokens.inkSoft),
+                  title: Text(l10n.settingsWorkflows),
+                  subtitle: Text(l10n.settingsWorkflowsSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/workflows'),
+                ),
+                ListTile(
+                  leading: Icon(Icons.extension_outlined, color: tokens.inkSoft),
+                  title: Text(l10n.settingsCustomFields),
+                  subtitle: Text(l10n.settingsCustomFieldsSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/custom-fields'),
+                ),
+                ListTile(
+                  leading: Icon(Icons.bookmark_outline, color: tokens.inkSoft),
+                  title: Text(l10n.settingsUploadTemplates),
+                  subtitle: Text(l10n.settingsUploadTemplatesSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/templates'),
+                ),
+                _UploadQueueTile(tokens: tokens),
+                ListTile(
+                  leading: Icon(Icons.delete_outline, color: tokens.stamp),
+                  title: Text(
+                    l10n.settingsTrash,
+                    style: TextStyle(color: tokens.stamp),
+                  ),
+                  subtitle: Text(l10n.settingsTrashSubtitle),
+                  trailing: Icon(Icons.chevron_right, color: tokens.stamp),
+                  onTap: () => context.push('/trash'),
+                ),
+              ],
+            ),
+            _SettingsSection(
+              title: l10n.settingsSectionAbout,
+              children: [
+                FutureBuilder<PackageInfo>(
+                  future: PackageInfo.fromPlatform(),
+                  builder: (context, snapshot) {
+                    final version = snapshot.data?.version ?? '...';
+                    final build = snapshot.data?.buildNumber ?? '';
+                    return ListTile(
+                      leading: Icon(Icons.info_outline, color: tokens.inkSoft),
+                      title: const Text('Paperless Go'),
+                      subtitle: Text(
+                        'v$version${build.isNotEmpty ? '+$build' : ''}',
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

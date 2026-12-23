@@ -286,135 +286,139 @@ class _AnnotateScreenState extends ConsumerState<AnnotateScreen> {
           ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.error_outline,
-                          size: 48, color: Colors.white54),
-                      const SizedBox(height: 16),
-                      Text(
-                        context.l10n.annotateLoadFailed,
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        _error!,
-                        style: const TextStyle(color: Colors.white54, fontSize: 12),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                )
-              : _pages.isEmpty
-                  ? Center(
-                      child: Text(
-                        context.l10n.annotateNoPages,
-                        style: const TextStyle(color: Colors.white54),
-                      ),
-                    )
-                  : Column(
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Page canvas
-                        Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final pageSize = _pageSizes[_currentPage];
-                              final page = annotationPageRect(
-                                pageSize,
-                                constraints.biggest,
-                              );
-                              return GestureDetector(
-                                onPanStart: (d) => _onPanStart(d, page),
-                                onPanUpdate: (d) => _onPanUpdate(d, page),
-                                onPanEnd: _onPanEnd,
-                                onTap: _onTap,
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    // PDF page image
-                                    InteractiveViewer(
-                                      minScale: 0.5,
-                                      maxScale: 4.0,
-                                      child: Image.memory(
-                                        _pages[_currentPage],
-                                        fit: BoxFit.contain,
-                                      ),
-                                    ),
-                                    // Annotation overlay
-                                    IgnorePointer(
-                                      ignoring: false,
-                                      child: RepaintBoundary(
-                                        child: CustomPaint(
-                                          painter: AnnotationPainter(
-                                            strokes: _annotationState
-                                                .strokes(_currentPage),
-                                            activeStroke: _activeStroke,
-                                            pageSize: pageSize,
-                                          ),
-                                          child: const SizedBox.expand(),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
+                        const Icon(Icons.error_outline,
+                            size: 48, color: Colors.white54),
+                        const SizedBox(height: 16),
+                        Text(
+                          context.l10n.annotateLoadFailed,
+                          style: const TextStyle(color: Colors.white),
                         ),
-                        // Page navigation row
-                        if (_pages.length > 1)
-                          Container(
-                            color: Colors.black,
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                  tooltip: MaterialLocalizations.of(context).previousPageTooltip,
-                                  icon: const Icon(Icons.chevron_left,
-                                      color: Colors.white),
-                                  onPressed: _currentPage > 0
-                                      ? () => setState(
-                                          () => _currentPage--)
-                                      : null,
-                                ),
-                                Text(
-                                  context.l10n.annotatePage(
-                                    _currentPage + 1, _pages.length,
-                                  ),
-                                  style: const TextStyle(color: Colors.white),
-                                ),
-                                IconButton(
-                                  tooltip: MaterialLocalizations.of(context).nextPageTooltip,
-                                  icon: const Icon(Icons.chevron_right,
-                                      color: Colors.white),
-                                  onPressed:
-                                      _currentPage < _pages.length - 1
-                                          ? () => setState(
-                                              () => _currentPage++)
-                                          : null,
-                                ),
-                              ],
-                            ),
-                          ),
-                        // Toolbar
-                        _AnnotationToolbar(
-                          currentTool: _currentTool,
-                          penColor: _penColor,
-                          penWidth: _penWidth,
-                          onToolChanged: (tool) =>
-                              setState(() => _currentTool = tool),
-                          onColorChanged: (color) =>
-                              setState(() => _penColor = color),
-                          onWidthChanged: (width) =>
-                              setState(() => _penWidth = width),
+                        const SizedBox(height: 8),
+                        Text(
+                          _error!,
+                          style: const TextStyle(color: Colors.white54, fontSize: 12),
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
+                  )
+                : _pages.isEmpty
+                    ? Center(
+                        child: Text(
+                          context.l10n.annotateNoPages,
+                          style: const TextStyle(color: Colors.white54),
+                        ),
+                      )
+                    : Column(
+                        children: [
+                          // Page canvas
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final pageSize = _pageSizes[_currentPage];
+                                final page = annotationPageRect(
+                                  pageSize,
+                                  constraints.biggest,
+                                );
+                                return GestureDetector(
+                                  onPanStart: (d) => _onPanStart(d, page),
+                                  onPanUpdate: (d) => _onPanUpdate(d, page),
+                                  onPanEnd: _onPanEnd,
+                                  onTap: _onTap,
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      // PDF page image
+                                      InteractiveViewer(
+                                        minScale: 0.5,
+                                        maxScale: 4.0,
+                                        child: Image.memory(
+                                          _pages[_currentPage],
+                                          fit: BoxFit.contain,
+                                        ),
+                                      ),
+                                      // Annotation overlay
+                                      IgnorePointer(
+                                        ignoring: false,
+                                        child: RepaintBoundary(
+                                          child: CustomPaint(
+                                            painter: AnnotationPainter(
+                                              strokes: _annotationState
+                                                  .strokes(_currentPage),
+                                              activeStroke: _activeStroke,
+                                              pageSize: pageSize,
+                                            ),
+                                            child: const SizedBox.expand(),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          // Page navigation row
+                          if (_pages.length > 1)
+                            Container(
+                              color: Colors.black,
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  IconButton(
+                                    tooltip: MaterialLocalizations.of(context).previousPageTooltip,
+                                    icon: const Icon(Icons.chevron_left,
+                                        color: Colors.white),
+                                    onPressed: _currentPage > 0
+                                        ? () => setState(
+                                            () => _currentPage--)
+                                        : null,
+                                  ),
+                                  Text(
+                                    context.l10n.annotatePage(
+                                      _currentPage + 1, _pages.length,
+                                    ),
+                                    style: const TextStyle(color: Colors.white),
+                                  ),
+                                  IconButton(
+                                    tooltip: MaterialLocalizations.of(context).nextPageTooltip,
+                                    icon: const Icon(Icons.chevron_right,
+                                        color: Colors.white),
+                                    onPressed:
+                                        _currentPage < _pages.length - 1
+                                            ? () => setState(
+                                                () => _currentPage++)
+                                            : null,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          // Toolbar
+                          _AnnotationToolbar(
+                            currentTool: _currentTool,
+                            penColor: _penColor,
+                            penWidth: _penWidth,
+                            onToolChanged: (tool) =>
+                                setState(() => _currentTool = tool),
+                            onColorChanged: (color) =>
+                                setState(() => _penColor = color),
+                            onWidthChanged: (width) =>
+                                setState(() => _penWidth = width),
+                          ),
+                        ],
+                      ),
+      ),
     );
   }
 }

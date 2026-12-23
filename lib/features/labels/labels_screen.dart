@@ -34,13 +34,16 @@ class LabelsScreen extends ConsumerWidget {
             ],
           ),
         ),
-        body: const TabBarView(
-          children: [
-            _TagsTab(),
-            _CorrespondentsTab(),
-            _DocumentTypesTab(),
-            _StoragePathsTab(),
-          ],
+        body: const SafeArea(
+          top: false,
+          child: TabBarView(
+            children: [
+              _TagsTab(),
+              _CorrespondentsTab(),
+              _DocumentTypesTab(),
+              _StoragePathsTab(),
+            ],
+          ),
         ),
       ),
     );

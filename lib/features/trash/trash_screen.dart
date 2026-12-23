@@ -82,107 +82,110 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
               ],
             )
           : AppBar(title: Text(context.l10n.trashTitle)),
-      body: trashState.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.error_outline, size: 48,
-                  color: Theme.of(context).colorScheme.error),
-              const SizedBox(height: 16),
-              Text(context.l10n.trashLoadFailed,
-                  style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 16),
-              FilledButton.tonal(
-                onPressed: () => ref.invalidate(trashNotifierProvider),
-                child: Text(context.l10n.commonRetry),
-              ),
-            ],
+      body: SafeArea(
+        top: false,
+        child: trashState.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (err, _) => Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.error_outline, size: 48,
+                    color: Theme.of(context).colorScheme.error),
+                const SizedBox(height: 16),
+                Text(context.l10n.trashLoadFailed,
+                    style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 16),
+                FilledButton.tonal(
+                  onPressed: () => ref.invalidate(trashNotifierProvider),
+                  child: Text(context.l10n.commonRetry),
+                ),
+              ],
+            ),
           ),
-        ),
-        data: (data) {
-          if (data.documents.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.delete_outline, size: 64,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  const SizedBox(height: 16),
-                  Text(context.l10n.trashEmptyTitle,
-                      style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 4),
-                  Text(context.l10n.trashEmptyHint,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          )),
-                ],
-              ),
+          data: (data) {
+            if (data.documents.isEmpty) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.delete_outline, size: 64,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    const SizedBox(height: 16),
+                    Text(context.l10n.trashEmptyTitle,
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(context.l10n.trashEmptyHint,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            )),
+                  ],
+                ),
+              );
+            }
+
+            return PaginatedListView(
+              onRefresh: () => ref.read(trashNotifierProvider.notifier).refresh(),
+              onLoadMore: () => ref.read(trashNotifierProvider.notifier).loadMore(),
+              isLoadingMore: data.isLoadingMore,
+              slivers: [
+                SliverList.builder(
+                  itemCount: data.documents.length,
+                  itemBuilder: (context, index) {
+                    final doc = data.documents[index];
+                    final isSelected = _selectedIds.contains(doc.id);
+                    final locked =
+                        ref.watch(lockedDocumentIdsProvider).isLocked(doc.id);
+
+                    return ListTile(
+                      leading: isSelected
+                          ? Icon(Icons.check_circle,
+                              color: Theme.of(context).colorScheme.primary)
+                          : const Icon(Icons.description_outlined),
+                      title: Text(locked ? context.l10n.commonLockedDocument : doc.title,
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                      subtitle: Text(trashDeletedLabel(doc, context.l10n)),
+                      selected: isSelected,
+                      onTap: () => _toggleSelection(doc.id),
+                      trailing: !_isSelecting
+                          ? PopupMenuButton<String>(
+                              onSelected: (action) {
+                                if (action == 'restore') {
+                                  _restore(context, [doc.id]);
+                                } else if (action == 'delete') {
+                                  _confirmPermanentDelete(context, [doc.id]);
+                                }
+                              },
+                              itemBuilder: (_) => [
+                                PopupMenuItem(
+                                  value: 'restore',
+                                  child: ListTile(
+                                    leading: const Icon(Icons.restore),
+                                    title: Text(context.l10n.trashRestore),
+                                    contentPadding: EdgeInsets.zero,
+                                  ),
+                                ),
+                                PopupMenuItem(
+                                  value: 'delete',
+                                  child: ListTile(
+                                    leading: Icon(Icons.delete_forever,
+                                        color: Theme.of(context).colorScheme.error),
+                                    title: Text(context.l10n.trashPermanent,
+                                        style: TextStyle(
+                                            color: Theme.of(context).colorScheme.error)),
+                                    contentPadding: EdgeInsets.zero,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : null,
+                    );
+                  },
+                ),
+              ],
             );
-          }
-
-          return PaginatedListView(
-            onRefresh: () => ref.read(trashNotifierProvider.notifier).refresh(),
-            onLoadMore: () => ref.read(trashNotifierProvider.notifier).loadMore(),
-            isLoadingMore: data.isLoadingMore,
-            slivers: [
-              SliverList.builder(
-                itemCount: data.documents.length,
-                itemBuilder: (context, index) {
-                  final doc = data.documents[index];
-                  final isSelected = _selectedIds.contains(doc.id);
-                  final locked =
-                      ref.watch(lockedDocumentIdsProvider).isLocked(doc.id);
-
-                  return ListTile(
-                    leading: isSelected
-                        ? Icon(Icons.check_circle,
-                            color: Theme.of(context).colorScheme.primary)
-                        : const Icon(Icons.description_outlined),
-                    title: Text(locked ? context.l10n.commonLockedDocument : doc.title,
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                    subtitle: Text(trashDeletedLabel(doc, context.l10n)),
-                    selected: isSelected,
-                    onTap: () => _toggleSelection(doc.id),
-                    trailing: !_isSelecting
-                        ? PopupMenuButton<String>(
-                            onSelected: (action) {
-                              if (action == 'restore') {
-                                _restore(context, [doc.id]);
-                              } else if (action == 'delete') {
-                                _confirmPermanentDelete(context, [doc.id]);
-                              }
-                            },
-                            itemBuilder: (_) => [
-                              PopupMenuItem(
-                                value: 'restore',
-                                child: ListTile(
-                                  leading: const Icon(Icons.restore),
-                                  title: Text(context.l10n.trashRestore),
-                                  contentPadding: EdgeInsets.zero,
-                                ),
-                              ),
-                              PopupMenuItem(
-                                value: 'delete',
-                                child: ListTile(
-                                  leading: Icon(Icons.delete_forever,
-                                      color: Theme.of(context).colorScheme.error),
-                                  title: Text(context.l10n.trashPermanent,
-                                      style: TextStyle(
-                                          color: Theme.of(context).colorScheme.error)),
-                                  contentPadding: EdgeInsets.zero,
-                                ),
-                              ),
-                            ],
-                          )
-                        : null,
-                  );
-                },
-              ),
-            ],
-          );
-        },
+          },
+        ),
       ),
     );
   }
