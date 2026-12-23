@@ -10,11 +10,29 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paperless_go/core/api/api_providers.dart';
+import 'package:paperless_go/core/auth/auth_provider.dart';
+import 'package:paperless_go/core/constants.dart';
 import 'package:paperless_go/core/database/app_database.dart';
+import 'package:paperless_go/core/database/database_provider.dart';
 import 'package:paperless_go/features/inbox/inbox_notifier.dart';
 import 'package:paperless_go/features/inbox/inbox_screen.dart';
 
 import '../../helpers/screen_harness.dart';
+
+class _Switching extends AuthState {
+  @override
+  Future<AuthStatus> build() async => const AuthStatus.authenticated(
+    serverUrl: 'https://paperless.test',
+    token: 'test-token',
+  );
+
+  void toOther() => state = const AsyncData(
+    AuthStatus.authenticated(
+      serverUrl: 'https://other.test',
+      token: 'test-token',
+    ),
+  );
+}
 
 void main() {
   late FakeServer server;
@@ -453,6 +471,134 @@ void main() {
     expect(find.text('Letter 1'), findsNothing);
     answer.complete();
     await pumpUntilFound(tester, find.text('Letter 9'));
+    await tester.pumpAndSettle();
+  });
+
+  group('after a switch to a server that fails to load', () {
+    late FakeServer other;
+    late bool otherWorks;
+
+    Future<ProviderContainer> openBoth(
+      WidgetTester tester,
+      StateProvider<FakeServer> current,
+    ) async {
+      otherWorks = false;
+      other = FakeServer();
+      other.replies['GET api/documents/'] = (request) => otherWorks
+          ? jsonReply(page([
+              // Only what the start asked for, as the server would.
+              for (final id in request.query.containsKey('added__gt')
+                  ? [70]
+                  : [70, 30])
+                {'id': id, 'title': 'Letter $id'},
+            ]))
+          : jsonReply({'detail': 'down'}, status: 503);
+      await pumpScreen(
+        tester,
+        const InboxScreen(),
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          authStateProvider.overrideWith(_Switching.new),
+          paperlessApiProvider.overrideWith((ref) => ref.watch(current).api),
+        ],
+      );
+      await tester.pumpAndSettle();
+      return ProviderScope.containerOf(tester.element(find.byType(InboxScreen)));
+    }
+
+    void switchOver(ProviderContainer c, StateProvider<FakeServer> current) {
+      (c.read(authStateProvider.notifier) as _Switching).toOther();
+      c.read(current.notifier).state = other;
+    }
+
+    testWidgets('a return loads all of it, not from the last one\'s start', (
+      tester,
+    ) async {
+      FlutterSecureStorage.setMockInitialValues({
+        StorageKeys.inboxStarts: jsonEncode({
+          'https://paperless.test': '2026-01-01T00:00:00.000Z',
+        }),
+      });
+      final current = StateProvider((_) => server);
+      inbox = [2, 1];
+      final container = await openBoth(tester, current);
+      switchOver(container, current);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Letter'), findsNothing);
+      otherWorks = true;
+      leaveAndReturn(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('2 to sort'), findsOneWidget);
+      expect(find.text('Letter 70'), findsOneWidget);
+    });
+
+    testWidgets('a late refresh of the last one is ignored', (tester) async {
+      final current = StateProvider((_) => server);
+      inbox = [2, 1];
+      final container = await openBoth(tester, current);
+      final late = hold = Completer();
+      final before = asked();
+      leaveAndReturn(tester);
+      await pumpUntil(tester, () => asked() > before, reason: 'the refresh');
+      switchOver(container, current);
+      await tester.pumpAndSettle();
+      late.complete();
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(find.textContaining('Letter'), findsNothing);
+    });
+
+    testWidgets('a late filing on the last one is ignored', (tester) async {
+      final current = StateProvider((_) => server);
+      inbox = [2, 1];
+      final filed = Completer<void>();
+      server.replies['PATCH api/documents/2/'] = (_) async {
+        await filed.future;
+        return jsonReply({'id': 2, 'title': 'Letter 2'});
+      };
+      final container = await openBoth(tester, current);
+      await tester.tap(find.text('Accept'));
+      await pumpUntil(
+        tester,
+        () => server.sent('PATCH', 'api/documents/2/').isNotEmpty,
+        reason: 'the filing',
+      );
+      switchOver(container, current);
+      await tester.pumpAndSettle();
+      filed.complete();
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(find.textContaining('Letter'), findsNothing);
+    });
+  });
+
+  testWidgets('a document filed while its own server reloads goes at once', (
+    tester,
+  ) async {
+    inbox = [2, 1];
+    final container = await open(tester);
+    server.on('PATCH api/documents/2/', {'id': 2, 'title': 'Letter 2'});
+    final late = hold = Completer();
+    final before = asked();
+    container.invalidate(inboxNotifierProvider);
+    await pumpUntil(tester, () => asked() > before, reason: 'the reload');
+    await tester.tap(find.text('Accept'));
+    await pumpUntil(
+      tester,
+      () => server.sent('PATCH', 'api/documents/2/').isNotEmpty,
+      reason: 'the filing',
+    );
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(find.text('Letter 2'), findsNothing);
+    expect(find.text('1 to sort'), findsOneWidget);
+    late.complete();
     await tester.pumpAndSettle();
   });
 

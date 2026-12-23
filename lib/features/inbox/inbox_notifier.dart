@@ -169,10 +169,12 @@ class InboxNotifier extends _$InboxNotifier {
   }
 
   /// Whether an answer asked for when the state was [shown] is out of date.
-  /// While reloading, as after a server switch, the old value is still there,
-  /// and its documents must not come back as the new server's.
+  /// While reloading and after a failed load, as in a server switch, the old
+  /// value is still there, but its documents are not the new server's.
   bool _changedSince(InboxState shown) =>
-      state.isLoading || !identical(state.valueOrNull, shown);
+      state.isLoading ||
+      state.hasError ||
+      !identical(state.valueOrNull, shown);
 
   /// Asks the server for new documents while the current ones stay on screen.
   /// Throws, with nothing changed, if that fails.
@@ -181,9 +183,9 @@ class InboxNotifier extends _$InboxNotifier {
   /// about to act on is not replaced under their finger.
   Future<void> refresh({bool keepFirst = false}) async {
     final before = state.valueOrNull;
-    // A load under way brings what is new, and [before] may be of the server
-    // just left. After a failed one there is nothing on screen to keep.
-    if (state.isLoading || before == null) {
+    // A load under way brings what is new. After a failed one nothing is on
+    // screen. In both cases [before] may be of the server just left.
+    if (state.isLoading || state.hasError || before == null) {
       if (!state.isLoading) ref.invalidateSelf();
       await future;
       return;
@@ -209,11 +211,15 @@ class InboxNotifier extends _$InboxNotifier {
   /// issue a redundant API write and decrement totalCount twice.
   final Set<int> _removing = {};
 
-  /// Takes a filed document off the list. Not while reloading: the documents
-  /// still held may be of the server just left, and new ones are on their way.
-  void _drop(int documentId) {
+  /// Takes a document filed through [api] off the list, unless the list is
+  /// being replaced by another server's.
+  void _drop(int documentId, PaperlessApi api) {
     final current = state.valueOrNull;
-    if (current == null || state.isLoading) return;
+    if (current == null ||
+        !identical(api, ref.read(paperlessApiProvider)) ||
+        !current.documents.any((d) => d.id == documentId)) {
+      return;
+    }
     state = AsyncData(current.copyWith(
       documents: current.documents.where((d) => d.id != documentId).toList(),
       totalCount: (current.totalCount - 1).clamp(0, current.totalCount),
@@ -261,7 +267,7 @@ class InboxNotifier extends _$InboxNotifier {
 
       await api.updateDocument(doc.id, data);
 
-      _drop(doc.id);
+      _drop(doc.id, api);
       return previous;
     } finally {
       _removing.remove(doc.id);
@@ -295,7 +301,7 @@ class InboxNotifier extends _$InboxNotifier {
       await api.updateDocument(doc.id, {'tags': newTags});
 
       // Only update local state on success
-      _drop(doc.id);
+      _drop(doc.id, api);
     } finally {
       _removing.remove(doc.id);
     }
