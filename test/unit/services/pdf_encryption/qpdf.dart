@@ -17,6 +17,21 @@ void qpdfTest(String description, Future<void> Function() body) {
   }, skip: missing && !inCi ? 'qpdf is not installed' : false);
 }
 
+/// [qpdfTest] for widget tests.
+void qpdfTestWidgets(
+  String description,
+  Future<void> Function(WidgetTester tester) body,
+) {
+  final missing = !_isInstalled;
+  final inCi = Platform.environment.containsKey('CI');
+  testWidgets(description, (tester) async {
+    // `testWidgets` only takes a bool as `skip`, so the reason is given here.
+    if (missing && !inCi) return markTestSkipped('qpdf is not installed');
+    if (missing) fail('qpdf must be installed in CI');
+    await body(tester);
+  });
+}
+
 final bool _isInstalled = () {
   try {
     return Process.runSync('qpdf', ['--version']).exitCode == 0;

@@ -36,6 +36,7 @@ import 'package:paperless_go/features/documents/document_detail_screen.dart';
 import '../../helpers/fake_saf.dart';
 import '../../helpers/fake_thumbnail_cache.dart';
 import '../../helpers/localized_app.dart';
+import '../../unit/services/pdf_encryption/qpdf.dart';
 
 const _doc = Document(id: 7, title: 'Medical report');
 const _renderer = MethodChannel('com.ventoux.paperlessgo/pdf_renderer');
@@ -320,6 +321,22 @@ void main() {
     expectNothingSharedOrLeft();
   });
 
+  qpdfTestWidgets('the shared copy opens with exactly the typed password',
+      (tester) async {
+    const password = ' Pa ss"Wörd%1 ';
+    await pumpDetail(tester);
+    await openDialog(tester);
+    await submit(tester, password, password);
+    await waitFor(tester, () => sharedContents.isNotEmpty);
+
+    final pdf = latin1.encode(sharedContents.single);
+    expect(qpdfCheck(pdf, password).exitCode, 0);
+    for (final other in [password.trim(), password.toLowerCase()]) {
+      expectQpdfRejects(pdf, other);
+    }
+    await waitFor(tester, () => protectedFiles().isEmpty);
+  });
+
   testWidgets('shares only the encrypted copy, then deletes it',
       (tester) async {
     final rendering = Completer<void>();
@@ -433,7 +450,8 @@ void main() {
     expect(find.byTooltip('More actions'), findsNothing);
   });
 
-  Future<void> compress(WidgetTester tester, String action) async {
+  Future<void> compress(WidgetTester tester, String action,
+      [String quality = 'Medium']) async {
     await tester.tap(find.byTooltip('More actions'));
     await settle(tester);
     await tester.scrollUntilVisible(find.text(action), 100,
@@ -441,7 +459,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text(action));
     await settle(tester);
-    await tester.tap(find.text('Medium'));
+    await tester.tap(find.text(quality));
     await tester.pump();
   }
 
@@ -513,6 +531,28 @@ void main() {
       expect(sharedPaths, isEmpty);
       expect(saf.pasted, isEmpty);
       expect(temp.listSync(), isEmpty);
+    });
+  }
+
+  for (final (label, quality) in [
+    ('Low (smallest file)', 30),
+    ('Medium', 60),
+    ('High (best quality)', 85),
+  ]) {
+    testWidgets('compressing at $label encodes pages at $quality',
+        (tester) async {
+      final page = img.Image(width: 20, height: 30);
+      for (final pixel in page) {
+        pixel.setRgb(pixel.x * 12, pixel.y * 8, (pixel.x * pixel.y) % 256);
+      }
+      pages = [img.encodePng(page)];
+      await pumpDetail(tester);
+      await compress(tester, 'Compress & Share', label);
+      await waitFor(tester, () => sharedContents.isNotEmpty);
+      expect(
+          sharedContents.single,
+          contains(
+              latin1.decode(img.encodeJpg(page, quality: quality))));
     });
   }
 

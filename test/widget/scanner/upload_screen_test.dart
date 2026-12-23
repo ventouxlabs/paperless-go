@@ -385,7 +385,7 @@ void main() {
     );
     final visits = await pumpUpload(
       tester,
-      suggestions: const MetadataSuggestions(correspondentId: 1, tagIds: [3]),
+      suggestions: const MetadataSuggestions(correspondentId: 1, tagIds: [3, 4]),
     );
     await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Later');
 
@@ -400,6 +400,7 @@ void main() {
     expect(row.title, 'Later');
     expect(row.filename, 'invoice.pdf');
     expect(row.correspondent, 1);
+    expect(row.tagsJson, '[3,4]');
     expect(row.serverUrl, 'https://paperless.test');
     expect(row.filePath, startsWith(queueDir.path));
     expect(File(row.filePath).readAsStringSync(), '%PDF-1.4 test');
