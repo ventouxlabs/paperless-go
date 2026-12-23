@@ -16,6 +16,7 @@ mixin _DocumentsApi on _PaperlessApiBase {
     bool truncateContent = true,
     DateTime? createdDateFrom,
     DateTime? createdDateTo,
+    DateTime? addedAfter,
   }) async {
     final params = <String, dynamic>{
       'page': page,
@@ -38,6 +39,9 @@ mixin _DocumentsApi on _PaperlessApiBase {
     if (createdDateTo != null) {
       params['created__date__lte'] =
           createdDateTo.toIso8601String().split('T').first;
+    }
+    if (addedAfter != null) {
+      params['added__gt'] = addedAfter.toUtc().toIso8601String();
     }
 
     final response = await _dio.get('api/documents/', queryParameters: params);

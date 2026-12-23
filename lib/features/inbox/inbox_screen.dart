@@ -16,6 +16,7 @@ import '../../shared/widgets/metadata_dropdown.dart';
 import '../../shared/widgets/stamp_chip.dart';
 import '../scanner/processing/metadata_matcher.dart';
 import 'inbox_notifier.dart';
+import 'inbox_start.dart';
 import 'inbox_suggestions_provider.dart';
 import '../upload_queue/queue_status_banner.dart';
 
@@ -85,9 +86,14 @@ class InboxScreen extends ConsumerWidget {
                     iconSize: 26,
                     onPressed: () => context.push('/settings'),
                   ),
+                  if (inboxState.valueOrNull case final inbox?)
+                    _InboxMenu(inbox: inbox),
                 ],
               ),
             ),
+            if (inboxState.valueOrNull case final inbox?
+                when inbox.since != null && inbox.olderCount != 0)
+              _OlderDocuments(count: inbox.olderCount),
             Expanded(
               child: inboxState.when(
                 loading: () => const _StackSkeleton(),
@@ -96,10 +102,160 @@ class InboxScreen extends ConsumerWidget {
                       friendlyApiMessage(err, fallback: context.l10n.inboxLoadError),
                   onRetry: () => ref.invalidate(inboxNotifierProvider),
                 ),
-                data: (inbox) => inbox.documents.isEmpty
-                    ? const _EmptyInbox()
-                    : _CardStack(documents: inbox.documents),
+                data: (inbox) => switch (inbox) {
+                  InboxState(documents: []) => const _EmptyInbox(),
+                  InboxState(offerStartFresh: true) => const _StartFreshOffer(),
+                  _ => _CardStack(documents: inbox.documents),
+                },
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Hides the current documents. The choice is only about what this app shows,
+/// so it needs no confirmation, but it can be undone.
+Future<void> _startFresh(BuildContext context, WidgetRef ref) => _changeStart(
+      context,
+      ref,
+      ref.read(inboxNotifierProvider.notifier).startFresh,
+      done: context.l10n.inboxStartedFresh,
+    );
+
+Future<void> _showAll(BuildContext context, WidgetRef ref, {String? done}) =>
+    _changeStart(
+      context,
+      ref,
+      () => ref
+          .read(inboxStartProvider.notifier)
+          .set(const InboxStart(answered: true)),
+      done: done,
+    );
+
+Future<void> _changeStart(
+  BuildContext context,
+  WidgetRef ref,
+  Future<bool> Function() change, {
+  String? done,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  final start = ref.read(inboxStartProvider.notifier);
+  final previous = ref.read(inboxStartProvider).valueOrNull;
+  void failed() => messenger.showSnackBar(
+      SnackBar(content: Text(l10n.inboxStartNotSaved)));
+
+  if (!await change()) return failed();
+  if (done == null) return;
+  messenger.showSnackBar(SnackBar(
+    content: Text(done),
+    persist: false,
+    action: previous == null
+        ? null
+        : SnackBarAction(
+            label: l10n.inboxUndo,
+            onPressed: () async {
+              if (!await start.set(previous)) failed();
+            },
+          ),
+  ));
+}
+
+class _InboxMenu extends ConsumerWidget {
+  const _InboxMenu({required this.inbox});
+
+  final InboxState inbox;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final items = [
+      if (inbox.documents.isNotEmpty)
+        PopupMenuItem(
+          value: () => _startFresh(context, ref),
+          child: Text(l10n.inboxStartFresh),
+        ),
+      if (inbox.since != null)
+        PopupMenuItem(
+          value: () => _showAll(context, ref, done: l10n.inboxShowingAll),
+          child: Text(l10n.inboxShowAll),
+        ),
+    ];
+    if (items.isEmpty) return const SizedBox.shrink();
+    return PopupMenuButton<VoidCallback>(
+      iconSize: 26,
+      onSelected: (action) => action(),
+      itemBuilder: (_) => items,
+    );
+  }
+}
+
+/// Says that older documents are hidden, and brings them back.
+class _OlderDocuments extends ConsumerWidget {
+  const _OlderDocuments({required this.count});
+
+  final int? count;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(left: Spacing.xl, right: Spacing.md),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              switch (count) {
+                null => l10n.inboxOlderHidden,
+                final n => l10n.inboxOlderCount(n),
+              },
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: AppTokens.of(context).inkSoft),
+            ),
+          ),
+          TextButton(
+            onPressed: () => _showAll(context, ref, done: l10n.inboxShowingAll),
+            child: Text(l10n.inboxShowAll),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown once per server instead of a very long queue.
+class _StartFreshOffer extends ConsumerWidget {
+  const _StartFreshOffer();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(Spacing.xl),
+        child: Column(
+          children: [
+            Text(l10n.inboxOfferTitle,
+                textAlign: TextAlign.center, style: textTheme.titleMedium),
+            const SizedBox(height: Spacing.sm),
+            Text(l10n.inboxOfferBody,
+                textAlign: TextAlign.center,
+                style: textTheme.bodyMedium
+                    ?.copyWith(color: AppTokens.of(context).inkSoft)),
+            const SizedBox(height: Spacing.lg),
+            FilledButton(
+              onPressed: () => _startFresh(context, ref),
+              child: Text(l10n.inboxStartFresh),
+            ),
+            TextButton(
+              onPressed: () => _showAll(context, ref),
+              child: Text(l10n.inboxShowAll),
             ),
           ],
         ),

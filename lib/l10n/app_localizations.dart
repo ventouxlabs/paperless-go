@@ -1448,6 +1448,60 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{All caught up} one{1 to sort} other{{count} to sort}}'**
   String inboxCount(int count);
 
+  /// Hides the documents now in the inbox and shows only new ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Start fresh'**
+  String get inboxStartFresh;
+
+  /// Brings back the documents hidden by Start fresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all documents'**
+  String get inboxShowAll;
+
+  /// Title of the offer to start fresh, shown when the inbox is very full.
+  ///
+  /// In en, this message translates to:
+  /// **'A lot to sort?'**
+  String get inboxOfferTitle;
+
+  /// Explains the offer to start fresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Start fresh to see only documents added from now on. Nothing changes in Paperless, and you can bring the others back at any time.'**
+  String get inboxOfferBody;
+
+  /// Confirms Start fresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing only documents added from now on'**
+  String get inboxStartedFresh;
+
+  /// Confirms Show all documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing all documents'**
+  String get inboxShowingAll;
+
+  /// Start fresh or Show all documents failed.
+  ///
+  /// In en, this message translates to:
+  /// **'This choice could not be saved'**
+  String get inboxStartNotSaved;
+
+  /// Shown when the number of hidden documents is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Older documents are hidden'**
+  String get inboxOlderHidden;
+
+  /// How many documents Start fresh hides.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 older document hidden} other{{count} older documents hidden}}'**
+  String inboxOlderCount(int count);
+
   /// Fallback inbox error.
   ///
   /// In en, this message translates to:

@@ -6,7 +6,7 @@ part of 'inbox_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$inboxNotifierHash() => r'b1efc103c48732ce829995cdc9468a02cba4a3f4';
+String _$inboxNotifierHash() => r'9a0cacd6d2992b7a1a77f2bb94d1350de2227b86';
 
 /// See also [InboxNotifier].
 @ProviderFor(InboxNotifier)
