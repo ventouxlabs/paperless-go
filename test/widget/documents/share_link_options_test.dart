@@ -23,6 +23,7 @@ import 'package:paperless_go/features/documents/document_detail_notifier.dart';
 import 'package:paperless_go/features/documents/document_detail_screen.dart';
 import 'package:paperless_go/features/documents/share_link_dialog.dart';
 
+import '../../helpers/fake_thumbnail_cache.dart';
 import '../../helpers/localized_app.dart';
 import '../../helpers/screen_harness.dart';
 
@@ -68,6 +69,7 @@ void main() {
   late DateTime now;
 
   setUp(() {
+    useFakeThumbnailCache();
     server = FakeServer()
       ..on('POST $_links', {'id': 1}, status: 201)
       ..on('GET $_documentLinks', <Object>[]);

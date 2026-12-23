@@ -34,6 +34,7 @@ import 'package:paperless_go/features/documents/document_detail_notifier.dart';
 import 'package:paperless_go/features/documents/document_detail_screen.dart';
 
 import '../../helpers/fake_saf.dart';
+import '../../helpers/fake_thumbnail_cache.dart';
 import '../../helpers/localized_app.dart';
 
 const _doc = Document(id: 7, title: 'Medical report');
@@ -104,7 +105,10 @@ void main() {
   /// The download folder that "Compress & Save" writes to.
   late FakeSaf saf;
 
+  late FakeThumbnailCache thumbnails;
+
   setUp(() {
+    thumbnails = useFakeThumbnailCache();
     temp = Directory.systemTemp.createTempSync('protect_share_');
     original = File('${temp.path}/7_Medical report.pdf')
       ..writeAsStringSync('%PDF-1.4 the unprotected original');
@@ -242,6 +246,19 @@ void main() {
     expect(protectedFiles(), isEmpty);
     expect(find.text(_progress), findsNothing);
   }
+
+  // Keep this first: the real cache is created by the first screen in a file.
+  testWidgets('the thumbnail leaves no timer behind', (tester) async {
+    await pumpDetail(tester);
+    // Real time, in which a real disk cache would finish reading and start its
+    // cleanup timer. Under load that happens by chance in any of these tests.
+    for (var i = 0; i < 50; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump();
+    }
+    expect(thumbnails.requested, [endsWith('documents/7/thumb/?v=0')]);
+  });
 
   testWidgets('the action opens a dialog that says text is lost',
       (tester) async {
