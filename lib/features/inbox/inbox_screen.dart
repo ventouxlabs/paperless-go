@@ -564,8 +564,20 @@ class _CardStackState extends ConsumerState<_CardStack>
         _busy = false;
       });
       if (previous != null) {
+        // This area runs from the heading to the bottom of the screen, so the
+        // message lies over the heading and the next card can be read and
+        // filed. One line keeps it within the heading.
+        final cards = context.size!.height;
+        messenger.clearSnackBars();
         messenger.showSnackBar(SnackBar(
-          content: Text(context.l10n.inboxFiled(shownTitle)),
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.fromLTRB(Spacing.lg, 0, Spacing.lg, cards),
+          actionOverflowThreshold: 1,
+          content: Text(
+            context.l10n.inboxFiled(shownTitle),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           // Flutter defaults an action-bearing SnackBar to persist: true
           // (snack_bar.dart: `persist = persist ?? action != null`) — without
           // this, the auto-dismiss timer fires but early-returns before
