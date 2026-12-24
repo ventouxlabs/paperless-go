@@ -64,8 +64,8 @@ and device frame were added.
 | App icon, 512×512 | `icon-512.png` (full square; Play rounds the corners) |
 | Feature graphic, 1024×500 | `feature-graphic-1024x500.png` |
 | Phone screenshots, 1080×1920 | `phone/1` to `phone/6`, in that order |
-| 7-inch tablet screenshots, 1200×1920 | `tablet-7/1` to `tablet-7/5` |
-| 10-inch tablet screenshots, 1600×2560 | `tablet-10/1` to `tablet-10/5` |
+| 7-inch tablet screenshots, 1080×1920 | `tablet-7/1` to `tablet-7/5` |
+| 10-inch tablet screenshots, 1440×2560 | `tablet-10/1` to `tablet-10/5` |
 | Video | the YouTube address, see [youtube.md](youtube.md) |
 
 Upload a build that contains #140 (suggestion chips side by side), because the

@@ -1,6 +1,6 @@
 # Paperless Go store listing
 
-For v1.6.0+23, use the [Google Play listing](play-store/listing.md) and
+Use the [Google Play listing](play-store/listing.md) and
 [release notes](play-store/release-notes.md). The [submission checklist](play-store/SUBMISSION_CHECKLIST.md)
 covers the Play Console steps.
 
