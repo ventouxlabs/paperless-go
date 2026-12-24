@@ -1,4 +1,4 @@
-# Play Console — App access for v1.6.0
+# Play Console — App access for v1.8.0
 
 > The demo server is intentionally offline as of [21 December](SUBMISSION_CHECKLIST.md).
 > Confirm access before copying these instructions into Console.
