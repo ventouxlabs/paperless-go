@@ -817,6 +817,7 @@ class _SuggestionChips extends ConsumerWidget {
             alignment: Alignment.centerLeft,
             child: Wrap(
               spacing: Spacing.xs,
+              runSpacing: Spacing.xs,
               children: chips.take(5).toList(),
             ),
           );
