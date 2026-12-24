@@ -22,7 +22,7 @@ These checks were for v1.6.0. Repeat them for the bundle you submit, and compare
 
 - [ ] Confirm the organization account and package `com.ventouxlabs.paperlessgo` in Play Console.
 - [ ] Configure Play App Signing with the existing release key. In App integrity, verify the **app signing** SHA-256 fingerprint against the [release workflow](../.github/workflows/release.yml) before upload. Stop on a mismatch. The upload certificate alone is insufficient.
-- [ ] Select `app-release.aab` from the [latest release](https://github.com/ventouxlabs/paperless-go/releases/latest). It must be newer than v1.7.1, because the inbox screenshot shows a fix (#140) that v1.7.1 lacks. Then confirm that its version code is unused in Play Console. Three-digit codes such as 251–253 belong to F-Droid.
+- [ ] Select `app-release.aab` from the [latest release](https://github.com/ventouxlabs/paperless-go/releases/latest). It must be newer than v1.7.1, because the inbox screenshot shows a fix (#140) that v1.7.1 lacks. Then confirm that its version code is unused in Play Console. Three-digit codes such as 261–263 belong to F-Droid.
 
 ## Review and submit
 

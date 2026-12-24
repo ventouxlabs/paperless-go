@@ -1,0 +1,6 @@
+* Start fresh in the inbox: show only documents added from now on. Older ones stay on the server.
+* Inbox: newest first, updates when you return, pull down to refresh, no skipped documents.
+* Suggestions no longer slide under the Accept button.
+* Main screens work better with screen readers.
+* Find in a document's content ignores accents and finds hyphenated words.
+* Switching to a server that can't be reached can be cancelled.

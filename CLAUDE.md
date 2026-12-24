@@ -298,7 +298,7 @@ echo "========================================"
 
 ## Project Structure Reference
 
-Key paths for 1.7.1+25. See [the codemaps](docs/CODEMAPS/INDEX.md) for routes, data flow and dependencies.
+Key paths for 1.8.0+26. See [the codemaps](docs/CODEMAPS/INDEX.md) for routes, data flow and dependencies.
 
 ```
 lib/

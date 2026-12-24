@@ -35,7 +35,7 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 - **F-Droid** — Check the version on the [package page](https://f-droid.org/packages/com.ventouxlabs.paperlessgo.nogoogle/). F-Droid builds can lag behind GitHub and omit ML Kit.
 - **GitHub Releases** — Includes ML Kit for better document deskew and OCR suggestions
 
-[Latest APK release](https://github.com/ventouxlabs/paperless-go/releases/latest) · [v1.7.1 release notes](CHANGELOG.md#171---2026-12-23)
+[Latest APK release](https://github.com/ventouxlabs/paperless-go/releases/latest) · [v1.8.0 release notes](CHANGELOG.md#180---2026-12-24)
 
 ## Features
 
@@ -98,6 +98,13 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 ### Read and copy OCR text
 
 Open a document and scroll to **Content**. Long-press to select and copy text anywhere in the full transcript, including beyond the first 20 lines. This section appears when the server returns text and works in both build variants from v1.6.0.
+
+### New in v1.8.0
+
+- **Start fresh** in the inbox: tap its title or count to show only documents added from now on. Older ones stay unchanged on the server and can be shown again.
+- The inbox shows the most recently added documents first, looks for new ones when you return, and can be pulled down to refresh.
+- Search in PDFs and document text ignores accents and finds words split at the end of a line (the preview search is not in the F-Droid build).
+- The main screens work better with a screen reader.
 
 ### New in v1.7.1
 
