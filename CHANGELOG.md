@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-24
+
 ### Added
 - Start fresh in the inbox: tap its title or count to show only documents added from now on. The app offers this the first time an inbox has more than 50 documents. Older ones stay unchanged on the server and can be shown again at any time (#132).
 
@@ -16,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - New documents appear in the inbox when you come back to the app, and you can pull down to look for them. Before, you had to switch tabs or restart the app (#134).
 - Suggestions on an inbox card sit next to each other, and no longer slide under the Edit, Details and Accept buttons when there are many, their names are long or the text is large (#140).
+- Sorting the inbox no longer skips documents or says "Nothing to sort" while some remain. Undo, Save and Remove from inbox no longer change a document on another server after a switch (#136).
+- Screen reader and touch accessibility of the main screens: items are read once, Scan is a button, gestures have screen reader actions, small touch targets are larger, and low-contrast text is readable (#137).
+- Search in the PDF preview and Find in the document content ignore accents and find words hyphenated at the end of a line. Editing the words of a full-text search in the preview no longer turns them into a phrase, and dates such as `created:previous month` are left out of it (#138).
+- Switching to a server that cannot be reached can be cancelled, a switch that cannot be saved no longer signs you out, and old scans and shared copies are deleted when the app starts (#139).
 
 ## [1.7.1] - 2026-12-23
 

@@ -9,9 +9,13 @@ A stale copy of that recipe used to sit here as `com.ventoux.paperlessgo.yml`,
 pinned at 1.1.2 and filed under an id that was never published. It was mistaken
 for the real thing and edited; deleted so there is one source of truth.
 
+## v1.8.0
+
+The Android version is `1.8.0+26`, with codes 261, 262 and 263. The merge request below still adds 1.7.1. Leave it at that version unless the F-Droid reviewers ask for a newer one, and add 1.8.0 after it merges. No recipe change is expected, because the dependencies and build files are the same as in 1.7.1, but it has not been built yet.
+
 ## v1.7.1 verification
 
-The Android version is `1.7.1+25`. [fdroiddata !63489](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63489) moves the recipe's source from the GitLab mirror to GitHub. Until it merges, the release workflow still pushes the tag to the [GitLab mirror](https://gitlab.com/selector4560/paperless-go/-/tags) after the APK signature check.
+The Android version of 1.7.1 is `1.7.1+25`. [fdroiddata !63489](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63489) moves the recipe's source from the GitLab mirror to GitHub. Until it merges, the release workflow still pushes the tag to the [GitLab mirror](https://gitlab.com/selector4560/paperless-go/-/tags) after the APK signature check.
 
 Codes 251, 252 and 253 replace the 1.7.0 entries in that merge request, and `CurrentVersion` becomes 1.7.1. The entries need the [two recipe changes for the PDF viewer](../docs/prp/release-workflow.md#f-droid-recipe-change-for-the-pdf-viewer). On 23 December 2026 `fdroid build` built all three from that recipe in F-Droid's build server image. Once it is merged, check [F-Droid](https://f-droid.org/packages/com.ventouxlabs.paperlessgo.nogoogle/) for those codes before closing [#77](https://github.com/ventouxlabs/paperless-go/issues/77).
 
