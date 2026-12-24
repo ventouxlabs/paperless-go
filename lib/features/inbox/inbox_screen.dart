@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -771,11 +773,20 @@ class _SuggestionChips extends ConsumerWidget {
     final correspondents = ref.watch(correspondentsProvider).valueOrNull ?? {};
     final docTypes = ref.watch(documentTypesProvider).valueOrNull ?? {};
 
-    return SizedBox(
-      height: 76,
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+
+    // Grows with the chips and the text size; the thumbnail gives up the space.
+    // It scrolls instead where the title and buttons need the rest of the card.
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: 76,
+        maxHeight: math.max(
+            76, MediaQuery.sizeOf(context).height * 0.6 - 180 * textScale),
+      ),
       child: suggestionsAsync.when(
         loading: () => Align(
           alignment: Alignment.centerLeft,
+          heightFactor: 1,
           child: Text(context.l10n.inboxReading,
               style: Theme.of(context)
                   .textTheme
@@ -806,6 +817,7 @@ class _SuggestionChips extends ConsumerWidget {
           if (chips.isEmpty) {
             return Align(
               alignment: Alignment.centerLeft,
+              heightFactor: 1,
               child: Text(context.l10n.inboxNoSuggestions,
                   style: Theme.of(context)
                       .textTheme
@@ -815,10 +827,13 @@ class _SuggestionChips extends ConsumerWidget {
           }
           return Align(
             alignment: Alignment.centerLeft,
-            child: Wrap(
-              spacing: Spacing.xs,
-              runSpacing: Spacing.xs,
-              children: chips.take(5).toList(),
+            heightFactor: 1,
+            child: SingleChildScrollView(
+              child: Wrap(
+                spacing: Spacing.xs,
+                runSpacing: Spacing.xs,
+                children: chips.take(5).toList(),
+              ),
             ),
           );
         },
