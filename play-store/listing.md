@@ -2,7 +2,7 @@
 
 Canonical store-listing copy for the Play Console. App: **Paperless Go** ·
 package `com.ventouxlabs.paperlessgo` · publisher: Ventoux.
-Prepared for v1.6.0+23. See [release notes](release-notes.md) for the Play and F-Droid variants.
+See [release notes](release-notes.md) for the Play and F-Droid variants.
 
 ## Title (max 30 chars)
 ```
@@ -52,16 +52,24 @@ https://github.com/ventouxlabs/paperless-go
 - Website: `https://github.com/ventouxlabs/paperless-go`
 - Privacy policy URL: `https://ventouxlabs.github.io/paperless-go/privacy-policy.html`
 
-## Graphic assets (all produced ✓)
-- [x] App icon (hi-res) — 512×512 PNG → `assets/icon/icon-512.png`
-- [x] Feature graphic — 1024×500 PNG → `metadata/en-US/images/featureGraphic.png`
-      (also `assets/feature-graphic.png`)
-- [ ] Compare the five 1300×2400 phone screenshots in [upload/](upload/)
-      with the release build before submission. They show the document
-      list, scan and upload, AI chat, login and document detail.
-- [ ] (optional) 7" / 10" tablet screenshots — not required
-- Reminder: confirm no real personal document content is visible in screenshots
-  before upload (current set appears to use sample/redacted data — eyeball once).
+## Graphic assets
+
+Everything is in [upload/](upload/). The screens show the real app code with
+answers recorded from a Paperless-ngx 3.6.3 server. All documents are fictional.
+They were rendered on a computer, not photographed on a phone; the status bar
+and device frame were added.
+
+| Play Console field | File |
+|---|---|
+| App icon, 512×512 | `icon-512.png` (full square; Play rounds the corners) |
+| Feature graphic, 1024×500 | `feature-graphic-1024x500.png` |
+| Phone screenshots, 1080×1920 | `phone/1` to `phone/6`, in that order |
+| 7-inch tablet screenshots, 1200×1920 | `tablet-7/1` to `tablet-7/5` |
+| 10-inch tablet screenshots, 1600×2560 | `tablet-10/1` to `tablet-10/5` |
+| Video | the YouTube address, see [youtube.md](youtube.md) |
+
+Upload a build that contains #140 (suggestion chips side by side), because the
+inbox screenshot shows it.
 
 ## Content rating (IARC questionnaire) — expected result: Everyone
 - Violence: No · Sexuality: No · Language: No · Controlled substances: No
