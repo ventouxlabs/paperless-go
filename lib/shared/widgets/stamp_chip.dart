@@ -166,7 +166,8 @@ class StampChip extends StatelessWidget {
     }
     final sized = SizedBox(
       height: onTap != null || onDeleted != null ? 48 : null,
-      child: Center(child: body),
+      // As wide as the chip, so that several fit on a row.
+      child: Center(widthFactor: 1, child: body),
     );
 
     // A chip that can only be removed is one button that says so.

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - New documents appear in the inbox when you come back to the app, and you can pull down to look for them. Before, you had to switch tabs or restart the app (#134).
+- Suggestions on an inbox card sit next to each other, and no longer slide under the Edit, Details and Accept buttons when there are many, their names are long or the text is large (#140).
 
 ## [1.7.1] - 2026-12-23
 
