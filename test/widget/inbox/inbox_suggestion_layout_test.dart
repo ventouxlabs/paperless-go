@@ -1,7 +1,5 @@
 // Suggestions on an inbox card must stay clear of the buttons below them.
 
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +17,11 @@ import '../../test_utils/load_app_fonts.dart';
 void main() {
   late FakeServer server;
   late AppDatabase database;
-  const letter = {'id': 1, 'title': 'Scan 0042', 'tags': [1]};
+  const letter = {
+    'id': 1,
+    'title': 'Statement of account for the fourth quarter of 2026',
+    'tags': [1],
+  };
 
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
@@ -40,55 +42,87 @@ void main() {
 
   tearDown(() => database.close());
 
+  Future<void> open(WidgetTester tester, Size size, double scale) async {
+    await loadAppFontsOnce();
+    tester.platformDispatcher.textScaleFactorTestValue = scale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpScreen(
+      tester,
+      const InboxScreen(),
+      size: size,
+      theme: AppTheme.light(),
+      overrides: [
+        ...serverOverrides(server, database),
+        inboxSuggestionsProvider(Document.fromJson(letter)).overrideWith(
+          (ref) async => const MetadataSuggestions(
+            correspondentId: 1,
+            documentTypeId: 1,
+            tagIds: [2, 3, 4],
+          ),
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+  }
+
+  // Heights are without system bars and the navigation bar.
   for (final (size, scale) in [
     (const Size(412, 800), 1.0),
-    (const Size(360, 660), 1.0),
-    (const Size(320, 560), 1.0),
-    (const Size(412, 800), 2.0),
-    (const Size(360, 660), 2.0),
+    (const Size(360, 560), 1.0),
+    (const Size(320, 440), 1.0),
+    (const Size(320, 490), 1.5),
+    (const Size(412, 700), 2.0),
+    (const Size(360, 560), 2.0),
+    (const Size(800, 280), 1.0),
   ]) {
-    testWidgets('five suggestions stay above the buttons at $size, ${scale}x', (
+    testWidgets('suggestions and buttons fit the card at $size, ${scale}x', (
       tester,
     ) async {
-      await loadAppFontsOnce();
-      tester.platformDispatcher.textScaleFactorTestValue = scale;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await pumpScreen(
-        tester,
-        const InboxScreen(),
-        size: size,
-        theme: AppTheme.light(),
-        overrides: [
-          ...serverOverrides(server, database),
-          inboxSuggestionsProvider(Document.fromJson(letter)).overrideWith(
-            (ref) async => const MetadataSuggestions(
-              correspondentId: 1,
-              documentTypeId: 1,
-              tagIds: [2, 3, 4],
-            ),
-          ),
-        ],
-      );
+      await open(tester, size, scale);
       final chips = find.byType(StampChip);
-      await tester.pumpAndSettle();
       expect(chips, findsNWidgets(5));
       final buttons = [
         for (final label in ['Edit', 'Details', 'Accept'])
-          tester.getRect(find.text(label)).top,
-      ].reduce(math.min);
+          tester.getRect(
+            find.ancestor(
+              of: find.text(label),
+              matching: find.bySubtype<ButtonStyleButton>(),
+            ),
+          ),
+      ];
       final area = find
-          .ancestor(of: chips.last, matching: find.byType(SingleChildScrollView))
+          .ancestor(
+            of: chips.first,
+            matching: find.byType(SingleChildScrollView),
+          )
           .first;
-      expect(tester.getRect(area).bottom, lessThanOrEqualTo(buttons));
-
-      // Whatever does not fit can be scrolled to.
-      await tester.ensureVisible(chips.last);
-      await tester.pumpAndSettle();
-      expect(
-        tester.getCenter(chips.last).dy,
-        lessThan(tester.getRect(area).bottom),
-      );
+      final card = tester.getRect(find.byType(Card).last);
+      for (final button in buttons) {
+        expect(tester.getRect(area).bottom, lessThanOrEqualTo(button.top));
+        expect(button.bottom, lessThanOrEqualTo(card.bottom));
+      }
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a screen reader reads the suggestions with the card', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await open(tester, const Size(360, 560), 2);
+    final label = tester
+        .getSemantics(find.textContaining('Statement of account'))
+        .label;
+    for (final name in [
+      'Deutsche Telekom AG',
+      'Bank statement',
+      'Insurance',
+      'Tax 2026',
+      'Household',
+    ]) {
+      expect(label, contains(name));
+      expect(find.semantics.byLabel(name), findsNothing);
+    }
+    handle.dispose();
+  });
 }

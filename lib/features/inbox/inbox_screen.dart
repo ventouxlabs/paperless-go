@@ -652,6 +652,7 @@ class _InboxCard extends ConsumerWidget {
     final correspondents =
         ref.watch(correspondentsProvider).valueOrNull ?? {};
 
+    final showSuggestions = !dimmed && !locked;
     final meta = locked
         ? ''
         : <String>[
@@ -675,80 +676,96 @@ class _InboxCard extends ConsumerWidget {
         onTap: onTap,
         child: Opacity(
           opacity: dimmed ? 0.55 : 1,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: CustomMultiChildLayout(
+            delegate: _InboxCardLayout(),
             children: [
-              Expanded(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ColoredBox(
-                    color: tokens.paper,
-                    child: locked
-                        ? Icon(Icons.lock_outline, size: 56, color: tokens.inkSoft)
-                        : CachedNetworkImage(
-                            imageUrl: api.thumbnailUrl(document.id),
-                            httpHeaders: {'Authorization': api.authToken},
-                            fit: BoxFit.cover,
-                            alignment: Alignment.topCenter,
-                            errorWidget: (_, __, ___) => Icon(
-                              Icons.description_outlined,
-                              size: 56,
-                              color: tokens.inkSoft,
-                            ),
+              LayoutId(
+                id: _CardPart.thumbnail,
+                child: ColoredBox(
+                  color: tokens.paper,
+                  child: locked
+                      ? Icon(Icons.lock_outline, size: 56, color: tokens.inkSoft)
+                      : CachedNetworkImage(
+                          imageUrl: api.thumbnailUrl(document.id),
+                          httpHeaders: {'Authorization': api.authToken},
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                          errorWidget: (_, __, ___) => Icon(
+                            Icons.description_outlined,
+                            size: 56,
+                            color: tokens.inkSoft,
                           ),
+                        ),
+                ),
+              ),
+              LayoutId(
+                id: _CardPart.title,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(Spacing.lg, Spacing.md,
+                      Spacing.lg, showSuggestions ? 0 : Spacing.sm),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        locked
+                            ? context.l10n.commonLockedDocument
+                            : document.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      if (meta.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(meta,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: tokens.inkSoft)),
+                      ],
+                      const SizedBox(height: Spacing.sm),
+                    ],
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    Spacing.lg, Spacing.md, Spacing.lg, Spacing.sm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      locked ? context.l10n.commonLockedDocument : document.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    if (meta.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(meta,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: tokens.inkSoft)),
-                    ],
-                    const SizedBox(height: Spacing.sm),
-                    if (!dimmed && !locked) _SuggestionChips(document: document),
-                  ],
+              if (showSuggestions)
+                LayoutId(
+                  id: _CardPart.suggestions,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                        Spacing.lg, 0, Spacing.lg, Spacing.sm),
+                    child: _SuggestionChips(document: document),
+                  ),
                 ),
-              ),
               if (!dimmed)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                      Spacing.sm, 0, Spacing.sm, Spacing.sm),
-                  child: Row(
-                    children: [
-                      TextButton.icon(
-                        onPressed: onEdit,
-                        icon: Icon(Icons.edit_outlined,
-                            size: 18, color: tokens.stamp),
-                        label: Text(context.l10n.inboxEdit),
-                      ),
-                      TextButton.icon(
-                        onPressed: onTap,
-                        icon: const Icon(Icons.description_outlined, size: 18),
-                        label: Text(context.l10n.commonDetails),
-                      ),
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: onAccept,
-                          icon: const Icon(Icons.check, size: 18),
-                          label: Text(context.l10n.inboxAccept),
+                LayoutId(
+                  id: _CardPart.buttons,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                        Spacing.sm, 0, Spacing.sm, Spacing.sm),
+                    child: Row(
+                      children: [
+                        TextButton.icon(
+                          onPressed: onEdit,
+                          icon: Icon(Icons.edit_outlined,
+                              size: 18, color: tokens.stamp),
+                          label: Text(context.l10n.inboxEdit),
                         ),
-                      ),
-                    ],
+                        TextButton.icon(
+                          onPressed: onTap,
+                          icon:
+                              const Icon(Icons.description_outlined, size: 18),
+                          label: Text(context.l10n.commonDetails),
+                        ),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: onAccept,
+                            icon: const Icon(Icons.check, size: 18),
+                            label: Text(context.l10n.inboxAccept),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
             ],
@@ -757,6 +774,41 @@ class _InboxCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+enum _CardPart { thumbnail, title, suggestions, buttons }
+
+/// Stacks the parts of a card from top to bottom. The buttons always stay on
+/// the card, the suggestions get the height they need as far as there is room,
+/// and the thumbnail takes what is left.
+class _InboxCardLayout extends MultiChildLayoutDelegate {
+  @override
+  void performLayout(Size size) {
+    final wide = BoxConstraints.tightFor(width: size.width);
+    double height(_CardPart part, BoxConstraints constraints) =>
+        hasChild(part) ? layoutChild(part, constraints).height : 0;
+
+    final buttons = height(_CardPart.buttons, wide);
+    final title = height(_CardPart.title, wide);
+    final room = math.max(0.0, size.height - buttons - title);
+    final suggestions =
+        height(_CardPart.suggestions, wide.copyWith(maxHeight: room));
+    final thumbnail = room - suggestions;
+
+    layoutChild(_CardPart.thumbnail,
+        BoxConstraints.tight(Size(size.width, thumbnail)));
+    positionChild(_CardPart.thumbnail, Offset.zero);
+    positionChild(_CardPart.title, Offset(0, thumbnail));
+    if (hasChild(_CardPart.suggestions)) {
+      positionChild(_CardPart.suggestions, Offset(0, thumbnail + title));
+    }
+    if (hasChild(_CardPart.buttons)) {
+      positionChild(_CardPart.buttons, Offset(0, size.height - buttons));
+    }
+  }
+
+  @override
+  bool shouldRelayout(_InboxCardLayout oldDelegate) => false;
 }
 
 /// OCR-matched suggestions rendered as the signature stamp chips.
@@ -773,16 +825,8 @@ class _SuggestionChips extends ConsumerWidget {
     final correspondents = ref.watch(correspondentsProvider).valueOrNull ?? {};
     final docTypes = ref.watch(documentTypesProvider).valueOrNull ?? {};
 
-    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-
-    // Grows with the chips and the text size; the thumbnail gives up the space.
-    // It scrolls instead where the title and buttons need the rest of the card.
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: 76,
-        maxHeight: math.max(
-            76, MediaQuery.sizeOf(context).height * 0.6 - 180 * textScale),
-      ),
+      constraints: const BoxConstraints(minHeight: 76),
       child: suggestionsAsync.when(
         loading: () => Align(
           alignment: Alignment.centerLeft,
@@ -795,25 +839,14 @@ class _SuggestionChips extends ConsumerWidget {
         ),
         error: (_, __) => const SizedBox.shrink(),
         data: (s) {
-          final chips = <Widget>[
-            if (s.correspondentId != null &&
-                correspondents[s.correspondentId] != null)
-              StampChip(
-                label: correspondents[s.correspondentId]!.name,
-                icon: Icons.person_outline,
-              ),
-            if (s.documentTypeId != null && docTypes[s.documentTypeId] != null)
-              StampChip(
-                label: docTypes[s.documentTypeId]!.name,
-                icon: Icons.category_outlined,
-              ),
+          final chips = <(String, IconData)>[
+            if (correspondents[s.correspondentId] case final correspondent?)
+              (correspondent.name, Icons.person_outline),
+            if (docTypes[s.documentTypeId] case final docType?)
+              (docType.name, Icons.category_outlined),
             for (final id in s.tagIds.take(4))
-              if (tags[id] != null)
-                StampChip(
-                  label: tags[id]!.name,
-                  icon: Icons.sell_outlined,
-                ),
-          ];
+              if (tags[id] case final tag?) (tag.name, Icons.sell_outlined),
+          ].take(5);
           if (chips.isEmpty) {
             return Align(
               alignment: Alignment.centerLeft,
@@ -828,11 +861,19 @@ class _SuggestionChips extends ConsumerWidget {
           return Align(
             alignment: Alignment.centerLeft,
             heightFactor: 1,
-            child: SingleChildScrollView(
-              child: Wrap(
-                spacing: Spacing.xs,
-                runSpacing: Spacing.xs,
-                children: chips.take(5).toList(),
+            // Read with the card, also the ones that need scrolling to be seen.
+            child: Semantics(
+              label: [for (final (name, _) in chips) name].join('\n'),
+              excludeSemantics: true,
+              child: SingleChildScrollView(
+                child: Wrap(
+                  spacing: Spacing.xs,
+                  runSpacing: Spacing.xs,
+                  children: [
+                    for (final (name, icon) in chips)
+                      StampChip(label: name, icon: icon),
+                  ],
+                ),
               ),
             ),
           );
