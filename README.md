@@ -18,13 +18,13 @@
 A modern, open-source mobile client for [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx) — the self-hosted document management system. Browse, search, scan, upload, and manage your entire document library from your phone.
 
 <p align="center">
-  <img src="metadata/en-US/images/phoneScreenshots/1_document_list.png" width="180" alt="Document List" />
+  <img src="metadata/en-US/images/phoneScreenshots/1_library.png" width="180" alt="Library with sample documents" />
   &nbsp;&nbsp;
-  <img src="metadata/en-US/images/phoneScreenshots/2_scan_upload.png" width="180" alt="Scan & Upload" />
+  <img src="metadata/en-US/images/phoneScreenshots/2_scan.png" width="180" alt="A scanned receipt after enhancement" />
   &nbsp;&nbsp;
-  <img src="metadata/en-US/images/phoneScreenshots/3_ai_chat.png" width="180" alt="AI Chat" />
+  <img src="metadata/en-US/images/phoneScreenshots/3_inbox.png" width="180" alt="Swiping a document in the inbox" />
   &nbsp;&nbsp;
-  <img src="metadata/en-US/images/phoneScreenshots/4_login.png" width="180" alt="Login" />
+  <img src="metadata/en-US/images/phoneScreenshots/4_ask.png" width="180" alt="Chat answering a question about a receipt" />
 </p>
 
 ## Install
