@@ -4,10 +4,11 @@ Track submission in [#13](https://github.com/ventouxlabs/paperless-go/issues/13)
 
 ## Preflight on 21 December 2026
 
-**Hold submission until reviewer access works.** The demo server
-is intentionally offline. Before submitting to Play, restart it or
-replace the URL in the [review instructions](app-access-instructions.md).
-Verify the complete login and upload flow on a clean install.
+**Reviewer access:** the demo server has been back online since 25 December.
+API sign-in, document list, thumbnail, download and search worked from the
+internet, and a test upload worked on the server itself. Before submitting,
+verify the complete login and upload flow in the app on a clean install, using
+the [review instructions](app-access-instructions.md).
 
 The GitHub v1.6.0 bundle passed bundletool validation. Its manifest reports
 `com.ventouxlabs.paperlessgo`, version code 23, minimum SDK 24 and target
