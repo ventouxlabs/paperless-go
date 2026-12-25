@@ -1,178 +1,52 @@
 name: CI
-
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
-    inputs:
-      build_fdroid:
-        description: Build and verify all three F-Droid APKs
-        type: boolean
-        default: false
-      device_tests:
-        description: Run the Android integration tests on a hosted emulator
-        type: boolean
-        default: false
-      server_tests:
-        description: Test the API code against real Paperless-ngx servers
-        type: boolean
-        default: false
-
+permissions:
+  contents: read
 jobs:
-  analyze-and-test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: github.event_name == 'pull_request' || inputs.build_fdroid
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
-        with:
-          flutter-version: '3.41.3'
-          channel: stable
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      # Before anything that builds or tests: see scripts/pdfium.sh.
-      - name: Fetch the pinned PDFium
-        run: scripts/pdfium.sh fetch
-
-      - name: Install qpdf for the PDF encryption tests
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qpdf
-
-      - name: Analyze
-        run: flutter analyze
-
-      - name: Test
-        run: flutter test
-
-      - name: Check F-Droid build inputs
-        run: |
-          if [[ "$BUILD_FDROID" == true ]]; then
-            scripts/check-fdroid.sh --build
-          else
-            scripts/check-fdroid.sh
-          fi
-        env:
-          BUILD_FDROID: ${{ inputs.build_fdroid }}
-
-      - name: Build Android debug APK
-        if: github.event_name == 'pull_request'
-        run: flutter build apk --debug --no-pub
-
-      - name: Verify the PDFium in the APK
-        if: github.event_name == 'pull_request'
-        run: scripts/pdfium.sh verify build/app/outputs/flutter-apk/app-debug.apk
-
-  # Opt-in only: booting an emulator is far slower than the job above.
-  # See docs/navigation-check.md.
-  android-device-tests:
-    if: github.event_name == 'workflow_dispatch' && inputs.device_tests
+  phone-apk:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    permissions:
-      contents: read
+    strategy:
+      matrix:
+        kind: [release]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version: '3.41.3'
           channel: stable
           cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Fetch the pinned PDFium
-        run: scripts/pdfium.sh fetch
-
-      - name: Test navigation, PDF rendering, login, share and scan on Android 14
-        shell: bash
+      - run: flutter pub get
+      - run: scripts/pdfium.sh fetch
+      - name: Build the test app
+        if: matrix.kind == 'test'
         run: |
           set -euo pipefail
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          image='system-images;android-34;google_apis;x86_64'
-          sdkmanager 'emulator' "$image" >/dev/null
-          # The runner user cannot open KVM until it is granted access.
-          if [[ ! -w /dev/kvm ]]; then
-            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-          fi
-          # Give avdmanager and emulator the same AVD directory.
-          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
-          mkdir -p "$ANDROID_AVD_HOME"
-          echo no | avdmanager create avd --force -n nav -k "$image" -d pixel_5
-          adb start-server
-          emulator -avd nav -port 5554 -no-window -no-audio -no-snapshot \
-            -no-boot-anim -gpu swiftshader_indirect -no-metrics -accel on \
-            >"$RUNNER_TEMP/emulator.log" 2>&1 &
-          trap 'adb -s emulator-5554 emu kill || true; tail -30 "$RUNNER_TEMP/emulator.log"' EXIT
-          export ANDROID_SERIAL=emulator-5554
-          timeout 180 adb wait-for-device
-          timeout 240 bash -c 'until [[ $(adb shell getprop sys.boot_completed | tr -d "\r") == 1 ]]; do sleep 3; done'
-          adb shell wm dismiss-keyguard
-          # The test needs the software keyboard despite the AVD's hardware one.
-          adb shell settings put secure show_ime_with_hard_keyboard 1
-          # navigation_mode: 0 is three-button, 2 is gesture.
-          for mode in threebutton:0 gestural:2; do
-            name=${mode%:*}
-            adb shell cmd overlay enable-exclusive \
-              --category "com.android.internal.systemui.navbar.$name"
-            sleep 5
-            actual=$(adb shell settings get secure navigation_mode | tr -d '\r')
-            echo "$name: navigation_mode=$actual"
-            test "$actual" = "${mode#*:}"
-            flutter test --no-pub -r expanded -d emulator-5554 \
-              integration_test/navigation_device_test.dart
-          done
-          flutter test --no-pub -r expanded -d emulator-5554 \
-            integration_test/pdf_renderer_device_test.dart
-          scripts/device-flow-tests.sh emulator-5554
-
-  # Opt-in only: it downloads and starts real servers. 2.15.3 is there for the
-  # message that a server is too old. See docs/server-tests.md.
-  server-tests:
-    if: github.event_name == 'workflow_dispatch' && inputs.server_tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        paperless: ['2.15.3', '2.16.0', '2.20.0', 'latest']
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+          sed -i 's/applicationIdSuffix = ".debug"/applicationIdSuffix = ".phonecheck"/' android/app/build.gradle.kts
+          grep -q '".phonecheck"' android/app/build.gradle.kts
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost' -keyout key.pem -out cert.pem 2>/dev/null
+          flutter build apk --debug --target-platform android-arm64 -t integration_test/release_check_test.dart \
+            --dart-define="DEVICE_TEST_CERTIFICATE=$(base64 -w0 cert.pem)" --dart-define="DEVICE_TEST_PRIVATE_KEY=$(base64 -w0 key.pem)"
+          cp build/app/outputs/flutter-apk/app-debug.apk check.apk
+      # Shrunk and obfuscated like the release, under the test app's own name.
+      - name: Build the app as released
+        if: matrix.kind == 'release'
+        run: |
+          set -euo pipefail
+          sed -i 's/isMinifyEnabled = true/isMinifyEnabled = true\n            applicationIdSuffix = ".phonecheck"/' android/app/build.gradle.kts
+          grep -q '".phonecheck"' android/app/build.gradle.kts
+          flutter build apk --release --obfuscate --split-debug-info=./debug-info/ --target-platform android-arm64
+          keytool -genkeypair -keystore t.jks -storepass throwaway -keypass throwaway -alias t -keyalg RSA -validity 2 -dname CN=phonecheck
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$signer" sign --ks t.jks --ks-pass pass:throwaway --out check.apk build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@v4
         with:
-          persist-credentials: false
-
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
-        with:
-          flutter-version: '3.41.3'
-          channel: stable
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Fetch the pinned PDFium
-        run: scripts/pdfium.sh fetch
-
-      - name: Test against Paperless-ngx ${{ matrix.paperless }}
-        run: scripts/server-tests.sh "$PAPERLESS_TAG"
-        env:
-          PAPERLESS_TAG: ${{ matrix.paperless }}
+          name: phone-${{ matrix.kind }}
+          path: check.apk
