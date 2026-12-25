@@ -1,6 +1,6 @@
 # Play Console — App access for v1.8.0
 
-> The demo server is intentionally offline as of [21 December](SUBMISSION_CHECKLIST.md).
+> The demo server is online as of [25 December](SUBMISSION_CHECKLIST.md).
 > Confirm access before copying these instructions into Console.
 
 Paperless Go has no backend of its own — it's a client for the user's self-hosted
@@ -31,7 +31,9 @@ To review:
 
 ## Before submission
 
-Verify sign-in, sample data and the daily reset on the demo instance. Confirm which optional AI features are available and explain any limitations in Console. Keep credentials out of the repository. Use fictional documents throughout review.
+Verify sign-in, sample data and the daily reset on the demo instance. Confirm which optional AI features are available and explain any limitations in Console. Keep credentials out of the repository. Use fictional documents throughout review. The daily reset keeps uploaded documents, so remove any extra ones by hand.
+
+Keep Cloudflare Access and bot checks off the demo address. The app cannot pass them, which is also why the public Paperless-ngx demo is unsuitable.
 
 ## Between releases
 
