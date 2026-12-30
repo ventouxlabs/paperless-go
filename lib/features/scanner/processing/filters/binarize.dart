@@ -18,69 +18,68 @@ img.Image applyBinarize(
   final bytes = source.data!.toUint8List();
   final half = windowSize ~/ 2;
 
-  // Compute luminance inline and build integral images in a single pass,
-  // avoiding the extra full-image allocation from img.grayscale().
-  final stride = width + 1;
-  final lum = Float64List(width * height);
-  final integral = Float64List(stride * (height + 1));
-  final integralSq = Float64List(stride * (height + 1));
+  // Luminance in thousandths (299 R + 587 G + 114 B), so the running sums
+  // below stay exact. Only the rows inside the window are kept.
+  final rows = List.generate(windowSize, (_) => Int32List(width));
+  final columnSum = Int64List(width);
+  final columnSumSq = Int64List(width);
 
-  for (var y = 0; y < height; y++) {
-    final rowOffset = y * width * nc;
-    final iRow1 = (y + 1) * stride;
-    final iRow0 = y * stride;
-    for (var x = 0; x < width; x++) {
-      final idx = rowOffset + x * nc;
-      // Inline luminance: 0.299*R + 0.587*G + 0.114*B
+  void addRow(int y) {
+    final row = rows[y % windowSize];
+    for (var x = 0, idx = y * width * nc; x < width; x++, idx += nc) {
       final val =
-          (0.299 * bytes[idx] +
-          0.587 * bytes[idx + 1] +
-          0.114 * bytes[idx + 2]);
-      lum[y * width + x] = val;
-
-      final ix1 = iRow1 + x + 1;
-      final ix0 = iRow1 + x;
-      final iy0 = iRow0 + x + 1;
-      final iy00 = iRow0 + x;
-      integral[ix1] = val + integral[iy0] + integral[ix0] - integral[iy00];
-      integralSq[ix1] =
-          val * val + integralSq[iy0] + integralSq[ix0] - integralSq[iy00];
+          299 * bytes[idx] + 587 * bytes[idx + 1] + 114 * bytes[idx + 2];
+      row[x] = val;
+      columnSum[x] += val;
+      columnSumSq[x] += val * val;
     }
   }
 
-  for (var y = 0; y < height; y++) {
-    final rowOffset = y * width * nc;
+  void dropRow(int y) {
+    final row = rows[y % windowSize];
     for (var x = 0; x < width; x++) {
-      final x0 = max(0, x - half);
-      final y0 = max(0, y - half);
-      final x1 = min(width, x + half + 1);
-      final y1 = min(height, y + half + 1);
-      final area = (x1 - x0) * (y1 - y0);
+      final val = row[x];
+      columnSum[x] -= val;
+      columnSumSq[x] -= val * val;
+    }
+  }
 
-      final iy1 = y1 * stride;
-      final iy0 = y0 * stride;
-      final sum =
-          integral[iy1 + x1] -
-          integral[iy0 + x1] -
-          integral[iy1 + x0] +
-          integral[iy0 + x0];
-      final sumSq =
-          integralSq[iy1 + x1] -
-          integralSq[iy0 + x1] -
-          integralSq[iy1 + x0] +
-          integralSq[iy0 + x0];
+  for (var y = 0; y < min(half, height); y++) {
+    addRow(y);
+  }
 
-      final mean = sum / area;
-      final variance = (sumSq / area) - (mean * mean);
-      final stdDev = sqrt(max(0, variance));
+  for (var y = 0; y < height; y++) {
+    if (y - half > 0) dropRow(y - half - 1);
+    if (y + half < height) addRow(y + half);
+    final windowRows = min(height, y + half + 1) - max(0, y - half);
+    final lum = rows[y % windowSize];
+
+    var sum = 0;
+    var sumSq = 0;
+    for (var x = 0; x < min(half, width); x++) {
+      sum += columnSum[x];
+      sumSq += columnSumSq[x];
+    }
+
+    for (var x = 0, idx = y * width * nc; x < width; x++, idx += nc) {
+      if (x + half < width) {
+        sum += columnSum[x + half];
+        sumSq += columnSumSq[x + half];
+      }
+      if (x - half > 0) {
+        sum -= columnSum[x - half - 1];
+        sumSq -= columnSumSq[x - half - 1];
+      }
+      final area = windowRows * (min(width, x + half + 1) - max(0, x - half));
+
+      final mean = sum / area / 1000;
+      final variance = sumSq / area / 1000000 - mean * mean;
+      final stdDev = sqrt(max(0.0, variance));
 
       // Sauvola threshold
       final threshold = mean * (1 + k * (stdDev / 128 - 1));
 
-      final pixel = lum[y * width + x];
-      final output = pixel > threshold ? 255 : 0;
-
-      final idx = rowOffset + x * nc;
+      final output = lum[x] / 1000 > threshold ? 255 : 0;
       bytes[idx] = output;
       if (nc > 1) bytes[idx + 1] = output;
       if (nc > 2) bytes[idx + 2] = output;

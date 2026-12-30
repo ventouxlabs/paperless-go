@@ -18,61 +18,26 @@ img.Image applyShadowRemoval(img.Image source, {int blurRadius = 25}) {
   // Build background estimate using 3-pass separable box blur.
   // 3 passes of box blur closely approximates a Gaussian blur but runs
   // in O(w*h*3) instead of O(w*h*r^2) — dramatically faster at large radii.
-  final bgR = Float32List(width * height);
-  final bgG = Float32List(width * height);
-  final bgB = Float32List(width * height);
+  // One channel at a time, so only two buffers are needed instead of six.
+  final background = Float32List(width * height);
+  final tmp = Float32List(width * height);
 
-  // Seed from source pixels
-  for (var y = 0; y < height; y++) {
-    final row = y * width;
-    final rowOffset = y * width * nc;
-    for (var x = 0; x < width; x++) {
-      final idx = rowOffset + x * nc;
-      final i = row + x;
-      bgR[i] = srcBytes[idx].toDouble();
-      bgG[i] = srcBytes[idx + 1].toDouble();
-      bgB[i] = srcBytes[idx + 2].toDouble();
+  for (var c = 0; c < 3; c++) {
+    for (var i = 0, idx = c; i < background.length; i++, idx += nc) {
+      background[i] = srcBytes[idx].toDouble();
     }
-  }
 
-  // Temp buffers for the blur pass
-  final tmpR = Float32List(width * height);
-  final tmpG = Float32List(width * height);
-  final tmpB = Float32List(width * height);
+    for (var pass = 0; pass < 3; pass++) {
+      _boxBlurH(background, tmp, width, height, blurRadius);
+      _boxBlurV(tmp, background, width, height, blurRadius);
+    }
 
-  // Run 3 passes of separable box blur
-  for (var pass = 0; pass < 3; pass++) {
-    // Horizontal pass: bg → tmp
-    _boxBlurH(bgR, tmpR, width, height, blurRadius);
-    _boxBlurH(bgG, tmpG, width, height, blurRadius);
-    _boxBlurH(bgB, tmpB, width, height, blurRadius);
-
-    // Vertical pass: tmp → bg
-    _boxBlurV(tmpR, bgR, width, height, blurRadius);
-    _boxBlurV(tmpG, bgG, width, height, blurRadius);
-    _boxBlurV(tmpB, bgB, width, height, blurRadius);
-  }
-
-  // Normalize: result = original / background * 255
-  for (var y = 0; y < height; y++) {
-    final row = y * width;
-    final rowOffset = y * width * nc;
-    for (var x = 0; x < width; x++) {
-      final idx = rowOffset + x * nc;
-      final i = row + x;
-      final br = bgR[i];
-      final bg = bgG[i];
-      final bb = bgB[i];
-
-      srcBytes[idx] = br > 1
-          ? (srcBytes[idx] / br * 255).round().clamp(0, 255)
-          : srcBytes[idx];
-      srcBytes[idx + 1] = bg > 1
-          ? (srcBytes[idx + 1] / bg * 255).round().clamp(0, 255)
-          : srcBytes[idx + 1];
-      srcBytes[idx + 2] = bb > 1
-          ? (srcBytes[idx + 2] / bb * 255).round().clamp(0, 255)
-          : srcBytes[idx + 2];
+    // Normalize: result = original / background * 255
+    for (var i = 0, idx = c; i < background.length; i++, idx += nc) {
+      final light = background[i];
+      if (light > 1) {
+        srcBytes[idx] = (srcBytes[idx] / light * 255).round().clamp(0, 255);
+      }
     }
   }
 

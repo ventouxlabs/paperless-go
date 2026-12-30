@@ -67,58 +67,65 @@ img.Image applyAdaptiveContrast(img.Image source, {double strength = 1.0}) {
     }
   }
 
+  // Stretch every possible channel value through every tile once, so the
+  // per-pixel work below is only lookups and blending.
+  final stretched = Float64List(tilesX * tilesY * 256);
+  for (var t = 0; t < tilesX * tilesY; t++) {
+    final lo = tileMin[t];
+    final range = tileRange[t];
+    for (var v = 0; v < 256; v++) {
+      // Skip tiles with narrow range — these are uniform regions
+      // (white paper, solid backgrounds) where stretching creates artifacts.
+      stretched[t * 256 + v] = range < 40
+          ? v.toDouble()
+          : ((v - lo) / range * 255).clamp(0.0, 255.0);
+    }
+  }
+
   // Apply contrast with bilinear interpolation between tile centers.
   final halfTile = tileSize / 2.0;
 
+  // The two nearest tile columns and the weight between them, for each x.
+  final left = Int32List(width);
+  final right = Int32List(width);
+  final weight = Float64List(width);
+  for (var x = 0; x < width; x++) {
+    final gx = (x - halfTile) / tileSize;
+    final tx0 = gx.floor().clamp(0, tilesX - 1);
+    left[x] = tx0 * 256;
+    right[x] = (tx0 + 1).clamp(0, tilesX - 1) * 256;
+    weight[x] = (gx - tx0).clamp(0.0, 1.0);
+  }
+
   for (var y = 0; y < height; y++) {
     final rowOffset = y * width * nc;
+    final gy = (y - halfTile) / tileSize;
+    final ty0 = gy.floor().clamp(0, tilesY - 1);
+    final ty1 = (ty0 + 1).clamp(0, tilesY - 1);
+    final fy = (gy - ty0).clamp(0.0, 1.0);
+    final above = ty0 * tilesX * 256;
+    final below = ty1 * tilesX * 256;
+
     for (var x = 0; x < width; x++) {
-      // Position relative to tile grid centers
-      final gx = (x - halfTile) / tileSize;
-      final gy = (y - halfTile) / tileSize;
-
-      // Four nearest tile indices
-      final tx0 = gx.floor().clamp(0, tilesX - 1);
-      final ty0 = gy.floor().clamp(0, tilesY - 1);
-      final tx1 = (tx0 + 1).clamp(0, tilesX - 1);
-      final ty1 = (ty0 + 1).clamp(0, tilesY - 1);
-
-      // Interpolation weights
-      final fx = (gx - tx0).clamp(0.0, 1.0);
-      final fy = (gy - ty0).clamp(0.0, 1.0);
-
       final idx = rowOffset + x * nc;
-      final r = bytes[idx].toDouble();
-      final g = bytes[idx + 1].toDouble();
-      final b = bytes[idx + 2].toDouble();
+      final fx = weight[x];
+      final a0 = above + left[x];
+      final a1 = above + right[x];
+      final b0 = below + left[x];
+      final b1 = below + right[x];
 
-      // Stretch pixel through each of the 4 tile mappings, then blend
-      double stretchChannel(double val, int tIdx) {
-        final range = tileRange[tIdx];
-        // Skip tiles with narrow range — these are uniform regions
-        // (white paper, solid backgrounds) where stretching creates artifacts.
-        if (range < 40) return val;
-        return ((val - tileMin[tIdx]) / range * 255).clamp(0, 255);
-      }
-
-      double blendChannel(double val) {
-        final s00 = stretchChannel(val, ty0 * tilesX + tx0);
-        final s10 = stretchChannel(val, ty0 * tilesX + tx1);
-        final s01 = stretchChannel(val, ty1 * tilesX + tx0);
-        final s11 = stretchChannel(val, ty1 * tilesX + tx1);
-
-        // Bilinear interpolation
-        final top = s00 + (s10 - s00) * fx;
-        final bot = s01 + (s11 - s01) * fx;
-        final stretched = top + (bot - top) * fy;
+      for (var c = 0; c < 3; c++) {
+        final val = bytes[idx + c];
+        final s00 = stretched[a0 + val];
+        final s01 = stretched[b0 + val];
+        final top = s00 + (stretched[a1 + val] - s00) * fx;
+        final bot = s01 + (stretched[b1 + val] - s01) * fx;
+        final target = top + (bot - top) * fy;
 
         // Blend with original based on strength
-        return (val + (stretched - val) * strength).clamp(0, 255);
+        final blended = (val + (target - val) * strength).round();
+        bytes[idx + c] = blended < 0 ? 0 : (blended > 255 ? 255 : blended);
       }
-
-      bytes[idx] = blendChannel(r).round();
-      bytes[idx + 1] = blendChannel(g).round();
-      bytes[idx + 2] = blendChannel(b).round();
     }
   }
 
