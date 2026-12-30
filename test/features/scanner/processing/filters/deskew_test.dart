@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:paperless_go/features/scanner/processing/filters/adaptive_contrast.dart';
 import 'package:paperless_go/features/scanner/processing/filters/deskew.dart';
 
 void main() {
@@ -60,6 +61,15 @@ void main() {
       // but should still produce a valid result
       final result = applyDeskew(heavilySkewed, maxAngle: 10);
       expect(result.width, greaterThan(0));
+    });
+
+    test('turning a grey page leaves no dark smudges at its edges', () {
+      final page = img.Image(width: 600, height: 800);
+      img.fill(page, color: img.ColorRgb8(180, 180, 180));
+      final result = applyAdaptiveContrast(applyDeskewWithAngle(page, 3));
+      for (final pixel in result) {
+        expect(pixel.g, 180, reason: 'at ${pixel.x}, ${pixel.y}');
+      }
     });
   });
 }
