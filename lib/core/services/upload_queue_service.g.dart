@@ -7,7 +7,7 @@ part of 'upload_queue_service.dart';
 // **************************************************************************
 
 String _$uploadQueueServiceHash() =>
-    r'cf2a663fb163922b4187118289c7e06ab4cba42c';
+    r'd9cdb21a91bb730bf3d380e8c52613e1bfe24827';
 
 /// See also [UploadQueueService].
 @ProviderFor(UploadQueueService)

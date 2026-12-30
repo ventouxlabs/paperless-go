@@ -2,6 +2,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/core/database/app_database.dart';
 import 'package:paperless_go/core/database/cache_repository.dart';
+import 'package:paperless_go/core/services/document_lock_service.dart';
+import 'package:paperless_go/core/services/edit_queue_service.dart';
+import 'package:paperless_go/core/services/template_service.dart';
 
 /// `pending_uploads` and `document_templates` as schema version 9 created them.
 const _v9 = [
@@ -15,6 +18,15 @@ const _v9 = [
       '"expired_at" INTEGER NULL)',
   'CREATE TABLE "document_templates" ("id" INTEGER NOT NULL PRIMARY KEY '
       'AUTOINCREMENT, "json_data" TEXT NOT NULL)',
+  'CREATE TABLE "locked_documents" ("document_id" INTEGER NOT NULL, '
+      'PRIMARY KEY ("document_id"))',
+  'CREATE TABLE "ai_edits" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+      '"document_id" INTEGER NOT NULL, "field_name" TEXT NOT NULL, '
+      '"old_value" TEXT NULL, "new_value" TEXT NULL, "source" TEXT NOT NULL, '
+      '"applied_at" INTEGER NOT NULL)',
+  'CREATE TABLE "pending_edits" ("id" INTEGER NOT NULL PRIMARY KEY '
+      'AUTOINCREMENT, "document_id" INTEGER NOT NULL, "field" TEXT NOT NULL, '
+      '"value" TEXT NOT NULL, "queued_at" INTEGER NOT NULL)',
   'PRAGMA user_version = 9',
 ];
 
@@ -79,6 +91,58 @@ void main() {
     );
     expect((await cache.getPendingUploads()).last.storagePath, 5);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data['user_version'], 11);
+    expect(version.data['user_version'], 12);
+  });
+
+  test('rows from before they named a server stay with the active one', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          _v9.forEach(raw.execute);
+          raw.execute('INSERT INTO locked_documents VALUES (5), (6)');
+          raw.execute(
+            'INSERT INTO document_templates (json_data) '
+            "VALUES ('{\"name\":\"Filed\"}')",
+          );
+          raw.execute(
+            'INSERT INTO ai_edits (document_id, field_name, source, '
+            "applied_at) VALUES (5, 'title', 'chat', 1700000000)",
+          );
+          raw.execute(
+            'INSERT INTO pending_edits (document_id, field, value, queued_at) '
+            "VALUES (5, 'title', 'New', 1700000000)",
+          );
+        },
+      ),
+    );
+    addTearDown(db.close);
+    const a = 'https://a.test';
+    const b = 'https://b.test';
+
+    // Still there before anything has claimed them: a lock never lapses.
+    expect(await DocumentLockService(db, a).getLockedIds(), {5, 6});
+
+    await CacheRepository(db).claimUnscoped(a, 'account-a');
+
+    expect(await DocumentLockService(db, a).getLockedIds(), {5, 6});
+    expect(await DocumentLockService(db, b).getLockedIds(), isEmpty);
+    expect(await TemplateService(db, a).getAll(), hasLength(1));
+    expect(await TemplateService(db, b).getAll(), isEmpty);
+    expect(
+      (await db.select(db.aiEdits).get()).map((e) => e.serverUrl),
+      [a],
+    );
+    expect(
+      await EditQueueService(db, a, 'account-a').pending(),
+      hasLength(1),
+    );
+    expect(await EditQueueService(db, a, 'other').pending(), isEmpty);
+    expect(await EditQueueService(db, b, 'account-a').pending(), isEmpty);
+
+    // The same id can be locked on each server, and unlocked on its own.
+    await DocumentLockService(db, b).lock(5);
+    await DocumentLockService(db, b).unlock(5);
+    expect(await DocumentLockService(db, a).isLocked(5), isTrue);
+    expect(await DocumentLockService(db, b).isLocked(5), isFalse);
   });
 }

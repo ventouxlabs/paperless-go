@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../auth/auth_provider.dart';
 import '../database/app_database.dart';
 import '../database/database_provider.dart';
 import '../models/document_template.dart';
@@ -12,10 +13,14 @@ part 'template_service.g.dart';
 
 class TemplateService {
   final AppDatabase _db;
-  TemplateService(this._db);
+  /// The signed-in server, or empty.
+  final String _server;
+  TemplateService(this._db, [this._server = '']);
 
   Future<List<DocumentTemplate>> getAll() async {
-    final rows = await _db.select(_db.documentTemplates).get();
+    final rows = await (_db.select(
+      _db.documentTemplates,
+    )..where((t) => t.serverUrl.isIn(['', _server]))).get();
     return rows.map((r) {
       final json = jsonDecode(r.jsonData) as Map<String, dynamic>;
       json['id'] = r.id;
@@ -40,7 +45,10 @@ class TemplateService {
     );
     final jsonMap = template.toJson()..remove('id');
     final id = await _db.into(_db.documentTemplates).insert(
-      DocumentTemplatesCompanion.insert(jsonData: jsonEncode(jsonMap)),
+      DocumentTemplatesCompanion.insert(
+        jsonData: jsonEncode(jsonMap),
+        serverUrl: Value(_server),
+      ),
     );
     return template.copyWith(id: id);
   }
@@ -68,7 +76,10 @@ class TemplateService {
 @Riverpod(keepAlive: true)
 TemplateService templateService(Ref ref) {
   final db = ref.watch(appDatabaseProvider);
-  return TemplateService(db);
+  final server = ref.watch(
+    authStateProvider.select((auth) => auth.valueOrNull?.serverUrl),
+  );
+  return TemplateService(db, server ?? '');
 }
 
 @riverpod

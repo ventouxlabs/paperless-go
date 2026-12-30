@@ -6,7 +6,7 @@ part of 'edit_queue_service.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$editQueueServiceHash() => r'7d70c8a19e71cd893de6807ad5d913ccf164c492';
+String _$editQueueServiceHash() => r'253726a8d36b51898aa1ebad48b4ce5a7ff28cb7';
 
 /// See also [editQueueService].
 @ProviderFor(editQueueService)

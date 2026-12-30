@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Paperless-AI settings belong to the account that saved them, and a late chat reply is dropped after a switch. Existing settings stay with the account signed in at the update (#152).
 - A queued upload is sent only by the account it was queued for, also when you switch while the file is being prepared, and switching sends that server's waiting uploads (#152).
 - Leaving Add server before the new server has answered cancels it (#152).
+- Document locks, AI edit history and upload templates belong to the server they were made on, not to the same number on another one. Existing ones stay with the server signed in at the update (#152).
+
 
 - Switching servers clears the offline copy of the previous server's tags, correspondents and other lists, so it is never shown for the new one (#152).
 

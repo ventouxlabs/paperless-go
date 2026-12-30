@@ -3006,6 +3006,18 @@ class $AiEditsTable extends AiEdits with TableInfo<$AiEditsTable, AiEdit> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _serverUrlMeta = const VerificationMeta(
+    'serverUrl',
+  );
+  @override
+  late final GeneratedColumn<String> serverUrl = GeneratedColumn<String>(
+    'server_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3015,6 +3027,7 @@ class $AiEditsTable extends AiEdits with TableInfo<$AiEditsTable, AiEdit> {
     newValue,
     source,
     appliedAt,
+    serverUrl,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3075,6 +3088,12 @@ class $AiEditsTable extends AiEdits with TableInfo<$AiEditsTable, AiEdit> {
     } else if (isInserting) {
       context.missing(_appliedAtMeta);
     }
+    if (data.containsKey('server_url')) {
+      context.handle(
+        _serverUrlMeta,
+        serverUrl.isAcceptableOrUnknown(data['server_url']!, _serverUrlMeta),
+      );
+    }
     return context;
   }
 
@@ -3112,6 +3131,10 @@ class $AiEditsTable extends AiEdits with TableInfo<$AiEditsTable, AiEdit> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}applied_at'],
       )!,
+      serverUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_url'],
+      )!,
     );
   }
 
@@ -3131,6 +3154,7 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
   /// Source: 'ocr_suggestion', 'chat' or 'native_ai'
   final String source;
   final DateTime appliedAt;
+  final String serverUrl;
   const AiEdit({
     required this.id,
     required this.documentId,
@@ -3139,6 +3163,7 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
     this.newValue,
     required this.source,
     required this.appliedAt,
+    required this.serverUrl,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3154,6 +3179,7 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
     }
     map['source'] = Variable<String>(source);
     map['applied_at'] = Variable<DateTime>(appliedAt);
+    map['server_url'] = Variable<String>(serverUrl);
     return map;
   }
 
@@ -3170,6 +3196,7 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
           : Value(newValue),
       source: Value(source),
       appliedAt: Value(appliedAt),
+      serverUrl: Value(serverUrl),
     );
   }
 
@@ -3186,6 +3213,7 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
       newValue: serializer.fromJson<String?>(json['newValue']),
       source: serializer.fromJson<String>(json['source']),
       appliedAt: serializer.fromJson<DateTime>(json['appliedAt']),
+      serverUrl: serializer.fromJson<String>(json['serverUrl']),
     );
   }
   @override
@@ -3199,6 +3227,7 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
       'newValue': serializer.toJson<String?>(newValue),
       'source': serializer.toJson<String>(source),
       'appliedAt': serializer.toJson<DateTime>(appliedAt),
+      'serverUrl': serializer.toJson<String>(serverUrl),
     };
   }
 
@@ -3210,6 +3239,7 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
     Value<String?> newValue = const Value.absent(),
     String? source,
     DateTime? appliedAt,
+    String? serverUrl,
   }) => AiEdit(
     id: id ?? this.id,
     documentId: documentId ?? this.documentId,
@@ -3218,6 +3248,7 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
     newValue: newValue.present ? newValue.value : this.newValue,
     source: source ?? this.source,
     appliedAt: appliedAt ?? this.appliedAt,
+    serverUrl: serverUrl ?? this.serverUrl,
   );
   AiEdit copyWithCompanion(AiEditsCompanion data) {
     return AiEdit(
@@ -3230,6 +3261,7 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
       newValue: data.newValue.present ? data.newValue.value : this.newValue,
       source: data.source.present ? data.source.value : this.source,
       appliedAt: data.appliedAt.present ? data.appliedAt.value : this.appliedAt,
+      serverUrl: data.serverUrl.present ? data.serverUrl.value : this.serverUrl,
     );
   }
 
@@ -3242,7 +3274,8 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
           ..write('oldValue: $oldValue, ')
           ..write('newValue: $newValue, ')
           ..write('source: $source, ')
-          ..write('appliedAt: $appliedAt')
+          ..write('appliedAt: $appliedAt, ')
+          ..write('serverUrl: $serverUrl')
           ..write(')'))
         .toString();
   }
@@ -3256,6 +3289,7 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
     newValue,
     source,
     appliedAt,
+    serverUrl,
   );
   @override
   bool operator ==(Object other) =>
@@ -3267,7 +3301,8 @@ class AiEdit extends DataClass implements Insertable<AiEdit> {
           other.oldValue == this.oldValue &&
           other.newValue == this.newValue &&
           other.source == this.source &&
-          other.appliedAt == this.appliedAt);
+          other.appliedAt == this.appliedAt &&
+          other.serverUrl == this.serverUrl);
 }
 
 class AiEditsCompanion extends UpdateCompanion<AiEdit> {
@@ -3278,6 +3313,7 @@ class AiEditsCompanion extends UpdateCompanion<AiEdit> {
   final Value<String?> newValue;
   final Value<String> source;
   final Value<DateTime> appliedAt;
+  final Value<String> serverUrl;
   const AiEditsCompanion({
     this.id = const Value.absent(),
     this.documentId = const Value.absent(),
@@ -3286,6 +3322,7 @@ class AiEditsCompanion extends UpdateCompanion<AiEdit> {
     this.newValue = const Value.absent(),
     this.source = const Value.absent(),
     this.appliedAt = const Value.absent(),
+    this.serverUrl = const Value.absent(),
   });
   AiEditsCompanion.insert({
     this.id = const Value.absent(),
@@ -3295,6 +3332,7 @@ class AiEditsCompanion extends UpdateCompanion<AiEdit> {
     this.newValue = const Value.absent(),
     required String source,
     required DateTime appliedAt,
+    this.serverUrl = const Value.absent(),
   }) : documentId = Value(documentId),
        fieldName = Value(fieldName),
        source = Value(source),
@@ -3307,6 +3345,7 @@ class AiEditsCompanion extends UpdateCompanion<AiEdit> {
     Expression<String>? newValue,
     Expression<String>? source,
     Expression<DateTime>? appliedAt,
+    Expression<String>? serverUrl,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3316,6 +3355,7 @@ class AiEditsCompanion extends UpdateCompanion<AiEdit> {
       if (newValue != null) 'new_value': newValue,
       if (source != null) 'source': source,
       if (appliedAt != null) 'applied_at': appliedAt,
+      if (serverUrl != null) 'server_url': serverUrl,
     });
   }
 
@@ -3327,6 +3367,7 @@ class AiEditsCompanion extends UpdateCompanion<AiEdit> {
     Value<String?>? newValue,
     Value<String>? source,
     Value<DateTime>? appliedAt,
+    Value<String>? serverUrl,
   }) {
     return AiEditsCompanion(
       id: id ?? this.id,
@@ -3336,6 +3377,7 @@ class AiEditsCompanion extends UpdateCompanion<AiEdit> {
       newValue: newValue ?? this.newValue,
       source: source ?? this.source,
       appliedAt: appliedAt ?? this.appliedAt,
+      serverUrl: serverUrl ?? this.serverUrl,
     );
   }
 
@@ -3363,6 +3405,9 @@ class AiEditsCompanion extends UpdateCompanion<AiEdit> {
     if (appliedAt.present) {
       map['applied_at'] = Variable<DateTime>(appliedAt.value);
     }
+    if (serverUrl.present) {
+      map['server_url'] = Variable<String>(serverUrl.value);
+    }
     return map;
   }
 
@@ -3375,7 +3420,8 @@ class AiEditsCompanion extends UpdateCompanion<AiEdit> {
           ..write('oldValue: $oldValue, ')
           ..write('newValue: $newValue, ')
           ..write('source: $source, ')
-          ..write('appliedAt: $appliedAt')
+          ..write('appliedAt: $appliedAt, ')
+          ..write('serverUrl: $serverUrl')
           ..write(')'))
         .toString();
   }
@@ -3396,10 +3442,22 @@ class $LockedDocumentsTable extends LockedDocuments
     aliasedName,
     false,
     type: DriftSqlType.int,
-    requiredDuringInsert: false,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverUrlMeta = const VerificationMeta(
+    'serverUrl',
   );
   @override
-  List<GeneratedColumn> get $columns => [documentId];
+  late final GeneratedColumn<String> serverUrl = GeneratedColumn<String>(
+    'server_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [documentId, serverUrl];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3417,12 +3475,20 @@ class $LockedDocumentsTable extends LockedDocuments
         _documentIdMeta,
         documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
       );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('server_url')) {
+      context.handle(
+        _serverUrlMeta,
+        serverUrl.isAcceptableOrUnknown(data['server_url']!, _serverUrlMeta),
+      );
     }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {documentId};
+  Set<GeneratedColumn> get $primaryKey => {documentId, serverUrl};
   @override
   LockedDocument map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -3430,6 +3496,10 @@ class $LockedDocumentsTable extends LockedDocuments
       documentId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}document_id'],
+      )!,
+      serverUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_url'],
       )!,
     );
   }
@@ -3442,16 +3512,24 @@ class $LockedDocumentsTable extends LockedDocuments
 
 class LockedDocument extends DataClass implements Insertable<LockedDocument> {
   final int documentId;
-  const LockedDocument({required this.documentId});
+
+  /// The server, not the account: a document is the same one for every account
+  /// on it, and another account must not lift the lock.
+  final String serverUrl;
+  const LockedDocument({required this.documentId, required this.serverUrl});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['document_id'] = Variable<int>(documentId);
+    map['server_url'] = Variable<String>(serverUrl);
     return map;
   }
 
   LockedDocumentsCompanion toCompanion(bool nullToAbsent) {
-    return LockedDocumentsCompanion(documentId: Value(documentId));
+    return LockedDocumentsCompanion(
+      documentId: Value(documentId),
+      serverUrl: Value(serverUrl),
+    );
   }
 
   factory LockedDocument.fromJson(
@@ -3461,52 +3539,87 @@ class LockedDocument extends DataClass implements Insertable<LockedDocument> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LockedDocument(
       documentId: serializer.fromJson<int>(json['documentId']),
+      serverUrl: serializer.fromJson<String>(json['serverUrl']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{'documentId': serializer.toJson<int>(documentId)};
+    return <String, dynamic>{
+      'documentId': serializer.toJson<int>(documentId),
+      'serverUrl': serializer.toJson<String>(serverUrl),
+    };
   }
 
-  LockedDocument copyWith({int? documentId}) =>
-      LockedDocument(documentId: documentId ?? this.documentId);
+  LockedDocument copyWith({int? documentId, String? serverUrl}) =>
+      LockedDocument(
+        documentId: documentId ?? this.documentId,
+        serverUrl: serverUrl ?? this.serverUrl,
+      );
   LockedDocument copyWithCompanion(LockedDocumentsCompanion data) {
     return LockedDocument(
       documentId: data.documentId.present
           ? data.documentId.value
           : this.documentId,
+      serverUrl: data.serverUrl.present ? data.serverUrl.value : this.serverUrl,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('LockedDocument(')
-          ..write('documentId: $documentId')
+          ..write('documentId: $documentId, ')
+          ..write('serverUrl: $serverUrl')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => documentId.hashCode;
+  int get hashCode => Object.hash(documentId, serverUrl);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is LockedDocument && other.documentId == this.documentId);
+      (other is LockedDocument &&
+          other.documentId == this.documentId &&
+          other.serverUrl == this.serverUrl);
 }
 
 class LockedDocumentsCompanion extends UpdateCompanion<LockedDocument> {
   final Value<int> documentId;
-  const LockedDocumentsCompanion({this.documentId = const Value.absent()});
-  LockedDocumentsCompanion.insert({this.documentId = const Value.absent()});
-  static Insertable<LockedDocument> custom({Expression<int>? documentId}) {
+  final Value<String> serverUrl;
+  final Value<int> rowid;
+  const LockedDocumentsCompanion({
+    this.documentId = const Value.absent(),
+    this.serverUrl = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LockedDocumentsCompanion.insert({
+    required int documentId,
+    this.serverUrl = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : documentId = Value(documentId);
+  static Insertable<LockedDocument> custom({
+    Expression<int>? documentId,
+    Expression<String>? serverUrl,
+    Expression<int>? rowid,
+  }) {
     return RawValuesInsertable({
       if (documentId != null) 'document_id': documentId,
+      if (serverUrl != null) 'server_url': serverUrl,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
-  LockedDocumentsCompanion copyWith({Value<int>? documentId}) {
-    return LockedDocumentsCompanion(documentId: documentId ?? this.documentId);
+  LockedDocumentsCompanion copyWith({
+    Value<int>? documentId,
+    Value<String>? serverUrl,
+    Value<int>? rowid,
+  }) {
+    return LockedDocumentsCompanion(
+      documentId: documentId ?? this.documentId,
+      serverUrl: serverUrl ?? this.serverUrl,
+      rowid: rowid ?? this.rowid,
+    );
   }
 
   @override
@@ -3515,13 +3628,21 @@ class LockedDocumentsCompanion extends UpdateCompanion<LockedDocument> {
     if (documentId.present) {
       map['document_id'] = Variable<int>(documentId.value);
     }
+    if (serverUrl.present) {
+      map['server_url'] = Variable<String>(serverUrl.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
     return map;
   }
 
   @override
   String toString() {
     return (StringBuffer('LockedDocumentsCompanion(')
-          ..write('documentId: $documentId')
+          ..write('documentId: $documentId, ')
+          ..write('serverUrl: $serverUrl, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -3557,8 +3678,20 @@ class $DocumentTemplatesTable extends DocumentTemplates
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _serverUrlMeta = const VerificationMeta(
+    'serverUrl',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, jsonData];
+  late final GeneratedColumn<String> serverUrl = GeneratedColumn<String>(
+    'server_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, jsonData, serverUrl];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3582,6 +3715,12 @@ class $DocumentTemplatesTable extends DocumentTemplates
     } else if (isInserting) {
       context.missing(_jsonDataMeta);
     }
+    if (data.containsKey('server_url')) {
+      context.handle(
+        _serverUrlMeta,
+        serverUrl.isAcceptableOrUnknown(data['server_url']!, _serverUrlMeta),
+      );
+    }
     return context;
   }
 
@@ -3599,6 +3738,10 @@ class $DocumentTemplatesTable extends DocumentTemplates
         DriftSqlType.string,
         data['${effectivePrefix}json_data'],
       )!,
+      serverUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_url'],
+      )!,
     );
   }
 
@@ -3612,17 +3755,27 @@ class DocumentTemplateRow extends DataClass
     implements Insertable<DocumentTemplateRow> {
   final int id;
   final String jsonData;
-  const DocumentTemplateRow({required this.id, required this.jsonData});
+  final String serverUrl;
+  const DocumentTemplateRow({
+    required this.id,
+    required this.jsonData,
+    required this.serverUrl,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['json_data'] = Variable<String>(jsonData);
+    map['server_url'] = Variable<String>(serverUrl);
     return map;
   }
 
   DocumentTemplatesCompanion toCompanion(bool nullToAbsent) {
-    return DocumentTemplatesCompanion(id: Value(id), jsonData: Value(jsonData));
+    return DocumentTemplatesCompanion(
+      id: Value(id),
+      jsonData: Value(jsonData),
+      serverUrl: Value(serverUrl),
+    );
   }
 
   factory DocumentTemplateRow.fromJson(
@@ -3633,6 +3786,7 @@ class DocumentTemplateRow extends DataClass
     return DocumentTemplateRow(
       id: serializer.fromJson<int>(json['id']),
       jsonData: serializer.fromJson<String>(json['jsonData']),
+      serverUrl: serializer.fromJson<String>(json['serverUrl']),
     );
   }
   @override
@@ -3641,18 +3795,24 @@ class DocumentTemplateRow extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'jsonData': serializer.toJson<String>(jsonData),
+      'serverUrl': serializer.toJson<String>(serverUrl),
     };
   }
 
-  DocumentTemplateRow copyWith({int? id, String? jsonData}) =>
-      DocumentTemplateRow(
-        id: id ?? this.id,
-        jsonData: jsonData ?? this.jsonData,
-      );
+  DocumentTemplateRow copyWith({
+    int? id,
+    String? jsonData,
+    String? serverUrl,
+  }) => DocumentTemplateRow(
+    id: id ?? this.id,
+    jsonData: jsonData ?? this.jsonData,
+    serverUrl: serverUrl ?? this.serverUrl,
+  );
   DocumentTemplateRow copyWithCompanion(DocumentTemplatesCompanion data) {
     return DocumentTemplateRow(
       id: data.id.present ? data.id.value : this.id,
       jsonData: data.jsonData.present ? data.jsonData.value : this.jsonData,
+      serverUrl: data.serverUrl.present ? data.serverUrl.value : this.serverUrl,
     );
   }
 
@@ -3660,49 +3820,58 @@ class DocumentTemplateRow extends DataClass
   String toString() {
     return (StringBuffer('DocumentTemplateRow(')
           ..write('id: $id, ')
-          ..write('jsonData: $jsonData')
+          ..write('jsonData: $jsonData, ')
+          ..write('serverUrl: $serverUrl')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, jsonData);
+  int get hashCode => Object.hash(id, jsonData, serverUrl);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DocumentTemplateRow &&
           other.id == this.id &&
-          other.jsonData == this.jsonData);
+          other.jsonData == this.jsonData &&
+          other.serverUrl == this.serverUrl);
 }
 
 class DocumentTemplatesCompanion extends UpdateCompanion<DocumentTemplateRow> {
   final Value<int> id;
   final Value<String> jsonData;
+  final Value<String> serverUrl;
   const DocumentTemplatesCompanion({
     this.id = const Value.absent(),
     this.jsonData = const Value.absent(),
+    this.serverUrl = const Value.absent(),
   });
   DocumentTemplatesCompanion.insert({
     this.id = const Value.absent(),
     required String jsonData,
+    this.serverUrl = const Value.absent(),
   }) : jsonData = Value(jsonData);
   static Insertable<DocumentTemplateRow> custom({
     Expression<int>? id,
     Expression<String>? jsonData,
+    Expression<String>? serverUrl,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (jsonData != null) 'json_data': jsonData,
+      if (serverUrl != null) 'server_url': serverUrl,
     });
   }
 
   DocumentTemplatesCompanion copyWith({
     Value<int>? id,
     Value<String>? jsonData,
+    Value<String>? serverUrl,
   }) {
     return DocumentTemplatesCompanion(
       id: id ?? this.id,
       jsonData: jsonData ?? this.jsonData,
+      serverUrl: serverUrl ?? this.serverUrl,
     );
   }
 
@@ -3715,6 +3884,9 @@ class DocumentTemplatesCompanion extends UpdateCompanion<DocumentTemplateRow> {
     if (jsonData.present) {
       map['json_data'] = Variable<String>(jsonData.value);
     }
+    if (serverUrl.present) {
+      map['server_url'] = Variable<String>(serverUrl.value);
+    }
     return map;
   }
 
@@ -3722,7 +3894,8 @@ class DocumentTemplatesCompanion extends UpdateCompanion<DocumentTemplateRow> {
   String toString() {
     return (StringBuffer('DocumentTemplatesCompanion(')
           ..write('id: $id, ')
-          ..write('jsonData: $jsonData')
+          ..write('jsonData: $jsonData, ')
+          ..write('serverUrl: $serverUrl')
           ..write(')'))
         .toString();
   }
@@ -3787,6 +3960,30 @@ class $PendingEditsTable extends PendingEdits
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _serverUrlMeta = const VerificationMeta(
+    'serverUrl',
+  );
+  @override
+  late final GeneratedColumn<String> serverUrl = GeneratedColumn<String>(
+    'server_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _accountIdMeta = const VerificationMeta(
+    'accountId',
+  );
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+    'account_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3794,6 +3991,8 @@ class $PendingEditsTable extends PendingEdits
     field,
     value,
     queuedAt,
+    serverUrl,
+    accountId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3842,6 +4041,18 @@ class $PendingEditsTable extends PendingEdits
     } else if (isInserting) {
       context.missing(_queuedAtMeta);
     }
+    if (data.containsKey('server_url')) {
+      context.handle(
+        _serverUrlMeta,
+        serverUrl.isAcceptableOrUnknown(data['server_url']!, _serverUrlMeta),
+      );
+    }
+    if (data.containsKey('account_id')) {
+      context.handle(
+        _accountIdMeta,
+        accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta),
+      );
+    }
     return context;
   }
 
@@ -3871,6 +4082,14 @@ class $PendingEditsTable extends PendingEdits
         DriftSqlType.dateTime,
         data['${effectivePrefix}queued_at'],
       )!,
+      serverUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_url'],
+      )!,
+      accountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account_id'],
+      )!,
     );
   }
 
@@ -3886,12 +4105,18 @@ class PendingEdit extends DataClass implements Insertable<PendingEdit> {
   final String field;
   final String value;
   final DateTime queuedAt;
+  final String serverUrl;
+
+  /// An edit is sent with an account's credentials.
+  final String accountId;
   const PendingEdit({
     required this.id,
     required this.documentId,
     required this.field,
     required this.value,
     required this.queuedAt,
+    required this.serverUrl,
+    required this.accountId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3901,6 +4126,8 @@ class PendingEdit extends DataClass implements Insertable<PendingEdit> {
     map['field'] = Variable<String>(field);
     map['value'] = Variable<String>(value);
     map['queued_at'] = Variable<DateTime>(queuedAt);
+    map['server_url'] = Variable<String>(serverUrl);
+    map['account_id'] = Variable<String>(accountId);
     return map;
   }
 
@@ -3911,6 +4138,8 @@ class PendingEdit extends DataClass implements Insertable<PendingEdit> {
       field: Value(field),
       value: Value(value),
       queuedAt: Value(queuedAt),
+      serverUrl: Value(serverUrl),
+      accountId: Value(accountId),
     );
   }
 
@@ -3925,6 +4154,8 @@ class PendingEdit extends DataClass implements Insertable<PendingEdit> {
       field: serializer.fromJson<String>(json['field']),
       value: serializer.fromJson<String>(json['value']),
       queuedAt: serializer.fromJson<DateTime>(json['queuedAt']),
+      serverUrl: serializer.fromJson<String>(json['serverUrl']),
+      accountId: serializer.fromJson<String>(json['accountId']),
     );
   }
   @override
@@ -3936,6 +4167,8 @@ class PendingEdit extends DataClass implements Insertable<PendingEdit> {
       'field': serializer.toJson<String>(field),
       'value': serializer.toJson<String>(value),
       'queuedAt': serializer.toJson<DateTime>(queuedAt),
+      'serverUrl': serializer.toJson<String>(serverUrl),
+      'accountId': serializer.toJson<String>(accountId),
     };
   }
 
@@ -3945,12 +4178,16 @@ class PendingEdit extends DataClass implements Insertable<PendingEdit> {
     String? field,
     String? value,
     DateTime? queuedAt,
+    String? serverUrl,
+    String? accountId,
   }) => PendingEdit(
     id: id ?? this.id,
     documentId: documentId ?? this.documentId,
     field: field ?? this.field,
     value: value ?? this.value,
     queuedAt: queuedAt ?? this.queuedAt,
+    serverUrl: serverUrl ?? this.serverUrl,
+    accountId: accountId ?? this.accountId,
   );
   PendingEdit copyWithCompanion(PendingEditsCompanion data) {
     return PendingEdit(
@@ -3961,6 +4198,8 @@ class PendingEdit extends DataClass implements Insertable<PendingEdit> {
       field: data.field.present ? data.field.value : this.field,
       value: data.value.present ? data.value.value : this.value,
       queuedAt: data.queuedAt.present ? data.queuedAt.value : this.queuedAt,
+      serverUrl: data.serverUrl.present ? data.serverUrl.value : this.serverUrl,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
     );
   }
 
@@ -3971,13 +4210,16 @@ class PendingEdit extends DataClass implements Insertable<PendingEdit> {
           ..write('documentId: $documentId, ')
           ..write('field: $field, ')
           ..write('value: $value, ')
-          ..write('queuedAt: $queuedAt')
+          ..write('queuedAt: $queuedAt, ')
+          ..write('serverUrl: $serverUrl, ')
+          ..write('accountId: $accountId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, documentId, field, value, queuedAt);
+  int get hashCode =>
+      Object.hash(id, documentId, field, value, queuedAt, serverUrl, accountId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3986,7 +4228,9 @@ class PendingEdit extends DataClass implements Insertable<PendingEdit> {
           other.documentId == this.documentId &&
           other.field == this.field &&
           other.value == this.value &&
-          other.queuedAt == this.queuedAt);
+          other.queuedAt == this.queuedAt &&
+          other.serverUrl == this.serverUrl &&
+          other.accountId == this.accountId);
 }
 
 class PendingEditsCompanion extends UpdateCompanion<PendingEdit> {
@@ -3995,12 +4239,16 @@ class PendingEditsCompanion extends UpdateCompanion<PendingEdit> {
   final Value<String> field;
   final Value<String> value;
   final Value<DateTime> queuedAt;
+  final Value<String> serverUrl;
+  final Value<String> accountId;
   const PendingEditsCompanion({
     this.id = const Value.absent(),
     this.documentId = const Value.absent(),
     this.field = const Value.absent(),
     this.value = const Value.absent(),
     this.queuedAt = const Value.absent(),
+    this.serverUrl = const Value.absent(),
+    this.accountId = const Value.absent(),
   });
   PendingEditsCompanion.insert({
     this.id = const Value.absent(),
@@ -4008,6 +4256,8 @@ class PendingEditsCompanion extends UpdateCompanion<PendingEdit> {
     required String field,
     required String value,
     required DateTime queuedAt,
+    this.serverUrl = const Value.absent(),
+    this.accountId = const Value.absent(),
   }) : documentId = Value(documentId),
        field = Value(field),
        value = Value(value),
@@ -4018,6 +4268,8 @@ class PendingEditsCompanion extends UpdateCompanion<PendingEdit> {
     Expression<String>? field,
     Expression<String>? value,
     Expression<DateTime>? queuedAt,
+    Expression<String>? serverUrl,
+    Expression<String>? accountId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4025,6 +4277,8 @@ class PendingEditsCompanion extends UpdateCompanion<PendingEdit> {
       if (field != null) 'field': field,
       if (value != null) 'value': value,
       if (queuedAt != null) 'queued_at': queuedAt,
+      if (serverUrl != null) 'server_url': serverUrl,
+      if (accountId != null) 'account_id': accountId,
     });
   }
 
@@ -4034,6 +4288,8 @@ class PendingEditsCompanion extends UpdateCompanion<PendingEdit> {
     Value<String>? field,
     Value<String>? value,
     Value<DateTime>? queuedAt,
+    Value<String>? serverUrl,
+    Value<String>? accountId,
   }) {
     return PendingEditsCompanion(
       id: id ?? this.id,
@@ -4041,6 +4297,8 @@ class PendingEditsCompanion extends UpdateCompanion<PendingEdit> {
       field: field ?? this.field,
       value: value ?? this.value,
       queuedAt: queuedAt ?? this.queuedAt,
+      serverUrl: serverUrl ?? this.serverUrl,
+      accountId: accountId ?? this.accountId,
     );
   }
 
@@ -4062,6 +4320,12 @@ class PendingEditsCompanion extends UpdateCompanion<PendingEdit> {
     if (queuedAt.present) {
       map['queued_at'] = Variable<DateTime>(queuedAt.value);
     }
+    if (serverUrl.present) {
+      map['server_url'] = Variable<String>(serverUrl.value);
+    }
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
     return map;
   }
 
@@ -4072,7 +4336,9 @@ class PendingEditsCompanion extends UpdateCompanion<PendingEdit> {
           ..write('documentId: $documentId, ')
           ..write('field: $field, ')
           ..write('value: $value, ')
-          ..write('queuedAt: $queuedAt')
+          ..write('queuedAt: $queuedAt, ')
+          ..write('serverUrl: $serverUrl, ')
+          ..write('accountId: $accountId')
           ..write(')'))
         .toString();
   }
@@ -5871,6 +6137,7 @@ typedef $$AiEditsTableCreateCompanionBuilder =
       Value<String?> newValue,
       required String source,
       required DateTime appliedAt,
+      Value<String> serverUrl,
     });
 typedef $$AiEditsTableUpdateCompanionBuilder =
     AiEditsCompanion Function({
@@ -5881,6 +6148,7 @@ typedef $$AiEditsTableUpdateCompanionBuilder =
       Value<String?> newValue,
       Value<String> source,
       Value<DateTime> appliedAt,
+      Value<String> serverUrl,
     });
 
 class $$AiEditsTableFilterComposer
@@ -5924,6 +6192,11 @@ class $$AiEditsTableFilterComposer
 
   ColumnFilters<DateTime> get appliedAt => $composableBuilder(
     column: $table.appliedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverUrl => $composableBuilder(
+    column: $table.serverUrl,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5971,6 +6244,11 @@ class $$AiEditsTableOrderingComposer
     column: $table.appliedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get serverUrl => $composableBuilder(
+    column: $table.serverUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AiEditsTableAnnotationComposer
@@ -6004,6 +6282,9 @@ class $$AiEditsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get appliedAt =>
       $composableBuilder(column: $table.appliedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get serverUrl =>
+      $composableBuilder(column: $table.serverUrl, builder: (column) => column);
 }
 
 class $$AiEditsTableTableManager
@@ -6041,6 +6322,7 @@ class $$AiEditsTableTableManager
                 Value<String?> newValue = const Value.absent(),
                 Value<String> source = const Value.absent(),
                 Value<DateTime> appliedAt = const Value.absent(),
+                Value<String> serverUrl = const Value.absent(),
               }) => AiEditsCompanion(
                 id: id,
                 documentId: documentId,
@@ -6049,6 +6331,7 @@ class $$AiEditsTableTableManager
                 newValue: newValue,
                 source: source,
                 appliedAt: appliedAt,
+                serverUrl: serverUrl,
               ),
           createCompanionCallback:
               ({
@@ -6059,6 +6342,7 @@ class $$AiEditsTableTableManager
                 Value<String?> newValue = const Value.absent(),
                 required String source,
                 required DateTime appliedAt,
+                Value<String> serverUrl = const Value.absent(),
               }) => AiEditsCompanion.insert(
                 id: id,
                 documentId: documentId,
@@ -6067,6 +6351,7 @@ class $$AiEditsTableTableManager
                 newValue: newValue,
                 source: source,
                 appliedAt: appliedAt,
+                serverUrl: serverUrl,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -6091,9 +6376,17 @@ typedef $$AiEditsTableProcessedTableManager =
       PrefetchHooks Function()
     >;
 typedef $$LockedDocumentsTableCreateCompanionBuilder =
-    LockedDocumentsCompanion Function({Value<int> documentId});
+    LockedDocumentsCompanion Function({
+      required int documentId,
+      Value<String> serverUrl,
+      Value<int> rowid,
+    });
 typedef $$LockedDocumentsTableUpdateCompanionBuilder =
-    LockedDocumentsCompanion Function({Value<int> documentId});
+    LockedDocumentsCompanion Function({
+      Value<int> documentId,
+      Value<String> serverUrl,
+      Value<int> rowid,
+    });
 
 class $$LockedDocumentsTableFilterComposer
     extends Composer<_$AppDatabase, $LockedDocumentsTable> {
@@ -6106,6 +6399,11 @@ class $$LockedDocumentsTableFilterComposer
   });
   ColumnFilters<int> get documentId => $composableBuilder(
     column: $table.documentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverUrl => $composableBuilder(
+    column: $table.serverUrl,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6123,6 +6421,11 @@ class $$LockedDocumentsTableOrderingComposer
     column: $table.documentId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get serverUrl => $composableBuilder(
+    column: $table.serverUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LockedDocumentsTableAnnotationComposer
@@ -6138,6 +6441,9 @@ class $$LockedDocumentsTableAnnotationComposer
     column: $table.documentId,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get serverUrl =>
+      $composableBuilder(column: $table.serverUrl, builder: (column) => column);
 }
 
 class $$LockedDocumentsTableTableManager
@@ -6176,11 +6482,25 @@ class $$LockedDocumentsTableTableManager
           createComputedFieldComposer: () =>
               $$LockedDocumentsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
-              ({Value<int> documentId = const Value.absent()}) =>
-                  LockedDocumentsCompanion(documentId: documentId),
+              ({
+                Value<int> documentId = const Value.absent(),
+                Value<String> serverUrl = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LockedDocumentsCompanion(
+                documentId: documentId,
+                serverUrl: serverUrl,
+                rowid: rowid,
+              ),
           createCompanionCallback:
-              ({Value<int> documentId = const Value.absent()}) =>
-                  LockedDocumentsCompanion.insert(documentId: documentId),
+              ({
+                required int documentId,
+                Value<String> serverUrl = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LockedDocumentsCompanion.insert(
+                documentId: documentId,
+                serverUrl: serverUrl,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
@@ -6210,11 +6530,13 @@ typedef $$DocumentTemplatesTableCreateCompanionBuilder =
     DocumentTemplatesCompanion Function({
       Value<int> id,
       required String jsonData,
+      Value<String> serverUrl,
     });
 typedef $$DocumentTemplatesTableUpdateCompanionBuilder =
     DocumentTemplatesCompanion Function({
       Value<int> id,
       Value<String> jsonData,
+      Value<String> serverUrl,
     });
 
 class $$DocumentTemplatesTableFilterComposer
@@ -6233,6 +6555,11 @@ class $$DocumentTemplatesTableFilterComposer
 
   ColumnFilters<String> get jsonData => $composableBuilder(
     column: $table.jsonData,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverUrl => $composableBuilder(
+    column: $table.serverUrl,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6255,6 +6582,11 @@ class $$DocumentTemplatesTableOrderingComposer
     column: $table.jsonData,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get serverUrl => $composableBuilder(
+    column: $table.serverUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DocumentTemplatesTableAnnotationComposer
@@ -6271,6 +6603,9 @@ class $$DocumentTemplatesTableAnnotationComposer
 
   GeneratedColumn<String> get jsonData =>
       $composableBuilder(column: $table.jsonData, builder: (column) => column);
+
+  GeneratedColumn<String> get serverUrl =>
+      $composableBuilder(column: $table.serverUrl, builder: (column) => column);
 }
 
 class $$DocumentTemplatesTableTableManager
@@ -6315,13 +6650,22 @@ class $$DocumentTemplatesTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> jsonData = const Value.absent(),
-              }) => DocumentTemplatesCompanion(id: id, jsonData: jsonData),
+                Value<String> serverUrl = const Value.absent(),
+              }) => DocumentTemplatesCompanion(
+                id: id,
+                jsonData: jsonData,
+                serverUrl: serverUrl,
+              ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required String jsonData,
-              }) =>
-                  DocumentTemplatesCompanion.insert(id: id, jsonData: jsonData),
+                Value<String> serverUrl = const Value.absent(),
+              }) => DocumentTemplatesCompanion.insert(
+                id: id,
+                jsonData: jsonData,
+                serverUrl: serverUrl,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
@@ -6358,6 +6702,8 @@ typedef $$PendingEditsTableCreateCompanionBuilder =
       required String field,
       required String value,
       required DateTime queuedAt,
+      Value<String> serverUrl,
+      Value<String> accountId,
     });
 typedef $$PendingEditsTableUpdateCompanionBuilder =
     PendingEditsCompanion Function({
@@ -6366,6 +6712,8 @@ typedef $$PendingEditsTableUpdateCompanionBuilder =
       Value<String> field,
       Value<String> value,
       Value<DateTime> queuedAt,
+      Value<String> serverUrl,
+      Value<String> accountId,
     });
 
 class $$PendingEditsTableFilterComposer
@@ -6399,6 +6747,16 @@ class $$PendingEditsTableFilterComposer
 
   ColumnFilters<DateTime> get queuedAt => $composableBuilder(
     column: $table.queuedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverUrl => $composableBuilder(
+    column: $table.serverUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accountId => $composableBuilder(
+    column: $table.accountId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6436,6 +6794,16 @@ class $$PendingEditsTableOrderingComposer
     column: $table.queuedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get serverUrl => $composableBuilder(
+    column: $table.serverUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accountId => $composableBuilder(
+    column: $table.accountId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PendingEditsTableAnnotationComposer
@@ -6463,6 +6831,12 @@ class $$PendingEditsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get queuedAt =>
       $composableBuilder(column: $table.queuedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get serverUrl =>
+      $composableBuilder(column: $table.serverUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => column);
 }
 
 class $$PendingEditsTableTableManager
@@ -6501,12 +6875,16 @@ class $$PendingEditsTableTableManager
                 Value<String> field = const Value.absent(),
                 Value<String> value = const Value.absent(),
                 Value<DateTime> queuedAt = const Value.absent(),
+                Value<String> serverUrl = const Value.absent(),
+                Value<String> accountId = const Value.absent(),
               }) => PendingEditsCompanion(
                 id: id,
                 documentId: documentId,
                 field: field,
                 value: value,
                 queuedAt: queuedAt,
+                serverUrl: serverUrl,
+                accountId: accountId,
               ),
           createCompanionCallback:
               ({
@@ -6515,12 +6893,16 @@ class $$PendingEditsTableTableManager
                 required String field,
                 required String value,
                 required DateTime queuedAt,
+                Value<String> serverUrl = const Value.absent(),
+                Value<String> accountId = const Value.absent(),
               }) => PendingEditsCompanion.insert(
                 id: id,
                 documentId: documentId,
                 field: field,
                 value: value,
                 queuedAt: queuedAt,
+                serverUrl: serverUrl,
+                accountId: accountId,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

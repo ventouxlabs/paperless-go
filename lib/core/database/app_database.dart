@@ -115,17 +115,26 @@ class PendingUploads extends Table {
   TextColumn get accountId => text().nullable()();
 }
 
+// Document, tag and correspondent ids mean something only on their own server,
+// so the tables below name it. An empty string marks a row from before they
+// did, which counts on every server until it is claimed.
+
 class LockedDocuments extends Table {
   IntColumn get documentId => integer()();
 
+  /// The server, not the account: a document is the same one for every account
+  /// on it, and another account must not lift the lock.
+  TextColumn get serverUrl => text().withDefault(const Constant(''))();
+
   @override
-  Set<Column> get primaryKey => {documentId};
+  Set<Column> get primaryKey => {documentId, serverUrl};
 }
 
 @DataClassName('DocumentTemplateRow')
 class DocumentTemplates extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get jsonData => text()();
+  TextColumn get serverUrl => text().withDefault(const Constant(''))();
 }
 
 /// Records metadata fields auto-applied from AI suggestions (OCR or chat).
@@ -139,6 +148,7 @@ class AiEdits extends Table {
   /// Source: 'ocr_suggestion', 'chat' or 'native_ai'
   TextColumn get source => text()();
   DateTimeColumn get appliedAt => dateTime()();
+  TextColumn get serverUrl => text().withDefault(const Constant(''))();
 }
 
 class PendingEdits extends Table {
@@ -147,6 +157,10 @@ class PendingEdits extends Table {
   TextColumn get field => text()();
   TextColumn get value => text()();
   DateTimeColumn get queuedAt => dateTime()();
+  TextColumn get serverUrl => text().withDefault(const Constant(''))();
+
+  /// An edit is sent with an account's credentials.
+  TextColumn get accountId => text().withDefault(const Constant(''))();
 }
 
 @DriftDatabase(
@@ -170,7 +184,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -204,6 +218,30 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 11) {
         await migrator.addColumn(pendingUploads, pendingUploads.accountId);
+      }
+      // A table created above already has its new columns.
+      if (from < 12) {
+        if (from >= 2) await migrator.addColumn(aiEdits, aiEdits.serverUrl);
+        if (from >= 4) {
+          // The primary key changes, so the table is rebuilt.
+          await migrator.alterTable(
+            // ignore: experimental_member_use
+            TableMigration(
+              lockedDocuments,
+              newColumns: [lockedDocuments.serverUrl],
+            ),
+          );
+        }
+        if (from >= 5) {
+          await migrator.addColumn(
+            documentTemplates,
+            documentTemplates.serverUrl,
+          );
+        }
+        if (from >= 6) {
+          await migrator.addColumn(pendingEdits, pendingEdits.serverUrl);
+          await migrator.addColumn(pendingEdits, pendingEdits.accountId);
+        }
       }
     },
   );

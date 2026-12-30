@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../core/auth/auth_provider.dart';
 import '../../core/database/app_database.dart';
 import '../../core/database/database_provider.dart';
 
@@ -33,8 +34,15 @@ class AiEditTrail extends _$AiEditTrail {
   @override
   Future<List<AiEditEntry>> build(int documentId) async {
     final db = ref.watch(appDatabaseProvider);
+    final server = ref.watch(
+      authStateProvider.select((auth) => auth.valueOrNull?.serverUrl),
+    ) ?? '';
     final rows = await (db.select(db.aiEdits)
-          ..where((t) => t.documentId.equals(documentId))
+          ..where(
+            (t) =>
+                t.documentId.equals(documentId) &
+                t.serverUrl.isIn(['', server]),
+          )
           ..orderBy([(t) => OrderingTerm.desc(t.appliedAt)]))
         .get();
     return rows
@@ -54,6 +62,7 @@ class AiEditTrail extends _$AiEditTrail {
 
   Future<void> recordEdits(EditMap edits, String source) async {
     final db = ref.read(appDatabaseProvider);
+    final server = ref.read(authStateProvider).valueOrNull?.serverUrl ?? '';
     await db.transaction(() async {
       for (final entry in edits.entries) {
         await db.into(db.aiEdits).insert(
@@ -64,6 +73,7 @@ class AiEditTrail extends _$AiEditTrail {
                 newValue: Value(entry.value.newValue),
                 source: source,
                 appliedAt: DateTime.now(),
+                serverUrl: Value(server),
               ),
             );
       }

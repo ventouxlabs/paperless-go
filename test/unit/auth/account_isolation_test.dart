@@ -18,6 +18,8 @@ import 'package:paperless_go/core/database/cache_provider.dart';
 import 'package:paperless_go/core/database/cache_repository.dart';
 import 'package:paperless_go/core/database/database_provider.dart';
 import 'package:paperless_go/core/services/connectivity_service.dart';
+import 'package:paperless_go/core/services/document_lock_service.dart';
+import 'package:paperless_go/core/services/template_service.dart';
 import 'package:paperless_go/core/services/export_destination_providers.dart';
 import 'package:paperless_go/core/services/export_destination_service.dart';
 import 'package:paperless_go/core/services/pending_upload_store.dart';
@@ -26,6 +28,7 @@ import 'package:paperless_go/core/services/upload_queue_service.dart';
 import 'package:paperless_go/features/ai_chat/chat_notifier.dart';
 import 'package:paperless_go/features/ai_chat/chat_service.dart';
 import 'package:paperless_go/features/ai_chat/native_chat_providers.dart';
+import 'package:paperless_go/features/documents/ai_edit_trail_notifier.dart';
 import 'package:paperless_go/features/scanner/upload_notifier.dart';
 import 'package:paperless_go/features/upload_queue/queue_row_status.dart';
 import 'package:paperless_go/features/upload_queue/upload_queue_notifier.dart';
@@ -357,6 +360,29 @@ void main() {
     final client = container.read(dioProvider);
     await switchTo(container, _a, 'a');
     expect(container.read(dioProvider), same(client));
+  });
+
+  test('locks, templates and AI history stay with their server', () async {
+    final container = await signedIn();
+    await container.read(documentLockServiceProvider).lock(5);
+    await container.read(templateServiceProvider).create(name: 'Filed');
+    container.listen(aiEditTrailProvider(5), (_, _) {});
+    await container.read(aiEditTrailProvider(5).notifier).recordEdits({
+      'title': (oldValue: 'a', newValue: 'b'),
+    }, 'chat');
+    container.listen(lockedDocumentIdsProvider, (_, _) {});
+    await container.read(lockedDocumentIdsProvider.future);
+
+    await switchTo(container, _b, 'b');
+    // Until the new set is loaded, the old one must not unlock anything.
+    expect(container.read(lockedDocumentIdsProvider).isLocked(9), isTrue);
+    expect(await container.read(lockedDocumentIdsProvider.future), isEmpty);
+    expect(await container.read(templateServiceProvider).getAll(), isEmpty);
+    expect(await container.read(aiEditTrailProvider(5).future), isEmpty);
+
+    await switchTo(container, _a, 'a');
+    expect(await container.read(lockedDocumentIdsProvider.future), {5});
+    expect(await container.read(aiEditTrailProvider(5).future), hasLength(1));
   });
 
   test('a failed token write leaves no token', () async {

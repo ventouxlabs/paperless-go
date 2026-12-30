@@ -246,9 +246,28 @@ class CacheRepository {
         );
   }
 
-  /// Gives rows queued before they named an account to [accountId], the one
-  /// signed in to [serverUrl] at the upgrade.
-  Future<void> claimUnscopedUploads(String serverUrl, String accountId) async {
+  /// Gives rows saved before they named a server or account to the session
+  /// that was active at the upgrade.
+  Future<void> claimUnscoped(String serverUrl, String accountId) async {
+    for (final table in <TableInfo>[
+      _db.lockedDocuments,
+      _db.documentTemplates,
+      _db.aiEdits,
+      _db.pendingEdits,
+    ]) {
+      // OR REPLACE: the same document may be locked in both scopes.
+      await _db.customUpdate(
+        'UPDATE OR REPLACE ${table.actualTableName} SET server_url = ? '
+        "WHERE server_url = ''",
+        variables: [Variable.withString(serverUrl)],
+        updates: {table},
+      );
+    }
+    await (_db.update(_db.pendingEdits)
+          ..where(
+            (t) => t.accountId.equals('') & t.serverUrl.equals(serverUrl),
+          ))
+        .write(PendingEditsCompanion(accountId: Value(accountId)));
     await (_db.update(_db.pendingUploads)..where(
           (t) => t.accountId.isNull() & t.serverUrl.equals(serverUrl),
         ))

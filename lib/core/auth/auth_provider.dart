@@ -60,7 +60,7 @@ class AuthState extends _$AuthState {
     try {
       await ref
           .read(cacheRepositoryProvider)
-          .claimUnscopedUploads(serverUrl, accountKey(serverUrl, token));
+          .claimUnscoped(serverUrl, accountKey(serverUrl, token));
     } catch (_) {
       // No database: there is nothing to claim.
     }

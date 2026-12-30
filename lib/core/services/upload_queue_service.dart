@@ -186,10 +186,10 @@ class UploadQueueService extends _$UploadQueueService {
     try {
       final cache = ref.read(cacheRepositoryProvider);
       final store = await ref.read(pendingUploadStoreProvider.future);
-      // Rows queued before they named an account belong to the one signed in.
+      // Rows from before they named an account belong to the one signed in.
       final claimant = ref.read(authStateProvider).valueOrNull;
       if (claimant case Authenticated(:final serverUrl)) {
-        await cache.claimUnscopedUploads(serverUrl, claimant.accountId!);
+        await cache.claimUnscoped(serverUrl, claimant.accountId!);
       }
       final pending = await cache.getPendingUploads();
 
