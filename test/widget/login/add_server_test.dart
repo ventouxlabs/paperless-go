@@ -1,4 +1,6 @@
 // Adding a second server while signed in (#152).
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +24,9 @@ class _Service extends AuthService {
 
   bool refuseVerify = false;
 
+  /// Set to keep the new server from answering.
+  Completer<void>? silent;
+
   @override
   Future<String> requestToken(
     String serverUrl,
@@ -38,6 +43,7 @@ class _Service extends AuthService {
     String token, {
     CancelToken? cancelToken,
   }) async {
+    await silent?.future;
     if (refuseVerify || token != 'b') throw AuthException('Refused');
   }
 
@@ -70,6 +76,7 @@ void main() {
     WidgetTester tester, {
     String password = 'right',
     bool useToken = false,
+    bool settle = true,
   }) async {
     // Without an answer the trust store waits on a timer the test outlives.
     mockChannel(
@@ -100,7 +107,10 @@ void main() {
       await enter('Password', password);
     }
     await tester.tap(find.widgetWithText(FilledButton, 'Add server'));
-    await tester.pumpAndSettle();
+    // A spinner never settles.
+    settle
+        ? await tester.pumpAndSettle()
+        : await tester.pump(const Duration(seconds: 3));
   }
 
   for (final useToken in [false, true]) {
@@ -121,6 +131,20 @@ void main() {
       expect(await _storage.getUsername(), 'alice');
     });
   }
+
+  testWidgets('leaving before the server answers adds nothing', (tester) async {
+    final answer = service.silent = Completer<void>();
+    await submit(tester, settle: false);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    answer.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('root page'), findsOneWidget);
+    expect(await _storage.getApiToken(), 'a');
+    expect(await _storage.getServerProfiles() ?? '[]', '[]');
+  });
 
   for (final refusedAt in ['sign-in', 'verification']) {
     testWidgets('a server refused at $refusedAt changes nothing', (
@@ -146,10 +170,7 @@ void main() {
         tester.element(find.byType(LoginScreen)),
       );
       expect(container.read(authStateProvider).valueOrNull?.token, 'a');
-      expect(
-        container.read(serverProfilesNotifierProvider).profiles,
-        isEmpty,
-      );
+      expect(container.read(serverProfilesNotifierProvider).profiles, isEmpty);
     });
   }
 }

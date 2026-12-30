@@ -22,6 +22,10 @@ enum QueueRowStatus {
   /// signing back into that profile is enough to make it upload.
   otherServer,
 
+  /// Queued for another account on the active server. Retry hands it to the
+  /// current one, for when the account's API token was regenerated.
+  otherAccount,
+
   /// Predates the serverUrl column, so the drain refuses to guess where it
   /// belongs rather than risk sending it to the wrong account.
   legacy,
@@ -33,11 +37,20 @@ enum QueueRowStatus {
 /// row having no server: signed out, every row is simply waiting for a session,
 /// not stranded on another profile. Reporting them all as "queued for another
 /// server" while signed out would be alarming and wrong.
-QueueRowStatus queueRowStatus(PendingUpload upload, {String? activeServer}) {
+QueueRowStatus queueRowStatus(
+  PendingUpload upload, {
+  String? activeServer,
+  String? activeAccount,
+}) {
   if (upload.isFailed) return QueueRowStatus.failed;
   if (upload.serverUrl == null) return QueueRowStatus.legacy;
   if (activeServer != null && upload.serverUrl != activeServer) {
     return QueueRowStatus.otherServer;
+  }
+  if (activeAccount != null &&
+      upload.accountId != null &&
+      upload.accountId != activeAccount) {
+    return QueueRowStatus.otherAccount;
   }
   if (upload.retryCount > 0) return QueueRowStatus.retrying;
   return QueueRowStatus.waiting;
@@ -50,6 +63,7 @@ bool queueRowNeedsAttention(QueueRowStatus status) {
   switch (status) {
     case QueueRowStatus.failed:
     case QueueRowStatus.legacy:
+    case QueueRowStatus.otherAccount:
       return true;
     case QueueRowStatus.waiting:
     case QueueRowStatus.retrying:

@@ -2166,6 +2166,17 @@ class $PendingUploadsTable extends PendingUploads
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _accountIdMeta = const VerificationMeta(
+    'accountId',
+  );
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+    'account_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2183,6 +2194,7 @@ class $PendingUploadsTable extends PendingUploads
     serverUrl,
     expiredAt,
     storagePath,
+    accountId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2298,6 +2310,12 @@ class $PendingUploadsTable extends PendingUploads
         ),
       );
     }
+    if (data.containsKey('account_id')) {
+      context.handle(
+        _accountIdMeta,
+        accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta),
+      );
+    }
     return context;
   }
 
@@ -2367,6 +2385,10 @@ class $PendingUploadsTable extends PendingUploads
         DriftSqlType.int,
         data['${effectivePrefix}storage_path'],
       ),
+      accountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account_id'],
+      ),
     );
   }
 
@@ -2411,6 +2433,10 @@ class PendingUpload extends DataClass implements Insertable<PendingUpload> {
 
   /// Null for rows queued before this column existed, and when none was chosen.
   final int? storagePath;
+
+  /// The account on [serverUrl] this upload was queued for, so that another
+  /// account on the same server does not receive it. Null for older rows.
+  final String? accountId;
   const PendingUpload({
     required this.id,
     required this.filePath,
@@ -2427,6 +2453,7 @@ class PendingUpload extends DataClass implements Insertable<PendingUpload> {
     this.serverUrl,
     this.expiredAt,
     this.storagePath,
+    this.accountId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2463,6 +2490,9 @@ class PendingUpload extends DataClass implements Insertable<PendingUpload> {
     }
     if (!nullToAbsent || storagePath != null) {
       map['storage_path'] = Variable<int>(storagePath);
+    }
+    if (!nullToAbsent || accountId != null) {
+      map['account_id'] = Variable<String>(accountId);
     }
     return map;
   }
@@ -2502,6 +2532,9 @@ class PendingUpload extends DataClass implements Insertable<PendingUpload> {
       storagePath: storagePath == null && nullToAbsent
           ? const Value.absent()
           : Value(storagePath),
+      accountId: accountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accountId),
     );
   }
 
@@ -2526,6 +2559,7 @@ class PendingUpload extends DataClass implements Insertable<PendingUpload> {
       serverUrl: serializer.fromJson<String?>(json['serverUrl']),
       expiredAt: serializer.fromJson<DateTime?>(json['expiredAt']),
       storagePath: serializer.fromJson<int?>(json['storagePath']),
+      accountId: serializer.fromJson<String?>(json['accountId']),
     );
   }
   @override
@@ -2547,6 +2581,7 @@ class PendingUpload extends DataClass implements Insertable<PendingUpload> {
       'serverUrl': serializer.toJson<String?>(serverUrl),
       'expiredAt': serializer.toJson<DateTime?>(expiredAt),
       'storagePath': serializer.toJson<int?>(storagePath),
+      'accountId': serializer.toJson<String?>(accountId),
     };
   }
 
@@ -2566,6 +2601,7 @@ class PendingUpload extends DataClass implements Insertable<PendingUpload> {
     Value<String?> serverUrl = const Value.absent(),
     Value<DateTime?> expiredAt = const Value.absent(),
     Value<int?> storagePath = const Value.absent(),
+    Value<String?> accountId = const Value.absent(),
   }) => PendingUpload(
     id: id ?? this.id,
     filePath: filePath ?? this.filePath,
@@ -2584,6 +2620,7 @@ class PendingUpload extends DataClass implements Insertable<PendingUpload> {
     serverUrl: serverUrl.present ? serverUrl.value : this.serverUrl,
     expiredAt: expiredAt.present ? expiredAt.value : this.expiredAt,
     storagePath: storagePath.present ? storagePath.value : this.storagePath,
+    accountId: accountId.present ? accountId.value : this.accountId,
   );
   PendingUpload copyWithCompanion(PendingUploadsCompanion data) {
     return PendingUpload(
@@ -2610,6 +2647,7 @@ class PendingUpload extends DataClass implements Insertable<PendingUpload> {
       storagePath: data.storagePath.present
           ? data.storagePath.value
           : this.storagePath,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
     );
   }
 
@@ -2630,7 +2668,8 @@ class PendingUpload extends DataClass implements Insertable<PendingUpload> {
           ..write('isFailed: $isFailed, ')
           ..write('serverUrl: $serverUrl, ')
           ..write('expiredAt: $expiredAt, ')
-          ..write('storagePath: $storagePath')
+          ..write('storagePath: $storagePath, ')
+          ..write('accountId: $accountId')
           ..write(')'))
         .toString();
   }
@@ -2652,6 +2691,7 @@ class PendingUpload extends DataClass implements Insertable<PendingUpload> {
     serverUrl,
     expiredAt,
     storagePath,
+    accountId,
   );
   @override
   bool operator ==(Object other) =>
@@ -2671,7 +2711,8 @@ class PendingUpload extends DataClass implements Insertable<PendingUpload> {
           other.isFailed == this.isFailed &&
           other.serverUrl == this.serverUrl &&
           other.expiredAt == this.expiredAt &&
-          other.storagePath == this.storagePath);
+          other.storagePath == this.storagePath &&
+          other.accountId == this.accountId);
 }
 
 class PendingUploadsCompanion extends UpdateCompanion<PendingUpload> {
@@ -2690,6 +2731,7 @@ class PendingUploadsCompanion extends UpdateCompanion<PendingUpload> {
   final Value<String?> serverUrl;
   final Value<DateTime?> expiredAt;
   final Value<int?> storagePath;
+  final Value<String?> accountId;
   const PendingUploadsCompanion({
     this.id = const Value.absent(),
     this.filePath = const Value.absent(),
@@ -2706,6 +2748,7 @@ class PendingUploadsCompanion extends UpdateCompanion<PendingUpload> {
     this.serverUrl = const Value.absent(),
     this.expiredAt = const Value.absent(),
     this.storagePath = const Value.absent(),
+    this.accountId = const Value.absent(),
   });
   PendingUploadsCompanion.insert({
     this.id = const Value.absent(),
@@ -2723,6 +2766,7 @@ class PendingUploadsCompanion extends UpdateCompanion<PendingUpload> {
     this.serverUrl = const Value.absent(),
     this.expiredAt = const Value.absent(),
     this.storagePath = const Value.absent(),
+    this.accountId = const Value.absent(),
   }) : filePath = Value(filePath),
        filename = Value(filename),
        queuedAt = Value(queuedAt);
@@ -2742,6 +2786,7 @@ class PendingUploadsCompanion extends UpdateCompanion<PendingUpload> {
     Expression<String>? serverUrl,
     Expression<DateTime>? expiredAt,
     Expression<int>? storagePath,
+    Expression<String>? accountId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2759,6 +2804,7 @@ class PendingUploadsCompanion extends UpdateCompanion<PendingUpload> {
       if (serverUrl != null) 'server_url': serverUrl,
       if (expiredAt != null) 'expired_at': expiredAt,
       if (storagePath != null) 'storage_path': storagePath,
+      if (accountId != null) 'account_id': accountId,
     });
   }
 
@@ -2778,6 +2824,7 @@ class PendingUploadsCompanion extends UpdateCompanion<PendingUpload> {
     Value<String?>? serverUrl,
     Value<DateTime?>? expiredAt,
     Value<int?>? storagePath,
+    Value<String?>? accountId,
   }) {
     return PendingUploadsCompanion(
       id: id ?? this.id,
@@ -2795,6 +2842,7 @@ class PendingUploadsCompanion extends UpdateCompanion<PendingUpload> {
       serverUrl: serverUrl ?? this.serverUrl,
       expiredAt: expiredAt ?? this.expiredAt,
       storagePath: storagePath ?? this.storagePath,
+      accountId: accountId ?? this.accountId,
     );
   }
 
@@ -2846,6 +2894,9 @@ class PendingUploadsCompanion extends UpdateCompanion<PendingUpload> {
     if (storagePath.present) {
       map['storage_path'] = Variable<int>(storagePath.value);
     }
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
     return map;
   }
 
@@ -2866,7 +2917,8 @@ class PendingUploadsCompanion extends UpdateCompanion<PendingUpload> {
           ..write('isFailed: $isFailed, ')
           ..write('serverUrl: $serverUrl, ')
           ..write('expiredAt: $expiredAt, ')
-          ..write('storagePath: $storagePath')
+          ..write('storagePath: $storagePath, ')
+          ..write('accountId: $accountId')
           ..write(')'))
         .toString();
   }
@@ -5414,6 +5466,7 @@ typedef $$PendingUploadsTableCreateCompanionBuilder =
       Value<String?> serverUrl,
       Value<DateTime?> expiredAt,
       Value<int?> storagePath,
+      Value<String?> accountId,
     });
 typedef $$PendingUploadsTableUpdateCompanionBuilder =
     PendingUploadsCompanion Function({
@@ -5432,6 +5485,7 @@ typedef $$PendingUploadsTableUpdateCompanionBuilder =
       Value<String?> serverUrl,
       Value<DateTime?> expiredAt,
       Value<int?> storagePath,
+      Value<String?> accountId,
     });
 
 class $$PendingUploadsTableFilterComposer
@@ -5515,6 +5569,11 @@ class $$PendingUploadsTableFilterComposer
 
   ColumnFilters<int> get storagePath => $composableBuilder(
     column: $table.storagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accountId => $composableBuilder(
+    column: $table.accountId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5602,6 +5661,11 @@ class $$PendingUploadsTableOrderingComposer
     column: $table.storagePath,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get accountId => $composableBuilder(
+    column: $table.accountId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PendingUploadsTableAnnotationComposer
@@ -5665,6 +5729,9 @@ class $$PendingUploadsTableAnnotationComposer
     column: $table.storagePath,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => column);
 }
 
 class $$PendingUploadsTableTableManager
@@ -5715,6 +5782,7 @@ class $$PendingUploadsTableTableManager
                 Value<String?> serverUrl = const Value.absent(),
                 Value<DateTime?> expiredAt = const Value.absent(),
                 Value<int?> storagePath = const Value.absent(),
+                Value<String?> accountId = const Value.absent(),
               }) => PendingUploadsCompanion(
                 id: id,
                 filePath: filePath,
@@ -5731,6 +5799,7 @@ class $$PendingUploadsTableTableManager
                 serverUrl: serverUrl,
                 expiredAt: expiredAt,
                 storagePath: storagePath,
+                accountId: accountId,
               ),
           createCompanionCallback:
               ({
@@ -5749,6 +5818,7 @@ class $$PendingUploadsTableTableManager
                 Value<String?> serverUrl = const Value.absent(),
                 Value<DateTime?> expiredAt = const Value.absent(),
                 Value<int?> storagePath = const Value.absent(),
+                Value<String?> accountId = const Value.absent(),
               }) => PendingUploadsCompanion.insert(
                 id: id,
                 filePath: filePath,
@@ -5765,6 +5835,7 @@ class $$PendingUploadsTableTableManager
                 serverUrl: serverUrl,
                 expiredAt: expiredAt,
                 storagePath: storagePath,
+                accountId: accountId,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

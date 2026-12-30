@@ -2024,6 +2024,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get queueNote => 'Note';
 
   @override
+  String get queueOtherAccountNote =>
+      'Queued for another account on this server. Retry sends it with the current account.';
+
+  @override
   String get queueLegacyNote =>
       'This upload predates server profiles, so Paperless Go will not guess which server it belongs to. Delete it and share the document again.';
 

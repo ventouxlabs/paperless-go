@@ -2054,6 +2054,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get queueNote => 'Note';
 
   @override
+  String get queueOtherAccountNote =>
+      'En attente pour un autre compte de ce serveur. Réessayer l’envoie avec le compte actuel.';
+
+  @override
   String get queueLegacyNote =>
       'Cet envoi est antérieur aux profils de serveur. Paperless Go ne peut pas déterminer sa destination. Supprimez cet envoi et partagez de nouveau le document.';
 

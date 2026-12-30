@@ -42,8 +42,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   int _probeGeneration = 0;
   bool _submitting = false;
 
+  /// Set while an added server is being checked, to cancel on leaving.
+  ServerProfilesNotifier? _adding;
+
   @override
   void dispose() {
+    _adding?.cancelSwitch();
     _autoTest?.cancel();
     _serverUrlController.dispose();
     _usernameController.dispose();
@@ -186,13 +190,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final name = _profileNameController.text.trim();
     // Taken now: the user can leave this screen before the server answers.
     final messenger = ScaffoldMessenger.of(context);
-    final error = await ref
-        .read(serverProfilesNotifierProvider.notifier)
-        .addServer(
+    final profiles = ref.read(serverProfilesNotifierProvider.notifier);
+    _adding = profiles;
+    final error = await profiles.addServer(
           name: name.isEmpty ? Uri.parse(serverUrl).host : name,
           serverUrl: serverUrl,
           token: token,
         );
+    _adding = null;
     if (error != null) {
       if (messenger.mounted) {
         messenger.showSnackBar(SnackBar(content: Text(error)));

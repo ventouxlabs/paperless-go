@@ -283,7 +283,10 @@ class AuthService {
     await saveSession(serverUrl, token);
   }
 
+  /// The old token goes first, so that a write that fails or is cut short
+  /// leaves no token next to another server's address.
   Future<void> saveSession(String serverUrl, String token) async {
+    await _storage.deleteApiToken();
     await _storage.saveServerUrl(serverUrl);
     await _storage.saveApiToken(token);
   }

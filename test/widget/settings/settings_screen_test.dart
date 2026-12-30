@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:paperless_go/core/auth/account_key.dart';
 import 'package:paperless_go/core/auth/auth_provider.dart';
 import 'package:paperless_go/core/auth/secure_storage.dart';
 import 'package:paperless_go/core/auth/server_profiles.dart';
@@ -21,6 +22,8 @@ import '../../helpers/fake_saf.dart';
 import '../../helpers/screen_harness.dart';
 
 final _storage = SecureStorageService();
+
+final _account = accountKey('https://paperless.test', 'test-token');
 
 int _logouts = 0;
 
@@ -345,7 +348,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('http://ai.test:8083'), findsOneWidget);
-    expect(await _storage.getAiChatUrl(), 'http://ai.test:8083');
+    expect(await _storage.getAiChatUrl(_account), 'http://ai.test:8083');
 
     await tester.tap(find.text('Verify Connection'));
     await tester.pumpAndSettle();

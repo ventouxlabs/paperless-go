@@ -69,6 +69,7 @@ void main() {
       ),
     );
     expect(rows.last.storagePath, isNull);
+    expect(rows.map((r) => r.accountId), [null, null]);
     expect(await db.select(db.documentTemplates).get(), hasLength(1));
 
     await cache.enqueueUpload(
@@ -78,6 +79,6 @@ void main() {
     );
     expect((await cache.getPendingUploads()).last.storagePath, 5);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data['user_version'], 10);
+    expect(version.data['user_version'], 11);
   });
 }

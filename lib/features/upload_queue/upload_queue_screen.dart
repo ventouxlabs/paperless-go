@@ -24,7 +24,7 @@ class UploadQueueScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final queue = ref.watch(pendingUploadsProvider);
-    final activeServer = ref.watch(authStateProvider).valueOrNull?.serverUrl;
+    final session = ref.watch(authStateProvider).valueOrNull;
 
     return Scaffold(
       appBar: AppBar(
@@ -63,7 +63,8 @@ class UploadQueueScreen extends ConsumerWidget {
                 if (index == rows.length) return const _QueueFootnotes();
                 return _QueueRow(
                   upload: rows[index],
-                  activeServer: activeServer,
+                  activeServer: session?.serverUrl,
+                  activeAccount: session?.accountId,
                 );
               },
             );
@@ -124,17 +125,26 @@ class UploadQueueScreen extends ConsumerWidget {
 }
 
 class _QueueRow extends ConsumerWidget {
-  const _QueueRow({required this.upload, required this.activeServer});
+  const _QueueRow({
+    required this.upload,
+    required this.activeServer,
+    required this.activeAccount,
+  });
 
   final PendingUpload upload;
   final String? activeServer;
+  final String? activeAccount;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final status = queueRowStatus(upload, activeServer: activeServer);
+    final status = queueRowStatus(
+      upload,
+      activeServer: activeServer,
+      activeAccount: activeAccount,
+    );
     final summary = queueErrorSummary(l10n, upload.lastError);
 
     return ExpansionTile(
@@ -170,6 +180,8 @@ class _QueueRow extends ConsumerWidget {
             // this line is that they differ.
             value: upload.serverUrl ?? l10n.queueUnknownServer,
           ),
+        if (status == QueueRowStatus.otherAccount)
+          _DetailLine(label: l10n.queueNote, value: l10n.queueOtherAccountNote),
         if (status == QueueRowStatus.legacy)
           _DetailLine(
             label: l10n.queueNote,
@@ -236,6 +248,8 @@ class _QueueRow extends ConsumerWidget {
         return Icons.error_outline;
       case QueueRowStatus.otherServer:
         return Icons.dns_outlined;
+      case QueueRowStatus.otherAccount:
+        return Icons.person_outline;
       case QueueRowStatus.legacy:
         return Icons.help_outline;
     }
@@ -251,6 +265,8 @@ class _QueueRow extends ConsumerWidget {
         return l10n.queueFailed;
       case QueueRowStatus.otherServer:
         return l10n.queueOtherServer;
+      case QueueRowStatus.otherAccount:
+        return l10n.queueNeedsAttention;
       case QueueRowStatus.legacy:
         return l10n.queueNeedsAttention;
     }
@@ -260,6 +276,7 @@ class _QueueRow extends ConsumerWidget {
     switch (status) {
       case QueueRowStatus.failed:
       case QueueRowStatus.legacy:
+      case QueueRowStatus.otherAccount:
         return scheme.error;
       case QueueRowStatus.waiting:
       case QueueRowStatus.retrying:

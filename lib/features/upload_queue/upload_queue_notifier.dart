@@ -26,10 +26,11 @@ Stream<List<PendingUpload>> pendingUploads(Ref ref) {
 @riverpod
 int uploadsNeedingAttention(Ref ref) {
   final rows = ref.watch(pendingUploadsProvider).valueOrNull ?? const [];
-  final activeServer = ref.watch(authStateProvider).valueOrNull?.serverUrl;
+  final session = ref.watch(authStateProvider).valueOrNull;
   return rows
       .where((r) =>
-          queueRowNeedsAttention(queueRowStatus(r, activeServer: activeServer)))
+          queueRowNeedsAttention(queueRowStatus(r, activeServer: session?.serverUrl,
+          activeAccount: session?.accountId)))
       .length;
 }
 
@@ -42,9 +43,10 @@ int uploadsNeedingAttention(Ref ref) {
 /// toolchain (see export_destination_providers.dart).
 final uploadsWaitingProvider = Provider<int>((ref) {
   final rows = ref.watch(pendingUploadsProvider).valueOrNull ?? const [];
-  final activeServer = ref.watch(authStateProvider).valueOrNull?.serverUrl;
+  final session = ref.watch(authStateProvider).valueOrNull;
   return rows.where((r) {
-    final status = queueRowStatus(r, activeServer: activeServer);
+    final status = queueRowStatus(r, activeServer: session?.serverUrl,
+          activeAccount: session?.accountId);
     return status == QueueRowStatus.waiting ||
         status == QueueRowStatus.retrying;
   }).length;
@@ -79,6 +81,17 @@ class UploadQueueActions extends _$UploadQueueActions {
   /// fixed, and an app that agreed and then did nothing visible for an hour
   /// would read as broken.
   Future<void> retry(PendingUpload upload) async {
+    final session = ref.read(authStateProvider).valueOrNull;
+    final status = queueRowStatus(
+      upload,
+      activeServer: session?.serverUrl,
+      activeAccount: session?.accountId,
+    );
+    if (status == QueueRowStatus.otherAccount) {
+      await ref
+          .read(cacheRepositoryProvider)
+          .assignUpload(upload.id, session!.accountId!);
+    }
     await ref.read(cacheRepositoryProvider).resetUploadForRetry(upload.id);
     await ref.read(uploadQueueServiceProvider.notifier).drainNow();
   }

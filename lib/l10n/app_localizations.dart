@@ -3231,6 +3231,12 @@ abstract class AppLocalizations {
   /// **'Note'**
   String get queueNote;
 
+  /// Explains why a queued upload waits, and what the Retry button does for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued for another account on this server. Retry sends it with the current account.'**
+  String get queueOtherAccountNote;
+
   /// Recovery instructions for an upload without a known destination.
   ///
   /// In en, this message translates to:

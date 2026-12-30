@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Signing out says that it removes all saved servers from the device (#152).
+- Switching servers or accounts no longer shows the previous one's tags, correspondents and other lists, from memory or the offline copy (#152).
+- Paperless-AI settings belong to the account that saved them, and a late chat reply is dropped after a switch. Existing settings stay with the account signed in at the update (#152).
+- A queued upload is sent only by the account it was queued for, also when you switch while the file is being prepared, and switching sends that server's waiting uploads (#152).
+- Leaving Add server before the new server has answered cancels it (#152).
+
 - Switching servers clears the offline copy of the previous server's tags, correspondents and other lists, so it is never shown for the new one (#152).
 
 ## [1.8.1] - 2026-12-31

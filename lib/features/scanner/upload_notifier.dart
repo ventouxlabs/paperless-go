@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:dio/dio.dart';
@@ -9,6 +10,7 @@ import 'package:dio/dio.dart';
 import '../../l10n/l10n.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../core/api/api_providers.dart';
+import '../../core/api/paperless_api.dart';
 import '../../core/api/upload_retry_policy.dart';
 import '../../core/auth/auth_provider.dart';
 import '../../core/database/cache_provider.dart';
@@ -59,6 +61,41 @@ class UploadState {
   }
 }
 
+/// Where an upload was started: the account it is for, and its client. A
+/// switch while the file is being prepared or sent must not redirect it.
+class _Target {
+  _Target._(this.serverUrl, this.accountId, this._api, this._error);
+
+  factory _Target.of(Ref ref) {
+    final session = ref.read(authStateProvider).valueOrNull;
+    PaperlessApi? api;
+    Object? error;
+    try {
+      api = ref.read(paperlessApiProvider);
+    } catch (e) {
+      // Signed out: reported when the upload gets that far, and queued.
+      error = e;
+    }
+    return _Target._(session?.serverUrl, session?.accountId, api, error);
+  }
+
+  final String? serverUrl;
+  final String? accountId;
+  final PaperlessApi? _api;
+  final Object? _error;
+
+  PaperlessApi get api => _api ?? (throw _error!);
+
+  bool left(Ref ref) =>
+      ref.read(authStateProvider).valueOrNull?.accountId != accountId;
+
+  /// Whether [e] means "keep it for later": the server was not reached, or the
+  /// session moved on and closed this client.
+  bool shouldQueue(Ref ref, Object e) =>
+      UploadNotifier.shouldQueueForLater(e) ||
+      (left(ref) && (e is! DioException || e.response == null));
+}
+
 @Riverpod(keepAlive: true)
 class UploadNotifier extends _$UploadNotifier {
   Timer? _pollTimer;
@@ -96,6 +133,7 @@ class UploadNotifier extends _$UploadNotifier {
     _pollTimer?.cancel();
     _cleanupPendingTempFile();
     state = const UploadState(status: UploadStatus.uploading);
+    final target = _Target.of(ref);
 
     String? pdfPath;
     String? safeFilename;
@@ -103,8 +141,21 @@ class UploadNotifier extends _$UploadNotifier {
       pdfPath = await _imagesToPdf(imagePaths, preProcessed: preProcessed);
       safeFilename = _safeFilename(title ?? 'scan');
 
-      final api = ref.read(paperlessApiProvider);
-      final taskId = await api.uploadDocument(
+      if (target.left(ref)) {
+        await _enqueueForLater(
+          target,
+          filePath: pdfPath,
+          filename: '$safeFilename.pdf',
+          title: title,
+          correspondent: correspondent,
+          documentType: documentType,
+          storagePath: storagePath,
+          tags: tags,
+          created: created,
+        );
+        return;
+      }
+      final taskId = await target.api.uploadDocument(
         filePath: pdfPath,
         filename: '$safeFilename.pdf',
         title: title,
@@ -139,8 +190,11 @@ class UploadNotifier extends _$UploadNotifier {
       );
     } catch (e) {
       // Clean up temp PDF on failure too (unless queuing for later)
-      if (shouldQueueForLater(e) && pdfPath != null && safeFilename != null) {
+      if (target.shouldQueue(ref, e) &&
+          pdfPath != null &&
+          safeFilename != null) {
         await _enqueueForLater(
+          target,
           filePath: pdfPath,
           filename: '$safeFilename.pdf',
           title: title,
@@ -172,10 +226,10 @@ class UploadNotifier extends _$UploadNotifier {
     DateTime? created,
   }) async {
     state = const UploadState(status: UploadStatus.uploading);
+    final target = _Target.of(ref);
 
     try {
-      final api = ref.read(paperlessApiProvider);
-      final taskId = await api.uploadDocument(
+      final taskId = await target.api.uploadDocument(
         filePath: filePath,
         filename: filename,
         title: title,
@@ -195,8 +249,9 @@ class UploadNotifier extends _$UploadNotifier {
 
       _startPolling(taskId);
     } catch (e) {
-      if (shouldQueueForLater(e)) {
+      if (target.shouldQueue(ref, e)) {
         await _enqueueForLater(
+          target,
           filePath: filePath,
           filename: filename,
           title: title,
@@ -224,7 +279,8 @@ class UploadNotifier extends _$UploadNotifier {
   /// burns retries there.
   static bool shouldQueueForLater(Object e) => isUnreachableServerError(e);
 
-  Future<void> _enqueueForLater({
+  Future<void> _enqueueForLater(
+    _Target target, {
     required String filePath,
     required String filename,
     String? title,
@@ -278,7 +334,8 @@ class UploadNotifier extends _$UploadNotifier {
         // Binds the row to the account it was queued for. Switching profiles
         // triggers a drain, and without this the drain would send it to
         // whichever server is active then.
-        serverUrl: ref.read(authStateProvider).valueOrNull?.serverUrl,
+        serverUrl: target.serverUrl,
+        accountId: target.accountId,
         title: title,
         correspondent: correspondent,
         documentType: documentType,

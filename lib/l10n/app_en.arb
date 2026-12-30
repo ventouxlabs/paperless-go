@@ -2602,6 +2602,10 @@
   "@queueNote": {
     "description": "Explanation on a legacy upload."
   },
+  "queueOtherAccountNote": "Queued for another account on this server. Retry sends it with the current account.",
+  "@queueOtherAccountNote": {
+    "description": "Explains why a queued upload waits, and what the Retry button does for it."
+  },
   "queueLegacyNote": "This upload predates server profiles, so Paperless Go will not guess which server it belongs to. Delete it and share the document again.",
   "@queueLegacyNote": {
     "description": "Recovery instructions for an upload without a known destination."

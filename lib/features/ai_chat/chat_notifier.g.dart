@@ -6,7 +6,7 @@ part of 'chat_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$chatServiceHash() => r'47f9c1e398558c9d94643d453668b63c763319f2';
+String _$chatServiceHash() => r'0e59c044816169b4143a45daec3b97adfd22ef52';
 
 /// See also [chatService].
 @ProviderFor(chatService)
@@ -23,7 +23,7 @@ final chatServiceProvider = Provider<ChatService?>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef ChatServiceRef = ProviderRef<ChatService?>;
-String _$chatNotifierHash() => r'1eef97bba60747fdbf901693cba25a30db21020c';
+String _$chatNotifierHash() => r'16cbcf05b0ea9db3bd34076dd5826b689ecebe7b';
 
 /// See also [ChatNotifier].
 @ProviderFor(ChatNotifier)

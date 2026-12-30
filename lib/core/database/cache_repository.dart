@@ -219,6 +219,7 @@ class CacheRepository {
     required String filePath,
     required String filename,
     String? serverUrl,
+    String? accountId,
     String? title,
     int? correspondent,
     int? documentType,
@@ -233,6 +234,7 @@ class CacheRepository {
             filePath: filePath,
             filename: filename,
             serverUrl: Value(serverUrl),
+            accountId: Value(accountId),
             title: Value(title),
             correspondent: Value(correspondent),
             documentType: Value(documentType),
@@ -242,6 +244,22 @@ class CacheRepository {
             queuedAt: DateTime.now(),
           ),
         );
+  }
+
+  /// Gives rows queued before they named an account to [accountId], the one
+  /// signed in to [serverUrl] at the upgrade.
+  Future<void> claimUnscopedUploads(String serverUrl, String accountId) async {
+    await (_db.update(_db.pendingUploads)..where(
+          (t) => t.accountId.isNull() & t.serverUrl.equals(serverUrl),
+        ))
+        .write(PendingUploadsCompanion(accountId: Value(accountId)));
+  }
+
+  /// The user's choice to send a row with another account of its server.
+  Future<void> assignUpload(int id, String accountId) async {
+    await (_db.update(_db.pendingUploads)..where((t) => t.id.equals(id))).write(
+      PendingUploadsCompanion(accountId: Value(accountId)),
+    );
   }
 
   /// Decodes queued rows one at a time, skipping any the mapper rejects.

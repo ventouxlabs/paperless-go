@@ -109,6 +109,10 @@ class PendingUploads extends Table {
 
   /// Null for rows queued before this column existed, and when none was chosen.
   IntColumn get storagePath => integer().nullable()();
+
+  /// The account on [serverUrl] this upload was queued for, so that another
+  /// account on the same server does not receive it. Null for older rows.
+  TextColumn get accountId => text().nullable()();
 }
 
 class LockedDocuments extends Table {
@@ -166,7 +170,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -197,6 +201,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 10) {
         await migrator.addColumn(pendingUploads, pendingUploads.storagePath);
+      }
+      if (from < 11) {
+        await migrator.addColumn(pendingUploads, pendingUploads.accountId);
       }
     },
   );

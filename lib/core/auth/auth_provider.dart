@@ -10,6 +10,9 @@ import '../database/cache_provider.dart';
 // service inline here instead would make logout untestable with a fake SAF.
 import '../services/export_destination_providers.dart';
 import '../settings/biometric_grace.dart';
+// Cyclic the same way: logout() resets the chat choice it keeps in memory.
+import '../../features/ai_chat/native_chat_providers.dart';
+import 'account_key.dart';
 import 'auth_service.dart';
 import 'secure_storage.dart';
 
@@ -24,11 +27,51 @@ AuthService authService(Ref ref) =>
 
 @riverpod
 class AuthState extends _$AuthState {
+  int _signOuts = 0;
+  Future<void> _storageTail = Future.value();
+
+  /// Changes with every sign-out. Take it when a change starts and pass it to
+  /// [write].
+  int get signOuts => _signOuts;
+
+  /// Runs session or profile writes one at a time, and drops them when the
+  /// user has signed out since [since], so none lands after the wipe.
+  Future<void> write(int since, Future<void> Function() action) {
+    final run = _storageTail.then((_) async {
+      if (since == _signOuts) await action();
+    });
+    _storageTail = run.then((_) {}, onError: (_) {});
+    return run;
+  }
+
+  /// Gives local data from before it was kept per account to the session that
+  /// was active then.
+  Future<void> _claimUnscopedSettings(String serverUrl, String token) async {
+    try {
+      await ref
+          .read(secureStorageProvider)
+          .claimAiChatSettings(accountKey(serverUrl, token));
+    } catch (e) {
+      debugPrint('Could not move the AI chat settings: ${e.runtimeType}');
+    }
+  }
+
+  Future<void> _claimUnscopedData(String serverUrl, String token) async {
+    try {
+      await ref
+          .read(cacheRepositoryProvider)
+          .claimUnscopedUploads(serverUrl, accountKey(serverUrl, token));
+    } catch (_) {
+      // No database: there is nothing to claim.
+    }
+  }
+
   @override
   Future<AuthStatus> build() async {
     final authService = ref.watch(authServiceProvider);
     final credentials = await authService.getSavedCredentials();
     if (credentials != null) {
+      await _claimUnscopedSettings(credentials.serverUrl, credentials.token);
       return AuthStatus.authenticated(
         serverUrl: credentials.serverUrl,
         token: credentials.token,
@@ -71,36 +114,50 @@ class AuthState extends _$AuthState {
     String token, {
     required Future<void> Function() undo,
   }) async {
+    final since = _signOuts;
     final before = state.valueOrNull ?? const AuthStatus.unauthenticated();
+    if (before is Authenticated) {
+      await _claimUnscopedSettings(before.serverUrl, before.token);
+      await _claimUnscopedData(before.serverUrl, before.token);
+      if (since != _signOuts) return;
+    }
     // Loading in between is what makes the upload queue drain for the new
     // server.
     state = const AsyncLoading();
     final switching = state;
     final authService = ref.read(authServiceProvider);
     try {
-      await authService.saveSession(serverUrl, token);
+      await write(since, () => authService.saveSession(serverUrl, token));
     } catch (_) {
       // Signed out meanwhile: there is no session to put back.
       if (!identical(state, switching)) return;
+      // Each on its own: one failing must not skip the other.
+      if (before is Authenticated) {
+        try {
+          await write(
+            since,
+            () => authService.saveSession(before.serverUrl, before.token),
+          );
+        } catch (e) {
+          debugPrint('Could not restore the session: ${e.runtimeType}');
+        }
+      }
       try {
         await undo();
-        // The new address may be stored next to the old token.
-        if (before is Authenticated) {
-          await authService.saveSession(before.serverUrl, before.token);
-        }
       } catch (e) {
-        debugPrint('Could not restore the session: ${e.runtimeType}');
+        debugPrint('Could not restore the profiles: ${e.runtimeType}');
       }
       if (!identical(state, switching)) return;
       state = AsyncData(before);
       rethrow;
     }
-    // The offline fallbacks must never answer with the other server's data.
-    // Pending uploads stay: they are tagged with their own server.
-    await _clearServerCache();
     // Signed out meanwhile.
     if (!identical(state, switching)) return;
     state = AsyncData(AuthStatus.authenticated(serverUrl: serverUrl, token: token));
+    // The offline fallbacks must never answer with the other server's data.
+    // Pending uploads stay: they are tagged with their own account. After the
+    // state change, which stops older fetches from writing to the cache.
+    await _clearServerCache();
   }
 
   Future<void> _clearServerCache() async {
@@ -137,7 +194,7 @@ class AuthState extends _$AuthState {
 
   Future<void> logout() async {
     final authService = ref.read(authServiceProvider);
-    await _clearServerCache();
+    final since = ++_signOuts;
     // Release the OS write grant on the downloads folder before the stored
     // URI it is keyed by is wiped below; afterwards nothing could revoke it.
     // Best effort only: a broken plugin channel must never keep the user
@@ -147,12 +204,14 @@ class AuthState extends _$AuthState {
     } on Exception catch (e) {
       debugPrint('Could not release the downloads folder on logout: $e');
     }
-    await authService.logout();
+    await write(since, authService.logout);
     // clearAll removed these settings. Keep the next session in sync even
     // when it starts in this same process.
     ref.read(biometricLockProvider.notifier).resetAfterLogout();
     ref.invalidate(biometricGraceProvider);
+    ref.invalidate(chatBackendPreferenceProvider);
     state = const AsyncData(AuthStatus.unauthenticated());
+    await _clearServerCache();
   }
 }
 
@@ -175,11 +234,16 @@ class NotAuthenticatedException implements Exception {
 /// Closes the previous instance when auth state changes.
 @Riverpod(keepAlive: true)
 Dio dio(Ref ref) {
-  final authStatus = ref.watch(authStateProvider).valueOrNull;
-  if (authStatus == null || !authStatus.isAuthenticated) {
+  // Only the session itself: a rebuild closes the client in use.
+  final (serverUrl, token) = ref.watch(
+    authStateProvider.select(
+      (auth) => (auth.valueOrNull?.serverUrl, auth.valueOrNull?.token),
+    ),
+  );
+  if (serverUrl == null || token == null) {
     throw const NotAuthenticatedException();
   }
-  final dio = DioClient.create(authStatus.serverUrl!, authStatus.token!);
+  final dio = DioClient.create(serverUrl, token);
   ref.onDispose(() => dio.close());
   return dio;
 }
@@ -201,6 +265,12 @@ sealed class AuthStatus {
     Authenticated(:final token) => token,
     _ => null,
   };
+
+  /// See [accountKey].
+  String? get accountId => switch (this) {
+    Authenticated(:final serverUrl, :final token) => accountKey(serverUrl, token),
+    _ => null,
+  };
 }
 
 class Authenticated extends AuthStatus {
@@ -218,81 +288,111 @@ class Unauthenticated extends AuthStatus {
 @Riverpod(keepAlive: true)
 class AiChatUrl extends _$AiChatUrl {
   bool _userChanged = false;
+  String? _account;
 
   @override
   String? build() {
     _userChanged = false;
-    _loadUrl();
+    // A new account starts empty, then reads its own.
+    final account = _account = ref.watch(
+      authStateProvider.select((auth) => auth.valueOrNull?.accountId),
+    );
+    if (account != null) _load(account);
     return null;
   }
 
-  Future<void> _loadUrl() async {
+  Future<void> _load(String account) async {
     final storage = ref.read(secureStorageProvider);
-    final url = await storage.getAiChatUrl();
-    if (!_userChanged && url != null && url.isNotEmpty) {
-      state = url;
+    final value = await storage.getAiChatUrl(account);
+    if (!_userChanged &&
+        account == _account &&
+        value != null &&
+        value.isNotEmpty) {
+      state = value;
     }
   }
 
   Future<void> setUrl(String url) async {
+    final account = _account;
+    if (account == null) return;
     _userChanged = true;
     final storage = ref.read(secureStorageProvider);
-    await storage.saveAiChatUrl(url);
-    state = url.isEmpty ? null : url;
+    await storage.saveAiChatUrl(account, url);
+    if (account == _account) state = url.isEmpty ? null : url;
   }
 }
 
 @Riverpod(keepAlive: true)
 class AiChatUsername extends _$AiChatUsername {
   bool _userChanged = false;
+  String? _account;
 
   @override
   String? build() {
     _userChanged = false;
-    _load();
+    // A new account starts empty, then reads its own.
+    final account = _account = ref.watch(
+      authStateProvider.select((auth) => auth.valueOrNull?.accountId),
+    );
+    if (account != null) _load(account);
     return null;
   }
 
-  Future<void> _load() async {
+  Future<void> _load(String account) async {
     final storage = ref.read(secureStorageProvider);
-    final value = await storage.getAiChatUsername();
-    if (!_userChanged && value != null && value.isNotEmpty) {
+    final value = await storage.getAiChatUsername(account);
+    if (!_userChanged &&
+        account == _account &&
+        value != null &&
+        value.isNotEmpty) {
       state = value;
     }
   }
 
   Future<void> set(String value) async {
+    final account = _account;
+    if (account == null) return;
     _userChanged = true;
     final storage = ref.read(secureStorageProvider);
-    await storage.saveAiChatUsername(value);
-    state = value.isEmpty ? null : value;
+    await storage.saveAiChatUsername(account, value);
+    if (account == _account) state = value.isEmpty ? null : value;
   }
 }
 
 @Riverpod(keepAlive: true)
 class AiChatPassword extends _$AiChatPassword {
   bool _userChanged = false;
+  String? _account;
 
   @override
   String? build() {
     _userChanged = false;
-    _load();
+    // A new account starts empty, then reads its own.
+    final account = _account = ref.watch(
+      authStateProvider.select((auth) => auth.valueOrNull?.accountId),
+    );
+    if (account != null) _load(account);
     return null;
   }
 
-  Future<void> _load() async {
+  Future<void> _load(String account) async {
     final storage = ref.read(secureStorageProvider);
-    final value = await storage.getAiChatPassword();
-    if (!_userChanged && value != null && value.isNotEmpty) {
+    final value = await storage.getAiChatPassword(account);
+    if (!_userChanged &&
+        account == _account &&
+        value != null &&
+        value.isNotEmpty) {
       state = value;
     }
   }
 
   Future<void> set(String value) async {
+    final account = _account;
+    if (account == null) return;
     _userChanged = true;
     final storage = ref.read(secureStorageProvider);
-    await storage.saveAiChatPassword(value);
-    state = value.isEmpty ? null : value;
+    await storage.saveAiChatPassword(account, value);
+    if (account == _account) state = value.isEmpty ? null : value;
   }
 }
 
