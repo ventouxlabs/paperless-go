@@ -51,7 +51,8 @@ img.Image applyPreset(
       onProgress?.call('Adjusting contrast', 0.40);
       result = applyAdaptiveContrast(result, strength: 1.0);
       onProgress?.call('Removing shadows', 0.55);
-      result = applyShadowRemoval(result, blurRadius: 20);
+      // The binarize step below is tuned for paper that is slightly grey.
+      result = applyShadowRemoval(result, blurRadius: 20, paper: 221);
       onProgress?.call('Binarizing', 0.70);
       result = applyBinarize(result, windowSize: 15, k: 0.3);
       return result;
