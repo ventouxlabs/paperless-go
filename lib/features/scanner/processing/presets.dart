@@ -3,6 +3,7 @@ import 'package:image/image.dart' as img;
 import 'filters/adaptive_contrast.dart';
 import 'filters/binarize.dart';
 import 'filters/deskew.dart';
+import 'filters/grayscale.dart';
 import 'filters/shadow_removal.dart';
 import 'filters/sharpen.dart';
 
@@ -12,6 +13,7 @@ enum ProcessingPreset {
   auto('Auto', 'Deskew + shadows + contrast + sharpen'),
   receipt('Receipt', 'Deskew + high contrast + binarize for thermal paper'),
   bwText('B&W Text', 'Deskew + contrast + sharpen + binarize'),
+  grayscale('Grayscale', 'Deskew + grayscale + contrast + sharpen'),
   colorDocument('Color Doc', 'Deskew + contrast + sharpen, preserves color'),
   photo('Photo', 'Light sharpen, preserves everything');
 
@@ -65,6 +67,14 @@ img.Image applyPreset(
       result = applySharpen(result, amount: 1.5, radius: 1);
       onProgress?.call('Binarizing', 0.70);
       result = applyBinarize(result, windowSize: 15, k: 0.2);
+      return result;
+
+    case ProcessingPreset.grayscale:
+      var result = skipDeskew ? source : applyDeskew(source);
+      onProgress?.call('Adjusting contrast', 0.40);
+      result = applyGrayscale(result);
+      onProgress?.call('Sharpening', 0.65);
+      result = applySharpen(result, amount: 1.0, radius: 1);
       return result;
 
     case ProcessingPreset.colorDocument:

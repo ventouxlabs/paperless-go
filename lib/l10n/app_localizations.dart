@@ -4901,6 +4901,12 @@ abstract class AppLocalizations {
   /// **'B&W Text'**
   String get scanPresetBwTextLabel;
 
+  /// Scan enhancement label for the Grayscale preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Grayscale'**
+  String get scanPresetGrayscaleLabel;
+
   /// Scan enhancement label for the Color Doc preset.
   ///
   /// In en, this message translates to:
@@ -4936,6 +4942,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deskew + contrast + sharpen + binarize'**
   String get scanPresetBwTextDescription;
+
+  /// Scan enhancement description for the Grayscale preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Deskew + grayscale + contrast + sharpen'**
+  String get scanPresetGrayscaleDescription;
 
   /// Scan enhancement description for the Color Doc preset.
   ///

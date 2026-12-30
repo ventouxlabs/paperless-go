@@ -9,6 +9,7 @@ String scanPresetLabel(AppLocalizations l10n, ProcessingPreset preset) =>
       ProcessingPreset.auto => l10n.scanPresetAutoLabel,
       ProcessingPreset.receipt => l10n.scanPresetReceiptLabel,
       ProcessingPreset.bwText => l10n.scanPresetBwTextLabel,
+      ProcessingPreset.grayscale => l10n.scanPresetGrayscaleLabel,
       ProcessingPreset.colorDocument => l10n.scanPresetColorDocumentLabel,
       ProcessingPreset.photo => l10n.scanPresetPhotoLabel,
     };
@@ -19,6 +20,7 @@ String scanPresetDescription(AppLocalizations l10n, ProcessingPreset preset) =>
       ProcessingPreset.auto => l10n.scanPresetAutoDescription,
       ProcessingPreset.receipt => l10n.scanPresetReceiptDescription,
       ProcessingPreset.bwText => l10n.scanPresetBwTextDescription,
+      ProcessingPreset.grayscale => l10n.scanPresetGrayscaleDescription,
       ProcessingPreset.colorDocument => l10n.scanPresetColorDocumentDescription,
       ProcessingPreset.photo => l10n.scanPresetPhotoDescription,
     };

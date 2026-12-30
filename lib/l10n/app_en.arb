@@ -4085,6 +4085,10 @@
   "@scanPresetBwTextLabel": {
     "description": "Scan enhancement label for the B&W Text preset."
   },
+  "scanPresetGrayscaleLabel": "Grayscale",
+  "@scanPresetGrayscaleLabel": {
+    "description": "Scan enhancement label for the Grayscale preset."
+  },
   "scanPresetColorDocumentLabel": "Color Doc",
   "@scanPresetColorDocumentLabel": {
     "description": "Scan enhancement label for the Color Doc preset."
@@ -4108,6 +4112,10 @@
   "scanPresetBwTextDescription": "Deskew + contrast + sharpen + binarize",
   "@scanPresetBwTextDescription": {
     "description": "Scan enhancement description for the B&W Text preset."
+  },
+  "scanPresetGrayscaleDescription": "Deskew + grayscale + contrast + sharpen",
+  "@scanPresetGrayscaleDescription": {
+    "description": "Scan enhancement description for the Grayscale preset."
   },
   "scanPresetColorDocumentDescription": "Deskew + contrast + sharpen, preserves color",
   "@scanPresetColorDocumentDescription": {

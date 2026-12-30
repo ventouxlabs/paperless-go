@@ -3061,6 +3061,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanPresetBwTextLabel => 'B&W Text';
 
   @override
+  String get scanPresetGrayscaleLabel => 'Grayscale';
+
+  @override
   String get scanPresetColorDocumentLabel => 'Color Doc';
 
   @override
@@ -3080,6 +3083,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scanPresetBwTextDescription =>
       'Deskew + contrast + sharpen + binarize';
+
+  @override
+  String get scanPresetGrayscaleDescription =>
+      'Deskew + grayscale + contrast + sharpen';
 
   @override
   String get scanPresetColorDocumentDescription =>
