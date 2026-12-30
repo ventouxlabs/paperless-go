@@ -9,7 +9,7 @@ import 'filters/sharpen.dart';
 /// Available enhancement presets for scanned documents.
 enum ProcessingPreset {
   none('None', 'No processing applied'),
-  auto('Auto', 'Deskew + contrast + sharpen'),
+  auto('Auto', 'Deskew + shadows + contrast + sharpen'),
   receipt('Receipt', 'Deskew + high contrast + binarize for thermal paper'),
   bwText('B&W Text', 'Deskew + contrast + sharpen + binarize'),
   colorDocument('Color Doc', 'Deskew + contrast + sharpen, preserves color'),
@@ -36,7 +36,11 @@ img.Image applyPreset(
 
     case ProcessingPreset.auto:
       var result = skipDeskew ? source : applyDeskew(source);
-      onProgress?.call('Adjusting contrast', 0.40);
+      // OCR picks one black/white cut-off for the whole page, so uneven light
+      // loses text. The wide blur keeps white text on dark table headers.
+      onProgress?.call('Removing shadows', 0.40);
+      result = applyShadowRemoval(result, blurRadius: 120);
+      onProgress?.call('Adjusting contrast', 0.55);
       result = applyAdaptiveContrast(result, strength: 0.7);
       onProgress?.call('Sharpening', 0.65);
       result = applySharpen(result, amount: 1.2, radius: 1);

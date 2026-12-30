@@ -51,6 +51,28 @@ void main() {
       });
     }
 
+    test('auto preset evens out the light and keeps white on dark text', () {
+      // Paper lit from 220 on the left down to 110 on the right, with a dark
+      // table header that holds one white stroke in the middle.
+      final page = img.Image(width: 1200, height: 1200);
+      for (final p in page) {
+        final light = 220 - 110 * p.x / 1200;
+        final inHeader = p.y >= 550 && p.y < 650;
+        final inStroke = inHeader && p.x >= 590 && p.x < 610;
+        final v = (inHeader && !inStroke ? light * 0.45 : light).round();
+        p.setRgb(v, v, v);
+      }
+
+      final result = applyPreset(page, ProcessingPreset.auto, skipDeskew: true);
+
+      final left = result.getPixel(100, 200).g;
+      final right = result.getPixel(1100, 200).g;
+      expect((left - right).abs(), lessThan(20));
+      final stroke = result.getPixel(600, 600).g;
+      final header = result.getPixel(500, 600).g;
+      expect(stroke - header, greaterThan(80));
+    });
+
     test('auto preset modifies the image', () {
       // Save original pixel values before applying (filters modify in-place)
       final originalPixels = <int>[];

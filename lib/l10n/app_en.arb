@@ -4097,7 +4097,7 @@
   "@scanPresetNoneDescription": {
     "description": "Scan enhancement description for the None preset."
   },
-  "scanPresetAutoDescription": "Deskew + contrast + sharpen",
+  "scanPresetAutoDescription": "Deskew + shadows + contrast + sharpen",
   "@scanPresetAutoDescription": {
     "description": "Scan enhancement description for the Auto preset."
   },

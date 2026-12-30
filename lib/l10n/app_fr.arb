@@ -803,7 +803,7 @@
   "scanPresetColorDocumentLabel": "Doc. couleur",
   "scanPresetPhotoLabel": "Photo",
   "scanPresetNoneDescription": "Aucun traitement",
-  "scanPresetAutoDescription": "Redressement, contraste et netteté",
+  "scanPresetAutoDescription": "Redressement, ombres, contraste et netteté",
   "scanPresetReceiptDescription": "Redressement, contraste élevé et noir et blanc pour le papier thermique",
   "scanPresetBwTextDescription": "Redressement, contraste, netteté et passage en noir et blanc",
   "scanPresetColorDocumentDescription": "Redressement, contraste et netteté en conservant les couleurs",

@@ -3070,7 +3070,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanPresetNoneDescription => 'No processing applied';
 
   @override
-  String get scanPresetAutoDescription => 'Deskew + contrast + sharpen';
+  String get scanPresetAutoDescription =>
+      'Deskew + shadows + contrast + sharpen';
 
   @override
   String get scanPresetReceiptDescription =>

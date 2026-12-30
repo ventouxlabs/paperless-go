@@ -4922,7 +4922,7 @@ abstract class AppLocalizations {
   /// Scan enhancement description for the Auto preset.
   ///
   /// In en, this message translates to:
-  /// **'Deskew + contrast + sharpen'**
+  /// **'Deskew + shadows + contrast + sharpen'**
   String get scanPresetAutoDescription;
 
   /// Scan enhancement description for the Receipt preset.
