@@ -127,13 +127,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsProfileNameHint => 'ex. : Serveur maison';
 
   @override
+  String get settingsAddServer => 'Ajouter un serveur';
+
+  @override
   String get settingsSignOut => 'Se déconnecter';
 
   @override
   String get settingsSignOutConfirmTitle => 'Se déconnecter ?';
 
   @override
-  String get settingsSignOutConfirmMessage => 'Vous devrez vous reconnecter.';
+  String get settingsSignOutConfirmMessage =>
+      'Tous les serveurs enregistrés seront supprimés de cet appareil. Vous devrez vous reconnecter.';
 
   @override
   String get settingsTheme => 'Thème';

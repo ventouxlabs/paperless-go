@@ -120,6 +120,7 @@ void main() {
         '/templates',
         '/upload-queue',
         '/trash',
+        '/add-server',
       ],
     );
     settle
@@ -244,6 +245,10 @@ void main() {
 
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
+    expect(
+      find.textContaining('All saved servers are removed'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(_logouts, 0);
@@ -253,6 +258,13 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
     await tester.pumpAndSettle();
     expect(_logouts, 1);
+  });
+
+  testWidgets('Add server opens the sign-in form', (tester) async {
+    final visits = await pump(tester);
+    await tester.tap(find.text('Add server'));
+    await tester.pumpAndSettle();
+    expect(visits.all.single.location, '/add-server');
   });
 
   testWidgets('biometric lock stays off on a device without it', (

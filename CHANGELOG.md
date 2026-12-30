@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Add a second server from Settings → Account → Add server, without signing out. The app checks the sign-in first, keeps the current server as a profile and switches to the new one; if it fails, you stay where you were (#152).
+
+### Fixed
+- Signing out says that it removes all saved servers from the device (#152).
+- Switching servers clears the offline copy of the previous server's tags, correspondents and other lists, so it is never shown for the new one (#152).
+
 ## [1.8.1] - 2026-12-31
 
 ### Fixed

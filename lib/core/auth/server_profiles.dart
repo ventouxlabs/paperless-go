@@ -190,6 +190,44 @@ class ServerProfilesNotifier extends _$ServerProfilesNotifier {
     await _save(state);
   }
 
+  /// Saves a server whose [token] the caller has just obtained or verified,
+  /// and switches to it. The current server is saved as a profile first if it
+  /// is not one yet, so it can be switched back to.
+  ///
+  /// Goes through the same steps as [switchToProfile]: nothing is saved and the
+  /// session stays as it is when this returns a message.
+  Future<String?> addServer({
+    required String name,
+    required String serverUrl,
+    required String token,
+  }) async {
+    final auth = ref.read(authStateProvider).valueOrNull;
+    if (!state.loaded || auth == null || !auth.isAuthenticated) {
+      return friendlyApiMessage(StateError('Profiles are not loaded'));
+    }
+    final profiles = [...state.profiles];
+    if (profiles.isEmpty) {
+      profiles.add(ServerProfile(
+        name: Uri.tryParse(auth.serverUrl!)?.host ?? '',
+        serverUrl: auth.serverUrl!,
+        token: auth.token!,
+        publicShareUrl: state.publicShareUrl,
+      ));
+    }
+    var index = profiles.indexWhere(
+      (p) => p.serverUrl == serverUrl && p.token == token,
+    );
+    if (index < 0) {
+      index = profiles.length;
+      profiles.add(
+        ServerProfile(name: name, serverUrl: serverUrl, token: token),
+      );
+    }
+    return _activate(
+      ServerProfilesState(profiles: profiles, activeIndex: index),
+    );
+  }
+
   // Checks the next server before touching the session or the storage, so a
   // failed switch leaves the user signed in where they were. Returns the
   // message to show when it failed; null also when the user cancelled.

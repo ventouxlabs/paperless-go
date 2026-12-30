@@ -91,7 +91,9 @@ class ChatNotifier extends _$ChatNotifier {
       final wasAuthenticated = previous?.valueOrNull?.isAuthenticated ?? false;
       final isAuthenticated = next.valueOrNull?.isAuthenticated ?? false;
       if (wasAuthenticated != isAuthenticated ||
-          previous?.valueOrNull?.serverUrl != next.valueOrNull?.serverUrl) {
+          previous?.valueOrNull?.serverUrl != next.valueOrNull?.serverUrl ||
+          // Another account on the same server.
+          previous?.valueOrNull?.token != next.valueOrNull?.token) {
         _cancelActiveNativeRequest();
         _loggedIn = false;
         state = const ChatState();

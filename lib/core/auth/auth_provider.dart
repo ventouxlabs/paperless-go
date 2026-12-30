@@ -95,7 +95,20 @@ class AuthState extends _$AuthState {
       state = AsyncData(before);
       rethrow;
     }
+    // The offline fallbacks must never answer with the other server's data.
+    // Pending uploads stay: they are tagged with their own server.
+    await _clearServerCache();
+    // Signed out meanwhile.
+    if (!identical(state, switching)) return;
     state = AsyncData(AuthStatus.authenticated(serverUrl: serverUrl, token: token));
+  }
+
+  Future<void> _clearServerCache() async {
+    try {
+      await ref.read(cacheRepositoryProvider).clearServerCache();
+    } catch (_) {
+      // Cache may not be initialized yet
+    }
   }
 
   Future<void> loginWithSso(
@@ -124,12 +137,7 @@ class AuthState extends _$AuthState {
 
   Future<void> logout() async {
     final authService = ref.read(authServiceProvider);
-    try {
-      final cache = ref.read(cacheRepositoryProvider);
-      await cache.clearServerCache();
-    } catch (_) {
-      // Cache may not be initialized yet
-    }
+    await _clearServerCache();
     // Release the OS write grant on the downloads folder before the stored
     // URI it is keyed by is wiped below; afterwards nothing could revoke it.
     // Best effort only: a broken plugin channel must never keep the user

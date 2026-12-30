@@ -158,6 +158,11 @@ GoRouter router(Ref ref) {
     },
     routes: [
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
+      // Signed in only: the redirect sends everyone else to /login.
+      GoRoute(
+        path: '/add-server',
+        builder: (_, __) => const LoginScreen(addServer: true),
+      ),
       GoRoute(path: '/search', builder: (_, __) => const SearchScreen()),
       GoRoute(path: '/labels', builder: (_, __) => const LabelsScreen()),
       GoRoute(path: '/workflows', builder: (_, __) => const WorkflowsScreen()),

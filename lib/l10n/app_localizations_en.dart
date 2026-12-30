@@ -127,13 +127,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsProfileNameHint => 'e.g., Home Server';
 
   @override
+  String get settingsAddServer => 'Add server';
+
+  @override
   String get settingsSignOut => 'Sign out';
 
   @override
   String get settingsSignOutConfirmTitle => 'Sign out?';
 
   @override
-  String get settingsSignOutConfirmMessage => 'You will need to log in again.';
+  String get settingsSignOutConfirmMessage =>
+      'All saved servers are removed from this device. You will need to log in again.';
 
   @override
   String get settingsTheme => 'Theme';

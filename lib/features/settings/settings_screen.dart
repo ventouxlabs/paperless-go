@@ -133,6 +133,12 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => _addProfile(context, ref),
                 ),
                 ListTile(
+                  leading: Icon(Icons.add_circle_outline, color: tokens.inkSoft),
+                  title: Text(l10n.settingsAddServer),
+                  enabled: profilesState.loaded,
+                  onTap: () => context.push('/add-server'),
+                ),
+                ListTile(
                   leading: Icon(Icons.logout, color: tokens.stamp),
                   title: Text(
                     l10n.settingsSignOut,

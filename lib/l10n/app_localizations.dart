@@ -320,6 +320,12 @@ abstract class AppLocalizations {
   /// **'e.g., Home Server'**
   String get settingsProfileNameHint;
 
+  /// Settings row, screen title and submit button for adding another server while staying signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Add server'**
+  String get settingsAddServer;
+
   /// Settings row, and the confirm button of its dialog, that logs the user out.
   ///
   /// In en, this message translates to:
@@ -335,7 +341,7 @@ abstract class AppLocalizations {
   /// Body of the dialog asking the user to confirm signing out.
   ///
   /// In en, this message translates to:
-  /// **'You will need to log in again.'**
+  /// **'All saved servers are removed from this device. You will need to log in again.'**
   String get settingsSignOutConfirmMessage;
 
   /// Settings row choosing between system, light and dark theme.

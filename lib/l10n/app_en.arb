@@ -162,6 +162,10 @@
   "@settingsProfileNameHint": {
     "description": "Example value shown in the empty server profile name field."
   },
+  "settingsAddServer": "Add server",
+  "@settingsAddServer": {
+    "description": "Settings row, screen title and submit button for adding another server while staying signed in."
+  },
   "settingsSignOut": "Sign out",
   "@settingsSignOut": {
     "description": "Settings row, and the confirm button of its dialog, that logs the user out."
@@ -170,7 +174,7 @@
   "@settingsSignOutConfirmTitle": {
     "description": "Title of the dialog asking the user to confirm signing out."
   },
-  "settingsSignOutConfirmMessage": "You will need to log in again.",
+  "settingsSignOutConfirmMessage": "All saved servers are removed from this device. You will need to log in again.",
   "@settingsSignOutConfirmMessage": {
     "description": "Body of the dialog asking the user to confirm signing out."
   },
