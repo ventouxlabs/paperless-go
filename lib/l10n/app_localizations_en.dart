@@ -2025,7 +2025,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get queueOtherAccountNote =>
-      'Queued for another account on this server. Retry sends it with the current account.';
+      'Queued for another account on this server.';
+
+  @override
+  String get queueReassignTitle => 'Send with the current account?';
+
+  @override
+  String get queueReassignBody =>
+      'This upload was queued for another account on this server. It would be added under the account you are signed in to now.';
+
+  @override
+  String get queueReassignConfirm => 'Send';
 
   @override
   String get queueLegacyNote =>

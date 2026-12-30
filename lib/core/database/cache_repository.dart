@@ -250,14 +250,12 @@ class CacheRepository {
   /// that was active at the upgrade.
   Future<void> claimUnscoped(String serverUrl, String accountId) async {
     for (final table in <TableInfo>[
-      _db.lockedDocuments,
       _db.documentTemplates,
       _db.aiEdits,
       _db.pendingEdits,
     ]) {
-      // OR REPLACE: the same document may be locked in both scopes.
       await _db.customUpdate(
-        'UPDATE OR REPLACE ${table.actualTableName} SET server_url = ? '
+        'UPDATE ${table.actualTableName} SET server_url = ? '
         "WHERE server_url = ''",
         variables: [Variable.withString(serverUrl)],
         updates: {table},

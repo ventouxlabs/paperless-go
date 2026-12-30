@@ -22,14 +22,26 @@ enum QueueRowStatus {
   /// signing back into that profile is enough to make it upload.
   otherServer,
 
-  /// Queued for another account on the active server. Retry hands it to the
-  /// current one, for when the account's API token was regenerated.
+  /// Queued for another account on the active server. Retry offers to send it
+  /// with the current one, for when the account's API token was regenerated.
   otherAccount,
 
   /// Predates the serverUrl column, so the drain refuses to guess where it
   /// belongs rather than risk sending it to the wrong account.
   legacy,
 }
+
+/// Whether sending [upload] now would take the user's say-so: it is for the
+/// active server, but for another account, whatever state the row is in.
+bool queuedForOtherAccount(
+  PendingUpload upload, {
+  String? activeServer,
+  String? activeAccount,
+}) =>
+    activeAccount != null &&
+    upload.accountId != null &&
+    upload.serverUrl == activeServer &&
+    upload.accountId != activeAccount;
 
 /// Classifies [upload] for display against the currently active server.
 ///
@@ -47,9 +59,11 @@ QueueRowStatus queueRowStatus(
   if (activeServer != null && upload.serverUrl != activeServer) {
     return QueueRowStatus.otherServer;
   }
-  if (activeAccount != null &&
-      upload.accountId != null &&
-      upload.accountId != activeAccount) {
+  if (queuedForOtherAccount(
+    upload,
+    activeServer: activeServer,
+    activeAccount: activeAccount,
+  )) {
     return QueueRowStatus.otherAccount;
   }
   if (upload.retryCount > 0) return QueueRowStatus.retrying;

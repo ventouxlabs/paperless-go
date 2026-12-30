@@ -19,6 +19,13 @@ class SecureStorageService {
   Future<void> saveApiToken(String token) =>
       _storage.write(key: StorageKeys.apiToken, value: token);
 
+  // The account the offline lists were fetched for.
+  Future<void> saveCacheOwner(String account) =>
+      _storage.write(key: StorageKeys.cacheOwner, value: account);
+
+  Future<String?> getCacheOwner() =>
+      _storage.read(key: StorageKeys.cacheOwner);
+
   Future<void> deleteApiToken() =>
       _storage.delete(key: StorageKeys.apiToken);
 

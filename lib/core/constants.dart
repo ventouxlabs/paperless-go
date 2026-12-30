@@ -23,6 +23,7 @@ class StorageKeys {
   static const String standaloneShareUrl = 'standalone_share_url';
   static const String serverProfiles = 'server_profiles';
   static const String activeProfileIndex = 'active_profile_index';
+  static const String cacheOwner = 'cache_owner';
   static const String downloadsUri = 'downloads_uri';
   static const String downloadsName = 'downloads_name';
   static const String scannerPreset = 'scanner_preset';

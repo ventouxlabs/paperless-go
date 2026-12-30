@@ -80,17 +80,18 @@ class UploadQueueActions extends _$UploadQueueActions {
   /// of the button: the user pressed retry because they believe the problem is
   /// fixed, and an app that agreed and then did nothing visible for an hour
   /// would read as broken.
-  Future<void> retry(PendingUpload upload) async {
+  ///
+  /// A row of another account is left alone unless [sendAs] names the signed-in
+  /// account the user agreed to send it with.
+  Future<void> retry(PendingUpload upload, {String? sendAs}) async {
     final session = ref.read(authStateProvider).valueOrNull;
-    final status = queueRowStatus(
+    if (queuedForOtherAccount(
       upload,
       activeServer: session?.serverUrl,
       activeAccount: session?.accountId,
-    );
-    if (status == QueueRowStatus.otherAccount) {
-      await ref
-          .read(cacheRepositoryProvider)
-          .assignUpload(upload.id, session!.accountId!);
+    )) {
+      if (sendAs != session?.accountId) return;
+      await ref.read(cacheRepositoryProvider).assignUpload(upload.id, sendAs!);
     }
     await ref.read(cacheRepositoryProvider).resetUploadForRetry(upload.id);
     await ref.read(uploadQueueServiceProvider.notifier).drainNow();

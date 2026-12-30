@@ -180,7 +180,11 @@ class _QueueRow extends ConsumerWidget {
             // this line is that they differ.
             value: upload.serverUrl ?? l10n.queueUnknownServer,
           ),
-        if (status == QueueRowStatus.otherAccount)
+        if (queuedForOtherAccount(
+          upload,
+          activeServer: activeServer,
+          activeAccount: activeAccount,
+        ))
           _DetailLine(label: l10n.queueNote, value: l10n.queueOtherAccountNote),
         if (status == QueueRowStatus.legacy)
           _DetailLine(
@@ -219,7 +223,35 @@ class _QueueRow extends ConsumerWidget {
 
   Future<void> _retry(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
-    await ref.read(uploadQueueActionsProvider.notifier).retry(upload);
+    String? sendAs;
+    if (queuedForOtherAccount(
+      upload,
+      activeServer: activeServer,
+      activeAccount: activeAccount,
+    )) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(ctx.l10n.queueReassignTitle),
+          content: Text(ctx.l10n.queueReassignBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(ctx.l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(ctx.l10n.queueReassignConfirm),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !context.mounted) return;
+      sendAs = activeAccount;
+    }
+    await ref
+        .read(uploadQueueActionsProvider.notifier)
+        .retry(upload, sendAs: sendAs);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.queueRetryStarted)),

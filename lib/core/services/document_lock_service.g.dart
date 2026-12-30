@@ -7,7 +7,7 @@ part of 'document_lock_service.dart';
 // **************************************************************************
 
 String _$documentLockServiceHash() =>
-    r'9c9ec60ec66df7371980057ddfeb6694b9371acb';
+    r'a596400171d518b222ea16779385c637ddef0b5a';
 
 /// See also [documentLockService].
 @ProviderFor(documentLockService)

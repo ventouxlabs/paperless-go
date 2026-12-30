@@ -74,7 +74,7 @@ final unreadableUploadsProvider = AutoDisposeFutureProvider<int>.internal(
 // ignore: unused_element
 typedef UnreadableUploadsRef = AutoDisposeFutureProviderRef<int>;
 String _$uploadQueueActionsHash() =>
-    r'f9140447f7f540400ce2cb01419e8a6b057039de';
+    r'2e8f50daffb78f0e1b28528c82af53698f881577';
 
 /// Actions the queue screen can take on a row.
 ///

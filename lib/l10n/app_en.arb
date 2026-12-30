@@ -2602,9 +2602,21 @@
   "@queueNote": {
     "description": "Explanation on a legacy upload."
   },
-  "queueOtherAccountNote": "Queued for another account on this server. Retry sends it with the current account.",
+  "queueOtherAccountNote": "Queued for another account on this server.",
   "@queueOtherAccountNote": {
     "description": "Explains why a queued upload waits, and what the Retry button does for it."
+  },
+  "queueReassignTitle": "Send with the current account?",
+  "@queueReassignTitle": {
+    "description": "Title of the dialog before retrying a queued upload of another account."
+  },
+  "queueReassignBody": "This upload was queued for another account on this server. It would be added under the account you are signed in to now.",
+  "@queueReassignBody": {
+    "description": "Explains what sending another account's queued upload does."
+  },
+  "queueReassignConfirm": "Send",
+  "@queueReassignConfirm": {
+    "description": "Button that sends another account's queued upload with the current account."
   },
   "queueLegacyNote": "This upload predates server profiles, so Paperless Go will not guess which server it belongs to. Delete it and share the document again.",
   "@queueLegacyNote": {

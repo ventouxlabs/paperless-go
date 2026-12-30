@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../api/dio_client.dart';
+import '../database/cache_owner.dart';
 import '../database/cache_provider.dart';
 // Cyclic with export_destination_providers.dart (it needs secureStorageProvider,
 // logout() needs exportDestinationServiceProvider). Both sides are lazy
@@ -154,10 +155,11 @@ class AuthState extends _$AuthState {
     // Signed out meanwhile.
     if (!identical(state, switching)) return;
     state = AsyncData(AuthStatus.authenticated(serverUrl: serverUrl, token: token));
-    // The offline fallbacks must never answer with the other server's data.
-    // Pending uploads stay: they are tagged with their own account. After the
-    // state change, which stops older fetches from writing to the cache.
-    await _clearServerCache();
+    // Drop the other account's offline lists now, after the state change that
+    // stops older fetches from writing them. Pending uploads stay.
+    await ref
+        .read(cacheOwnerProvider)
+        .claim(accountKey(serverUrl, token));
   }
 
   Future<void> _clearServerCache() async {

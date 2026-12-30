@@ -17,6 +17,7 @@ import 'package:paperless_go/core/database/app_database.dart';
 import 'package:paperless_go/core/database/cache_provider.dart';
 import 'package:paperless_go/core/database/cache_repository.dart';
 import 'package:paperless_go/core/database/database_provider.dart';
+import 'package:paperless_go/core/models/tag.dart';
 import 'package:paperless_go/core/services/connectivity_service.dart';
 import 'package:paperless_go/core/services/document_lock_service.dart';
 import 'package:paperless_go/core/services/template_service.dart';
@@ -80,6 +81,13 @@ class _Uploads extends PaperlessApi {
     await onUpload?.call();
     return 'task';
   }
+}
+
+class _StuckCache extends CacheRepository {
+  _StuckCache(super.db);
+
+  @override
+  Future<void> clearServerCache() async => throw StateError('database busy');
 }
 
 class _Online extends ConnectivityNotifier {
@@ -286,12 +294,14 @@ void main() {
       QueueRowStatus.otherAccount,
     );
 
-    // Retry is the user's choice to send it with this account.
+    // The user's choice sends it with this account.
     final api = _Uploads();
     final container = await signedIn(
       overrides: [paperlessApiProvider.overrideWithValue(api)],
     );
-    await container.read(uploadQueueActionsProvider.notifier).retry(row);
+    await container
+        .read(uploadQueueActionsProvider.notifier)
+        .retry(row, sendAs: mine);
     await pumpEventQueue();
     expect(api.attempted, hasLength(1));
   });
@@ -362,27 +372,112 @@ void main() {
     expect(container.read(dioProvider), same(client));
   });
 
-  test('locks, templates and AI history stay with their server', () async {
+  test('templates and AI history stay with their server', () async {
     final container = await signedIn();
-    await container.read(documentLockServiceProvider).lock(5);
     await container.read(templateServiceProvider).create(name: 'Filed');
     container.listen(aiEditTrailProvider(5), (_, _) {});
     await container.read(aiEditTrailProvider(5).notifier).recordEdits({
       'title': (oldValue: 'a', newValue: 'b'),
     }, 'chat');
-    container.listen(lockedDocumentIdsProvider, (_, _) {});
-    await container.read(lockedDocumentIdsProvider.future);
 
     await switchTo(container, _b, 'b');
-    // Until the new set is loaded, the old one must not unlock anything.
-    expect(container.read(lockedDocumentIdsProvider).isLocked(9), isTrue);
-    expect(await container.read(lockedDocumentIdsProvider.future), isEmpty);
     expect(await container.read(templateServiceProvider).getAll(), isEmpty);
     expect(await container.read(aiEditTrailProvider(5).future), isEmpty);
 
     await switchTo(container, _a, 'a');
-    expect(await container.read(lockedDocumentIdsProvider.future), {5});
     expect(await container.read(aiEditTrailProvider(5).future), hasLength(1));
+  });
+
+  test('a lock never lapses: switch, new address, sign out', () async {
+    final container = await signedIn();
+    await container.read(documentLockServiceProvider).lock(5);
+    container.listen(lockedDocumentIdsProvider, (_, _) {});
+    Future<void> stillLocked() async {
+      expect(await container.read(lockedDocumentIdsProvider.future), {5});
+      expect(container.read(lockedDocumentIdsProvider).isLocked(5), isTrue);
+    }
+
+    await switchTo(container, _b, 'b');
+    await stillLocked();
+    await switchTo(container, 'https://a.lan', 'a');
+    await stillLocked();
+    await container.read(authStateProvider.notifier).logout();
+    await stillLocked();
+  });
+
+  // The session is A's; the cache holds what was left by someone else.
+  for (final owner in [null, accountKey(_b, 'b')]) {
+    test('left-over lists are never served (recorded owner: '
+        '${owner == null ? 'none' : 'another account'})', () async {
+      if (owner != null) await _plain.saveCacheOwner(owner);
+      await cache.cacheTags({1: const Tag(id: 1, name: 'x', slug: 'x')});
+      final server = FakeServer(url: _a)
+        ..on('GET api/tags/', {'detail': 'down'}, status: 500);
+      final container = await signedIn(
+        overrides: [paperlessApiProvider.overrideWithValue(server.api)],
+      );
+      container.listen(tagsProvider, (_, _) {});
+
+      await expectLater(container.read(tagsProvider.future), throwsA(anything));
+      expect(await cache.getCachedTags(), isEmpty);
+    });
+  }
+
+  test("the owner's lists still work offline after a restart", () async {
+    await _plain.saveCacheOwner(accountKey(_a, 'a'));
+    await cache.cacheTags({1: const Tag(id: 1, name: 'x', slug: 'x')});
+    final server = FakeServer(url: _a)
+      ..on('GET api/tags/', {'detail': 'down'}, status: 500);
+    final container = await signedIn(
+      overrides: [paperlessApiProvider.overrideWithValue(server.api)],
+    );
+    container.listen(tagsProvider, (_, _) {});
+    expect((await container.read(tagsProvider.future)).keys, [1]);
+  });
+
+  test('lists that cannot be cleared are not served', () async {
+    final stuck = _StuckCache(database);
+    await stuck.cacheTags({1: const Tag(id: 1, name: 'x', slug: 'x')});
+    final server = FakeServer(url: _a)
+      ..on('GET api/tags/', {'detail': 'down'}, status: 500);
+    final container = await signedIn(
+      overrides: [
+        paperlessApiProvider.overrideWithValue(server.api),
+        cacheRepositoryProvider.overrideWithValue(stuck),
+      ],
+    );
+    container.listen(tagsProvider, (_, _) {});
+    await expectLater(container.read(tagsProvider.future), throwsA(anything));
+  });
+
+  test('retrying a failed upload of another account asks first', () async {
+    await cache.enqueueUpload(
+      filePath: source().path,
+      filename: 'scan.pdf',
+      serverUrl: _a,
+      accountId: accountKey(_a, 'other'),
+    );
+    final id = (await cache.getPendingUploads()).single.id;
+    await cache.markUploadFailed(id, 'boom');
+    final api = _Uploads();
+    final container = await signedIn(
+      overrides: [paperlessApiProvider.overrideWithValue(api)],
+    );
+    final actions = container.read(uploadQueueActionsProvider.notifier);
+
+    // Without consent nothing moves.
+    await actions.retry((await cache.getPendingUploads()).single);
+    await pumpEventQueue();
+    expect((await cache.getPendingUploads()).single.isFailed, isTrue);
+    expect(api.attempted, isEmpty);
+
+    // With it, one retry is enough.
+    await actions.retry(
+      (await cache.getPendingUploads()).single,
+      sendAs: accountKey(_a, 'a'),
+    );
+    await pumpEventQueue();
+    expect(api.attempted, hasLength(1));
   });
 
   test('a failed token write leaves no token', () async {

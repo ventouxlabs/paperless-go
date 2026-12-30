@@ -3442,22 +3442,10 @@ class $LockedDocumentsTable extends LockedDocuments
     aliasedName,
     false,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _serverUrlMeta = const VerificationMeta(
-    'serverUrl',
-  );
-  @override
-  late final GeneratedColumn<String> serverUrl = GeneratedColumn<String>(
-    'server_url',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant(''),
   );
   @override
-  List<GeneratedColumn> get $columns => [documentId, serverUrl];
+  List<GeneratedColumn> get $columns => [documentId];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3475,20 +3463,12 @@ class $LockedDocumentsTable extends LockedDocuments
         _documentIdMeta,
         documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_documentIdMeta);
-    }
-    if (data.containsKey('server_url')) {
-      context.handle(
-        _serverUrlMeta,
-        serverUrl.isAcceptableOrUnknown(data['server_url']!, _serverUrlMeta),
-      );
     }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {documentId, serverUrl};
+  Set<GeneratedColumn> get $primaryKey => {documentId};
   @override
   LockedDocument map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -3496,10 +3476,6 @@ class $LockedDocumentsTable extends LockedDocuments
       documentId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}document_id'],
-      )!,
-      serverUrl: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}server_url'],
       )!,
     );
   }
@@ -3512,24 +3488,16 @@ class $LockedDocumentsTable extends LockedDocuments
 
 class LockedDocument extends DataClass implements Insertable<LockedDocument> {
   final int documentId;
-
-  /// The server, not the account: a document is the same one for every account
-  /// on it, and another account must not lift the lock.
-  final String serverUrl;
-  const LockedDocument({required this.documentId, required this.serverUrl});
+  const LockedDocument({required this.documentId});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['document_id'] = Variable<int>(documentId);
-    map['server_url'] = Variable<String>(serverUrl);
     return map;
   }
 
   LockedDocumentsCompanion toCompanion(bool nullToAbsent) {
-    return LockedDocumentsCompanion(
-      documentId: Value(documentId),
-      serverUrl: Value(serverUrl),
-    );
+    return LockedDocumentsCompanion(documentId: Value(documentId));
   }
 
   factory LockedDocument.fromJson(
@@ -3539,87 +3507,52 @@ class LockedDocument extends DataClass implements Insertable<LockedDocument> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LockedDocument(
       documentId: serializer.fromJson<int>(json['documentId']),
-      serverUrl: serializer.fromJson<String>(json['serverUrl']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'documentId': serializer.toJson<int>(documentId),
-      'serverUrl': serializer.toJson<String>(serverUrl),
-    };
+    return <String, dynamic>{'documentId': serializer.toJson<int>(documentId)};
   }
 
-  LockedDocument copyWith({int? documentId, String? serverUrl}) =>
-      LockedDocument(
-        documentId: documentId ?? this.documentId,
-        serverUrl: serverUrl ?? this.serverUrl,
-      );
+  LockedDocument copyWith({int? documentId}) =>
+      LockedDocument(documentId: documentId ?? this.documentId);
   LockedDocument copyWithCompanion(LockedDocumentsCompanion data) {
     return LockedDocument(
       documentId: data.documentId.present
           ? data.documentId.value
           : this.documentId,
-      serverUrl: data.serverUrl.present ? data.serverUrl.value : this.serverUrl,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('LockedDocument(')
-          ..write('documentId: $documentId, ')
-          ..write('serverUrl: $serverUrl')
+          ..write('documentId: $documentId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(documentId, serverUrl);
+  int get hashCode => documentId.hashCode;
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is LockedDocument &&
-          other.documentId == this.documentId &&
-          other.serverUrl == this.serverUrl);
+      (other is LockedDocument && other.documentId == this.documentId);
 }
 
 class LockedDocumentsCompanion extends UpdateCompanion<LockedDocument> {
   final Value<int> documentId;
-  final Value<String> serverUrl;
-  final Value<int> rowid;
-  const LockedDocumentsCompanion({
-    this.documentId = const Value.absent(),
-    this.serverUrl = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  LockedDocumentsCompanion.insert({
-    required int documentId,
-    this.serverUrl = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : documentId = Value(documentId);
-  static Insertable<LockedDocument> custom({
-    Expression<int>? documentId,
-    Expression<String>? serverUrl,
-    Expression<int>? rowid,
-  }) {
+  const LockedDocumentsCompanion({this.documentId = const Value.absent()});
+  LockedDocumentsCompanion.insert({this.documentId = const Value.absent()});
+  static Insertable<LockedDocument> custom({Expression<int>? documentId}) {
     return RawValuesInsertable({
       if (documentId != null) 'document_id': documentId,
-      if (serverUrl != null) 'server_url': serverUrl,
-      if (rowid != null) 'rowid': rowid,
     });
   }
 
-  LockedDocumentsCompanion copyWith({
-    Value<int>? documentId,
-    Value<String>? serverUrl,
-    Value<int>? rowid,
-  }) {
-    return LockedDocumentsCompanion(
-      documentId: documentId ?? this.documentId,
-      serverUrl: serverUrl ?? this.serverUrl,
-      rowid: rowid ?? this.rowid,
-    );
+  LockedDocumentsCompanion copyWith({Value<int>? documentId}) {
+    return LockedDocumentsCompanion(documentId: documentId ?? this.documentId);
   }
 
   @override
@@ -3628,21 +3561,13 @@ class LockedDocumentsCompanion extends UpdateCompanion<LockedDocument> {
     if (documentId.present) {
       map['document_id'] = Variable<int>(documentId.value);
     }
-    if (serverUrl.present) {
-      map['server_url'] = Variable<String>(serverUrl.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
     return map;
   }
 
   @override
   String toString() {
     return (StringBuffer('LockedDocumentsCompanion(')
-          ..write('documentId: $documentId, ')
-          ..write('serverUrl: $serverUrl, ')
-          ..write('rowid: $rowid')
+          ..write('documentId: $documentId')
           ..write(')'))
         .toString();
   }
@@ -6376,17 +6301,9 @@ typedef $$AiEditsTableProcessedTableManager =
       PrefetchHooks Function()
     >;
 typedef $$LockedDocumentsTableCreateCompanionBuilder =
-    LockedDocumentsCompanion Function({
-      required int documentId,
-      Value<String> serverUrl,
-      Value<int> rowid,
-    });
+    LockedDocumentsCompanion Function({Value<int> documentId});
 typedef $$LockedDocumentsTableUpdateCompanionBuilder =
-    LockedDocumentsCompanion Function({
-      Value<int> documentId,
-      Value<String> serverUrl,
-      Value<int> rowid,
-    });
+    LockedDocumentsCompanion Function({Value<int> documentId});
 
 class $$LockedDocumentsTableFilterComposer
     extends Composer<_$AppDatabase, $LockedDocumentsTable> {
@@ -6399,11 +6316,6 @@ class $$LockedDocumentsTableFilterComposer
   });
   ColumnFilters<int> get documentId => $composableBuilder(
     column: $table.documentId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get serverUrl => $composableBuilder(
-    column: $table.serverUrl,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6421,11 +6333,6 @@ class $$LockedDocumentsTableOrderingComposer
     column: $table.documentId,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<String> get serverUrl => $composableBuilder(
-    column: $table.serverUrl,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$LockedDocumentsTableAnnotationComposer
@@ -6441,9 +6348,6 @@ class $$LockedDocumentsTableAnnotationComposer
     column: $table.documentId,
     builder: (column) => column,
   );
-
-  GeneratedColumn<String> get serverUrl =>
-      $composableBuilder(column: $table.serverUrl, builder: (column) => column);
 }
 
 class $$LockedDocumentsTableTableManager
@@ -6482,25 +6386,11 @@ class $$LockedDocumentsTableTableManager
           createComputedFieldComposer: () =>
               $$LockedDocumentsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
-              ({
-                Value<int> documentId = const Value.absent(),
-                Value<String> serverUrl = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => LockedDocumentsCompanion(
-                documentId: documentId,
-                serverUrl: serverUrl,
-                rowid: rowid,
-              ),
+              ({Value<int> documentId = const Value.absent()}) =>
+                  LockedDocumentsCompanion(documentId: documentId),
           createCompanionCallback:
-              ({
-                required int documentId,
-                Value<String> serverUrl = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => LockedDocumentsCompanion.insert(
-                documentId: documentId,
-                serverUrl: serverUrl,
-                rowid: rowid,
-              ),
+              ({Value<int> documentId = const Value.absent()}) =>
+                  LockedDocumentsCompanion.insert(documentId: documentId),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),

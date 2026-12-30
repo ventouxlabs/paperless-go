@@ -21,6 +21,7 @@ import 'package:paperless_go/core/api/api_providers.dart';
 import 'package:paperless_go/core/api/paperless_api.dart';
 import 'package:paperless_go/core/auth/auth_provider.dart';
 import 'package:paperless_go/core/database/app_database.dart';
+import 'package:paperless_go/core/database/cache_owner.dart';
 import 'package:paperless_go/core/database/database_provider.dart';
 
 import 'localized_app.dart';
@@ -121,6 +122,12 @@ class SignedIn extends AuthState {
   );
 }
 
+/// The in-memory database is the session's own; no keystore is asked.
+class _OwnCache implements CacheOwner {
+  @override
+  Future<bool> claim(String? account) async => true;
+}
+
 AppDatabase memoryDatabase() => AppDatabase(
   DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
 );
@@ -129,6 +136,7 @@ List<Override> serverOverrides(FakeServer server, AppDatabase database) => [
   paperlessApiProvider.overrideWithValue(server.api),
   appDatabaseProvider.overrideWithValue(database),
   authStateProvider.overrideWith(SignedIn.new),
+  cacheOwnerProvider.overrideWithValue(_OwnCache()),
 ];
 
 /// Where the screen under test navigated to, newest last.

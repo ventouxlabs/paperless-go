@@ -2055,7 +2055,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get queueOtherAccountNote =>
-      'En attente pour un autre compte de ce serveur. Réessayer l’envoie avec le compte actuel.';
+      'En attente pour un autre compte de ce serveur.';
+
+  @override
+  String get queueReassignTitle => 'Envoyer avec le compte actuel ?';
+
+  @override
+  String get queueReassignBody =>
+      'Cet envoi était en attente pour un autre compte de ce serveur. Le document serait ajouté sous le compte auquel vous êtes connecté.';
+
+  @override
+  String get queueReassignConfirm => 'Envoyer';
 
   @override
   String get queueLegacyNote =>

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paperless_go/core/database/app_database.dart';
@@ -119,13 +121,13 @@ void main() {
     const a = 'https://a.test';
     const b = 'https://b.test';
 
-    // Still there before anything has claimed them: a lock never lapses.
-    expect(await DocumentLockService(db, a).getLockedIds(), {5, 6});
+    // Still there before anything has claimed them.
+    expect(await TemplateService(db, b).getAll(), hasLength(1));
 
     await CacheRepository(db).claimUnscoped(a, 'account-a');
 
-    expect(await DocumentLockService(db, a).getLockedIds(), {5, 6});
-    expect(await DocumentLockService(db, b).getLockedIds(), isEmpty);
+    // Locks name no server, so no switch or new address lifts them.
+    expect(await DocumentLockService(db).getLockedIds(), {5, 6});
     expect(await TemplateService(db, a).getAll(), hasLength(1));
     expect(await TemplateService(db, b).getAll(), isEmpty);
     expect(
@@ -138,11 +140,39 @@ void main() {
     );
     expect(await EditQueueService(db, a, 'other').pending(), isEmpty);
     expect(await EditQueueService(db, b, 'account-a').pending(), isEmpty);
+  });
 
-    // The same id can be locked on each server, and unlocked on its own.
-    await DocumentLockService(db, b).lock(5);
-    await DocumentLockService(db, b).unlock(5);
-    expect(await DocumentLockService(db, a).isLocked(5), isTrue);
-    expect(await DocumentLockService(db, b).isLocked(5), isFalse);
+  test('a failed upgrade changes nothing and can run again', () async {
+    final dir = Directory.systemTemp.createTempSync('migration_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/db.sqlite');
+    AppDatabase open(void Function(dynamic raw) setup) =>
+        AppDatabase(NativeDatabase(file, setup: setup));
+
+    // The last step of the upgrade fails: its column is already there.
+    final broken = open((raw) {
+      _v9.forEach(raw.execute);
+      raw.execute('ALTER TABLE pending_edits ADD COLUMN account_id TEXT');
+    });
+    await expectLater(broken.select(broken.pendingEdits).get(), throwsA(anything));
+    await broken.close();
+
+    Object? version;
+    List<Object?> columns = const [];
+    final repaired = open((raw) {
+      version = raw.select('PRAGMA user_version').first['user_version'];
+      columns = [
+        for (final row in raw.select('PRAGMA table_info(pending_uploads)'))
+          row['name'],
+      ];
+      raw.execute('ALTER TABLE pending_edits DROP COLUMN account_id');
+    });
+    addTearDown(repaired.close);
+    expect(await repaired.select(repaired.pendingEdits).get(), isEmpty);
+    expect(version, 9);
+    expect(columns, isNot(contains('account_id')));
+    expect(columns, isNot(contains('storage_path')));
+    final after = await repaired.customSelect('PRAGMA user_version').getSingle();
+    expect(after.data['user_version'], 12);
   });
 }

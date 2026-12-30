@@ -115,20 +115,18 @@ class PendingUploads extends Table {
   TextColumn get accountId => text().nullable()();
 }
 
-// Document, tag and correspondent ids mean something only on their own server,
-// so the tables below name it. An empty string marks a row from before they
-// did, which counts on every server until it is claimed.
-
+// Locks name no server on purpose: a lock must not lapse when the server's
+// address changes, so it counts on every server.
 class LockedDocuments extends Table {
   IntColumn get documentId => integer()();
 
-  /// The server, not the account: a document is the same one for every account
-  /// on it, and another account must not lift the lock.
-  TextColumn get serverUrl => text().withDefault(const Constant(''))();
-
   @override
-  Set<Column> get primaryKey => {documentId, serverUrl};
+  Set<Column> get primaryKey => {documentId};
 }
+
+// Tag and correspondent ids mean something only on their own server, so the
+// tables below name it. An empty string marks a row from before they did,
+// which counts on every server until it is claimed.
 
 @DataClassName('DocumentTemplateRow')
 class DocumentTemplates extends Table {
@@ -188,7 +186,9 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (migrator, from, to) async {
+    // All or nothing: a column added twice fails, so a half-done upgrade
+    // could never be run again. The version is written inside too.
+    onUpgrade: (migrator, from, to) => transaction(() async {
       if (from < 2) {
         await migrator.createTable(aiEdits);
       }
@@ -222,16 +222,6 @@ class AppDatabase extends _$AppDatabase {
       // A table created above already has its new columns.
       if (from < 12) {
         if (from >= 2) await migrator.addColumn(aiEdits, aiEdits.serverUrl);
-        if (from >= 4) {
-          // The primary key changes, so the table is rebuilt.
-          await migrator.alterTable(
-            // ignore: experimental_member_use
-            TableMigration(
-              lockedDocuments,
-              newColumns: [lockedDocuments.serverUrl],
-            ),
-          );
-        }
         if (from >= 5) {
           await migrator.addColumn(
             documentTemplates,
@@ -243,6 +233,7 @@ class AppDatabase extends _$AppDatabase {
           await migrator.addColumn(pendingEdits, pendingEdits.accountId);
         }
       }
-    },
+      await customStatement('PRAGMA user_version = $to');
+    }),
   );
 }

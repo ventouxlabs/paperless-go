@@ -3234,8 +3234,26 @@ abstract class AppLocalizations {
   /// Explains why a queued upload waits, and what the Retry button does for it.
   ///
   /// In en, this message translates to:
-  /// **'Queued for another account on this server. Retry sends it with the current account.'**
+  /// **'Queued for another account on this server.'**
   String get queueOtherAccountNote;
+
+  /// Title of the dialog before retrying a queued upload of another account.
+  ///
+  /// In en, this message translates to:
+  /// **'Send with the current account?'**
+  String get queueReassignTitle;
+
+  /// Explains what sending another account's queued upload does.
+  ///
+  /// In en, this message translates to:
+  /// **'This upload was queued for another account on this server. It would be added under the account you are signed in to now.'**
+  String get queueReassignBody;
+
+  /// Button that sends another account's queued upload with the current account.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get queueReassignConfirm;
 
   /// Recovery instructions for an upload without a known destination.
   ///
