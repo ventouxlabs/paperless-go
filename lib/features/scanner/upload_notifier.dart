@@ -64,6 +64,10 @@ class UploadNotifier extends _$UploadNotifier {
   Timer? _pollTimer;
   bool _disposed = false;
 
+  /// Counts uploads, so that a late answer about one can't be shown as the
+  /// next one's.
+  int _latest = 0;
+
   /// Temp PDF generated from scanned images, kept alive until polling reaches
   /// a terminal state so the source survives until the server confirms.
   String? _pendingTempPdf;
@@ -90,12 +94,17 @@ class UploadNotifier extends _$UploadNotifier {
     List<int>? tags,
     DateTime? created,
   }) async {
+    final upload = ++_latest;
+    void show(UploadState next) {
+      if (upload == _latest) state = next;
+    }
+
     // A prior upload may still be polling on this keepAlive singleton. Stop it
     // and drop its deferred temp PDF before starting a new one, otherwise the
     // old temp file is orphaned when _pendingTempPdf is overwritten below.
     _pollTimer?.cancel();
     _cleanupPendingTempFile();
-    state = const UploadState(status: UploadStatus.uploading);
+    show(const UploadState(status: UploadStatus.uploading));
 
     String? pdfPath;
     String? safeFilename;
@@ -115,17 +124,22 @@ class UploadNotifier extends _$UploadNotifier {
         created: created,
         onSendProgress: (sent, total) {
           if (total > 0) {
-            state = state.copyWith(progress: sent / total);
+            show(state.copyWith(progress: sent / total));
           }
         },
       );
+
+      if (upload != _latest) {
+        _deleteTempFile(pdfPath);
+        return;
+      }
 
       // Defer temp PDF cleanup until polling reaches a terminal state. The
       // bytes are already on the server, but keeping the source until the
       // server confirms processing leaves room to retry a failed job.
       _pendingTempPdf = pdfPath;
 
-      state = UploadState(status: UploadStatus.processing, taskId: taskId);
+      show(UploadState(status: UploadStatus.processing, taskId: taskId));
 
       _startPolling(taskId);
     } on PdfPageDecodeException catch (e) {
@@ -133,9 +147,11 @@ class UploadNotifier extends _$UploadNotifier {
       // pdfPath to clean up here. friendlyApiMessage() has no mapping for
       // this type and would otherwise show its generic fallback, swallowing
       // the specific "page N could not be read" message.
-      state = UploadState(
-        status: UploadStatus.failure,
-        errorMessage: scanDecodeFailure(deviceStrings(), e.pageNumbers),
+      show(
+        UploadState(
+          status: UploadStatus.failure,
+          errorMessage: scanDecodeFailure(deviceStrings(), e.pageNumbers),
+        ),
       );
     } catch (e) {
       // Clean up temp PDF on failure too (unless queuing for later)
@@ -149,13 +165,16 @@ class UploadNotifier extends _$UploadNotifier {
           storagePath: storagePath,
           tags: tags,
           created: created,
+          show: show,
         );
         return;
       }
       if (pdfPath != null) _deleteTempFile(pdfPath);
-      state = UploadState(
-        status: UploadStatus.failure,
-        errorMessage: friendlyApiMessage(e),
+      show(
+        UploadState(
+          status: UploadStatus.failure,
+          errorMessage: friendlyApiMessage(e),
+        ),
       );
     }
   }
@@ -171,7 +190,13 @@ class UploadNotifier extends _$UploadNotifier {
     List<int>? tags,
     DateTime? created,
   }) async {
-    state = const UploadState(status: UploadStatus.uploading);
+    final upload = ++_latest;
+    void show(UploadState next) {
+      if (upload == _latest) state = next;
+    }
+
+    _pollTimer?.cancel();
+    show(const UploadState(status: UploadStatus.uploading));
 
     try {
       final api = ref.read(paperlessApiProvider);
@@ -186,14 +211,14 @@ class UploadNotifier extends _$UploadNotifier {
         created: created,
         onSendProgress: (sent, total) {
           if (total > 0) {
-            state = state.copyWith(progress: sent / total);
+            show(state.copyWith(progress: sent / total));
           }
         },
       );
 
-      state = UploadState(status: UploadStatus.processing, taskId: taskId);
+      show(UploadState(status: UploadStatus.processing, taskId: taskId));
 
-      _startPolling(taskId);
+      if (upload == _latest) _startPolling(taskId);
     } catch (e) {
       if (shouldQueueForLater(e)) {
         await _enqueueForLater(
@@ -205,12 +230,15 @@ class UploadNotifier extends _$UploadNotifier {
           storagePath: storagePath,
           tags: tags,
           created: created,
+          show: show,
         );
         return;
       }
-      state = UploadState(
-        status: UploadStatus.failure,
-        errorMessage: friendlyApiMessage(e),
+      show(
+        UploadState(
+          status: UploadStatus.failure,
+          errorMessage: friendlyApiMessage(e),
+        ),
       );
     }
   }
@@ -233,15 +261,18 @@ class UploadNotifier extends _$UploadNotifier {
     int? storagePath,
     List<int>? tags,
     DateTime? created,
+    required void Function(UploadState next) show,
   }) async {
     // Nothing below may throw past this method. It runs inside the catch block
     // of a failed upload, so an escaping exception would skip the state
     // assignment entirely and leave the screen spinning on `uploading` forever
     // — with the file neither uploaded, nor queued, nor reported.
     if (!await File(filePath).exists()) {
-      state = UploadState(
-        status: UploadStatus.failure,
-        errorMessage: deviceStrings().uploadLocalMissing,
+      show(
+        UploadState(
+          status: UploadStatus.failure,
+          errorMessage: deviceStrings().uploadLocalMissing,
+        ),
       );
       return;
     }
@@ -286,7 +317,7 @@ class UploadNotifier extends _$UploadNotifier {
         tags: tags,
         created: created,
       );
-      state = const UploadState(status: UploadStatus.queued);
+      show(const UploadState(status: UploadStatus.queued));
     } catch (e) {
       // Catches Error too, not just Exception: a drift failure here surfaces as
       // a StateError, which `on Exception` would let escape and wedge the UI.
@@ -303,11 +334,13 @@ class UploadNotifier extends _$UploadNotifier {
           // Best effort; the enqueue failure below is what the user sees.
         }
       }
-      state = UploadState(
-        status: UploadStatus.failure,
-        errorMessage: friendlyApiMessage(
-          e,
-          fallback: deviceStrings().uploadCannotQueue,
+      show(
+        UploadState(
+          status: UploadStatus.failure,
+          errorMessage: friendlyApiMessage(
+            e,
+            fallback: deviceStrings().uploadCannotQueue,
+          ),
         ),
       );
     }
@@ -317,6 +350,7 @@ class UploadNotifier extends _$UploadNotifier {
 
   void _startPolling(String taskId) {
     _pollTimer?.cancel();
+    final upload = _latest;
     var attempts = 0;
     _pollTimer = Timer.periodic(const Duration(seconds: 2), (timer) async {
       if (_disposed) {
@@ -337,6 +371,8 @@ class UploadNotifier extends _$UploadNotifier {
       try {
         final api = ref.read(paperlessApiProvider);
         final result = await api.getTaskStatus(taskId);
+        // A newer upload owns the state now.
+        if (_disposed || upload != _latest) return;
         final status = result['status'] as String? ?? 'PENDING';
 
         if (status == 'SUCCESS') {
@@ -388,6 +424,7 @@ class UploadNotifier extends _$UploadNotifier {
   }
 
   void reset() {
+    _latest++;
     _pollTimer?.cancel();
     _cleanupPendingTempFile();
     state = const UploadState();

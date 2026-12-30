@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- An upload that finishes in the background no longer closes the upload screen of the next document before it was sent.
+
 ## [1.8.1] - 2026-12-31
 
 ### Fixed

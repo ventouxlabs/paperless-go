@@ -50,6 +50,10 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   MetadataSuggestions? _suggestions;
   bool _loadingTemplates = false;
   bool _checkingTemplate = false;
+
+  /// Until this screen has sent something, the upload state is about an
+  /// earlier document, whose end must not close this one unsent.
+  bool _submitted = false;
   // Maps field name → applied value for AI edit trail recording
   final Map<String, ({String? oldValue, String? newValue})> _appliedAiEdits =
       {};
@@ -132,7 +136,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
 
     // Listen for upload completion
     ref.listen(uploadNotifierProvider, (prev, next) {
-      if (!context.mounted) return;
+      if (!context.mounted || !_submitted) return;
       if (next.status == UploadStatus.success) {
         // Record AI edits if suggestions were applied and we have a document ID
         if (_appliedAiEdits.isNotEmpty && next.documentId != null) {
@@ -166,8 +170,9 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     });
 
     final isUploading =
-        uploadState.status == UploadStatus.uploading ||
-        uploadState.status == UploadStatus.processing;
+        _submitted &&
+        (uploadState.status == UploadStatus.uploading ||
+            uploadState.status == UploadStatus.processing);
     // Nothing may be edited or sent until an applied template is in the form.
     final isBusy = isUploading || _checkingTemplate;
 
@@ -748,6 +753,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   }
 
   void _submit() {
+    setState(() => _submitted = true);
     final notifier = ref.read(uploadNotifierProvider.notifier);
     final title = _titleController.text.trim().isEmpty
         ? null

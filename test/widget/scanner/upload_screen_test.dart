@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paperless_go/core/database/app_database.dart';
@@ -14,6 +15,7 @@ import 'package:paperless_go/core/services/pending_upload_store.dart';
 import 'package:paperless_go/core/services/template_service.dart';
 import 'package:paperless_go/features/scanner/processing/metadata_matcher.dart';
 import 'package:paperless_go/features/scanner/providers/metadata_suggestion_provider.dart';
+import 'package:paperless_go/features/scanner/upload_notifier.dart';
 import 'package:paperless_go/features/scanner/upload_screen.dart';
 
 import '../../helpers/screen_harness.dart';
@@ -662,7 +664,10 @@ void main() {
     );
     final visits = await pumpUpload(
       tester,
-      suggestions: const MetadataSuggestions(correspondentId: 1, tagIds: [3, 4]),
+      suggestions: const MetadataSuggestions(
+        correspondentId: 1,
+        tagIds: [3, 4],
+      ),
     );
     await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Later');
 
@@ -682,5 +687,37 @@ void main() {
     expect(row.filePath, startsWith(queueDir.path));
     expect(File(row.filePath).readAsStringSync(), '%PDF-1.4 test');
     expect(visits.all.single.location, '/scan');
+  });
+
+  testWidgets('the end of an earlier upload does not close an unsent one', (
+    tester,
+  ) async {
+    var done = false;
+    server.replies['GET api/tasks/'] = (_) => jsonReply([
+      {'status': done ? 'SUCCESS' : 'PENDING'},
+    ]);
+    final visits = await pumpUpload(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(UploadScreen)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(uploadNotifierProvider.notifier)
+          .uploadFile(filePath: filePath, filename: 'earlier.pdf'),
+    );
+    await tester.pump();
+    expect(find.text('Upload'), findsOneWidget);
+
+    done = true;
+    await tester.pump(const Duration(seconds: 2));
+    await pumpUntil(
+      tester,
+      () =>
+          container.read(uploadNotifierProvider).status == UploadStatus.success,
+    );
+    await tester.pump();
+
+    expect(visits.all, isEmpty);
+    expect(find.text('Upload'), findsOneWidget);
   });
 }
