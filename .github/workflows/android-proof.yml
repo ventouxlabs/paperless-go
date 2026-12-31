@@ -1,0 +1,131 @@
+name: Android ownership proof
+on:
+  push:
+    branches: [ci/android-ownership]
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: '3.41.3'
+          channel: stable
+          cache: true
+
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/keystore.jks
+
+      - name: Write key.properties
+        run: |
+          cat > android/key.properties <<EOF
+          storePassword=${{ secrets.STORE_PASSWORD }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          storeFile=../keystore.jks
+          EOF
+          sed -i 's/^ *//' android/key.properties
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Before the builds, which would download it unchecked: see the script.
+      - name: Fetch the pinned PDFium
+        run: scripts/pdfium.sh fetch
+
+      - name: Add the registration asset and build the proof
+        env:
+          REGISTRATION: ${{ secrets.ADI_REGISTRATION }}
+        run: |
+          set -euo pipefail
+          test -n "$REGISTRATION"
+          mkdir -p android/app/src/main/assets
+          printf '%s' "$REGISTRATION" > android/app/src/main/assets/adi-registration.properties
+          flutter build apk --release
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          unzip -p "$APK" assets/adi-registration.properties | cmp - android/app/src/main/assets/adi-registration.properties
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/aapt" dump badging "$APK" | grep -F "package: name='com.ventouxlabs.paperlessgo'"
+      # A release APK signed with the wrong key cannot be fixed after the fact:
+      # anyone who installs it can only move to a correctly signed build by
+      # uninstalling, which destroys their server config, credentials and any
+      # queued uploads. One debug-signed build already reached a real phone.
+      # Fail the publish instead of shipping it.
+      - name: Verify the release APK carries the release key
+        run: |
+          set -uo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          APKSIGNER=""
+          if [ -n "$SDK" ]; then
+            APKSIGNER=$(ls "$SDK"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1 || true)
+          fi
+          [ -z "$APKSIGNER" ] && APKSIGNER=$(command -v apksigner || true)
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner not found; cannot verify the release signature."
+            exit 1
+          fi
+          echo "apksigner: $APKSIGNER"
+
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          ls -l "$APK"
+
+          # Captured and echoed rather than piped straight into a parser: the
+          # first version of this step swallowed apksigner's output, so when the
+          # match failed it reported an empty fingerprint and gave no way to see
+          # why. Certificate details are public, so printing them costs nothing.
+          RAW=$("$APKSIGNER" verify --print-certs "$APK" 2>&1)
+          RC=$?
+          echo "----- apksigner output -----"
+          echo "$RAW"
+          echo "---------------------------"
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::apksigner could not verify $APK (exit $RC)."
+            exit 1
+          fi
+
+          # Matched on the digest itself, not on a label. Different build-tools
+          # versions word the line differently (a signer block can be prefixed
+          # with an sdk range), and the 64-hex digest is the stable part.
+          EXPECTED=a25ed068ab331c292cccb58b791d9ab65b9711549542bcc88b63087bddd58e81
+          ACTUAL=$(printf '%s\n' "$RAW" \
+            | grep -i "certificate SHA-256 digest" \
+            | head -1 \
+            | grep -oiE '[0-9a-f]{64}' \
+            | tr 'A-Z' 'a-z')
+
+          echo "expected: $EXPECTED"
+          echo "actual:   ${ACTUAL:-<none found>}"
+          if [ -z "$ACTUAL" ]; then
+            echo "::error::Could not read a SHA-256 certificate digest from apksigner output (see above)."
+            exit 1
+          fi
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::Release APK is not signed with the Paperless Go release key - refusing to publish."
+            exit 1
+          fi
+          echo "Signature verified."
+
+      - name: Encrypt the proof for local retrieval
+        env:
+          PROOF_KEY: ${{ secrets.ADI_PROOF_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$PROOF_KEY"
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:PROOF_KEY -in build/app/outputs/flutter-apk/app-release.apk -out proof.enc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android-proof
+          path: proof.enc
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
