@@ -1,4 +1,4 @@
-# Data safety review for v1.8.0+26
+# Data safety review for v1.8.1+27
 
 Use this inventory with the [Google Play form guide](https://support.google.com/googleplay/android-developer/answer/10787469). Review the signed Play bundle before submitting. A user-configured server alone does not establish the answers for all components.
 
