@@ -577,6 +577,14 @@
   "@uploadFailedBody": {
     "description": "Generic notification that keeps server details inside the app."
   },
+  "uploadKeptTitle": "Upload did not complete",
+  "@uploadKeptTitle": {
+    "description": "Title of the notification about a failed upload that was moved to the upload queue."
+  },
+  "uploadKeptBody": "Your document is still on this device. Open the upload queue to try again.",
+  "@uploadKeptBody": {
+    "description": "Body of the notification about a failed upload that was moved to the upload queue."
+  },
   "uploadCompleteChannel": "Upload Complete",
   "@uploadCompleteChannel": {
     "description": "Android channel for successful uploads."

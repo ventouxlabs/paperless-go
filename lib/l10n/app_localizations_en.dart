@@ -456,6 +456,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check your library before trying the upload again.';
 
   @override
+  String get uploadKeptTitle => 'Upload did not complete';
+
+  @override
+  String get uploadKeptBody =>
+      'Your document is still on this device. Open the upload queue to try again.';
+
+  @override
   String get uploadCompleteChannel => 'Upload Complete';
 
   @override

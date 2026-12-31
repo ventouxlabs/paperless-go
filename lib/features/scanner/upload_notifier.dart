@@ -59,21 +59,22 @@ class UploadState {
   }
 }
 
+/// Sends one document. [upload] is an id only its own screen has, so uploads
+/// that overlap cannot change each other's state.
 @Riverpod(keepAlive: true)
 class UploadNotifier extends _$UploadNotifier {
   Timer? _pollTimer;
   bool _disposed = false;
 
-  /// Counts uploads, so that a late answer about one can't be shown as the
-  /// next one's.
-  int _latest = 0;
+  /// Whether the user is looking at the screen this upload was sent from.
+  bool Function() _isShown = () => true;
 
   /// Temp PDF generated from scanned images, kept alive until polling reaches
   /// a terminal state so the source survives until the server confirms.
   String? _pendingTempPdf;
 
   @override
-  UploadState build() {
+  UploadState build(Object upload) {
     _disposed = false;
     ref.onDispose(() {
       _pollTimer?.cancel();
@@ -86,6 +87,7 @@ class UploadNotifier extends _$UploadNotifier {
   /// Convert scanned images to a single PDF and upload.
   Future<void> uploadScannedImages({
     required List<String> imagePaths,
+    required bool Function() isShown,
     bool preProcessed = false,
     String? title,
     int? correspondent,
@@ -94,95 +96,44 @@ class UploadNotifier extends _$UploadNotifier {
     List<int>? tags,
     DateTime? created,
   }) async {
-    final upload = ++_latest;
-    void show(UploadState next) {
-      if (upload == _latest) state = next;
-    }
+    _isShown = isShown;
+    state = const UploadState(status: UploadStatus.uploading);
 
-    // A prior upload may still be polling on this keepAlive singleton. Stop it
-    // and drop its deferred temp PDF before starting a new one, otherwise the
-    // old temp file is orphaned when _pendingTempPdf is overwritten below.
-    _pollTimer?.cancel();
-    _cleanupPendingTempFile();
-    show(const UploadState(status: UploadStatus.uploading));
-
-    String? pdfPath;
-    String? safeFilename;
+    final String pdfPath;
     try {
       pdfPath = await _imagesToPdf(imagePaths, preProcessed: preProcessed);
-      safeFilename = _safeFilename(title ?? 'scan');
-
-      final api = ref.read(paperlessApiProvider);
-      final taskId = await api.uploadDocument(
-        filePath: pdfPath,
-        filename: '$safeFilename.pdf',
-        title: title,
-        correspondent: correspondent,
-        documentType: documentType,
-        storagePath: storagePath,
-        tags: tags,
-        created: created,
-        onSendProgress: (sent, total) {
-          if (total > 0) {
-            show(state.copyWith(progress: sent / total));
-          }
-        },
-      );
-
-      if (upload != _latest) {
-        _deleteTempFile(pdfPath);
-        return;
-      }
-
-      // Defer temp PDF cleanup until polling reaches a terminal state. The
-      // bytes are already on the server, but keeping the source until the
-      // server confirms processing leaves room to retry a failed job.
-      _pendingTempPdf = pdfPath;
-
-      show(UploadState(status: UploadStatus.processing, taskId: taskId));
-
-      _startPolling(taskId);
     } on PdfPageDecodeException catch (e) {
-      // Thrown by _imagesToPdf before any file is written, so there is no
-      // pdfPath to clean up here. friendlyApiMessage() has no mapping for
-      // this type and would otherwise show its generic fallback, swallowing
-      // the specific "page N could not be read" message.
-      show(
-        UploadState(
-          status: UploadStatus.failure,
-          errorMessage: scanDecodeFailure(deviceStrings(), e.pageNumbers),
-        ),
-      );
+      // friendlyApiMessage() has no mapping for this type and would otherwise
+      // show its generic fallback, swallowing the specific "page N could not
+      // be read" message.
+      _fail(scanDecodeFailure(deviceStrings(), e.pageNumbers));
+      return;
     } catch (e) {
-      // Clean up temp PDF on failure too (unless queuing for later)
-      if (shouldQueueForLater(e) && pdfPath != null && safeFilename != null) {
-        await _enqueueForLater(
-          filePath: pdfPath,
-          filename: '$safeFilename.pdf',
-          title: title,
-          correspondent: correspondent,
-          documentType: documentType,
-          storagePath: storagePath,
-          tags: tags,
-          created: created,
-          show: show,
-        );
-        return;
-      }
-      if (pdfPath != null) _deleteTempFile(pdfPath);
-      show(
-        UploadState(
-          status: UploadStatus.failure,
-          errorMessage: friendlyApiMessage(e),
-        ),
-      );
+      _fail(friendlyApiMessage(e));
+      return;
     }
+
+    // Deleted only once the upload has ended: until the server confirms
+    // processing, it leaves room to retry a failed job.
+    _pendingTempPdf = pdfPath;
+    await uploadFile(
+      filePath: pdfPath,
+      filename: '${_safeFilename(title ?? 'scan')}.pdf',
+      isShown: isShown,
+      title: title,
+      correspondent: correspondent,
+      documentType: documentType,
+      storagePath: storagePath,
+      tags: tags,
+      created: created,
+    );
   }
 
   /// Upload a file directly (from file picker).
   Future<void> uploadFile({
     required String filePath,
     required String filename,
+    required bool Function() isShown,
     String? title,
     int? correspondent,
     int? documentType,
@@ -190,13 +141,32 @@ class UploadNotifier extends _$UploadNotifier {
     List<int>? tags,
     DateTime? created,
   }) async {
-    final upload = ++_latest;
-    void show(UploadState next) {
-      if (upload == _latest) state = next;
-    }
+    _isShown = isShown;
+    state = const UploadState(status: UploadStatus.uploading);
+    final serverUrl = ref.read(authStateProvider).valueOrNull?.serverUrl;
 
-    _pollTimer?.cancel();
-    show(const UploadState(status: UploadStatus.uploading));
+    Future<void> enqueue({String? message, String? failure}) =>
+        _enqueueForLater(
+          filePath: filePath,
+          filename: filename,
+          serverUrl: serverUrl,
+          title: title,
+          correspondent: correspondent,
+          documentType: documentType,
+          storagePath: storagePath,
+          tags: tags,
+          created: created,
+          message: message,
+          failure: failure,
+        );
+
+    // The screen offers another try. Without it nothing would, and this may be
+    // the only copy of the document, so the queue keeps it.
+    Future<void> fail(String message, String failure) async {
+      if (!_isShown()) return enqueue(message: message, failure: failure);
+      _cleanupPendingTempFile();
+      _fail(message);
+    }
 
     try {
       final api = ref.read(paperlessApiProvider);
@@ -211,36 +181,26 @@ class UploadNotifier extends _$UploadNotifier {
         created: created,
         onSendProgress: (sent, total) {
           if (total > 0) {
-            show(state.copyWith(progress: sent / total));
+            state = state.copyWith(progress: sent / total);
           }
         },
       );
 
-      show(UploadState(status: UploadStatus.processing, taskId: taskId));
+      state = UploadState(status: UploadStatus.processing, taskId: taskId);
 
-      if (upload == _latest) _startPolling(taskId);
-    } catch (e) {
-      if (shouldQueueForLater(e)) {
-        await _enqueueForLater(
-          filePath: filePath,
-          filename: filename,
-          title: title,
-          correspondent: correspondent,
-          documentType: documentType,
-          storagePath: storagePath,
-          tags: tags,
-          created: created,
-          show: show,
-        );
-        return;
-      }
-      show(
-        UploadState(
-          status: UploadStatus.failure,
-          errorMessage: friendlyApiMessage(e),
-        ),
+      _startPolling(
+        taskId,
+        (message) => fail(message, 'Processing failed: $message'),
       );
+    } catch (e) {
+      if (shouldQueueForLater(e)) return enqueue();
+      await fail(friendlyApiMessage(e), e.toString());
     }
+  }
+
+  void _fail(String message) {
+    state = state.copyWith(status: UploadStatus.failure, errorMessage: message);
+    if (!_isShown()) NotificationService.showUploadFailed();
   }
 
   /// Whether a failed upload should be parked in the queue rather than
@@ -252,28 +212,30 @@ class UploadNotifier extends _$UploadNotifier {
   /// burns retries there.
   static bool shouldQueueForLater(Object e) => isUnreachableServerError(e);
 
+  /// With a [failure] the queue only keeps the document, for the user to send
+  /// again or delete; [message] is what their screen says about it.
   Future<void> _enqueueForLater({
     required String filePath,
     required String filename,
+    required String? serverUrl,
     String? title,
     int? correspondent,
     int? documentType,
     int? storagePath,
     List<int>? tags,
     DateTime? created,
-    required void Function(UploadState next) show,
+    String? message,
+    String? failure,
   }) async {
+    // The queue may end up with this very file rather than a copy.
+    _pendingTempPdf = null;
+
     // Nothing below may throw past this method. It runs inside the catch block
     // of a failed upload, so an escaping exception would skip the state
     // assignment entirely and leave the screen spinning on `uploading` forever
     // — with the file neither uploaded, nor queued, nor reported.
     if (!await File(filePath).exists()) {
-      show(
-        UploadState(
-          status: UploadStatus.failure,
-          errorMessage: deviceStrings().uploadLocalMissing,
-        ),
-      );
+      _fail(message ?? deviceStrings().uploadLocalMissing);
       return;
     }
 
@@ -309,15 +271,17 @@ class UploadNotifier extends _$UploadNotifier {
         // Binds the row to the account it was queued for. Switching profiles
         // triggers a drain, and without this the drain would send it to
         // whichever server is active then.
-        serverUrl: ref.read(authStateProvider).valueOrNull?.serverUrl,
+        serverUrl: serverUrl,
         title: title,
         correspondent: correspondent,
         documentType: documentType,
         storagePath: storagePath,
         tags: tags,
         created: created,
+        failure: failure,
       );
-      show(const UploadState(status: UploadStatus.queued));
+      state = UploadState(status: UploadStatus.queued, errorMessage: message);
+      if (failure != null) NotificationService.showUploadKept();
     } catch (e) {
       // Catches Error too, not just Exception: a drift failure here surfaces as
       // a StateError, which `on Exception` would let escape and wedge the UI.
@@ -334,23 +298,17 @@ class UploadNotifier extends _$UploadNotifier {
           // Best effort; the enqueue failure below is what the user sees.
         }
       }
-      show(
-        UploadState(
-          status: UploadStatus.failure,
-          errorMessage: friendlyApiMessage(
-            e,
-            fallback: deviceStrings().uploadCannotQueue,
-          ),
-        ),
-      );
+      _fail(friendlyApiMessage(e, fallback: deviceStrings().uploadCannotQueue));
     }
   }
 
   static const _maxPollAttempts = 150; // 150 * 2s = 5 minutes
 
-  void _startPolling(String taskId) {
+  void _startPolling(
+    String taskId,
+    Future<void> Function(String message) fail,
+  ) {
     _pollTimer?.cancel();
-    final upload = _latest;
     var attempts = 0;
     _pollTimer = Timer.periodic(const Duration(seconds: 2), (timer) async {
       if (_disposed) {
@@ -360,19 +318,14 @@ class UploadNotifier extends _$UploadNotifier {
       attempts++;
       if (attempts > _maxPollAttempts) {
         timer.cancel();
-        _cleanupPendingTempFile();
-        state = UploadState(
-          status: UploadStatus.failure,
-          taskId: taskId,
-          errorMessage: deviceStrings().uploadTimeout,
-        );
+        await fail(deviceStrings().uploadTimeout);
         return;
       }
       try {
         final api = ref.read(paperlessApiProvider);
         final result = await api.getTaskStatus(taskId);
-        // A newer upload owns the state now.
-        if (_disposed || upload != _latest) return;
+        // An answer to another check already ended this upload.
+        if (!timer.isActive) return;
         final status = result['status'] as String? ?? 'PENDING';
 
         if (status == 'SUCCESS') {
@@ -392,29 +345,19 @@ class UploadNotifier extends _$UploadNotifier {
           NotificationService.showUploadComplete();
         } else if (status == 'FAILURE') {
           timer.cancel();
-          _cleanupPendingTempFile();
-          final errorMsg =
-              result['result'] as String? ??
-              deviceStrings().uploadProcessFailed;
-          state = UploadState(
-            status: UploadStatus.failure,
-            taskId: taskId,
-            errorMessage: errorMsg,
+          if (_isShown()) NotificationService.showUploadFailed();
+          await fail(
+            result['result'] as String? ?? deviceStrings().uploadProcessFailed,
           );
-          NotificationService.showUploadFailed();
         }
         // PENDING / STARTED → keep polling
       } on DioException catch (e) {
+        if (!timer.isActive) return;
         // Stop polling on auth errors — token likely expired or revoked.
         // Continuing to poll would just waste 5 minutes of retries.
         if (e.response?.statusCode == 401 || e.response?.statusCode == 403) {
           timer.cancel();
-          _cleanupPendingTempFile();
-          state = UploadState(
-            status: UploadStatus.failure,
-            taskId: taskId,
-            errorMessage: deviceStrings().uploadPollAuth,
-          );
+          await fail(deviceStrings().uploadPollAuth);
         }
         // Other errors (network blip, 500) → keep polling
       } catch (_) {
@@ -424,7 +367,6 @@ class UploadNotifier extends _$UploadNotifier {
   }
 
   void reset() {
-    _latest++;
     _pollTimer?.cancel();
     _cleanupPendingTempFile();
     state = const UploadState();

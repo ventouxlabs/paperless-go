@@ -69,10 +69,14 @@ void main() {
     );
 
     await container
-        .read(uploadNotifierProvider.notifier)
-        .uploadFile(filePath: file.path, filename: 'shared.pdf');
+        .read(uploadNotifierProvider('upload').notifier)
+        .uploadFile(
+          filePath: file.path,
+          filename: 'shared.pdf',
+          isShown: () => true,
+        );
 
-    final state = container.read(uploadNotifierProvider);
+    final state = container.read(uploadNotifierProvider('upload'));
     expect(state.status, UploadStatus.queued,
         reason: 'the document must still be parked somewhere');
     expect(state.status, isNot(UploadStatus.uploading),
@@ -92,10 +96,14 @@ void main() {
     );
 
     await container
-        .read(uploadNotifierProvider.notifier)
-        .uploadFile(filePath: file.path, filename: 'shared.pdf');
+        .read(uploadNotifierProvider('upload').notifier)
+        .uploadFile(
+          filePath: file.path,
+          filename: 'shared.pdf',
+          isShown: () => true,
+        );
 
-    expect(container.read(uploadNotifierProvider).status, UploadStatus.queued);
+    expect(container.read(uploadNotifierProvider('upload')).status, UploadStatus.queued);
     final queued = (await cache.getPendingUploads()).single;
     expect(queued.filePath, isNot(file.path));
     expect(p.isWithin(store.directory.path, queued.filePath), isTrue);
@@ -111,12 +119,13 @@ void main() {
       ),
     );
 
-    await container.read(uploadNotifierProvider.notifier).uploadFile(
+    await container.read(uploadNotifierProvider('upload').notifier).uploadFile(
           filePath: p.join(root.path, 'gone.pdf'),
           filename: 'gone.pdf',
+          isShown: () => true,
         );
 
-    final state = container.read(uploadNotifierProvider);
+    final state = container.read(uploadNotifierProvider('upload'));
     expect(state.status, UploadStatus.failure);
     expect(state.errorMessage, isNotNull);
     expect(await cache.getPendingUploads(), isEmpty,

@@ -468,6 +468,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vérifiez votre bibliothèque avant de réessayer l’envoi.';
 
   @override
+  String get uploadKeptTitle => 'L’envoi n’a pas abouti';
+
+  @override
+  String get uploadKeptBody =>
+      'Votre document est toujours sur cet appareil. Ouvrez la file d’envoi pour réessayer.';
+
+  @override
   String get uploadCompleteChannel => 'Envois terminés';
 
   @override

@@ -51,9 +51,10 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
   bool _loadingTemplates = false;
   bool _checkingTemplate = false;
 
-  /// Until this screen has sent something, the upload state is about an
-  /// earlier document, whose end must not close this one unsent.
-  bool _submitted = false;
+  final _upload = uploadNotifierProvider(Object());
+
+  /// The last upload state the user was told about.
+  UploadState? _told;
   // Maps field name → applied value for AI edit trail recording
   final Map<String, ({String? oldValue, String? newValue})> _appliedAiEdits =
       {};
@@ -122,7 +123,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final uploadState = ref.watch(uploadNotifierProvider);
+    final uploadState = ref.watch(_upload);
     final tokens = AppTokens.of(context);
 
     // Listen for OCR metadata suggestions
@@ -134,45 +135,32 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       });
     }
 
-    // Listen for upload completion
-    ref.listen(uploadNotifierProvider, (prev, next) {
-      if (!context.mounted || !_submitted) return;
-      if (next.status == UploadStatus.success) {
-        // Record AI edits if suggestions were applied and we have a document ID
-        if (_appliedAiEdits.isNotEmpty && next.documentId != null) {
-          ref
-              .read(aiEditTrailProvider(next.documentId!).notifier)
-              .recordEdits(_appliedAiEdits, 'ocr_suggestion')
-              .catchError((Object e) {
-                debugPrint('Failed to record AI edit trail: $e');
-              });
-        }
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.scanUploadSuccess)));
-        context.go('/scan');
-      } else if (next.status == UploadStatus.failure) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.scanUploadFailure(
-                next.errorMessage ?? context.l10n.scanUnknownError,
-              ),
-            ),
-          ),
-        );
-      } else if (next.status == UploadStatus.queued) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.scanUploadQueued)));
-        context.go('/scan');
+    // Leaving also closes the screens above this one, so the end of an upload
+    // waits until the user is back here.
+    if ((ModalRoute.of(context)?.isCurrent ?? true) && _told != uploadState) {
+      _told = uploadState;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _tellUser(uploadState),
+      );
+    }
+
+    ref.listen(_upload, (prev, next) {
+      // Record AI edits if suggestions were applied and we have a document ID
+      if (next.status == UploadStatus.success &&
+          _appliedAiEdits.isNotEmpty &&
+          next.documentId != null) {
+        ref
+            .read(aiEditTrailProvider(next.documentId!).notifier)
+            .recordEdits(_appliedAiEdits, 'ocr_suggestion')
+            .catchError((Object e) {
+              debugPrint('Failed to record AI edit trail: $e');
+            });
       }
     });
 
     final isUploading =
-        _submitted &&
-        (uploadState.status == UploadStatus.uploading ||
-            uploadState.status == UploadStatus.processing);
+        uploadState.status == UploadStatus.uploading ||
+        uploadState.status == UploadStatus.processing;
     // Nothing may be edited or sent until an applied template is in the form.
     final isBusy = isUploading || _checkingTemplate;
 
@@ -752,9 +740,39 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     );
   }
 
+  void _tellUser(UploadState upload) {
+    if (!mounted) return;
+    final l10n = context.l10n;
+    final router = GoRouter.of(context);
+    final error = upload.errorMessage;
+    final kept = upload.status == UploadStatus.queued && error != null;
+    final text = switch (upload.status) {
+      UploadStatus.success => l10n.scanUploadSuccess,
+      UploadStatus.queued when !kept => l10n.scanUploadQueued,
+      UploadStatus.queued || UploadStatus.failure => l10n.scanUploadFailure(
+        error ?? l10n.scanUnknownError,
+      ),
+      _ => null,
+    };
+    if (text == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(text),
+        action: kept
+            ? SnackBarAction(
+                label: l10n.queueReview,
+                onPressed: () => router.push('/upload-queue'),
+              )
+            : null,
+      ),
+    );
+    if (upload.status != UploadStatus.failure) router.go('/scan');
+  }
+
   void _submit() {
-    setState(() => _submitted = true);
-    final notifier = ref.read(uploadNotifierProvider.notifier);
+    final route = ModalRoute.of(context);
+    bool isShown() => mounted && (route?.isCurrent ?? true);
+    final notifier = ref.read(_upload.notifier);
     final title = _titleController.text.trim().isEmpty
         ? null
         : _titleController.text.trim();
@@ -762,6 +780,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     if (_isScannedImages) {
       notifier.uploadScannedImages(
         imagePaths: _imagePaths,
+        isShown: isShown,
         title: title,
         correspondent: _correspondent,
         documentType: _documentType,
@@ -773,6 +792,7 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       notifier.uploadFile(
         filePath: _filePath,
         filename: _filename,
+        isShown: isShown,
         title: title,
         correspondent: _correspondent,
         documentType: _documentType,

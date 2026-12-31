@@ -27,6 +27,8 @@ String? queueErrorSummary(AppLocalizations l10n, String? rawError) {
   // ordering — 'has been deleted from this device' must be checked before the
   // generic 'Gave up after' match would otherwise never fire.
   final patterns = <String, String>{
+    // First: the rest is the server's own text, which may hold any number.
+    'Processing failed: ': l10n.uploadProcessFailed,
     'has been deleted from this device': l10n.queueErrorReleased,
     'Gave up after': l10n.queueErrorAbandoned,
     'no longer available': l10n.queueErrorMissing,

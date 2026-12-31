@@ -28,10 +28,22 @@ class NotificationService {
 
   static Future<void> showUploadFailed() => _showUpload(success: false);
 
-  static Future<void> _showUpload({required bool success}) async {
+  /// For an upload that failed and now waits in the upload queue.
+  static Future<void> showUploadKept() =>
+      _showUpload(success: false, kept: true);
+
+  static Future<void> _showUpload({
+    required bool success,
+    bool kept = false,
+  }) async {
     final strings = notificationStrings(
       WidgetsBinding.instance.platformDispatcher.locales,
     );
+    final (title, body) = switch ((success, kept)) {
+      (true, _) => (strings.uploadCompleteTitle, strings.uploadCompleteBody),
+      (_, true) => (strings.uploadKeptTitle, strings.uploadKeptBody),
+      _ => (strings.uploadFailedTitle, strings.uploadFailedBody),
+    };
     final android = AndroidNotificationDetails(
       success ? 'upload_complete' : 'upload_status',
       success ? strings.uploadCompleteChannel : strings.uploadStatusChannel,
@@ -44,8 +56,8 @@ class NotificationService {
 
     await _plugin.show(
       _nextId++,
-      success ? strings.uploadCompleteTitle : strings.uploadFailedTitle,
-      success ? strings.uploadCompleteBody : strings.uploadFailedBody,
+      title,
+      body,
       NotificationDetails(android: android),
     );
   }

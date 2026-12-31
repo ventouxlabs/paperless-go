@@ -26,14 +26,16 @@ void main() {
         overrides: [paperlessApiProvider.overrideWithValue(api)],
       );
       addTearDown(c.dispose);
-      final n = c.read(uploadNotifierProvider.notifier);
-      final first = n.uploadFile(filePath: 'a.pdf', filename: 'a.pdf');
-      final second = n.uploadFile(filePath: 'b.pdf', filename: 'b.pdf');
+      Future<void> upload(String name) => c
+          .read(uploadNotifierProvider(name).notifier)
+          .uploadFile(filePath: name, filename: name, isShown: () => true);
+      final first = upload('a.pdf');
+      final second = upload('b.pdf');
       api.uploads[1].complete('task-b');
       await second;
       api.uploads[0].complete('task-a');
       await first;
-      expect(c.read(uploadNotifierProvider).taskId, 'task-b');
+      expect(c.read(uploadNotifierProvider('b.pdf')).taskId, 'task-b');
     },
   );
 }

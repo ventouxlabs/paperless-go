@@ -45,10 +45,14 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    final notifier = container.read(uploadNotifierProvider.notifier);
-    await notifier.uploadFile(filePath: '/tmp/x.pdf', filename: 'x.pdf');
+    final notifier = container.read(uploadNotifierProvider('upload').notifier);
+    await notifier.uploadFile(
+      filePath: '/tmp/x.pdf',
+      filename: 'x.pdf',
+      isShown: () => true,
+    );
 
-    final state = container.read(uploadNotifierProvider);
+    final state = container.read(uploadNotifierProvider('upload'));
     expect(state.status, UploadStatus.failure);
     expect(state.errorMessage, isNotNull);
     expect(state.errorMessage!.contains('example.com'), isFalse,
