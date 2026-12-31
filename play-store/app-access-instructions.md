@@ -1,4 +1,4 @@
-# Play Console — App access for v1.8.0
+# Play Console — App access for v1.8.1
 
 > The demo server is online as of [25 December](SUBMISSION_CHECKLIST.md).
 > Confirm access before copying these instructions into Console.

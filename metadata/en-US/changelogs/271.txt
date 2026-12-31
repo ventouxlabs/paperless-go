@@ -1,0 +1,2 @@
+* Pasting a full server address into the sign-in field no longer doubles https:// and fails to connect.
+* The message after filing a document no longer covers the Accept button of the next one.

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-31
+
 ### Fixed
 - Pasting a full server address after the `https://` already in the sign-in field no longer doubles it and fails to connect. An address starting with `HTTPS://` in capitals works too.
 - The message after filing a document appears over the inbox heading and no longer covers the Accept button of the next card. Filing several documents quickly shows only the latest message.

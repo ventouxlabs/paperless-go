@@ -9,9 +9,9 @@ A stale copy of that recipe used to sit here as `com.ventoux.paperlessgo.yml`,
 pinned at 1.1.2 and filed under an id that was never published. It was mistaken
 for the real thing and edited; deleted so there is one source of truth.
 
-## v1.8.0
+## v1.8.1
 
-The Android version is `1.8.0+26`, with codes 261, 262 and 263. The merge request below still adds 1.7.1. Leave it at that version unless the F-Droid reviewers ask for a newer one, and add 1.8.0 after it merges. No recipe change is expected, because the dependencies and build files are the same as in 1.7.1, but it has not been built yet.
+The Android version is `1.8.1+27`, with codes 271, 272 and 273. The merge request below still adds 1.7.1. Leave it at that version unless the F-Droid reviewers ask for a newer one, and add 1.8.1 after it merges. No recipe change is expected, because the dependencies and build files are the same as in 1.7.1, but it has not been built yet.
 
 ## v1.7.1 verification
 
