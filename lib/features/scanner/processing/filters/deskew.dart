@@ -10,84 +10,53 @@ import 'package:image/image.dart' as img;
 ///
 /// Apply a known deskew angle (from ML Kit) to an image.
 /// Can be called from any isolate — no platform channel dependency.
-img.Image applyDeskewWithAngle(img.Image source, double angleDeg) {
-  final rotated = img.copyRotate(
-    source,
-    angle: -angleDeg,
-    interpolation: img.Interpolation.linear,
-  );
-  return _cropRotationBorders(rotated, source.width, source.height, angleDeg);
-}
+img.Image applyDeskewWithAngle(img.Image source, double angleDeg) =>
+    _rotateKeepingSize(source, -angleDeg);
 
-/// After rotation, the canvas expands and has black fill in the corners.
-/// Crop back to original dimensions, then fill the black corner triangles
-/// with white so no artifacts remain.
-img.Image _cropRotationBorders(
-  img.Image rotated,
-  int origW,
-  int origH,
-  double angleDeg,
-) {
-  final cropW = math.min(origW, rotated.width);
-  final cropH = math.min(origH, rotated.height);
+/// Turns [source] about its centre with linear interpolation, keeping its
+/// size. Corners that nothing turns into repeat the nearest edge of the page:
+/// white ones would make the contrast filter darken the paper beside them.
+/// Works on the raw bytes: img.copyRotate is many times slower and needs
+/// cropping and filling after.
+img.Image _rotateKeepingSize(img.Image source, double angleDeg) {
+  final width = source.width;
+  final height = source.height;
+  final nc = source.numChannels;
+  final from = source.data!.toUint8List();
+  final turned = img.Image(width: width, height: height, numChannels: nc);
+  final to = turned.data!.toUint8List();
 
-  if (cropW <= 0 || cropH <= 0) return rotated;
+  final rad = angleDeg * math.pi / 180.0;
+  final sinA = math.sin(rad);
+  final cosA = math.cos(rad);
+  final cx = width / 2.0;
+  final cy = height / 2.0;
+  final rowLength = width * nc;
 
-  final x = ((rotated.width - cropW) / 2).round();
-  final y = ((rotated.height - cropH) / 2).round();
-
-  final cropped = img.copyCrop(
-    rotated,
-    x: x,
-    y: y,
-    width: cropW,
-    height: cropH,
-  );
-
-  // Fill black corner triangles with white.
-  // The rotation leaves black (0,0,0) fill pixels in the corners.
-  // Flood-fill from each corner, replacing near-black pixels with white.
-  final white = img.ColorRgb8(255, 255, 255);
-  _fillCorner(cropped, 0, 0, 1, 1, white);
-  _fillCorner(cropped, cropW - 1, 0, -1, 1, white);
-  _fillCorner(cropped, 0, cropH - 1, 1, -1, white);
-  _fillCorner(cropped, cropW - 1, cropH - 1, -1, -1, white);
-
-  return cropped;
-}
-
-/// Scan from a corner, replacing near-black pixels with [fill].
-/// Scans row by row from the corner, stopping when no black pixels found.
-void _fillCorner(
-  img.Image image,
-  int startX,
-  int startY,
-  int dx,
-  int dy,
-  img.Color fill,
-) {
-  final w = image.width;
-  final h = image.height;
-
-  for (var row = 0; row < h; row++) {
-    final y = startY + row * dy;
-    if (y < 0 || y >= h) break;
-    var foundBlack = false;
-    for (var col = 0; col < w; col++) {
-      final x = startX + col * dx;
-      if (x < 0 || x >= w) break;
-      final p = image.getPixel(x, y);
-      if (p.rNormalized < 0.05 &&
-          p.gNormalized < 0.05 &&
-          p.bNormalized < 0.05) {
-        image.setPixel(x, y, fill);
-        foundBlack = true;
-      } else {
-        break; // Stop at first non-black pixel in this row
+  for (var y = 0; y < height; y++) {
+    final startX = cx - cx * cosA + (y - cy) * sinA;
+    final startY = cy + cx * sinA + (y - cy) * cosA;
+    var out = y * rowLength;
+    for (var x = 0; x < width; x++, out += nc) {
+      final sx = (startX + x * cosA).clamp(0.0, width - 1.0);
+      final sy = (startY - x * sinA).clamp(0.0, height - 1.0);
+      final x0 = sx.toInt();
+      final y0 = sy.toInt();
+      final fx = sx - x0;
+      final fy = sy - y0;
+      final a = y0 * rowLength + x0 * nc;
+      final right = x0 < width - 1 ? nc : 0;
+      final down = y0 < height - 1 ? rowLength : 0;
+      for (var c = 0; c < nc; c++) {
+        final p = a + c;
+        final top = from[p] + (from[p + right] - from[p]) * fx;
+        final bottom =
+            from[p + down] + (from[p + down + right] - from[p + down]) * fx;
+        to[out + c] = (top + (bottom - top) * fy).round();
       }
     }
-    if (!foundBlack) break; // No more black in this row direction — done
   }
+  return turned;
 }
 
 /// Pure Dart fallback: edge-weighted projection profiles.
@@ -139,13 +108,19 @@ img.Image applyDeskew(img.Image source, {double maxAngle = 15.0}) {
   final cw = w - mx * 2;
   final ch = h - my * 2;
 
-  final edges = Float32List(cw * ch);
+  // Edge pixels only: most of a page is blank, and each angle tried below
+  // has to visit every one of these.
+  final edgeX = Float32List(cw * ch);
+  final edgeY = Float32List(cw * ch);
+  final edgeMag = Float32List(cw * ch);
   var edgeCount = 0;
   for (var y = 0; y < ch; y++) {
     for (var x = 0; x < cw; x++) {
       final mag = gyMag[(y + my) * w + (x + mx)];
       if (mag >= edgeThreshold) {
-        edges[y * cw + x] = mag;
+        edgeX[edgeCount] = x - cw / 2.0;
+        edgeY[edgeCount] = y - ch / 2.0;
+        edgeMag[edgeCount] = mag;
         edgeCount++;
       }
     }
@@ -153,10 +128,14 @@ img.Image applyDeskew(img.Image source, {double maxAngle = 15.0}) {
 
   if (edgeCount < cw * ch * 0.005) return source;
 
-  final coarseAngle = _findBestAngle(edges, cw, ch, -maxAngle, maxAngle, 0.5);
+  final edges = (
+    x: Float32List.sublistView(edgeX, 0, edgeCount),
+    y: Float32List.sublistView(edgeY, 0, edgeCount),
+    mag: Float32List.sublistView(edgeMag, 0, edgeCount),
+  );
+  final coarseAngle = _findBestAngle(edges, ch, -maxAngle, maxAngle, 0.5);
   final fineAngle = _findBestAngle(
     edges,
-    cw,
     ch,
     coarseAngle - 0.75,
     coarseAngle + 0.75,
@@ -165,17 +144,13 @@ img.Image applyDeskew(img.Image source, {double maxAngle = 15.0}) {
 
   if (fineAngle.abs() < 0.3) return source;
 
-  final rotated = img.copyRotate(
-    source,
-    angle: fineAngle,
-    interpolation: img.Interpolation.linear,
-  );
-  return _cropRotationBorders(rotated, source.width, source.height, fineAngle);
+  return _rotateKeepingSize(source, fineAngle);
 }
 
+typedef _Edges = ({Float32List x, Float32List y, Float32List mag});
+
 double _findBestAngle(
-  Float32List edges,
-  int w,
+  _Edges edges,
   int h,
   double minAngle,
   double maxAngle,
@@ -184,7 +159,7 @@ double _findBestAngle(
   double bestAngle = 0;
   double bestVariance = -1;
   for (var angle = minAngle; angle <= maxAngle; angle += step) {
-    final variance = _edgeProjectionVariance(edges, w, h, angle);
+    final variance = _edgeProjectionVariance(edges, h, angle);
     if (variance > bestVariance) {
       bestVariance = variance;
       bestAngle = angle;
@@ -193,41 +168,26 @@ double _findBestAngle(
   return bestAngle;
 }
 
-double _edgeProjectionVariance(
-  Float32List edges,
-  int w,
-  int h,
-  double angleDeg,
-) {
+/// How sharply the edges line up in rows once turned by [angleDeg].
+double _edgeProjectionVariance(_Edges edges, int h, double angleDeg) {
   final rad = angleDeg * math.pi / 180.0;
   final sinA = math.sin(rad);
   final cosA = math.cos(rad);
-  final cx = w / 2.0;
   final cy = h / 2.0;
-  final sums = Float32List(h);
-  for (var y = 0; y < h; y++) {
-    var sum = 0.0;
-    for (var x = 0; x < w; x += 2) {
-      final dx = x - cx;
-      final dy = y - cy;
-      final sx = (cosA * dx + sinA * dy + cx).round();
-      final sy = (-sinA * dx + cosA * dy + cy).round();
-      if (sx >= 0 && sx < w && sy >= 0 && sy < h) {
-        sum += edges[sy * w + sx];
-      }
-    }
-    sums[y] = sum;
+  final (:x, :y, :mag) = edges;
+  final sums = Float64List(h);
+  for (var i = 0; i < mag.length; i++) {
+    final row = (sinA * x[i] + cosA * y[i] + cy).round();
+    if (row >= 0 && row < h) sums[row] += mag[i];
   }
-  final n = h;
   var total = 0.0;
-  for (var i = 0; i < n; i++) {
-    total += sums[i];
+  for (final sum in sums) {
+    total += sum;
   }
-  final mean = total / n;
+  final mean = total / h;
   var variance = 0.0;
-  for (var i = 0; i < n; i++) {
-    final diff = sums[i] - mean;
-    variance += diff * diff;
+  for (final sum in sums) {
+    variance += (sum - mean) * (sum - mean);
   }
-  return variance / n;
+  return variance / h;
 }

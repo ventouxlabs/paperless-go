@@ -35,9 +35,9 @@ class ProcessingError extends ProcessingMessage {
 /// All pixel processing runs in a background isolate.
 class ImageEnhancer {
   /// Max dimension for processing. Full-res scans (4000x3000) are downscaled
-  /// to this before filters run. 1600px is plenty for document OCR/viewing
-  /// and keeps per-pixel filter work under ~2.5MP for reasonable speed.
-  static const _processingMaxDimension = 1600;
+  /// to this before filters run. 3300px keeps a Letter or A4 page at about
+  /// 300 dpi, which OCR needs for small print.
+  static const _processingMaxDimension = 3300;
 
   /// JPEG quality of the files the enhancement writes.
   static const outputQuality = 92;
@@ -211,6 +211,14 @@ class _IsolateProgressParams {
   });
 }
 
+/// Colour is stored at half size, as in most phone photos: a third less time to
+/// write and a third smaller files, and OCR reads them as well.
+Uint8List _encode(img.Image image) => img.encodeJpg(
+  image,
+  quality: ImageEnhancer.outputQuality,
+  chroma: img.JpegChroma.yuv420,
+);
+
 Uint8List _processInIsolate(_ProcessingParams params) {
   var image = img.decodeImage(params.imageBytes);
   if (image == null) {
@@ -251,7 +259,7 @@ Uint8List _processInIsolate(_ProcessingParams params) {
   }
 
   final enhanced = applyPreset(image, params.preset, skipDeskew: true);
-  return Uint8List.fromList(img.encodeJpg(enhanced, quality: ImageEnhancer.outputQuality));
+  return _encode(enhanced);
 }
 
 void _processInIsolateWithProgress(_IsolateProgressParams params) {
@@ -309,7 +317,7 @@ void _processInIsolateWithProgress(_IsolateProgressParams params) {
     );
 
     sendPort.send(['Encoding', 0.90]);
-    final bytes = Uint8List.fromList(img.encodeJpg(enhanced, quality: ImageEnhancer.outputQuality));
+    final bytes = _encode(enhanced);
 
     sendPort.send(ProcessingComplete(bytes));
   } catch (e) {

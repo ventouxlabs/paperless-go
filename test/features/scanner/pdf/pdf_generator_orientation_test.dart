@@ -254,6 +254,23 @@ void main() {
       expect(lowSize, lessThan(highSize));
     });
 
+    test('the page has the picture\'s own shape, with no white bars', () async {
+      for (final (w, h) in [(850, 1100), (1100, 850), (400, 1600)]) {
+        final bytes = Uint8List.fromList(
+            img.encodeJpg(img.Image(width: w, height: h)));
+        final path = await PdfGenerator.generatePdf(
+          imagePaths: [await writeImage('shape_${w}x$h.jpg', bytes)],
+          preProcessed: true,
+        );
+
+        final (width, height) =
+            firstMediaBoxSize(await File(path).readAsBytes());
+        expect(width / height, closeTo(w / h, 0.005));
+        expect(width, lessThanOrEqualTo(w > h ? 842 : 596));
+        expect(height, lessThanOrEqualTo(w > h ? 596 : 842));
+      }
+    });
+
     // Canary on a dependency assumption, not on our own code. The fix relies
     // on the slow path's decode→re-encode producing bytes that carry no
     // transposing orientation: if they did, the renderer would rotate an

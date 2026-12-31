@@ -3116,7 +3116,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get scanPresetNoneDescription => 'Aucun traitement';
 
   @override
-  String get scanPresetAutoDescription => 'Redressement, contraste et netteté';
+  String get scanPresetAutoDescription =>
+      'Redressement, ombres, contraste et netteté';
 
   @override
   String get scanPresetReceiptDescription =>

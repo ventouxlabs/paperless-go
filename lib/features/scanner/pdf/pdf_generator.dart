@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
@@ -107,12 +108,9 @@ Future<Uint8List> _buildPdf({
     }
 
     final pdfImage = pw.MemoryImage(page.bytes);
-    final format =
-        page.isLandscape ? PdfPageFormat.a4.landscape : PdfPageFormat.a4;
-
     pdf.addPage(
       pw.Page(
-        pageFormat: format,
+        pageFormat: _pageFormatFor(pdfImage, landscape: page.isLandscape),
         margin: pw.EdgeInsets.zero,
         build: (context) {
           return pw.Center(
@@ -131,6 +129,20 @@ Future<Uint8List> _buildPdf({
   }
 
   return pdf.save();
+}
+
+/// The largest page of [image]'s own shape that fits on A4. White bars beside
+/// the picture would upset the server's OCR: Tesseract picks one black and
+/// white threshold for the whole page.
+PdfPageFormat _pageFormatFor(
+  pw.MemoryImage image, {
+  required bool landscape,
+}) {
+  final width = image.width!.toDouble();
+  final height = image.height!.toDouble();
+  final a4 = landscape ? PdfPageFormat.a4.landscape : PdfPageFormat.a4;
+  final scale = math.min(a4.width / width, a4.height / height);
+  return PdfPageFormat(width * scale, height * scale);
 }
 
 /// Decode one scanned page's bytes for embedding in the PDF, returning its
