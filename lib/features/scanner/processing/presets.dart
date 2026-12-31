@@ -37,9 +37,10 @@ img.Image applyPreset(
     case ProcessingPreset.auto:
       var result = skipDeskew ? source : applyDeskew(source);
       // OCR picks one black/white cut-off for the whole page, so uneven light
-      // loses text. The wide blur keeps white text on dark table headers.
+      // loses text. Dark areas are kept, so that large blocks and the white
+      // text on them are not bleached.
       onProgress?.call('Removing shadows', 0.40);
-      result = applyShadowRemoval(result, blurRadius: 120);
+      result = applyShadowRemoval(result, blurRadius: 120, keepDarkAreas: true);
       onProgress?.call('Adjusting contrast', 0.55);
       result = applyAdaptiveContrast(result, strength: 0.7);
       onProgress?.call('Sharpening', 0.65);

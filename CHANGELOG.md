@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Auto no longer bleaches large dark or coloured areas of a scan, such as banners, boxes and wide table headers. They keep their colour, and the white text on them stays readable. In exchange, a very deep shadow, with less than about half the light of the rest of the page, is now left in place. Pale panels are still lightened to white.
+
 ## [1.8.1] - 2026-12-31
 
 ### Fixed

@@ -7,11 +7,18 @@ import 'package:image/image.dart' as img;
 /// Estimates the background illumination with a fast 3-pass box blur
 /// (approximating Gaussian), then normalizes the image to remove
 /// uneven lighting / finger shadows. Blank paper comes out as [paper].
+///
+/// A plain blur takes a solid area wider than itself for its own background
+/// and bleaches it. With [keepDarkAreas] the background is measured on paper
+/// only: areas darker than [_paperShare] of the page's paper, in any channel,
+/// are left out and lit like the paper around them. So a shadow that deep
+/// stays, and a paler panel is still taken for shaded paper and bleached.
 /// Modifies and returns the source image in-place (no clone).
 img.Image applyShadowRemoval(
   img.Image source, {
   int blurRadius = 25,
   int paper = 255,
+  bool keepDarkAreas = false,
 }) {
   if (source.width < 3 || source.height < 3) return source;
 
@@ -41,15 +48,50 @@ img.Image applyShadowRemoval(
   }
   final light = Float32List(w);
 
-  // One channel at a time, so only two buffers are needed instead of six.
-  for (var c = 0; c < 3; c++) {
-    _shrinkChannel(srcBytes, background, width, height, nc, c, shrink);
-
-    // 3 passes of box blur closely approximates a Gaussian blur, and each
-    // takes the same time at any radius.
+  // 3 passes of box blur closely approximates a Gaussian blur, and each
+  // takes the same time at any radius.
+  void blur(Float32List buffer) {
     for (var pass = 0; pass < 3; pass++) {
-      _boxBlurH(background, tmp, w, h, radius);
-      _boxBlurV(tmp, background, w, h, radius);
+      _boxBlurH(buffer, tmp, w, h, radius);
+      _boxBlurV(tmp, buffer, w, h, radius);
+    }
+  }
+
+  // With [keepDarkAreas]: the shrunk channels, which cells are paper, and the
+  // share of paper around each cell.
+  List<Float32List>? cells;
+  List<int>? levels;
+  Float32List? mask;
+  Float32List? share;
+  if (keepDarkAreas) {
+    cells = List.generate(3, (c) {
+      final channel = Float32List(w * h);
+      _shrinkChannel(srcBytes, channel, width, height, nc, c, shrink);
+      return channel;
+    });
+    levels = [for (final channel in cells) _paperLevel(channel)];
+    mask = _paperMask(cells, levels, w, h);
+    share = Float32List.fromList(mask);
+    blur(share);
+  }
+
+  // One channel at a time, so that without [keepDarkAreas] only two buffers
+  // are needed instead of six.
+  for (var c = 0; c < 3; c++) {
+    if (cells == null) {
+      _shrinkChannel(srcBytes, background, width, height, nc, c, shrink);
+      blur(background);
+    } else {
+      for (var i = 0; i < w * h; i++) {
+        background[i] = cells[c][i] * mask![i];
+      }
+      blur(background);
+      // The average over the paper alone. Where there is hardly any within
+      // reach, as deep inside a large block, the page's paper level.
+      for (var i = 0; i < w * h; i++) {
+        background[i] = (background[i] + _fallbackShare * levels![c]) /
+            (share![i] + _fallbackShare);
+      }
     }
 
     // Normalize: result = original / background * paper
@@ -75,6 +117,61 @@ img.Image applyShadowRemoval(
   }
 
   return source;
+}
+
+/// How dark a cell may be, against the page's paper, and still count as paper.
+/// Low enough for ordinary shadows, high enough to leave out solid ink.
+const _paperShare = 0.45;
+
+/// The weight of the page's paper level where no paper is near.
+const _fallbackShare = 0.01;
+
+/// The brightness of the page's paper: 95 in 100 cells are no brighter. This
+/// holds while at least a twentieth of the page is paper.
+int _paperLevel(Float32List channel) {
+  final counts = Uint32List(256);
+  for (final v in channel) {
+    counts[v.round()]++;
+  }
+  var seen = 0;
+  var level = 0;
+  while (level < 255) {
+    seen += counts[level];
+    if (seen >= channel.length * 0.95) break;
+    level++;
+  }
+  return level;
+}
+
+/// 1 for each cell that is paper in all of [cells], 0 for the others. A cell
+/// next to a dark one is left out too: it is often part dark itself.
+Float32List _paperMask(
+  List<Float32List> cells,
+  List<int> levels,
+  int w,
+  int h,
+) {
+  final light = Uint8List(w * h)..fillRange(0, w * h, 1);
+  for (var c = 0; c < cells.length; c++) {
+    final least = levels[c] * _paperShare;
+    for (var i = 0; i < w * h; i++) {
+      if (cells[c][i] < least) light[i] = 0;
+    }
+  }
+
+  final mask = Float32List(w * h);
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      var all = 1;
+      for (var ny = math.max(0, y - 1); ny <= math.min(h - 1, y + 1); ny++) {
+        for (var nx = math.max(0, x - 1); nx <= math.min(w - 1, x + 1); nx++) {
+          all &= light[ny * w + nx];
+        }
+      }
+      mask[y * w + x] = all.toDouble();
+    }
+  }
+  return mask;
 }
 
 /// Fills [dst] with channel [c] of [src], averaged over squares of [shrink]

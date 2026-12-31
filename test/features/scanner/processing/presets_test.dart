@@ -73,6 +73,55 @@ void main() {
       expect(stroke - header, greaterThan(80));
     });
 
+    // Far wider than the blur that measures the light in Auto. Each entry is
+    // the block's left, top, width, height and colour.
+    const blocks = {
+      'a 600 px band': (0, 1350, 2400, 600, (46, 46, 46)),
+      'a 1200 px band': (0, 1050, 2400, 1200, (46, 46, 46)),
+      'most of the page': (150, 200, 2100, 2900, (46, 46, 46)),
+      'a block at the page edge': (0, 0, 1000, 1400, (46, 46, 46)),
+      'a blue box': (500, 900, 1400, 1400, (30, 60, 140)),
+      'a red box': (500, 900, 1400, 1400, (180, 40, 40)),
+    };
+    for (final MapEntry(key: name, value: block) in blocks.entries) {
+      test('auto preset does not bleach $name', () {
+        final (left, top, width, height, (r, g, b)) = block;
+        final page = img.Image(width: 2400, height: 3300);
+        img.fill(page, color: img.ColorRgb8(230, 230, 230));
+        final midX = left + width ~/ 2;
+        final midY = top + height ~/ 2;
+        for (var y = top; y < top + height; y++) {
+          for (var x = left; x < left + width; x++) {
+            // A white stroke in the middle of the block, as of text.
+            final stroke =
+                (x - midX).abs() < 10 && (y - midY).abs() < 40;
+            if (stroke) {
+              page.setPixelRgb(x, y, 230, 230, 230);
+            } else {
+              page.setPixelRgb(x, y, r, g, b);
+            }
+          }
+        }
+
+        final result = applyPreset(
+          page,
+          ProcessingPreset.auto,
+          skipDeskew: true,
+        );
+
+        final inside = result.getPixel(left + width ~/ 4, midY);
+        // No lighter than the colour lit like the paper around it.
+        expect(inside.r, lessThanOrEqualTo(r * 255 / 230 + 2));
+        expect(inside.g, lessThanOrEqualTo(g * 255 / 230 + 2));
+        expect(inside.b, lessThanOrEqualTo(b * 255 / 230 + 2));
+        // The colour is still that colour: its strongest channel stays put.
+        if (b > r) expect(inside.b - inside.r, greaterThan(90));
+        if (r > b) expect(inside.r - inside.b, greaterThan(90));
+        final mark = result.getPixel(midX, midY);
+        expect(mark.g - inside.g, greaterThan(80));
+      });
+    }
+
     test('auto preset modifies the image', () {
       // Save original pixel values before applying (filters modify in-place)
       final originalPixels = <int>[];
