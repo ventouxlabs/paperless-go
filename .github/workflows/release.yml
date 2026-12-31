@@ -125,6 +125,49 @@ jobs:
             build/app/outputs/bundle/release/app-release.aab
           generate_release_notes: true
 
+  publish-play-181:
+    if: github.ref == 'refs/tags/v1.8.1'
+    needs: build-apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check Play signing and prepare the published bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAY_CERT: ${{ vars.PLAY_APP_SIGNING_SHA256 }}
+        run: |
+          set -euo pipefail
+          expected=a25ed068ab331c292cccb58b791d9ab65b9711549542bcc88b63087bddd58e81
+          normalized=${PLAY_CERT//:/}
+          if [[ "${normalized,,}" != "$expected" ]]; then
+            echo "::error::Verify the Play app signing certificate in App integrity and set PLAY_APP_SIGNING_SHA256."
+            exit 1
+          fi
+          grep -Fx 'version: 1.8.1+27' pubspec.yaml
+          gh release download v1.8.1 --pattern app-release.aab
+          digest=$(gh api repos/ventouxlabs/paperless-go/releases/tags/v1.8.1 --jq '.assets[] | select(.name == "app-release.aab") | .digest')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          printf '%s  app-release.aab\n' "${digest#sha256:}" | sha256sum -c -
+          jarsigner -verify app-release.aab
+          keytool -printcert -jarfile app-release.aab | tr -d ':' | grep -Fi "$expected"
+          mkdir play-notes
+          awk '/^```$/ { if (inside) exit; inside=1; next } inside' play-store/release-notes.md > play-notes/whatsnew-en-US
+          test -s play-notes/whatsnew-en-US
+          test "$(wc -m < play-notes/whatsnew-en-US)" -le 500
+      - name: Submit v1.8.1 to Google Play production
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.ventouxlabs.paperlessgo
+          releaseFiles: app-release.aab
+          track: production
+          status: completed
+          whatsNewDirectory: play-notes
+
   # F-Droid builds from the GitLab mirror, not from GitHub, and finds releases
   # by scanning that remote for tags (UpdateCheckMode: Tags). Twice now the
   # mirror has fallen dozens of commits and several tags behind - v1.1.5 and
