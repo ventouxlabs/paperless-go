@@ -1,6 +1,12 @@
 name: Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      submit_play_181:
+        description: Submit the published v1.8.1 bundle to Google Play production
+        type: boolean
+        default: false
   push:
     tags:
       - 'v*'
@@ -10,6 +16,7 @@ permissions:
 
 jobs:
   build-apk:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -126,7 +133,11 @@ jobs:
           generate_release_notes: true
 
   publish-play-181:
-    if: github.ref == 'refs/tags/v1.8.1'
+    if: >-
+      !cancelled() &&
+      ((github.ref == 'refs/tags/v1.8.1' && needs.build-apk.result == 'success') ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+        inputs.submit_play_181 && needs.build-apk.result == 'skipped'))
     needs: build-apk
     runs-on: ubuntu-latest
     permissions:
@@ -134,6 +145,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: refs/tags/v1.8.1
           persist-credentials: false
       - name: Check Play signing and prepare the published bundle
         env:
@@ -151,6 +163,7 @@ jobs:
           gh release download v1.8.1 --pattern app-release.aab
           digest=$(gh api repos/ventouxlabs/paperless-go/releases/tags/v1.8.1 --jq '.assets[] | select(.name == "app-release.aab") | .digest')
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          test "$digest" = sha256:3b7ef722e7c6bac73dab37fe781be8dc87b310d1773ff8fb4788602620f82da3
           printf '%s  app-release.aab\n' "${digest#sha256:}" | sha256sum -c -
           jarsigner -verify app-release.aab
           keytool -printcert -jarfile app-release.aab | tr -d ':' | grep -Fi "$expected"
