@@ -103,9 +103,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   String _normalizeUrl(String url) {
     if (url.isEmpty) return '';
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      url = 'https://$url';
-    }
+    final scheme = RegExp('^https?://', caseSensitive: false).stringMatch(url);
+    url = scheme == null
+        ? 'https://$url'
+        : url.replaceRange(0, scheme.length, scheme.toLowerCase());
     return url.replaceAll(RegExp(r'/+$'), '');
   }
 
@@ -233,6 +234,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   tooltip: l10n.loginTestConnectionTooltip,
                                 ),
                         ),
+                        inputFormatters: [_RepeatedSchemeFormatter()],
                         autofillHints: const [AutofillHints.url],
                         keyboardType: TextInputType.url,
                         autocorrect: false,
@@ -451,6 +453,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The field starts with `https://`, so pasting a full address after it gives
+/// `https://https://…`. Keeps only the last scheme, the one the user entered.
+class _RepeatedSchemeFormatter extends TextInputFormatter {
+  static final _repeated = RegExp(
+    r'^\s*(?:https?://\s*)+(?=https?://)',
+    caseSensitive: false,
+  );
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final extra = _repeated.stringMatch(newValue.text)?.length ?? 0;
+    if (extra == 0) return newValue;
+    final text = newValue.text.substring(extra);
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(
+        offset: (newValue.selection.extentOffset - extra).clamp(0, text.length),
       ),
     );
   }

@@ -21,7 +21,8 @@ Demo server for review:
 
 To review:
   1. Launch the app.
-  2. On the login screen, enter the Server URL above.
+  2. On the login screen, clear the Server URL field (it already contains
+     https://), then enter the Server URL above.
   3. Sign in with the username and password above.
   4. Browse the sample documents, open Content to select recognized text,
      search the library and try uploading a fictional document.
