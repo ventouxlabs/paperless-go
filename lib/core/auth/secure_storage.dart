@@ -19,6 +19,16 @@ class SecureStorageService {
   Future<void> saveApiToken(String token) =>
       _storage.write(key: StorageKeys.apiToken, value: token);
 
+  // The account the offline lists were fetched for.
+  Future<void> saveCacheOwner(String account) =>
+      _storage.write(key: StorageKeys.cacheOwner, value: account);
+
+  Future<String?> getCacheOwner() =>
+      _storage.read(key: StorageKeys.cacheOwner);
+
+  Future<void> deleteApiToken() =>
+      _storage.delete(key: StorageKeys.apiToken);
+
   Future<String?> getApiToken() =>
       _storage.read(key: StorageKeys.apiToken);
 
@@ -28,29 +38,56 @@ class SecureStorageService {
   Future<String?> getUsername() =>
       _storage.read(key: StorageKeys.username);
 
-  Future<void> saveAiChatUrl(String url) =>
-      _storage.write(key: StorageKeys.aiChatUrl, value: url);
-
-  Future<String?> getAiChatUrl() =>
-      _storage.read(key: StorageKeys.aiChatUrl);
-
   Future<void> saveAiChatBackend(String backend) =>
       _storage.write(key: StorageKeys.aiChatBackend, value: backend);
 
   Future<String?> getAiChatBackend() =>
       _storage.read(key: StorageKeys.aiChatBackend);
 
-  Future<void> saveAiChatUsername(String username) =>
-      _storage.write(key: StorageKeys.aiChatUsername, value: username);
+  // Paperless-AI settings, kept per [account]: one server's address and
+  // password must never be used while signed in to another.
+  static const _aiChatKeys = [
+    StorageKeys.aiChatUrl,
+    StorageKeys.aiChatUsername,
+    StorageKeys.aiChatPassword,
+  ];
 
-  Future<String?> getAiChatUsername() =>
-      _storage.read(key: StorageKeys.aiChatUsername);
+  Future<void> saveAiChatUrl(String account, String url) =>
+      _storage.write(key: '${StorageKeys.aiChatUrl}:$account', value: url);
 
-  Future<void> saveAiChatPassword(String password) =>
-      _storage.write(key: StorageKeys.aiChatPassword, value: password);
+  Future<String?> getAiChatUrl(String account) =>
+      _storage.read(key: '${StorageKeys.aiChatUrl}:$account');
 
-  Future<String?> getAiChatPassword() =>
-      _storage.read(key: StorageKeys.aiChatPassword);
+  Future<void> saveAiChatUsername(String account, String username) => _storage
+      .write(key: '${StorageKeys.aiChatUsername}:$account', value: username);
+
+  Future<String?> getAiChatUsername(String account) =>
+      _storage.read(key: '${StorageKeys.aiChatUsername}:$account');
+
+  Future<void> saveAiChatPassword(String account, String password) => _storage
+      .write(key: '${StorageKeys.aiChatPassword}:$account', value: password);
+
+  Future<String?> getAiChatPassword(String account) =>
+      _storage.read(key: '${StorageKeys.aiChatPassword}:$account');
+
+  /// Gives the settings saved before they were per account to [account], the
+  /// one signed in at the upgrade.
+  Future<void> claimAiChatSettings(String account) async {
+    for (final key in _aiChatKeys) {
+      final value = await _storage.read(key: key);
+      if (value == null) continue;
+      if (await _storage.read(key: '$key:$account') == null) {
+        await _storage.write(key: '$key:$account', value: value);
+      }
+      await _storage.delete(key: key);
+    }
+  }
+
+  Future<void> deleteAiChatSettings(String account) async {
+    for (final key in _aiChatKeys) {
+      await _storage.delete(key: '$key:$account');
+    }
+  }
 
   Future<void> saveThemeMode(String mode) =>
       _storage.write(key: StorageKeys.themeMode, value: mode);

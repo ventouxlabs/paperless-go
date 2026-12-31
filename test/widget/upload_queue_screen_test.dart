@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paperless_go/core/auth/account_key.dart';
 import 'package:paperless_go/core/auth/auth_provider.dart';
 import 'package:paperless_go/core/database/app_database.dart';
 import 'package:paperless_go/core/theme.dart';
@@ -17,6 +18,14 @@ class _FakeAuthenticated extends AuthState {
       );
 }
 
+class _Actions extends UploadQueueActions {
+  final retried = <String?>[];
+
+  @override
+  Future<void> retry(PendingUpload upload, {String? sendAs}) async =>
+      retried.add(sendAs);
+}
+
 PendingUpload _row({
   int id = 1,
   String filename = 'invoice.pdf',
@@ -25,6 +34,7 @@ PendingUpload _row({
   int retryCount = 0,
   String? serverUrl = 'https://paperless.example.com',
   String? lastError,
+  String? accountId,
 }) {
   return PendingUpload(
     id: id,
@@ -36,18 +46,23 @@ PendingUpload _row({
     isFailed: isFailed,
     serverUrl: serverUrl,
     lastError: lastError,
+    accountId: accountId,
   );
 }
 
 void main() {
   Future<void> pumpQueue(WidgetTester tester, List<PendingUpload> rows,
-      {int unreadable = 0, Locale locale = const Locale('en')}) async {
+      {int unreadable = 0,
+      Locale locale = const Locale('en'),
+      _Actions? actions}) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           pendingUploadsProvider.overrideWith((ref) => Stream.value(rows)),
           unreadableUploadsProvider.overrideWith((ref) async => unreadable),
           authStateProvider.overrideWith(_FakeAuthenticated.new),
+          if (actions != null)
+            uploadQueueActionsProvider.overrideWith(() => actions),
         ],
         child: localizedApp(
           locale: locale,
@@ -88,6 +103,35 @@ void main() {
     expect(find.text('Réessayer'), findsNothing);
     expect(find.text('Supprimer'), findsOneWidget);
   });
+
+  for (final failed in [false, true]) {
+    testWidgets(
+        'retrying another account\'s upload asks first (failed: $failed)',
+        (tester) async {
+      final actions = _Actions();
+      await pumpQueue(
+        tester,
+        [_row(accountId: 'someone else', isFailed: failed)],
+        actions: actions,
+      );
+      await tester.tap(find.text('invoice.pdf'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(find.text('Send with the current account?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(actions.retried, isEmpty);
+
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+      await tester.pumpAndSettle();
+      expect(actions.retried, [
+        accountKey('https://paperless.example.com', 'test-token'),
+      ]);
+    });
+  }
 
   testWidgets('an empty queue explains what would appear here', (tester) async {
     await pumpQueue(tester, const []);

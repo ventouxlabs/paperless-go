@@ -6,7 +6,7 @@ part of 'template_service.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$templateServiceHash() => r'c8bb32555e42b1a9141fb39122fc33495aaefe5b';
+String _$templateServiceHash() => r'4fd8cedbe92fa841f5a2459f0009341cfac5b66a';
 
 /// See also [templateService].
 @ProviderFor(templateService)

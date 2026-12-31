@@ -292,7 +292,7 @@ void main() {
     );
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    final saved = await TemplateService(database).getAll();
+    final saved = await TemplateService(database, server.url).getAll();
     expect(saved.last.name, 'Archived');
     expect(saved.last.storagePathId, 6);
 
@@ -384,7 +384,7 @@ void main() {
       expect(request.field('storage_path'), isEmpty);
       expect(request.field('tags'), ['3']);
       // The saved template is left as it was.
-      final saved = (await TemplateService(database).getAll()).single;
+      final saved = (await TemplateService(database, server.url).getAll()).single;
       expect(saved.storagePathId, 15);
       expect(saved.tagIds, [3, 13, 14]);
     });
@@ -613,7 +613,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Saved template "Energy"'), findsOneWidget);
-    final saved = (await TemplateService(database).getAll()).single;
+    final saved = (await TemplateService(database, server.url).getAll()).single;
     expect(saved.name, 'Energy');
     expect(saved.correspondentId, 1);
     expect(saved.tagIds, [4]);

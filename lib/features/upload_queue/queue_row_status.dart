@@ -22,10 +22,26 @@ enum QueueRowStatus {
   /// signing back into that profile is enough to make it upload.
   otherServer,
 
+  /// Queued for another account on the active server. Retry offers to send it
+  /// with the current one, for when the account's API token was regenerated.
+  otherAccount,
+
   /// Predates the serverUrl column, so the drain refuses to guess where it
   /// belongs rather than risk sending it to the wrong account.
   legacy,
 }
+
+/// Whether sending [upload] now would take the user's say-so: it is for the
+/// active server, but for another account, whatever state the row is in.
+bool queuedForOtherAccount(
+  PendingUpload upload, {
+  String? activeServer,
+  String? activeAccount,
+}) =>
+    activeAccount != null &&
+    upload.accountId != null &&
+    upload.serverUrl == activeServer &&
+    upload.accountId != activeAccount;
 
 /// Classifies [upload] for display against the currently active server.
 ///
@@ -33,11 +49,22 @@ enum QueueRowStatus {
 /// row having no server: signed out, every row is simply waiting for a session,
 /// not stranded on another profile. Reporting them all as "queued for another
 /// server" while signed out would be alarming and wrong.
-QueueRowStatus queueRowStatus(PendingUpload upload, {String? activeServer}) {
+QueueRowStatus queueRowStatus(
+  PendingUpload upload, {
+  String? activeServer,
+  String? activeAccount,
+}) {
   if (upload.isFailed) return QueueRowStatus.failed;
   if (upload.serverUrl == null) return QueueRowStatus.legacy;
   if (activeServer != null && upload.serverUrl != activeServer) {
     return QueueRowStatus.otherServer;
+  }
+  if (queuedForOtherAccount(
+    upload,
+    activeServer: activeServer,
+    activeAccount: activeAccount,
+  )) {
+    return QueueRowStatus.otherAccount;
   }
   if (upload.retryCount > 0) return QueueRowStatus.retrying;
   return QueueRowStatus.waiting;
@@ -50,6 +77,7 @@ bool queueRowNeedsAttention(QueueRowStatus status) {
   switch (status) {
     case QueueRowStatus.failed:
     case QueueRowStatus.legacy:
+    case QueueRowStatus.otherAccount:
       return true;
     case QueueRowStatus.waiting:
     case QueueRowStatus.retrying:

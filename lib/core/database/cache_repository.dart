@@ -219,6 +219,7 @@ class CacheRepository {
     required String filePath,
     required String filename,
     String? serverUrl,
+    String? accountId,
     String? title,
     int? correspondent,
     int? documentType,
@@ -233,6 +234,7 @@ class CacheRepository {
             filePath: filePath,
             filename: filename,
             serverUrl: Value(serverUrl),
+            accountId: Value(accountId),
             title: Value(title),
             correspondent: Value(correspondent),
             documentType: Value(documentType),
@@ -242,6 +244,39 @@ class CacheRepository {
             queuedAt: DateTime.now(),
           ),
         );
+  }
+
+  /// Gives rows saved before they named a server or account to the session
+  /// that was active at the upgrade.
+  Future<void> claimUnscoped(String serverUrl, String accountId) async {
+    for (final table in <TableInfo>[
+      _db.documentTemplates,
+      _db.aiEdits,
+      _db.pendingEdits,
+    ]) {
+      await _db.customUpdate(
+        'UPDATE ${table.actualTableName} SET server_url = ? '
+        "WHERE server_url = ''",
+        variables: [Variable.withString(serverUrl)],
+        updates: {table},
+      );
+    }
+    await (_db.update(_db.pendingEdits)
+          ..where(
+            (t) => t.accountId.equals('') & t.serverUrl.equals(serverUrl),
+          ))
+        .write(PendingEditsCompanion(accountId: Value(accountId)));
+    await (_db.update(_db.pendingUploads)..where(
+          (t) => t.accountId.isNull() & t.serverUrl.equals(serverUrl),
+        ))
+        .write(PendingUploadsCompanion(accountId: Value(accountId)));
+  }
+
+  /// The user's choice to send a row with another account of its server.
+  Future<void> assignUpload(int id, String accountId) async {
+    await (_db.update(_db.pendingUploads)..where((t) => t.id.equals(id))).write(
+      PendingUploadsCompanion(accountId: Value(accountId)),
+    );
   }
 
   /// Decodes queued rows one at a time, skipping any the mapper rejects.

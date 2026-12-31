@@ -320,6 +320,12 @@ abstract class AppLocalizations {
   /// **'e.g., Home Server'**
   String get settingsProfileNameHint;
 
+  /// Settings row, screen title and submit button for adding another server while staying signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Add server'**
+  String get settingsAddServer;
+
   /// Settings row, and the confirm button of its dialog, that logs the user out.
   ///
   /// In en, this message translates to:
@@ -335,7 +341,7 @@ abstract class AppLocalizations {
   /// Body of the dialog asking the user to confirm signing out.
   ///
   /// In en, this message translates to:
-  /// **'You will need to log in again.'**
+  /// **'All saved servers are removed from this device. You will need to log in again.'**
   String get settingsSignOutConfirmMessage;
 
   /// Settings row choosing between system, light and dark theme.
@@ -3224,6 +3230,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note'**
   String get queueNote;
+
+  /// Explains why a queued upload waits, and what the Retry button does for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued for another account on this server.'**
+  String get queueOtherAccountNote;
+
+  /// Title of the dialog before retrying a queued upload of another account.
+  ///
+  /// In en, this message translates to:
+  /// **'Send with the current account?'**
+  String get queueReassignTitle;
+
+  /// Explains what sending another account's queued upload does.
+  ///
+  /// In en, this message translates to:
+  /// **'This upload was queued for another account on this server. It would be added under the account you are signed in to now.'**
+  String get queueReassignBody;
+
+  /// Button that sends another account's queued upload with the current account.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get queueReassignConfirm;
 
   /// Recovery instructions for an upload without a known destination.
   ///

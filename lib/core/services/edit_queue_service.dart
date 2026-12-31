@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../auth/auth_provider.dart';
 import '../database/app_database.dart';
 import '../database/database_provider.dart';
 
@@ -9,7 +10,13 @@ part 'edit_queue_service.g.dart';
 
 class EditQueueService {
   final AppDatabase _db;
-  EditQueueService(this._db);
+  /// The signed-in server and account, or empty.
+  final String _server;
+  final String _account;
+  EditQueueService(this._db, [this._server = '', this._account = '']);
+
+  Expression<bool> _mine($PendingEditsTable t) =>
+      t.serverUrl.isIn(['', _server]) & t.accountId.isIn(['', _account]);
 
   /// Queued edits in the order they were made.
   ///
@@ -25,12 +32,15 @@ class EditQueueService {
   /// `getPendingUploads`.
   Future<List<PendingEdit>> pending() async {
     return (_db.select(_db.pendingEdits)
+          ..where(_mine)
           ..orderBy([(t) => OrderingTerm.asc(t.id)]))
         .get();
   }
 
   Future<bool> hasPending() async {
-    final query = _db.select(_db.pendingEdits)..limit(1);
+    final query = _db.select(_db.pendingEdits)
+      ..where(_mine)
+      ..limit(1);
     final result = await query.get();
     return result.isNotEmpty;
   }
@@ -42,7 +52,12 @@ class EditQueueService {
   }) async {
     await _db.transaction(() async {
       await (_db.delete(_db.pendingEdits)
-            ..where((t) => t.documentId.equals(documentId) & t.field.equals(field)))
+            ..where(
+              (t) =>
+                  t.documentId.equals(documentId) &
+                  t.field.equals(field) &
+                  _mine(t),
+            ))
           .go();
       await _db.into(_db.pendingEdits).insert(
         PendingEditsCompanion.insert(
@@ -50,6 +65,8 @@ class EditQueueService {
           field: field,
           value: value,
           queuedAt: DateTime.now(),
+          serverUrl: Value(_server),
+          accountId: Value(_account),
         ),
       );
     });
@@ -67,5 +84,10 @@ class EditQueueService {
 @Riverpod(keepAlive: true)
 EditQueueService editQueueService(Ref ref) {
   final db = ref.watch(appDatabaseProvider);
-  return EditQueueService(db);
+  final (server, account) = ref.watch(
+    authStateProvider.select(
+      (auth) => (auth.valueOrNull?.serverUrl, auth.valueOrNull?.accountId),
+    ),
+  );
+  return EditQueueService(db, server ?? '', account ?? '');
 }

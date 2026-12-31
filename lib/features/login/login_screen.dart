@@ -3,15 +3,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/auth/auth_provider.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/auth/server_profiles.dart';
 import '../../core/design_tokens.dart';
 import '../../core/api/api_error_mapper.dart';
 import '../../core/services/user_trust_store.dart';
 import '../../l10n/l10n.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.addServer = false});
+
+  /// Adds a second server to a signed-in app instead of signing in: the current
+  /// session stays until the new server has accepted the credentials.
+  final bool addServer;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -24,6 +30,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordController = TextEditingController();
   final _tokenController = TextEditingController();
   final _appClientIdController = TextEditingController();
+  final _profileNameController = TextEditingController();
 
   List<SsoProvider> _ssoProviders = const [];
   bool _useTokenLogin = false;
@@ -35,14 +42,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   int _probeGeneration = 0;
   bool _submitting = false;
 
+  /// Set while an added server is being checked, to cancel on leaving.
+  ServerProfilesNotifier? _adding;
+
   @override
   void dispose() {
+    _adding?.cancelSwitch();
     _autoTest?.cancel();
     _serverUrlController.dispose();
     _usernameController.dispose();
     _passwordController.dispose();
     _tokenController.dispose();
     _appClientIdController.dispose();
+    _profileNameController.dispose();
     super.dispose();
   }
 
@@ -127,7 +139,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await UserTrustStore.refresh();
       if (!mounted) return;
       final auth = ref.read(authStateProvider.notifier);
-      if (provider != null) {
+      if (widget.addServer) {
+        // Not through [auth]: its logins replace the current session.
+        final service = ref.read(authServiceProvider);
+        final String? newToken;
+        if (provider != null) {
+          newToken = await service.requestSsoToken(
+            serverUrl,
+            provider,
+            appClientId: appClientId,
+          );
+        } else if (useToken) {
+          await service.verifyToken(serverUrl, token);
+          newToken = token;
+        } else {
+          newToken = await service.requestToken(serverUrl, username, password);
+        }
+        // Null: the browser was closed. Unmounted: the user gave up.
+        if (newToken == null || !mounted) return;
+        await _saveServer(serverUrl, newToken);
+      } else if (provider != null) {
         await auth.loginWithSso(serverUrl, provider, appClientId: appClientId);
       } else if (useToken) {
         await auth.loginWithToken(serverUrl, token);
@@ -155,6 +186,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  Future<void> _saveServer(String serverUrl, String token) async {
+    final name = _profileNameController.text.trim();
+    // Taken now: the user can leave this screen before the server answers.
+    final messenger = ScaffoldMessenger.of(context);
+    final profiles = ref.read(serverProfilesNotifierProvider.notifier);
+    _adding = profiles;
+    final error = await profiles.addServer(
+          name: name.isEmpty ? Uri.parse(serverUrl).host : name,
+          serverUrl: serverUrl,
+          token: token,
+        );
+    _adding = null;
+    if (error != null) {
+      if (messenger.mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(error)));
+      }
+      return;
+    }
+    if (!mounted) return;
+    // Not when the switch was cancelled or the user signed out meanwhile.
+    if (ref.read(authStateProvider).valueOrNull?.token == token) {
+      context.go('/');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authStateProvider);
@@ -163,7 +219,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final connectionReason = _connectionReason;
     final l10n = context.l10n;
 
+    // Loaded before submitting: a server can only be added to a known list.
+    if (widget.addServer) ref.watch(serverProfilesNotifierProvider);
+
     return Scaffold(
+      appBar: widget.addServer
+          ? AppBar(title: Text(l10n.settingsAddServer))
+          : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -197,6 +259,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: Spacing.xxl),
+
+                      if (widget.addServer) ...[
+                        TextFormField(
+                          readOnly: _submitting,
+                          controller: _profileNameController,
+                          decoration: InputDecoration(
+                            labelText: l10n.settingsProfileNameLabel,
+                            hintText: l10n.settingsProfileNameHint,
+                            prefixIcon: const Icon(Icons.label_outline),
+                          ),
+                        ),
+                        const SizedBox(height: Spacing.lg),
+                      ],
 
                       // Server URL
                       TextFormField(
@@ -412,7 +487,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   color: tokens.onAccent,
                                 ),
                               )
-                            : Text(l10n.loginSubmit),
+                            : Text(
+                                widget.addServer
+                                    ? l10n.settingsAddServer
+                                    : l10n.loginSubmit,
+                              ),
                       ),
                       if (_ssoProviders.isNotEmpty) ...[
                         const SizedBox(height: Spacing.lg),

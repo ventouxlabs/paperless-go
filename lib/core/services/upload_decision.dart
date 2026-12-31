@@ -43,6 +43,7 @@ final class SendUpload extends UploadDecision {
 UploadDecision decideUpload(
   PendingUpload upload, {
   required String? activeServer,
+  String? activeAccount,
   required bool fileExists,
 }) {
   if (upload.isFailed) {
@@ -60,6 +61,11 @@ UploadDecision decideUpload(
   // keeps its file either way.
   if (upload.serverUrl != activeServer) {
     return const SkipUpload('queued for a different server');
+  }
+
+  // Nor to another account on the right server.
+  if (upload.accountId != null && upload.accountId != activeAccount) {
+    return const SkipUpload('queued for a different account');
   }
 
   // Queued files live in app-private storage (PendingUploadStore), so a

@@ -14,6 +14,8 @@ part 'chat_notifier.g.dart';
 
 @Riverpod(keepAlive: true)
 ChatService? chatService(Ref ref) {
+  // The service holds the Paperless-AI session of one account.
+  ref.watch(authStateProvider.select((auth) => auth.valueOrNull?.accountId));
   final aiUrl = ref.watch(aiChatUrlProvider);
   if (aiUrl == null || aiUrl.isEmpty) {
     return null;
@@ -91,7 +93,9 @@ class ChatNotifier extends _$ChatNotifier {
       final wasAuthenticated = previous?.valueOrNull?.isAuthenticated ?? false;
       final isAuthenticated = next.valueOrNull?.isAuthenticated ?? false;
       if (wasAuthenticated != isAuthenticated ||
-          previous?.valueOrNull?.serverUrl != next.valueOrNull?.serverUrl) {
+          previous?.valueOrNull?.serverUrl != next.valueOrNull?.serverUrl ||
+          // Another account on the same server.
+          previous?.valueOrNull?.token != next.valueOrNull?.token) {
         _cancelActiveNativeRequest();
         _loggedIn = false;
         state = const ChatState();
@@ -114,13 +118,15 @@ class ChatNotifier extends _$ChatNotifier {
   }
 
   /// Ensure the ChatService is logged in with Paperless-AI credentials.
-  Future<void> _ensureLoggedIn() async {
+  Future<void> _ensureLoggedIn(ChatService service, int epoch) async {
     if (_loggedIn) return;
+    final account = ref.read(authStateProvider).valueOrNull?.accountId;
+    if (account == null) return;
 
     // Read directly from secure storage to avoid async provider race condition
     final storage = ref.read(secureStorageProvider);
-    final username = await storage.getAiChatUsername();
-    final password = await storage.getAiChatPassword();
+    final username = await storage.getAiChatUsername(account);
+    final password = await storage.getAiChatPassword(account);
     if (username == null ||
         username.isEmpty ||
         password == null ||
@@ -129,9 +135,9 @@ class ChatNotifier extends _$ChatNotifier {
       return;
     }
 
-    final service = _getService();
+    if (epoch != _requestEpoch) return;
     await service.login(username, password);
-    _loggedIn = true;
+    if (epoch == _requestEpoch) _loggedIn = true;
   }
 
   /// Reset to RAG mode (called when Chat tab opens without a documentId).
@@ -161,11 +167,14 @@ class ChatNotifier extends _$ChatNotifier {
     // with each single-turn request.
     if (_usesNativeChat) return;
 
+    final epoch = _requestEpoch;
     try {
-      await _ensureLoggedIn();
       final service = _getService();
+      await _ensureLoggedIn(service, epoch);
+      if (epoch != _requestEpoch) return;
       await service.initDocumentChat(documentId);
     } catch (e) {
+      if (epoch != _requestEpoch) return;
       state = state.copyWith(error: e.toString());
     }
   }
@@ -302,15 +311,20 @@ class ChatNotifier extends _$ChatNotifier {
       error: null,
     );
 
+    final epoch = ++_requestEpoch;
     try {
-      await _ensureLoggedIn();
       final service = _getService();
+      await _ensureLoggedIn(service, epoch);
+      if (epoch != _requestEpoch) return;
       final response = await service.sendMessage(text, previousMessages);
+      // A late reply belongs to the chat that was cleared or left.
+      if (epoch != _requestEpoch) return;
       state = state.copyWith(
         messages: [...state.messages, response],
         isLoading: false,
       );
     } catch (e) {
+      if (epoch != _requestEpoch) return;
       _loggedIn = false; // Allow re-authentication on next attempt
       state = state.copyWith(isLoading: false, error: e.toString());
     }
@@ -329,13 +343,15 @@ class ChatNotifier extends _$ChatNotifier {
       error: null,
     );
 
+    final epoch = ++_requestEpoch;
     try {
-      await _ensureLoggedIn();
       final service = _getService();
+      await _ensureLoggedIn(service, epoch);
+      if (epoch != _requestEpoch) return;
       final stream = service.sendDocumentMessage(documentId, text);
 
       await for (final accumulated in stream) {
-        if (_disposed) break;
+        if (_disposed || epoch != _requestEpoch) return;
         final messages = List<ChatMessage>.from(state.messages);
         messages[messages.length - 1] = messages.last.copyWith(
           content: accumulated,
@@ -343,8 +359,10 @@ class ChatNotifier extends _$ChatNotifier {
         state = state.copyWith(messages: messages);
       }
 
+      if (epoch != _requestEpoch) return;
       state = state.copyWith(isLoading: false);
     } catch (e) {
+      if (epoch != _requestEpoch) return;
       // Remove empty placeholder if streaming failed before any content arrived
       final messages = List<ChatMessage>.from(state.messages);
       if (messages.isNotEmpty &&

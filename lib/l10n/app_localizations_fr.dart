@@ -127,13 +127,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsProfileNameHint => 'ex. : Serveur maison';
 
   @override
+  String get settingsAddServer => 'Ajouter un serveur';
+
+  @override
   String get settingsSignOut => 'Se déconnecter';
 
   @override
   String get settingsSignOutConfirmTitle => 'Se déconnecter ?';
 
   @override
-  String get settingsSignOutConfirmMessage => 'Vous devrez vous reconnecter.';
+  String get settingsSignOutConfirmMessage =>
+      'Tous les serveurs enregistrés seront supprimés de cet appareil. Vous devrez vous reconnecter.';
 
   @override
   String get settingsTheme => 'Thème';
@@ -2048,6 +2052,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get queueNote => 'Note';
+
+  @override
+  String get queueOtherAccountNote =>
+      'En attente pour un autre compte de ce serveur.';
+
+  @override
+  String get queueReassignTitle => 'Envoyer avec le compte actuel ?';
+
+  @override
+  String get queueReassignBody =>
+      'Cet envoi était en attente pour un autre compte de ce serveur. Le document serait ajouté sous le compte auquel vous êtes connecté.';
+
+  @override
+  String get queueReassignConfirm => 'Envoyer';
 
   @override
   String get queueLegacyNote =>

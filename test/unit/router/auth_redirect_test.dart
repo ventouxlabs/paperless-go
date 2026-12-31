@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -212,6 +213,23 @@ void main() {
       harness.router.routerDelegate.currentConfiguration.uri.toString(),
       '/documents',
     );
+  });
+
+  testWidgets('/add-server is open to a signed-in user only', (tester) async {
+    for (final (auth, expected) in [
+      (_FakeAuthenticated.new, '/add-server'),
+      (_FakeUnauthenticated.new, '/login'),
+    ]) {
+      final harness = await _harness(tester, auth);
+      harness.router.go('/add-server');
+      await tester.pumpAndSettle();
+      expect(
+        harness.router.routerDelegate.currentConfiguration.uri.toString(),
+        expected,
+      );
+      await tester.pumpWidget(const SizedBox());
+      harness.container.dispose();
+    }
   });
 
   testWidgets(

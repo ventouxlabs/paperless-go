@@ -23,7 +23,7 @@ final paperlessApiProvider = AutoDisposeProvider<PaperlessApi>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef PaperlessApiRef = AutoDisposeProviderRef<PaperlessApi>;
-String _$tagsHash() => r'8fcd9242a0c34e787404bbd2734d87a96933d75a';
+String _$tagsHash() => r'bf70704a0d8cc979b46f00af41bd0d3ee79dc2b5';
 
 /// All tags, keyed by ID for fast lookup.
 ///
@@ -42,7 +42,7 @@ final tagsProvider = FutureProvider<Map<int, Tag>>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef TagsRef = FutureProviderRef<Map<int, Tag>>;
-String _$correspondentsHash() => r'f1c9e5fa4b8143a45d2a6b57d9c8ac5f6261bbc7';
+String _$correspondentsHash() => r'b20ddfb9282b49a05bc553d873a4932a21506c57';
 
 /// All correspondents, keyed by ID.
 ///
@@ -61,7 +61,7 @@ final correspondentsProvider = FutureProvider<Map<int, Correspondent>>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef CorrespondentsRef = FutureProviderRef<Map<int, Correspondent>>;
-String _$documentTypesHash() => r'181fb5597c30138d877615b57c041c0537ac6ecf';
+String _$documentTypesHash() => r'79153603eae021168bad7e4ed4d772ca70046484';
 
 /// All document types, keyed by ID.
 ///
@@ -80,7 +80,7 @@ final documentTypesProvider = FutureProvider<Map<int, DocumentType>>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef DocumentTypesRef = FutureProviderRef<Map<int, DocumentType>>;
-String _$storagePathsHash() => r'ef3508b10e29053b07175e1baf24261c841ea796';
+String _$storagePathsHash() => r'29aed574d93c1a81f4c8a9d46996641522194c8b';
 
 /// All storage paths, keyed by ID.
 ///
@@ -99,7 +99,7 @@ final storagePathsProvider = FutureProvider<Map<int, StoragePath>>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef StoragePathsRef = FutureProviderRef<Map<int, StoragePath>>;
-String _$savedViewsHash() => r'205db81f0ef4c47e7acb349dd824f525dd88733c';
+String _$savedViewsHash() => r'dbb5b1e8cd487a703ddf5e842854ef411cc061b2';
 
 /// All saved views.
 ///
@@ -118,7 +118,7 @@ final savedViewsProvider = FutureProvider<List<SavedView>>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef SavedViewsRef = FutureProviderRef<List<SavedView>>;
-String _$customFieldsHash() => r'0ef29124adbf9ea2a61e0cb73fe9480023dc7c7f';
+String _$customFieldsHash() => r'83a7d35f5801a0a3bab9992881801f6b1987ed49';
 
 /// All custom fields, keyed by ID.
 ///
@@ -137,7 +137,7 @@ final customFieldsProvider = FutureProvider<Map<int, CustomField>>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef CustomFieldsRef = FutureProviderRef<Map<int, CustomField>>;
-String _$workflowsHash() => r'e57e2af25616ad4bcce05fdf1ec4d98bc925d2bb';
+String _$workflowsHash() => r'436e65aa0b0bf8932ca3969beea1ba2fe857f8d7';
 
 /// All workflows.
 ///

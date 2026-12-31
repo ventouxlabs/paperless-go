@@ -26,10 +26,11 @@ Stream<List<PendingUpload>> pendingUploads(Ref ref) {
 @riverpod
 int uploadsNeedingAttention(Ref ref) {
   final rows = ref.watch(pendingUploadsProvider).valueOrNull ?? const [];
-  final activeServer = ref.watch(authStateProvider).valueOrNull?.serverUrl;
+  final session = ref.watch(authStateProvider).valueOrNull;
   return rows
       .where((r) =>
-          queueRowNeedsAttention(queueRowStatus(r, activeServer: activeServer)))
+          queueRowNeedsAttention(queueRowStatus(r, activeServer: session?.serverUrl,
+          activeAccount: session?.accountId)))
       .length;
 }
 
@@ -42,9 +43,10 @@ int uploadsNeedingAttention(Ref ref) {
 /// toolchain (see export_destination_providers.dart).
 final uploadsWaitingProvider = Provider<int>((ref) {
   final rows = ref.watch(pendingUploadsProvider).valueOrNull ?? const [];
-  final activeServer = ref.watch(authStateProvider).valueOrNull?.serverUrl;
+  final session = ref.watch(authStateProvider).valueOrNull;
   return rows.where((r) {
-    final status = queueRowStatus(r, activeServer: activeServer);
+    final status = queueRowStatus(r, activeServer: session?.serverUrl,
+          activeAccount: session?.accountId);
     return status == QueueRowStatus.waiting ||
         status == QueueRowStatus.retrying;
   }).length;
@@ -78,7 +80,19 @@ class UploadQueueActions extends _$UploadQueueActions {
   /// of the button: the user pressed retry because they believe the problem is
   /// fixed, and an app that agreed and then did nothing visible for an hour
   /// would read as broken.
-  Future<void> retry(PendingUpload upload) async {
+  ///
+  /// A row of another account is left alone unless [sendAs] names the signed-in
+  /// account the user agreed to send it with.
+  Future<void> retry(PendingUpload upload, {String? sendAs}) async {
+    final session = ref.read(authStateProvider).valueOrNull;
+    if (queuedForOtherAccount(
+      upload,
+      activeServer: session?.serverUrl,
+      activeAccount: session?.accountId,
+    )) {
+      if (sendAs != session?.accountId) return;
+      await ref.read(cacheRepositoryProvider).assignUpload(upload.id, sendAs!);
+    }
     await ref.read(cacheRepositoryProvider).resetUploadForRetry(upload.id);
     await ref.read(uploadQueueServiceProvider.notifier).drainNow();
   }

@@ -109,8 +109,14 @@ class PendingUploads extends Table {
 
   /// Null for rows queued before this column existed, and when none was chosen.
   IntColumn get storagePath => integer().nullable()();
+
+  /// The account on [serverUrl] this upload was queued for, so that another
+  /// account on the same server does not receive it. Null for older rows.
+  TextColumn get accountId => text().nullable()();
 }
 
+// Locks name no server on purpose: a lock must not lapse when the server's
+// address changes, so it counts on every server.
 class LockedDocuments extends Table {
   IntColumn get documentId => integer()();
 
@@ -118,10 +124,15 @@ class LockedDocuments extends Table {
   Set<Column> get primaryKey => {documentId};
 }
 
+// Tag and correspondent ids mean something only on their own server, so the
+// tables below name it. An empty string marks a row from before they did,
+// which counts on every server until it is claimed.
+
 @DataClassName('DocumentTemplateRow')
 class DocumentTemplates extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get jsonData => text()();
+  TextColumn get serverUrl => text().withDefault(const Constant(''))();
 }
 
 /// Records metadata fields auto-applied from AI suggestions (OCR or chat).
@@ -135,6 +146,7 @@ class AiEdits extends Table {
   /// Source: 'ocr_suggestion', 'chat' or 'native_ai'
   TextColumn get source => text()();
   DateTimeColumn get appliedAt => dateTime()();
+  TextColumn get serverUrl => text().withDefault(const Constant(''))();
 }
 
 class PendingEdits extends Table {
@@ -143,6 +155,10 @@ class PendingEdits extends Table {
   TextColumn get field => text()();
   TextColumn get value => text()();
   DateTimeColumn get queuedAt => dateTime()();
+  TextColumn get serverUrl => text().withDefault(const Constant(''))();
+
+  /// An edit is sent with an account's credentials.
+  TextColumn get accountId => text().withDefault(const Constant(''))();
 }
 
 @DriftDatabase(
@@ -166,11 +182,13 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (migrator, from, to) async {
+    // All or nothing: a column added twice fails, so a half-done upgrade
+    // could never be run again. The version is written inside too.
+    onUpgrade: (migrator, from, to) => transaction(() async {
       if (from < 2) {
         await migrator.createTable(aiEdits);
       }
@@ -198,6 +216,24 @@ class AppDatabase extends _$AppDatabase {
       if (from < 10) {
         await migrator.addColumn(pendingUploads, pendingUploads.storagePath);
       }
-    },
+      if (from < 11) {
+        await migrator.addColumn(pendingUploads, pendingUploads.accountId);
+      }
+      // A table created above already has its new columns.
+      if (from < 12) {
+        if (from >= 2) await migrator.addColumn(aiEdits, aiEdits.serverUrl);
+        if (from >= 5) {
+          await migrator.addColumn(
+            documentTemplates,
+            documentTemplates.serverUrl,
+          );
+        }
+        if (from >= 6) {
+          await migrator.addColumn(pendingEdits, pendingEdits.serverUrl);
+          await migrator.addColumn(pendingEdits, pendingEdits.accountId);
+        }
+      }
+      await customStatement('PRAGMA user_version = $to');
+    }),
   );
 }

@@ -162,6 +162,10 @@
   "@settingsProfileNameHint": {
     "description": "Example value shown in the empty server profile name field."
   },
+  "settingsAddServer": "Add server",
+  "@settingsAddServer": {
+    "description": "Settings row, screen title and submit button for adding another server while staying signed in."
+  },
   "settingsSignOut": "Sign out",
   "@settingsSignOut": {
     "description": "Settings row, and the confirm button of its dialog, that logs the user out."
@@ -170,7 +174,7 @@
   "@settingsSignOutConfirmTitle": {
     "description": "Title of the dialog asking the user to confirm signing out."
   },
-  "settingsSignOutConfirmMessage": "You will need to log in again.",
+  "settingsSignOutConfirmMessage": "All saved servers are removed from this device. You will need to log in again.",
   "@settingsSignOutConfirmMessage": {
     "description": "Body of the dialog asking the user to confirm signing out."
   },
@@ -2597,6 +2601,22 @@
   "queueNote": "Note",
   "@queueNote": {
     "description": "Explanation on a legacy upload."
+  },
+  "queueOtherAccountNote": "Queued for another account on this server.",
+  "@queueOtherAccountNote": {
+    "description": "Explains why a queued upload waits, and what the Retry button does for it."
+  },
+  "queueReassignTitle": "Send with the current account?",
+  "@queueReassignTitle": {
+    "description": "Title of the dialog before retrying a queued upload of another account."
+  },
+  "queueReassignBody": "This upload was queued for another account on this server. It would be added under the account you are signed in to now.",
+  "@queueReassignBody": {
+    "description": "Explains what sending another account's queued upload does."
+  },
+  "queueReassignConfirm": "Send",
+  "@queueReassignConfirm": {
+    "description": "Button that sends another account's queued upload with the current account."
   },
   "queueLegacyNote": "This upload predates server profiles, so Paperless Go will not guess which server it belongs to. Delete it and share the document again.",
   "@queueLegacyNote": {

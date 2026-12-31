@@ -41,7 +41,7 @@ final authServiceProvider = AutoDisposeProvider<AuthService>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef AuthServiceRef = AutoDisposeProviderRef<AuthService>;
-String _$dioHash() => r'f9b45df15a59afb100f3dca72acbec576ef5e6d1';
+String _$dioHash() => r'5ebd999c4be0aa3d273900712b92280099f5e1b3';
 
 /// Provides an authenticated Dio instance. Throws if not authenticated.
 /// Closes the previous instance when auth state changes.
@@ -61,7 +61,7 @@ final dioProvider = Provider<Dio>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef DioRef = ProviderRef<Dio>;
-String _$authStateHash() => r'f445cf6e4f3f351a164a769501032b8d5ae1c81f';
+String _$authStateHash() => r'd5271bc66ecaa99f6a734cf388f693b5fd6a0d39';
 
 /// See also [AuthState].
 @ProviderFor(AuthState)
@@ -77,7 +77,7 @@ final authStateProvider =
     );
 
 typedef _$AuthState = AutoDisposeAsyncNotifier<AuthStatus>;
-String _$aiChatUrlHash() => r'9a41f8f38762c345402ec782810376336a415819';
+String _$aiChatUrlHash() => r'4d91bd2f8b4af9efa62fc4d891e78df2ca87c8a5';
 
 /// See also [AiChatUrl].
 @ProviderFor(AiChatUrl)
@@ -92,7 +92,7 @@ final aiChatUrlProvider = NotifierProvider<AiChatUrl, String?>.internal(
 );
 
 typedef _$AiChatUrl = Notifier<String?>;
-String _$aiChatUsernameHash() => r'22485de96294355999cc02584f0aa5e157885f87';
+String _$aiChatUsernameHash() => r'15cd36d045991ceac522d3a7a94483cad30223b2';
 
 /// See also [AiChatUsername].
 @ProviderFor(AiChatUsername)
@@ -108,7 +108,7 @@ final aiChatUsernameProvider =
     );
 
 typedef _$AiChatUsername = Notifier<String?>;
-String _$aiChatPasswordHash() => r'1e72473f52a1dd84b547332a646bdeb24f8fcafa';
+String _$aiChatPasswordHash() => r'f04272d3b602cf344271b5c90472e6cb0cc11ded';
 
 /// See also [AiChatPassword].
 @ProviderFor(AiChatPassword)

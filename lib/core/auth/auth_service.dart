@@ -86,7 +86,15 @@ class AuthService {
 
   /// Login with username/password, returns the API token.
   Future<String> loginWithCredentials(String serverUrl, String username, String password) async {
-    final dio = DioClient.createUnauthenticated(serverUrl);
+    final token = await requestToken(serverUrl, username, password);
+    await saveSession(serverUrl, token);
+    await _storage.saveUsername(username);
+    return token;
+  }
+
+  /// Asks the server for the API token of [username]. Saves nothing.
+  Future<String> requestToken(String serverUrl, String username, String password) async {
+    final dio = _dioFactory(serverUrl);
     try {
       final response = await dio.post(
         'api/token/',
@@ -94,9 +102,6 @@ class AuthService {
       );
       final token = response.data['token'] as String?;
       if (token == null) throw AuthException(_strings().loginNoToken);
-      await _storage.saveServerUrl(serverUrl);
-      await _storage.saveApiToken(token);
-      await _storage.saveUsername(username);
       return token;
     } on DioException catch (e) {
       if (e.response?.statusCode == 400 || e.response?.statusCode == 401) {
@@ -145,6 +150,21 @@ class AuthService {
     SsoProvider provider, {
     String? appClientId,
   }) async {
+    final token = await requestSsoToken(
+      serverUrl,
+      provider,
+      appClientId: appClientId,
+    );
+    if (token != null) await saveSession(serverUrl, token);
+    return token;
+  }
+
+  /// [loginWithSso] without saving anything.
+  Future<String?> requestSsoToken(
+    String serverUrl,
+    SsoProvider provider, {
+    String? appClientId,
+  }) async {
     final dio = _dioFactory(serverUrl);
     final scopes = await _fetchSsoScopes(dio, serverUrl, provider.id);
     final crossClient = appClientId != null && appClientId.isNotEmpty;
@@ -178,8 +198,6 @@ class AuthService {
       _ => null,
     };
     if (response.statusCode == 200 && token != null && token.trim().isNotEmpty) {
-      await _storage.saveServerUrl(serverUrl);
-      await _storage.saveApiToken(token);
       return token;
     }
     final l10n = _strings();
@@ -265,7 +283,10 @@ class AuthService {
     await saveSession(serverUrl, token);
   }
 
+  /// The old token goes first, so that a write that fails or is cut short
+  /// leaves no token next to another server's address.
   Future<void> saveSession(String serverUrl, String token) async {
+    await _storage.deleteApiToken();
     await _storage.saveServerUrl(serverUrl);
     await _storage.saveApiToken(token);
   }

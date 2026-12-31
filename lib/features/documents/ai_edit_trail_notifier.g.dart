@@ -6,7 +6,7 @@ part of 'ai_edit_trail_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$aiEditTrailHash() => r'bd03a29296bcc6a5054e2d982f5279d03bd1841b';
+String _$aiEditTrailHash() => r'245e628978b28fced3c7d67fc92498fe936cd818';
 
 /// Copied from Dart SDK
 class _SystemHash {

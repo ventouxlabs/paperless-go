@@ -21,6 +21,9 @@ class UploadQueueService extends _$UploadQueueService {
   bool _draining = false;
   bool _drainRequested = false;
 
+  /// The account the last session change drained for.
+  String? _drainedFor;
+
   /// The drain currently in flight, if any.
   ///
   /// Every trigger is deliberately fire-and-forget, which leaves tests nothing
@@ -43,10 +46,14 @@ class UploadQueueService extends _$UploadQueueService {
     // server was configured yet would sit untouched until an unrelated network
     // blip happened to fire — configuring the server, or simply relaunching
     // the app, has to be enough to flush it.
+    // A switch counts too: the other server's rows are waiting.
+    _drainedFor = ref.read(authStateProvider).valueOrNull?.accountId;
     ref.listen(authStateProvider, (previous, next) {
-      final wasAuthenticated = previous?.valueOrNull?.isAuthenticated ?? false;
-      final isAuthenticated = next.valueOrNull?.isAuthenticated ?? false;
-      if (!wasAuthenticated && isAuthenticated) {
+      if (next.isLoading) return;
+      final account = next.valueOrNull?.accountId;
+      if (account == _drainedFor) return;
+      _drainedFor = account;
+      if (account != null) {
         // Deferred a turn on purpose. dioProvider throws while unauthenticated,
         // and Riverpod serves that cached error to dependents
         // until the invalidation from this very state change propagates —
@@ -179,6 +186,11 @@ class UploadQueueService extends _$UploadQueueService {
     try {
       final cache = ref.read(cacheRepositoryProvider);
       final store = await ref.read(pendingUploadStoreProvider.future);
+      // Rows from before they named an account belong to the one signed in.
+      final claimant = ref.read(authStateProvider).valueOrNull;
+      if (claimant case Authenticated(:final serverUrl)) {
+        await cache.claimUnscoped(serverUrl, claimant.accountId!);
+      }
       final pending = await cache.getPendingUploads();
 
       // The retention sweep is a separate pass, ahead of resolving the API on
@@ -222,17 +234,25 @@ class UploadQueueService extends _$UploadQueueService {
         // already run.
         return;
       }
-      final activeServer = ref.read(authStateProvider).valueOrNull?.serverUrl;
+      final session = ref.read(authStateProvider).valueOrNull;
+      final activeServer = session?.serverUrl;
+      final activeAccount = session?.accountId;
 
       for (final upload in live) {
         // One row, one fault boundary. Everything below — the file check, the
         // bookkeeping writes, and the writes made from inside the send's own
         // catch — is inside it, because every one of them has abandoned the
         // rest of the queue at some point in this file's history.
+        // The client belongs to the session this pass started with.
+        if (ref.read(authStateProvider).valueOrNull?.accountId !=
+            activeAccount) {
+          break;
+        }
         try {
           final decision = decideUpload(
             upload,
             activeServer: activeServer,
+            activeAccount: activeAccount,
             fileExists: await File(upload.filePath).exists(),
           );
           switch (decision) {

@@ -27,7 +27,7 @@ final pendingUploadsProvider =
 // ignore: unused_element
 typedef PendingUploadsRef = AutoDisposeStreamProviderRef<List<PendingUpload>>;
 String _$uploadsNeedingAttentionHash() =>
-    r'ecab142acb73b5f6edd777762d8ebe873ccbe5fd';
+    r'e47a739edb760e6ca177b6d4c37c04318e8c31d3';
 
 /// How many rows need the user to do something.
 ///
@@ -74,7 +74,7 @@ final unreadableUploadsProvider = AutoDisposeFutureProvider<int>.internal(
 // ignore: unused_element
 typedef UnreadableUploadsRef = AutoDisposeFutureProviderRef<int>;
 String _$uploadQueueActionsHash() =>
-    r'7b94d3a3e0128e13a069da45a707710d1a731b35';
+    r'2e8f50daffb78f0e1b28528c82af53698f881577';
 
 /// Actions the queue screen can take on a row.
 ///
