@@ -215,6 +215,8 @@ class CacheRepository {
 
   // Pending Uploads
 
+  /// A row with a [failure] is only kept: the drain leaves it until the user
+  /// retries it on the queue screen.
   Future<void> enqueueUpload({
     required String filePath,
     required String filename,
@@ -225,6 +227,7 @@ class CacheRepository {
     int? storagePath,
     List<int>? tags,
     DateTime? created,
+    String? failure,
   }) async {
     await _db
         .into(_db.pendingUploads)
@@ -240,6 +243,8 @@ class CacheRepository {
             tagsJson: Value(tags != null ? jsonEncode(tags) : null),
             created: Value(created),
             queuedAt: DateTime.now(),
+            lastError: Value(failure),
+            isFailed: Value(failure != null),
           ),
         );
   }

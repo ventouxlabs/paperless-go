@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- An upload that finishes in the background no longer closes the upload screen of the next document before it was sent.
+- An upload that fails after you have left its screen, or opened another document over it, is kept in the upload queue with the reason. Before, a rejected scan could be deleted without a word.
+- Sending a second document no longer stops the app from reporting how the first one ended.
+
 ## [1.8.1] - 2026-12-31
 
 ### Fixed

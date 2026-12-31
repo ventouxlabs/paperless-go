@@ -130,6 +130,8 @@
   "uploadCompleteBody": "Votre document a été ajouté à Paperless.",
   "uploadFailedTitle": "Échec du traitement du document",
   "uploadFailedBody": "Vérifiez votre bibliothèque avant de réessayer l’envoi.",
+  "uploadKeptTitle": "L’envoi n’a pas abouti",
+  "uploadKeptBody": "Votre document est toujours sur cet appareil. Ouvrez la file d’envoi pour réessayer.",
   "uploadCompleteChannel": "Envois terminés",
   "uploadCompleteChannelDescription": "Notifications de fin d’envoi des documents",
   "uploadStatusChannel": "État des envois",

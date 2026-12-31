@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paperless_go/core/database/app_database.dart';
@@ -14,6 +15,7 @@ import 'package:paperless_go/core/services/pending_upload_store.dart';
 import 'package:paperless_go/core/services/template_service.dart';
 import 'package:paperless_go/features/scanner/processing/metadata_matcher.dart';
 import 'package:paperless_go/features/scanner/providers/metadata_suggestion_provider.dart';
+import 'package:paperless_go/features/scanner/upload_notifier.dart';
 import 'package:paperless_go/features/scanner/upload_screen.dart';
 
 import '../../helpers/screen_harness.dart';
@@ -40,6 +42,7 @@ void main() {
   late Directory queueDir;
   late String filePath;
   late List<String> notifications;
+  late List<String> titles;
 
   setUpAll(() {
     // The plugin registrant does not run under `flutter test`.
@@ -75,23 +78,29 @@ void main() {
     filePath = '${dir.path}/invoice.pdf';
     File(filePath).writeAsStringSync('%PDF-1.4 test');
     notifications = [];
+    titles = [];
     mockChannel(tester, 'dexterous.com/flutter/local_notifications', (
       call,
     ) async {
       notifications.add(call.method);
+      if (call.method == 'show') titles.add(call.arguments['title'] as String);
       return null;
     });
     final ocrImage = suggestions == null ? null : writeJpeg(dir, 'page.jpg');
 
     final visits = await pumpScreen(
       tester,
-      UploadScreen(
-        params: {
-          'filePath': filePath,
-          'filename': 'invoice.pdf',
-          if (ocrImage != null) 'ocrImagePath': ocrImage,
-          ...extra,
-        },
+      Builder(
+        builder: (context) => UploadScreen(
+          params:
+              GoRouterState.of(context).extra as Map<String, dynamic>? ??
+              {
+                'filePath': filePath,
+                'filename': 'invoice.pdf',
+                if (ocrImage != null) 'ocrImagePath': ocrImage,
+                ...extra,
+              },
+        ),
       ),
       overrides: [
         ...serverOverrides(server, database),
@@ -662,7 +671,10 @@ void main() {
     );
     final visits = await pumpUpload(
       tester,
-      suggestions: const MetadataSuggestions(correspondentId: 1, tagIds: [3, 4]),
+      suggestions: const MetadataSuggestions(
+        correspondentId: 1,
+        tagIds: [3, 4],
+      ),
     );
     await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Later');
 
@@ -682,5 +694,266 @@ void main() {
     expect(row.filePath, startsWith(queueDir.path));
     expect(File(row.filePath).readAsStringSync(), '%PDF-1.4 test');
     expect(visits.all.single.location, '/scan');
+  });
+
+  testWidgets('the end of an earlier upload does not close an unsent one', (
+    tester,
+  ) async {
+    var done = false;
+    server.replies['GET api/tasks/'] = (_) => jsonReply([
+      {'status': done ? 'SUCCESS' : 'PENDING'},
+    ]);
+    final visits = await pumpUpload(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(UploadScreen)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(uploadNotifierProvider('earlier').notifier)
+          .uploadFile(
+            filePath: filePath,
+            filename: 'earlier.pdf',
+            isShown: () => false,
+          ),
+    );
+    await tester.pump();
+    expect(find.text('Upload'), findsOneWidget);
+
+    done = true;
+    await tester.pump(const Duration(seconds: 2));
+    await pumpUntil(
+      tester,
+      () =>
+          container.read(uploadNotifierProvider('earlier')).status ==
+          UploadStatus.success,
+    );
+    await tester.pump();
+
+    expect(visits.all, isEmpty);
+    expect(find.text('Upload'), findsOneWidget);
+  });
+
+  group('a document shared in while an earlier one is on its way', () {
+    late Map<String, Completer<ResponseBody>> posts;
+    late Map<String, FutureOr<Object>> tasks;
+
+    setUp(() {
+      posts = {'invoice.pdf': Completer(), 'next.pdf': Completer()};
+      tasks = {};
+      server.replies['POST $_postPath'] = (request) =>
+          posts[request.uploadedFilename]!.future;
+      server.replies['GET api/tasks/'] = (request) async {
+        final task = await tasks[request.query['task_id']];
+        return task is int
+            ? jsonReply({'detail': 'no'}, status: task)
+            : jsonReply([
+                task ?? {'status': 'PENDING'},
+              ]);
+      };
+    });
+
+    void accept(String name) => posts[name]!.complete(jsonReply(name));
+
+    Future<void> send(WidgetTester tester, String name) async {
+      await tester.tap(find.text('Upload'));
+      await pumpUntil(
+        tester,
+        () => server
+            .sent('POST', _postPath)
+            .any((r) => r.uploadedFilename == name),
+        reason: 'the request for $name',
+      );
+    }
+
+    Future<void> shareNext(WidgetTester tester) async {
+      final next = File('${dir.path}/next.pdf')..writeAsStringSync('%PDF next');
+      unawaited(
+        GoRouter.of(tester.element(find.byType(UploadScreen))).push(
+          '/under-test',
+          extra: {'filePath': next.path, 'filename': 'next.pdf'},
+        ),
+      );
+      // The earlier screen spins behind this one, so nothing ever settles.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('next.pdf'), findsOneWidget);
+    }
+
+    Future<void> back(WidgetTester tester) async {
+      GoRouter.of(tester.element(find.text('next.pdf'))).pop();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    /// Long enough for the answer to a status check to reach the screens.
+    Future<void> poll(WidgetTester tester) async {
+      await tester.pump(const Duration(seconds: 2));
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump();
+      }
+    }
+
+    Future<void> notified(WidgetTester tester) =>
+        pumpUntil(tester, () => titles.isNotEmpty, reason: 'a notification');
+
+    Future<List<PendingUpload>> queued() =>
+        database.select(database.pendingUploads).get();
+
+    testWidgets('stays open when the earlier one succeeds', (tester) async {
+      final visits = await pumpUpload(tester);
+      await send(tester, 'invoice.pdf');
+      accept('invoice.pdf');
+      await pumpUntilFound(tester, find.text('Processing document...'));
+      await shareNext(tester);
+
+      tasks['invoice.pdf'] = {'status': 'SUCCESS', 'related_document': '42'};
+      await poll(tester);
+
+      expect(visits.all, isEmpty);
+      expect(find.text('next.pdf'), findsOneWidget);
+      expect(find.text('Upload'), findsOneWidget);
+      await notified(tester);
+      expect(titles, ['Document processed']);
+
+      await back(tester);
+      expect(find.text('Document uploaded successfully!'), findsOneWidget);
+      expect(visits.all.single.location, '/scan');
+    });
+
+    for (final scanned in [false, true]) {
+      testWidgets('leaves a rejected ${scanned ? 'scan' : 'file'} in the '
+          'queue', (tester) async {
+        final pages = tempDir();
+        mockTempDirectory(tester, pages);
+        posts['scan.pdf'] = Completer();
+        final name = scanned ? 'scan.pdf' : 'invoice.pdf';
+        final visits = await pumpUpload(
+          tester,
+          suggestions: const MetadataSuggestions(correspondentId: 1),
+          extra: {
+            if (scanned) 'imagePaths': [writeJpeg(pages, 'page-1.jpg')],
+          },
+        );
+        await send(tester, name);
+        await shareNext(tester);
+        await send(tester, 'next.pdf');
+
+        posts[name]!.complete(jsonReply({'detail': 'no'}, status: 413));
+        await notified(tester);
+
+        final row = (await queued()).single;
+        expect(row.filename, name);
+        expect(row.correspondent, 1);
+        expect(row.serverUrl, 'https://paperless.test');
+        expect(row.isFailed, isTrue);
+        expect(row.lastError, contains('413'));
+        expect(row.filePath, startsWith(queueDir.path));
+        expect(
+          String.fromCharCodes(File(row.filePath).readAsBytesSync()),
+          startsWith('%PDF-'),
+        );
+        expect(titles, ['Upload did not complete']);
+        expect(find.text('Uploading...'), findsOneWidget);
+        expect(find.text('Upload'), findsNothing);
+
+        accept('next.pdf');
+        tasks['next.pdf'] = {'status': 'SUCCESS'};
+        await pumpUntil(tester, () => visits.all.isNotEmpty);
+        expect(visits.all.single.location, '/scan');
+        expect(await queued(), hasLength(1));
+      });
+    }
+
+    testWidgets(
+      'is not touched when the earlier one can no longer be checked',
+      (tester) async {
+        final visits = await pumpUpload(tester);
+        await send(tester, 'invoice.pdf');
+        accept('invoice.pdf');
+        await pumpUntilFound(tester, find.text('Processing document...'));
+        await shareNext(tester);
+        final check = Completer<Object>();
+        tasks['invoice.pdf'] = check.future;
+        await poll(tester);
+        await send(tester, 'next.pdf');
+
+        check.complete(401);
+        await poll(tester);
+
+        expect(find.text('Uploading...'), findsOneWidget);
+        expect(find.text('Upload'), findsNothing);
+        expect(visits.all, isEmpty);
+        await notified(tester);
+        expect((await queued()).single.lastError, contains('Authentication'));
+        expect(titles, ['Upload did not complete']);
+      },
+    );
+
+    for (final (result, title) in [
+      ({'status': 'SUCCESS', 'related_document': '42'}, 'Document processed'),
+      (
+        {'status': 'FAILURE', 'result': 'Cannot read this file'},
+        'Upload did not complete',
+      ),
+    ]) {
+      testWidgets('does not hide an earlier ${result['status']}', (
+        tester,
+      ) async {
+        final visits = await pumpUpload(tester);
+        await send(tester, 'invoice.pdf');
+        accept('invoice.pdf');
+        await pumpUntilFound(tester, find.text('Processing document...'));
+        await shareNext(tester);
+        await send(tester, 'next.pdf');
+        accept('next.pdf');
+        await poll(tester);
+
+        tasks['invoice.pdf'] = result;
+        await notified(tester);
+
+        expect(titles, [title]);
+        expect(visits.all, isEmpty);
+        final failed = result['status'] == 'FAILURE';
+        expect(await queued(), hasLength(failed ? 1 : 0));
+      });
+    }
+
+    testWidgets('gives way to the outcome of the earlier one', (tester) async {
+      final visits = await pumpUpload(tester);
+      await send(tester, 'invoice.pdf');
+      await shareNext(tester);
+      posts['invoice.pdf']!.complete(jsonReply({'detail': 'no'}, status: 413));
+      await notified(tester);
+      expect(find.textContaining('Upload failed: '), findsNothing);
+
+      await back(tester);
+
+      expect(find.textContaining('Upload failed: '), findsOneWidget);
+      expect(find.text('Review'), findsOneWidget);
+      expect(visits.all.single.location, '/scan');
+      expect(await queued(), hasLength(1));
+    });
+  });
+
+  testWidgets('a rejected upload whose screen was left goes to the queue', (
+    tester,
+  ) async {
+    final post = Completer<ResponseBody>();
+    server.replies['POST $_postPath'] = (_) => post.future;
+    await pumpUpload(tester);
+    await submit(tester);
+    GoRouter.of(tester.element(find.byType(UploadScreen))).pop();
+    await tester.pumpAndSettle();
+
+    post.complete(jsonReply({'detail': 'no'}, status: 500));
+    await pumpUntil(tester, () => titles.isNotEmpty);
+
+    expect(titles, ['Upload did not complete']);
+    final row = (await database.select(database.pendingUploads).get()).single;
+    expect(row.isFailed, isTrue);
+    expect(File(row.filePath).existsSync(), isTrue);
   });
 }

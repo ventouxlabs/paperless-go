@@ -134,6 +134,13 @@ void main() {
   group('queueErrorSummary', () {
     final en = AppLocalizationsEn();
 
+    test('a number in the server message is not read as a status code', () {
+      expect(
+        queueErrorSummary(en, 'Processing failed: a duplicate of Bill (#401)'),
+        en.uploadProcessFailed,
+      );
+    });
+
     test('French summaries distinguish expired and deleted uploads', () {
       final fr = AppLocalizationsFr();
       const retained = 'Gave up after 30 days without reaching the server.';

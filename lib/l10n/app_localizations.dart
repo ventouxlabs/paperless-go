@@ -878,6 +878,18 @@ abstract class AppLocalizations {
   /// **'Check your library before trying the upload again.'**
   String get uploadFailedBody;
 
+  /// Title of the notification about a failed upload that was moved to the upload queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload did not complete'**
+  String get uploadKeptTitle;
+
+  /// Body of the notification about a failed upload that was moved to the upload queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Your document is still on this device. Open the upload queue to try again.'**
+  String get uploadKeptBody;
+
   /// Android channel for successful uploads.
   ///
   /// In en, this message translates to:
