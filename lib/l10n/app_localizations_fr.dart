@@ -3107,6 +3107,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get scanPresetBwTextLabel => 'Texte N&B';
 
   @override
+  String get scanPresetGrayscaleLabel => 'Niveaux de gris';
+
+  @override
   String get scanPresetColorDocumentLabel => 'Doc. couleur';
 
   @override
@@ -3126,6 +3129,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get scanPresetBwTextDescription =>
       'Redressement, contraste, netteté et passage en noir et blanc';
+
+  @override
+  String get scanPresetGrayscaleDescription =>
+      'Redressement, niveaux de gris, contraste et netteté';
 
   @override
   String get scanPresetColorDocumentDescription =>

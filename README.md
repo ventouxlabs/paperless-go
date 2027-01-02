@@ -48,7 +48,7 @@ A modern, open-source mobile client for [Paperless-ngx](https://github.com/paper
 - **Search in the PDF** with highlighted matches (not in the F-Droid build)
 
 ### Capture
-- **Camera scanner** with six image presets (None, Auto, Receipt, B&W Text, Color Doc, Photo)
+- **Camera scanner** with seven image presets (None, Auto, Receipt, B&W Text, Grayscale, Color Doc, Photo)
 - **File upload** from device storage
 - **Share intent** — send files from any app directly to Paperless
 - **Document templates** — save reusable upload presets

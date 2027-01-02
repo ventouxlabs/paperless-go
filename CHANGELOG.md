@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The Grayscale scan preset lightens paper and increases contrast while preserving shades of gray in faint print, stamps, signatures and pencil notes (#151).
+
 ## [1.8.1] - 2026-12-31
 
 ### Fixed
